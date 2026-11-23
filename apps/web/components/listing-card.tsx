@@ -8,6 +8,7 @@ import { Badge, Icon, aed, availability } from "./ui";
 import { useMarketplace } from "./marketplace";
 import { stayshayWhatsapp } from "@/lib/contact";
 import { pingWa } from "./wa-button";
+import { DemandChips, shareTag } from "./demand-chips";
 
 const GENDER_LABEL = { male: "Male only", female: "Female only", any: "Mixed" } as const;
 
@@ -121,7 +122,7 @@ export function ListingCard({ listing, onHover }: { listing: Listing; onHover?: 
       <div className="relative">
         <Gallery listing={listing} sizes="(min-width:1280px) 24vw, (min-width:1024px) 30vw, (min-width:640px) 45vw, 92vw" />
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
-          <span className="rounded-full bg-white/95 px-2.5 py-1 text-[11.5px] font-semibold text-ink shadow-sm">{listing.typeName ?? TYPE_LABEL[listing.type]}</span>
+          <span className="rounded-full bg-white/95 px-2.5 py-1 text-[11.5px] font-semibold text-ink shadow-sm">{shareTag(listing)}</span>
           {VERIFIED_BADGE(listing)}
         </div>
         <button
@@ -148,7 +149,8 @@ export function ListingCard({ listing, onHover }: { listing: Listing; onHover?: 
             {listing.nearMetroMinutes != null ? ` · ${listing.nearMetroMinutes} min to ${listing.metro ?? area?.nearMetro ?? "metro"}` : ""}
           </span>
         </p>
-        <div className="mb-3.5 mt-3 flex flex-wrap gap-1.5">
+        <DemandChips listing={listing} className="mt-2.5" />
+        <div className="mb-3.5 mt-2.5 flex flex-wrap gap-1.5">
           {tagsFor(listing)
             .slice(0, 2)
             .map((t) => (

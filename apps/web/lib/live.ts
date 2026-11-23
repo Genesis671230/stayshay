@@ -20,6 +20,9 @@ export interface Hit {
   tz?: string;
   lang?: string;
   utm?: string;
+  /** Visible seconds in this tab session, and on the current page. */
+  a?: number;
+  pa?: number;
 }
 
 interface Geo {
@@ -42,6 +45,15 @@ export interface Session {
   pages: string[];
   admin: boolean;
   returning: boolean;
+  /** Visible (foreground) seconds, as reported by the beacon. */
+  active: number;
+  /** Each page view with the visible seconds spent on it. */
+  views: { path: string; secs: number }[];
+  /** WhatsApp buttons tapped during the visit. */
+  wa: string[];
+  /** Summary already sent to Telegram (reset if they come back). */
+  reported?: boolean;
+  resumed?: number;
 }
 
 const LIVE_MS = 5 * 60_000;
@@ -138,6 +150,9 @@ export async function record(hit: Hit, req: { ip: string; ua: string; cfCountry?
       pages: [],
       admin: req.admin,
       returning: req.returning,
+      active: 0,
+      views: [],
+      wa: [],
     };
     state.sessions.set(hit.sid, s);
   }
@@ -146,6 +161,16 @@ export async function record(hit: Hit, req: { ip: string; ua: string; cfCountry?
   const pageView = s.pages[s.pages.length - 1] !== path;
   if (pageView) s.pages.push(path);
   if (s.pages.length > 60) s.pages.splice(0, s.pages.length - 60);
+  if (hit.a != null) s.active = Math.max(s.active, hit.a);
+  const lastView = s.views[s.views.length - 1];
+  if (pageView || !lastView) s.views.push({ path, secs: hit.pa ?? 0 });
+  else if (hit.pa != null) lastView.secs = Math.max(lastView.secs, hit.pa);
+  if (s.views.length > 60) s.views.splice(0, s.views.length - 60);
+  if (s.reported) {
+    s.reported = false;
+    s.resumed = (s.resumed ?? 0) + 1;
+  }
+  startSweeper();
 
   if (pageView) void log({ t: new Date(now).toISOString(), sid: s.sid, ip: s.ip, path, ref: s.ref, device: s.device, place: place(s.geo), admin: s.admin || undefined, new: isNew || undefined });
   void prune();
@@ -153,6 +178,56 @@ export async function record(hit: Hit, req: { ip: string; ua: string; cfCountry?
   if (s.admin) return;
   if (isNew) visitAlert(s);
   surgeCheck();
+}
+
+/* ---------- visit ended: how long each person stayed, sent to Telegram ---------- */
+
+export const dur = (secs: number) => {
+  const s = Math.max(0, Math.round(secs));
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m}m ${String(s % 60).padStart(2, "0")}s`;
+  return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m`;
+};
+
+/** Called from /api/wa: remember the tap on the visitor's session so the visit summary says what they asked about. */
+export function noteWhatsapp(sid: string, label: string) {
+  const s = state.sessions.get(sid);
+  if (s && s.wa.length < 10) s.wa.push(label.slice(0, 80));
+}
+
+const MIN_REPORT_SECS = Number(process.env.LIVE_MIN_VISIT_SECS || 10);
+const endState = g as unknown as { __liveSweep?: ReturnType<typeof setInterval>; __endAlerts?: number[] };
+
+function startSweeper() {
+  if (endState.__liveSweep) return;
+  endState.__liveSweep = setInterval(() => {
+    const now = Date.now();
+    for (const s of state.sessions.values()) if (!s.reported && now - s.last > LIVE_MS) endVisit(s);
+  }, 60_000);
+  endState.__liveSweep.unref?.();
+}
+
+function endVisit(s: Session) {
+  s.reported = true;
+  const wall = Math.round((s.last - s.first) / 1000);
+  const active = s.active || wall;
+  void log({ t: new Date().toISOString(), sid: s.sid, end: 1, active, wall, pages: s.views.length, wa: s.wa.length || undefined, admin: s.admin || undefined, place: place(s.geo), ref: s.ref });
+  if (s.admin) return;
+  if (active < MIN_REPORT_SECS && s.views.length <= 1 && !s.wa.length) return; // bounce: counted in /today only
+  const now = Date.now();
+  endState.__endAlerts = (endState.__endAlerts ?? []).filter((t) => now - t < 3600_000);
+  if (endState.__endAlerts.length >= MAX_VISIT_ALERTS_PER_HOUR) return;
+  endState.__endAlerts.push(now);
+  const top = [...s.views].sort((a, b) => b.secs - a.secs).slice(0, 6);
+  const text = [
+    `<b>Visit ended: ${dur(active)} on Stayshay</b>${s.resumed ? " (came back)" : ""}`,
+    `${esc(place(s.geo))} · ${esc(s.device.split(" · ").slice(0, 2).join(" "))} · from ${esc(s.ref)}`,
+    `${s.views.length} page${s.views.length === 1 ? "" : "s"} · ${dur(wall)} from first to last visit${s.returning ? " · returning visitor" : ""}`,
+    ...top.map((v) => `• ${esc(v.path)} · ${dur(v.secs)}`),
+    ...(s.wa.length ? [`<b>Tapped WhatsApp:</b> ${s.wa.map(esc).join("; ")}`] : []),
+  ].join("\n");
+  notify(text, { buttons: [[{ text: "Today", data: "today" }, { text: "Mute 1h", data: "mute60" }]] });
 }
 
 function visitAlert(s: Session) {
@@ -228,8 +303,7 @@ export function liveText(): string {
   if (!live.length) return "Nobody on the site right now (last 5 minutes, you excluded).";
   const lines = [`<b>${live.length} on the site now</b>`];
   for (const s of live.slice(0, 15)) {
-    const mins = Math.max(1, Math.round((s.last - s.first) / 60_000));
-    lines.push(`• ${esc(s.geo.city || s.geo.country || "?")} · ${esc(s.device.split(" · ").slice(0, 2).join(" "))} · ${esc(s.ref)} · ${s.pages.length}p/${mins}m · now ${esc(s.pages[s.pages.length - 1] ?? "/")}`);
+    lines.push(`• ${esc(s.geo.city || s.geo.country || "?")} · ${esc(s.device.split(" · ").slice(0, 2).join(" "))} · ${esc(s.ref)} · ${s.pages.length}p · ${dur(s.active || (s.last - s.first) / 1000)} · now ${esc(s.pages[s.pages.length - 1] ?? "/")}`);
   }
   if (live.length > 15) lines.push(`…and ${live.length - 15} more`);
   return lines.join("\n");
@@ -242,12 +316,19 @@ export async function todayText(leads: { createdAt: string; kind: string }[]): P
     .filter(Boolean)
     .map((l) => {
       try {
-        return JSON.parse(l) as { sid: string; path: string; ref: string; place: string; device: string; admin?: boolean };
+        return JSON.parse(l) as { sid: string; path: string; ref: string; place: string; device: string; admin?: boolean; end?: 1; active?: number };
       } catch {
         return null;
       }
     })
     .filter((r): r is NonNullable<typeof r> => !!r && !r.admin);
+  const ends = new Map<string, number>();
+  for (const r of rows) if (r.end) ends.set(r.sid, Math.max(ends.get(r.sid) ?? 0, r.active ?? 0));
+  for (const s of state.sessions.values()) if (!s.admin && !s.reported && day(s.first) === day()) ends.set(s.sid, Math.max(ends.get(s.sid) ?? 0, s.active));
+  const times = [...ends.values()].sort((a, b) => a - b);
+  const median = times.length ? times[Math.floor(times.length / 2)] : 0;
+  const engaged = times.filter((t) => t >= 60).length;
+  rows.splice(0, rows.length, ...rows.filter((r) => !r.end && r.path));
   const sessions = new Map<string, (typeof rows)[number]>();
   for (const r of rows) if (!sessions.has(r.sid)) sessions.set(r.sid, r);
   const v = [...sessions.values()];
@@ -257,6 +338,7 @@ export async function todayText(leads: { createdAt: string; kind: string }[]): P
   return [
     `<b>Today so far</b> (Dubai time)`,
     `Visitors: <b>${v.length}</b> · page views ${rows.length} · live now ${liveSessions().length}`,
+    `Time on site: median <b>${dur(median)}</b> · ${engaged} stayed 1 min+ · longest ${dur(times[times.length - 1] ?? 0)}`,
     `Leads: <b>${fresh.length}</b>${fresh.length ? ` (${fmt(tally(fresh.map((l) => l.kind)))})` : ""}`,
     `Top pages: ${fmt(tally(rows.map((r) => r.path)))}`,
     `Sources: ${fmt(tally(v.map((r) => r.ref)))}`,

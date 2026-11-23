@@ -145,6 +145,64 @@ export function TypeSpotlight({ type, tone = "light" }: { type: "partition" | "r
   );
 }
 
+/** Homepage band for furnished monthly homes: studios and private rooms, live counts and prices. */
+export function FurnishedBand() {
+  const { all: LISTINGS } = useMarketplace();
+  const of = LISTINGS.filter((l) => l.furnished && (l.type === "studio" || l.type === "room"));
+  const items = of.filter((l) => l.photos.length >= 3).sort(newest).slice(0, 4);
+  if (items.length < 2) return null;
+  const studios = of.filter((l) => l.type === "studio");
+  const rooms = of.filter((l) => l.type === "room");
+  const from = (xs: typeof of) => (xs.length ? Math.min(...xs.map((l) => l.priceAed)) : null);
+  return (
+    <section className="mx-auto max-w-[1240px] px-4 py-14 md:px-8 md:py-20">
+      <div className="relative overflow-hidden rounded-[28px] bg-ink">
+        <Image src="/photos/furnished-living.jpg" alt="A furnished living room in a shared Dubai apartment" fill sizes="(min-width:1240px) 1240px, 100vw" className="object-cover opacity-70" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-transparent" />
+        <div className="relative max-w-[560px] px-6 py-12 text-white md:px-12 md:py-16">
+          <p className="text-[12.5px] font-semibold uppercase tracking-[0.14em] text-white/75">Furnished · monthly · no yearly contract</p>
+          <h2 className="font-display mt-3 text-[34px] leading-[1.04] md:text-[52px]">Move in with just a suitcase.</h2>
+          <p className="mt-4 text-[15.5px] text-white/85">Furnished studios and private rooms across Dubai, paid month to month, with bills and deposit shown before you message.</p>
+          <dl className="mt-6 flex gap-8">
+            {from(studios) != null && (
+              <div>
+                <dt className="text-[12px] text-white/70">Studios from</dt>
+                <dd className="font-figure text-[22px] font-bold">{aed(from(studios)!)}</dd>
+              </div>
+            )}
+            {from(rooms) != null && (
+              <div>
+                <dt className="text-[12px] text-white/70">Rooms from</dt>
+                <dd className="font-figure text-[22px] font-bold">{aed(from(rooms)!)}</dd>
+              </div>
+            )}
+            <div>
+              <dt className="text-[12px] text-white/70">Available</dt>
+              <dd className="font-figure text-[22px] font-bold">{of.length}</dd>
+            </div>
+          </dl>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link href="/search?type=studio" className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[14.5px] font-semibold text-ink">
+              Furnished studios <Icon name="arrow-right" size={14} />
+            </Link>
+            <Link href="/blog/furnished-apartment-dubai-monthly" className="inline-flex h-11 items-center rounded-full border border-white/40 px-5 text-[14.5px] font-semibold text-white hover:bg-white/10">
+              Furnished guide
+            </Link>
+          </div>
+        </div>
+        <span className="absolute bottom-3 right-4 text-[11px] text-white/60">Illustration (AI). Listing photos are real.</span>
+      </div>
+      <div className="roomie-scroll -mx-4 mt-6 flex gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0">
+        {items.map((l) => (
+          <div key={l.id} className="w-[78vw] shrink-0 sm:w-[44vw] md:w-auto">
+            <ListingCard listing={l} />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function Rails() {
   const { all: LISTINGS } = useMarketplace();
   const rich = LISTINGS.filter((l) => l.photos.length >= 3);

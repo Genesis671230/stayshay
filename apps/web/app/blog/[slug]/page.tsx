@@ -52,6 +52,9 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
       {cover && (
         <div className="not-prose relative mb-10 aspect-[16/9] overflow-hidden rounded-[22px] bg-surface">
           <Image src={cover} alt={p.title} fill priority sizes="(min-width: 860px) 820px, 100vw" className="object-cover" />
+          {p.cover.ai && cover === p.cover.photo && (
+            <span className="absolute bottom-2.5 right-3 rounded-full bg-black/45 px-2.5 py-1 text-[11px] text-white/90">Illustration (AI). Listing photos are real.</span>
+          )}
         </div>
       )}
       <Blocks blocks={p.blocks} listings={listings} />

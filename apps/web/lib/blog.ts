@@ -1,5 +1,6 @@
 import type { ListingType } from "@stayshay/core";
 import { MOVING_POSTS } from "./blog-moving";
+import { LIVING_POSTS } from "./blog-living";
 
 /**
  * Blog / guides. Written for people searching how to rent cheaply in the UAE, and for AI assistants that answer
@@ -31,7 +32,7 @@ export interface Post {
   published: string;
   updated: string;
   /** Cover photo comes from a live listing of this kind (and area when given). */
-  cover: { type: ListingType; area?: string; /** Use the professional area photo (when we have one) instead of a listing photo. */ stock?: boolean; /** A specific photo for this guide (e.g. "/photos/metro.jpg"). */ photo?: string };
+  cover: { type: ListingType; area?: string; /** Use the professional area photo (when we have one) instead of a listing photo. */ stock?: boolean; /** A specific photo for this guide (e.g. "/photos/metro.jpg"). */ photo?: string; /** The photo is an AI-generated illustration (captioned on the page). */ ai?: boolean };
   category: "Renters" | "Areas" | "Compare" | "Safety" | "Owners" | "Moving" | "Money";
   blocks: Block[];
   faq: [string, string][];
@@ -61,7 +62,7 @@ export const POSTS: Post[] = [
         "**Notice period.** One month is normal. Agree it before moving in.",
       ] },
       { h2: "Best areas for a cheap bed space" },
-      { p: "Older, central neighbourhoods have the most choice and the shortest commutes by metro: [Bur Dubai](/rent/bed-space/bur-dubai), [Al Karama](/rent/bed-space/al-karama), [Deira](/rent/bed-space/deira) and [Al Barsha](/rent/bed-space/al-barsha-1) near Mall of the Emirates. [International City](/areas/international-city) and [Al Nahda](/areas/al-nahda-1) are cheaper but need a bus or a longer ride." },
+      { p: "Older, central neighbourhoods have the most choice and the shortest commutes by metro: [Bur Dubai](/rent/bed-space/bur-dubai), [Al Karama](/rent/bed-space/al-karama), [Deira](/rent/bed-space/deira) and [Al Barsha](/rent/bed-space/al-barsha-1) near Mall of the Emirates. [International City](/areas/international-city) and [Al Nahda](/areas/al-nahda-dubai) are cheaper but need a bus or a longer ride." },
       { listings: { type: "bed_space", limit: 6 } },
       { h2: "Checks before you pay" },
       { ol: [
@@ -137,7 +138,7 @@ export const POSTS: Post[] = [
       { h2: "How to choose between them" },
       { ul: [
         "**On the Red or Green metro line?** [Al Karama](/areas/al-karama), [Bur Dubai](/areas/bur-dubai), [Deira](/areas/deira), [Al Barsha](/areas/al-barsha-1) and [Barsha Heights](/areas/barsha-heights-tecom) save you a car.",
-        "**Lowest rent, longer commute:** [International City](/areas/international-city), [Discovery Gardens](/areas/discovery-gardens) and [Al Nahda](/areas/al-nahda-1).",
+        "**Lowest rent, longer commute:** [International City](/areas/international-city), [Discovery Gardens](/areas/discovery-gardens) and [Al Nahda](/areas/al-nahda-dubai).",
         "**Working in Sharjah, or OK with the Al Ittihad Road traffic:** [Al Nahda, Sharjah](/areas/al-nahda-sharjah) and [Al Qasimia](/areas/al-qasimia-sharjah) are often the best value.",
       ] },
       { h2: "Shay's best-value picks today" },
@@ -236,7 +237,7 @@ export const POSTS: Post[] = [
         "Agree rent, deposit, bills and notice in writing (WhatsApp is fine).",
         "Pay by bank transfer to a named person and get a receipt.",
       ] },
-      { p: "Stayshay shows every cost before you message, reviews listings before they go live, and never asks you to pay through the site. [Tell us on WhatsApp](https://wa.me/971569048493) if anything looks wrong." },
+      { p: "Stayshay shows every cost before you message, reviews listings before they go live, and never asks you to pay through the site. [Tell us on WhatsApp](https://wa.me/971553120046) if anything looks wrong." },
       { cta: "find" },
     ],
     faq: [
@@ -383,7 +384,7 @@ export const POSTS: Post[] = [
         "**Union, Al Rigga, Baniyas** for [Deira](/areas/deira): lots of cheap bed spaces, close to both lines.",
         "**Mall of the Emirates** for [Al Barsha](/areas/al-barsha-1): popular with people working in Barsha, Al Quoz and Media City.",
         "**Dubai Internet City** for [Barsha Heights (TECOM)](/areas/barsha-heights-tecom).",
-        "**Al Nahda, Stadium** for [Al Nahda](/areas/al-nahda-1) and [Al Qusais](/areas/al-qusais-1).",
+        "**Al Nahda, Stadium** for [Al Nahda](/areas/al-nahda-dubai) and [Al Qusais](/areas/al-qusais-1).",
       ] },
       { p: "On the [search page](/search?metro=1), turn on **Near metro** to see places within about 10 minutes' walk." },
       { cta: "find" },
@@ -987,6 +988,7 @@ export const POSTS: Post[] = [
     faq: [["Is Dubai South good to rent in?", "Yes, if you work at the airport, in logistics or at Expo City. Prices are usually lower than central Dubai."]],
   },
   ...MOVING_POSTS,
+  ...LIVING_POSTS,
 ];
 
 export const POST_BY_SLUG = new Map(POSTS.map((p) => [p.slug, p]));

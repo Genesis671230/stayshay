@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
 import { normalizeRefCode, validateInquiry } from "@stayshay/core";
-import { addLead, getListing } from "@/lib/store";
+import { addLead, recordInterest, getListing } from "@/lib/store";
 
 // Best-effort per-instance throttle. Replace with a shared store (Upstash/Supabase) once inquiries persist.
 const hits = new Map<string, number[]>();
@@ -51,6 +51,8 @@ export async function POST(req: Request) {
     ...(await accountOf()),
     ...(normalizeRefCode(body.refCode) && { refCode: normalizeRefCode(body.refCode) }),
   });
+
+  if (listing) void recordInterest(listing.id, req.headers.get("cf-connecting-ip") || ip).catch(() => {});
 
   const hook = process.env.STAYSHAY_INQUIRY_WEBHOOK;
   if (hook) {

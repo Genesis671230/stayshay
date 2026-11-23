@@ -98,6 +98,22 @@ export const COLLECTIONS: Collection[] = [
     faq: [["Is it safe to rent without a deposit?", "Yes, as long as you view the place first and get a written agreement with the rent, notice period and what's included."]],
   },
   {
+    slug: "furnished",
+    photo: "/photos/studio.jpg",
+    pattern: "Furnished {type} in Dubai",
+    types: ["studio", "room", "partition", "bed_space"],
+    h1: "Furnished studios and rooms in Dubai, monthly",
+    title: "Furnished studio & room for rent in Dubai monthly",
+    description: "Fully furnished studios, private rooms and shared flats in Dubai on monthly terms. Bills, deposit and live prices shown, no yearly contract or cheques.",
+    intro: "Move in with a suitcase: furnished homes on monthly terms, with bills and deposit shown up front and viewings arranged by Stayshay.",
+    keywords: ["furnished studio Dubai monthly", "furnished room Dubai", "furnished apartment Dubai monthly rent", "fully furnished flat Dubai no contract", "furnished partition Dubai"],
+    match: (l) => l.furnished,
+    faq: [
+      ["Are these places fully furnished?", "Yes. Each listing is furnished; check the photos and ask what's included (bed, wardrobe, kitchen, Wi-Fi) at the viewing."],
+      ["Can I rent furnished for one month?", "Most places are monthly with about one month's notice. The minimum stay is shown on each listing."],
+    ],
+  },
+  {
     slug: "couples",
     photo: "/photos/couples.jpg",
     pattern: "{Type} for couples in Dubai",

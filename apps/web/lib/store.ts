@@ -62,6 +62,8 @@ export async function nextAdminId(): Promise<string> {
 export interface ListingOverride {
   status?: ListingStatus;
   bedsAvailable?: number;
+  /** People who have paid a deposit / confirmed a move-in date, set by the admin. Shown as "N committed". */
+  committed?: number;
   updatedAt: string;
 }
 export const readOverrides = () => readJson<Record<string, ListingOverride>>("overrides.json", {});
@@ -78,13 +80,56 @@ export async function getListingsForAdmin(): Promise<Listing[]> {
   const [admin, overrides] = await Promise.all([readAdminListings(), readOverrides()]);
   return [...admin, ...LISTINGS].map((l) => {
     const o = overrides[l.id];
-    return o ? { ...l, ...(o.status && { status: o.status }), ...(o.bedsAvailable != null && { bedsAvailable: o.bedsAvailable }) } : l;
+    return o
+      ? { ...l, ...(o.status && { status: o.status }), ...(o.bedsAvailable != null && { bedsAvailable: o.bedsAvailable }), ...(o.committed && { demand: { interested: 0, committed: o.committed } }) }
+      : l;
   });
+}
+
+/* ---------- demand: real interest per listing (viewing requests + WhatsApp taps), for honest "N interested" tags ---------- */
+
+const DEMAND_DAYS = 30;
+type InterestLog = Record<string, { t: string; who: string }[]>;
+
+/** A WhatsApp tap or viewing request on a listing. `who` is the visitor's IP (stored hashed), so one person counts once. */
+export async function recordInterest(listingId: string, who: string) {
+  const id = listingId.toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 40);
+  if (!id || !who) return;
+  const hash = createHash("sha256").update(`ss-interest:${who}`).digest("hex").slice(0, 16);
+  const cutoff = new Date(Date.now() - DEMAND_DAYS * 86400_000).toISOString();
+  await updateJson<InterestLog>("interest.json", {}, (all) => {
+    const rows = (all[id] ?? []).filter((r) => r.t >= cutoff && r.who !== hash);
+    all[id] = [...rows, { t: new Date().toISOString(), who: hash }].slice(-500);
+    return all;
+  });
+}
+
+let demandCache: { at: number; map: Map<string, number> } | null = null;
+/** Distinct people interested in each listing over the last 30 days. Cached for a minute. */
+async function interestCounts(): Promise<Map<string, number>> {
+  if (demandCache && Date.now() - demandCache.at < 60_000) return demandCache.map;
+  const cutoff = new Date(Date.now() - DEMAND_DAYS * 86400_000).toISOString();
+  const log = await readJson<InterestLog>("interest.json", {});
+  const people = new Map<string, Set<string>>();
+  for (const [id, rows] of Object.entries(log)) {
+    const who = new Set(rows.filter((r) => r.t >= cutoff).map((r) => r.who));
+    if (who.size) people.set(id, who);
+  }
+  const map = new Map([...people].map(([k, v]) => [k, v.size]));
+  demandCache = { at: Date.now(), map };
+  return map;
 }
 
 /** What renters can see: live only, lister phone stripped. */
 export async function getAllListings(): Promise<Listing[]> {
-  return (await getListingsForAdmin()).filter((l) => (l.status ?? "live") === "live").map(({ listerPhone: _private, ...l }) => publicCopy(l));
+  const [all, interest] = await Promise.all([getListingsForAdmin(), interestCounts()]);
+  return all
+    .filter((l) => (l.status ?? "live") === "live")
+    .map(({ listerPhone: _private, ...l }) => {
+      const interested = interest.get(l.id.toUpperCase()) ?? 0;
+      const committed = l.demand?.committed ?? 0;
+      return publicCopy(interested || committed ? { ...l, demand: { interested, committed } } : l);
+    });
 }
 
 /** Contact always goes through Stayshay: phone numbers typed into the text never reach the public. */

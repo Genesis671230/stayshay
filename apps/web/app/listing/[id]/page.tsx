@@ -9,6 +9,7 @@ import { Footer } from "@/components/sections";
 import { Badge, Icon, aed } from "@/components/ui";
 import { LocationMap, MobileBookingBar, PhotoGrid, ShareSave, ViewingFunnel } from "@/components/listing-page";
 import { ListingCard } from "@/components/listing-card";
+import { DemandChips, shareTag } from "@/components/demand-chips";
 import { WalletApply } from "@/components/wallet-page";
 import { walletEnabled } from "@/lib/wallet";
 import { MarketplaceProvider } from "@/components/marketplace";
@@ -96,7 +97,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
           <div>
             <h1 className="font-display text-[30px] leading-[1.1] md:text-[40px]">{l.title}</h1>
             <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-ink-2">
-              <span>{typeLabel}</span>
+              <span>{typeLabel} · {shareTag(l)}</span>
               <span className="flex items-center gap-1.5"><Icon name="pin" size={15} /> {areaName}{l.city && l.city !== areaName ? `, ${l.city}` : ""}</span>
               {l.metro && (
                 <span className="flex items-center gap-1.5">
@@ -115,6 +116,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
 
         <div className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_380px]">
           <div className="min-w-0">
+            <DemandChips listing={l} className="mb-3" />
             <div className="flex flex-wrap gap-2">
               {verified && (
                 <Badge tone="verified">

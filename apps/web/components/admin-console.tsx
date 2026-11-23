@@ -428,6 +428,28 @@ function Inbox({ leads, listings, onPatch, onCreateListing, onMatch }: { leads: 
 
 /* ================================ Listings ================================ */
 
+/** People who've confirmed they're moving in (deposit paid / date agreed). Shown on the listing as "N people moving in". Real numbers only. */
+function Committed({ listing }: { listing: Listing }) {
+  const [v, setV] = useState(String(listing.demand?.committed ?? 0));
+  const [saved, setSaved] = useState(false);
+  const save = async () => {
+    const n = Math.max(0, Math.min(50, Math.floor(Number(v) || 0)));
+    setV(String(n));
+    if (n === (listing.demand?.committed ?? 0)) return;
+    await api("/api/admin/availability", "POST", { id: listing.id, committed: n }).catch(() => {});
+    listing.demand = { interested: listing.demand?.interested ?? 0, committed: n };
+    setSaved(true);
+    setTimeout(() => setSaved(false), 1500);
+  };
+  return (
+    <label className="flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-[12.5px] text-muted" title="People who paid a deposit or confirmed a move-in date. Shown to renters.">
+      Moving in
+      <input inputMode="numeric" value={v} onChange={(e) => setV(e.target.value.replace(/\D/g, ""))} onBlur={save} onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()} className="w-8 bg-transparent text-center font-semibold text-ink outline-none" aria-label={`People moving in to ${listing.id}`} />
+      {saved && <span className="text-brand">saved</span>}
+    </label>
+  );
+}
+
 function Listings({ listings, adminIds, tenancies, onNew, onEdit, onDelete, onStatus, onAssign }: { listings: Listing[]; adminIds: Set<string>; tenancies: Tenancy[]; onNew: () => void; onEdit: (l: Listing) => void; onDelete: (l: Listing) => void; onStatus: (l: Listing, s: ListingStatus) => void; onAssign: (l: Listing) => void }) {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState<"all" | ListingStatus>(listings.some((l) => l.status === "pending_review") ? "pending_review" : "all");
@@ -498,6 +520,7 @@ function Listings({ listings, adminIds, tenancies, onNew, onEdit, onDelete, onSt
                     Assign tenant
                   </button>
                 )}
+                <Committed listing={l} />
                 <select value={st} onChange={(e) => onStatus(l, e.target.value as ListingStatus)} className="h-9 rounded-full border border-line bg-white px-3 text-[13px]" aria-label="Availability">
                   <option value="live">Available</option>
                   <option value="reserved">Reserved</option>

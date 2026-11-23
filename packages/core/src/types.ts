@@ -109,6 +109,8 @@ export interface Listing {
   descriptionLines?: string[];
   views?: number | null;
   postedAt?: string;
+  /** Real demand, last 30 days: distinct people who asked about it, and people the team has confirmed are moving in. */
+  demand?: { interested: number; committed: number };
   /** Admin-only: the lister's WhatsApp. Stripped before anything reaches renters. */
   listerPhone?: string;
 }

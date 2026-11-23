@@ -26,12 +26,13 @@ export async function POST(req: Request) {
   } catch {
     return done;
   }
+  const secs = (v: unknown) => (typeof v === "number" && v >= 0 ? Math.min(Math.round(v), 12 * 3600) : undefined);
   const str = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : undefined);
   const sid = str(b.sid, 40);
   const path = str(b.path, 200);
   if (!sid || !/^[\w-]{8,40}$/.test(sid) || !path?.startsWith("/")) return done;
   await record(
-    { sid, path, ref: str(b.ref, 300), w: typeof b.w === "number" ? Math.round(b.w) : undefined, utm: str(b.utm, 80) },
+    { sid, path, ref: str(b.ref, 300), w: typeof b.w === "number" ? Math.round(b.w) : undefined, utm: str(b.utm, 80), a: secs(b.a), pa: secs(b.pa) },
     { ip, ua, cfCountry: req.headers.get("cf-ipcountry"), admin: await adminAllowed().catch(() => false), returning: b.r === 1 },
   ).catch(() => {});
   return done;

@@ -12,4 +12,4 @@ Sign in at https://stayshay.com/admin with the shared password (in server `apps/
 | **Announcements** | One live banner on site + app; WhatsApp broadcast by audience (one tap per contact); copy numbers for a WhatsApp Business broadcast list. |
 
 Add an admin: append the email to `ADMIN_EMAILS` (comma-separated) and restart pm2 (see deploy.md).
-WhatsApp line for everything: `BRAND.whatsapp` in `packages/core/src/brand.ts` (+971 56 904 8493).
+WhatsApp line for everything: `BRAND.whatsapp` in `packages/core/src/brand.ts` (+971 55 312 0046).

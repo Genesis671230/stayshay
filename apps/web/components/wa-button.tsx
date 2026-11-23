@@ -7,7 +7,11 @@ import { track } from "./analytics";
 export function pingWa(kind: string, label: string) {
   track("whatsapp_click", { method: kind, label });
   try {
-    const body = JSON.stringify({ kind, label, page: location.pathname });
+    let sid = "";
+    try {
+      sid = sessionStorage.getItem("ss_sid") ?? "";
+    } catch {}
+    const body = JSON.stringify({ kind, label, page: location.pathname, sid });
     if (!navigator.sendBeacon?.("/api/wa", new Blob([body], { type: "application/json" }))) {
       void fetch("/api/wa", { method: "POST", headers: { "content-type": "application/json" }, body, keepalive: true }).catch(() => {});
     }
