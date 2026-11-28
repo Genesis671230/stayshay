@@ -26,7 +26,7 @@ export function PartnerProjects({ data, roomRent, partitionRent }: { data: Partn
   }
 
   return (
-    <main className="mx-auto max-w-[1240px] px-4 py-8 md:px-8">
+    <main className="admin-in mx-auto max-w-[1240px] px-4 py-5 md:px-8 md:py-8">
       <div className="rounded-[14px] border border-warn/30 bg-warn-bg px-4 py-3 text-[13px] text-warn">
         Private: haus &amp; haus data shared for internal testing and stakeholder demos only. Not public, not indexed, not for resale or advertising. Every
         project keeps its DLD permit number and photos as supplied.
@@ -34,7 +34,7 @@ export function PartnerProjects({ data, roomRent, partitionRent }: { data: Partn
       <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[12.5px] font-semibold uppercase tracking-[0.14em] text-muted">Partner inventory · haus &amp; haus</p>
-          <h1 className="mt-1 text-[30px] font-bold leading-tight">Projects, listings and the arbitrage maths</h1>
+          <h1 className="mt-1 text-[24px] font-extrabold leading-tight tracking-[-0.02em] md:text-[30px]">Projects, listings and the arbitrage maths</h1>
           <p className="mt-1 text-[13.5px] text-muted">
             {data.projects.length} off-plan projects · {data.listings.length} sample listings
             {data.importedAt ? ` · imported ${new Date(data.importedAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dubai" })}` : ""}

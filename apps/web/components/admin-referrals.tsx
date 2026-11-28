@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { REFERRAL_REWARDS, REWARD_LABEL, STAGE_LABEL, whatsappLink, type RewardKind } from "@stayshay/core/src/client.ts";
 import type { Partner, Referred, Reward } from "@/lib/referrals";
@@ -33,17 +32,10 @@ export function AdminReferrals(props: { codes: Code[]; partners: Partner[]; rewa
   const due = rewards.filter((r) => r.status === "approved");
 
   return (
-    <div className="min-h-screen bg-surface">
-      <header className="border-b border-line bg-white">
-        <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-4 md:px-8">
-          <p className="text-[17px] font-bold">Referrals & partners</p>
-          <Link href="/admin" className="text-[14px] font-medium text-brand">
-            Back to admin
-          </Link>
-        </div>
-      </header>
-      {msg && <p className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink px-4 py-2 text-[13.5px] text-white">{msg}</p>}
-      <main className="mx-auto max-w-[1280px] space-y-10 px-4 py-8 md:px-8">
+    <div>
+      {msg && <p className="fixed bottom-24 lg:bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink px-4 py-2 text-[13.5px] text-white">{msg}</p>}
+      <main className="admin-in mx-auto max-w-[1240px] space-y-10 px-4 py-5 md:px-8 md:py-8">
+        <h1 className="text-[22px] font-extrabold tracking-[-0.02em] md:text-[26px]">Referrals &amp; partners</h1>
         <section>
           <h2 className="text-[19px] font-bold">Rewards to pay ({due.length}, {aed(due.reduce((s, r) => s + r.amount, 0))})</h2>
           <ul className="mt-3 divide-y divide-line rounded-[18px] border border-line bg-white">

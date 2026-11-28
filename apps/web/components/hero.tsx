@@ -9,8 +9,9 @@ import { SearchBar } from "./search-bar";
 import { QuickAsk } from "./quick-ask";
 import { aed } from "./ui";
 import { useMarketplace } from "./marketplace";
-import { Shay } from "./shay";
 import { openShay } from "./shay-chat";
+import { Shay } from "./shay";
+import { HeroStory } from "./hero-story";
 
 // Full-bleed hero. Set NEXT_PUBLIC_HERO_VIDEO to an mp4 URL to play a muted loop over the photo.
 const HERO_IMAGE = "/photos/living.jpg";
@@ -53,22 +54,9 @@ export function Hero() {
               </p>
             </div>
 
-            <button
-              onClick={() => openShay()}
-              className="group hidden rounded-[28px] border border-white/15 bg-white/10 p-5 text-left text-white backdrop-blur-md transition-colors hover:bg-white/15 lg:block"
-            >
-              <div className="flex items-center gap-4">
-                <Shay size={72} mood="happy" />
-                <div>
-                  <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#8fe3bd]">Smart living</p>
-                  <p className="text-[17px] font-bold leading-snug">Hi, I’m Shay</p>
-                </div>
-              </div>
-              <p className="mt-4 rounded-[18px] rounded-tl-[6px] bg-white px-4 py-3 text-[14.5px] leading-snug text-ink">Tell me your budget and where you work. I’ll find your place in seconds, in any language.</p>
-              <span className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-[#6ee7b7] px-4 text-[14px] font-bold text-brand-deep">
-                Ask Shay
-              </span>
-            </button>
+            <div className="hidden lg:block">
+              <HeroStory />
+            </div>
           </div>
 
           <div className="mt-10 max-w-[1060px]">
@@ -135,6 +123,10 @@ export function Hero() {
                 <Shay size={16} glow={false} /> Ask Shay
               </button>
             </div>
+          </div>
+
+          <div className="mx-auto mt-7 max-w-[420px] lg:hidden">
+            <HeroStory compact />
           </div>
 
           <div className="mt-8 max-w-[1060px] pb-2">

@@ -15,17 +15,9 @@ export default async function Page() {
   const o = await managerOverview(new Date().toISOString().slice(0, 10));
   const pct = o.spaces ? Math.round((o.occupied / o.spaces) * 100) : 0;
   return (
-    <div className="min-h-screen bg-surface">
-      <header className="border-b border-line bg-white">
-        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4 md:px-8">
-          <p className="text-[17px] font-bold">Owners using Stayshay Manager</p>
-          <Link href="/admin" className="text-[14px] font-medium text-brand">
-            Back to admin
-          </Link>
-        </div>
-      </header>
-      <main className="mx-auto max-w-[1200px] space-y-6 px-4 py-8 md:px-8">
-        <section className="glow-panel rounded-[28px] p-6 text-white md:p-8">
+    <div>
+      <main className="admin-in mx-auto max-w-[1240px] space-y-6 px-4 py-5 md:px-8 md:py-8">
+        <section className="admin-sidebar rounded-[28px] p-6 text-white md:p-8">
           <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-[#8fe3bd]">Snapshot</p>
           <h1 className="font-display mt-2 text-[30px] md:text-[40px]">{o.toFill} tenants needed to fill every managed space</h1>
           <p className="mt-2 text-[14.5px] text-white/70">Each one is a renter we can bring through the marketplace. Missing rent across owners: {aed(o.missing)} a month.</p>
@@ -49,7 +41,7 @@ export default async function Page() {
           {!o.needs.length ? (
             <p className="mt-3 text-[14px] text-muted">No empty spaces right now, or no owners yet.</p>
           ) : (
-            <table className="mt-3 w-full text-left text-[14px]">
+            <div className="-mx-5 overflow-x-auto px-5"><table className="mt-3 w-full min-w-[520px] text-left text-[14px]">
               <thead className="text-[12.5px] text-muted">
                 <tr>
                   <th className="py-2 font-semibold">Area</th>
@@ -74,7 +66,7 @@ export default async function Page() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           )}
         </section>
       </main>

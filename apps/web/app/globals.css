@@ -21,6 +21,25 @@
   --warn-bg: #f8efe4;
   --whatsapp: #1d9e57;
   --focus: #2b9a6a;
+
+  /* shadcn/ui tokens mapped onto the Stayshay palette (admin + shared UI). */
+  --background: #ffffff;
+  --foreground: var(--ink);
+  --card: #ffffff;
+  --card-foreground: var(--ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink);
+  --primary: var(--brand);
+  --primary-foreground: #ffffff;
+  --secondary: var(--surface);
+  --secondary-foreground: var(--ink);
+  --accent: var(--mint);
+  --accent-foreground: var(--brand);
+  --destructive: #c2410c;
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: var(--fresh);
+  --radius: 14px;
 }
 
 @theme inline {
@@ -42,6 +61,27 @@
   --color-warn: var(--warn);
   --color-warn-bg: var(--warn-bg);
   --color-whatsapp: var(--whatsapp);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-muted-foreground: var(--muted);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 3px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 6px);
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-display-face), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-figure: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
@@ -439,3 +479,57 @@ label {
 .roomie-scroll { scrollbar-width: none; }
 .roomie-scroll::-webkit-scrollbar { display: none; }
 @media (prefers-reduced-motion: reduce) { .roomie-rise, .roomie-in, .roomie-pulse { animation: none; } }
+
+/* ---------- Admin (shadcn/ui shell) ---------- */
+.admin-sidebar {
+  background:
+    radial-gradient(90% 50% at 0% 0%, rgb(43 154 106 / 0.28) 0%, transparent 60%),
+    radial-gradient(80% 40% at 100% 100%, rgb(110 231 183 / 0.12) 0%, transparent 60%),
+    linear-gradient(180deg, #123d2e 0%, #0b2a1f 100%);
+}
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+@keyframes sheet-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheet-left { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes sheet-right { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes admin-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.admin-in { animation: admin-in .28s cubic-bezier(.2,.8,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .admin-in { animation: none; } }
+
+/* ---------- Hero story (animated "search → home") ---------- */
+.hs-scene { position: absolute; inset: 0; opacity: 0; transform: translateY(10px) scale(.985); transition: opacity .5s ease, transform .6s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
+.hs-scene.hs-on { opacity: 1; transform: none; }
+.hs-fade { animation: hs-fade .45s ease both; }
+@keyframes hs-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.hs-caret { animation: hs-caret 1s steps(2) infinite; }
+@keyframes hs-caret { 50% { opacity: 0; } }
+.hs-rec { animation: hs-rec 1.6s ease-in-out infinite; }
+@keyframes hs-rec { 50% { opacity: .3; } }
+.hs-on .hs-chip { animation: hs-pop .45s cubic-bezier(.2,.9,.3,1.3) both; }
+.hs-chip { opacity: 0; }
+.hs-on .hs-card { animation: hs-slide .55s cubic-bezier(.2,.8,.2,1) both; }
+.hs-card { opacity: 0; }
+@keyframes hs-slide { from { opacity: 0; transform: translateX(28px) scale(.97); } to { opacity: 1; transform: none; } }
+.hs-on .hs-pop { animation: hs-pop .5s cubic-bezier(.2,.9,.3,1.3) both; }
+.hs-pop { opacity: 0; }
+@keyframes hs-pop { from { opacity: 0; transform: translateY(8px) scale(.94); } to { opacity: 1; transform: none; } }
+.hs-on .hs-kb { animation: hs-kb 3.2s ease-out both; }
+.hs-on .hs-kb2 { animation: hs-kb2 3.4s ease-out both; }
+@keyframes hs-kb { from { transform: scale(1.18) translate(3%, 2%); } to { transform: scale(1.04); } }
+@keyframes hs-kb2 { from { transform: scale(1.04); } to { transform: scale(1.16) translate(-2%, -1%); } }
+.hs-tick { stroke-dasharray: 24; stroke-dashoffset: 24; }
+.hs-on .hs-tick { animation: hs-tick .5s .9s ease forwards; }
+@keyframes hs-tick { to { stroke-dashoffset: 0; } }
+.hs-on .hs-key { animation: hs-key .7s cubic-bezier(.2,.9,.3,1.4) both; }
+@keyframes hs-key { from { opacity: 0; transform: scale(.4) rotate(-40deg); } to { opacity: 1; transform: none; } }
+.hs-spark { opacity: 0; }
+.hs-on .hs-spark { animation: hs-spark 1.6s ease-out both; }
+@keyframes hs-spark { 0% { opacity: 0; transform: translateY(10px) scale(.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34px) scale(1); } }
+.hs-pulse { background: radial-gradient(circle, rgb(110 231 183 / .25) 0%, transparent 70%); animation: hs-pulse 1.8s ease-in-out infinite; }
+@keyframes hs-pulse { 50% { transform: scale(1.12); } }
+.hs-bar { width: 0; animation: hs-bar linear forwards; }
+@keyframes hs-bar { to { width: 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  .hs-scene, .hs-on .hs-card, .hs-on .hs-pop, .hs-on .hs-chip, .hs-on .hs-kb, .hs-on .hs-kb2, .hs-pulse { animation: none !important; transition: none !important; opacity: 1; }
+}

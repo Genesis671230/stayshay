@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { BedDouble, CalendarClock, Clock3, Home, Inbox as InboxIcon, Plus, Search, Sparkles } from "lucide-react";
 import { AREA_BY_SLUG, TYPE_LABEL, roommateMatch, type Listing, type ListingStatus, type RoommateLead, type FamilyRequest, FAMILY_HOME_LABEL } from "@stayshay/core/src/client.ts";
 import type { Announcement, LeadRecord, LeadStatus, Tenancy } from "@/lib/store";
 import type { RoommateProfile } from "@/lib/roommates";
@@ -9,12 +9,16 @@ import type { PublicUser } from "@/lib/auth";
 import { broadcastText, fmtDate, renewalReminder, replyToLead, roommateIntro, tel, wa } from "@/lib/messages";
 import { EMPTY, ListingForm, type Draft } from "./admin";
 import { MarketplaceProvider } from "./marketplace";
-import { Icon, Logo, aed } from "./ui";
+import { Icon, aed } from "./ui";
+import { AdminPageHeader, StatCard, useConsoleTab, useReportAdminCounts, type ConsoleTab } from "./admin-shell";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-type Tab = "inbox" | "listings" | "tenancies" | "roommates" | "people" | "announcements";
 type AdminUser = PublicUser & { createdAt: string; lastLoginAt: string };
 
-const field = "w-full rounded-[12px] border border-line bg-white px-3.5 py-2.5 text-[14px] focus:border-brand focus:outline-none";
+const field = "w-full rounded-[12px] border border-border bg-white px-3.5 py-2.5 text-[14px] outline-none transition-shadow focus:border-fresh focus:ring-[3px] focus:ring-ring/25";
 const areaName = (s: string) => AREA_BY_SLUG.get(s)?.name ?? s;
 const KIND: Record<LeadRecord["kind"], { label: string; tone: string }> = {
   inquiry: { label: "Viewing request", tone: "bg-mint text-brand" },
@@ -55,14 +59,16 @@ async function api(path: string, method: string, body?: unknown) {
 }
 
 function Pill({ children, tone }: { children: React.ReactNode; tone: string }) {
-  return <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11.5px] font-bold capitalize ${tone}`}>{children}</span>;
+  return <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11.5px] font-bold capitalize leading-5 ${tone}`}>{children}</span>;
 }
 
 function WaButton({ href, onClick, label = "WhatsApp" }: { href: string; onClick?: () => void; label?: string }) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" onClick={onClick} className="inline-flex h-9 items-center gap-1.5 rounded-[12px] bg-whatsapp px-3.5 text-[13px] font-semibold text-white hover:brightness-95">
-      <Icon name="whatsapp" size={15} /> {label}
-    </a>
+    <Button asChild variant="whatsapp">
+      <a href={href} target="_blank" rel="noopener noreferrer" onClick={onClick}>
+        <Icon name="whatsapp" size={15} /> {label}
+      </a>
+    </Button>
   );
 }
 
@@ -96,8 +102,8 @@ export function AdminConsole(props: {
   users: AdminUser[];
   roommates: RoommateProfile[];
 }) {
-  const router = useRouter();
-  const [tab, setTab] = useState<Tab>("inbox");
+  const [tab, setTab] = useConsoleTab();
+  const reportCounts = useReportAdminCounts();
   const [leads, setLeads] = useState(props.leads);
   const [all, setAll] = useState(props.allListings);
   const [adminIds, setAdminIds] = useState(new Set(props.adminListings.map((l) => l.id)));
@@ -116,6 +122,12 @@ export function AdminConsole(props: {
 
   const newLeads = leads.filter((l) => l.status === "new").length;
   const expiring = tenancies.filter((t) => t.status === "active" && daysUntil(t.endDate) <= 30).length;
+  const pendingListings = all.filter((l) => l.status === "pending_review").length;
+  const pendingProfiles = profiles.filter((p) => p.status === "pending").length;
+  useEffect(() => {
+    reportCounts({ inbox: newLeads, listings: pendingListings, tenancies: expiring, roommates: pendingProfiles });
+  }, [newLeads, pendingListings, expiring, pendingProfiles, reportCounts]);
+  useEffect(() => setEditing(null), [tab]);
 
   const patchLead = async (id: string, patch: { status?: LeadStatus; note?: string }) => {
     setLeads((cur) => cur.map((l) => (l.id === id ? { ...l, ...patch } : l)));
@@ -128,72 +140,13 @@ export function AdminConsole(props: {
     flash(`${l.id} is now ${status}`);
   };
 
-  const TABS: [Tab, string, number?][] = [
-    ["inbox", "Inbox", newLeads],
-    ["listings", "Listings", all.filter((l) => l.status === "pending_review").length],
-    ["tenancies", "Tenancies", expiring],
-    ["roommates", "Roommates", profiles.filter((p) => p.status === "pending").length],
-    ["people", "People", 0],
-    ["announcements", "Announcements"],
-  ];
-
   return (
-    <MarketplaceProvider listings={all}>
-      <div className="min-h-screen bg-surface">
-        <header className="sticky top-0 z-30 border-b border-line bg-white">
-          <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-4 md:px-8">
-            <div className="flex items-center gap-3">
-              <Logo />
-              <span className="rounded-full bg-mint px-2.5 py-1 text-[12px] font-bold text-brand">Admin</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <a href="/" target="_blank" className="hidden h-9 items-center rounded-[12px] px-3 text-[13.5px] text-muted hover:text-ink sm:flex">
-                View site
-              </a>
-              <button
-                onClick={async () => {
-                  await fetch("/api/admin/login", { method: "DELETE" });
-                  router.refresh();
-                }}
-                className="h-9 rounded-full border border-line px-3.5 text-[13.5px]"
-              >
-                Sign out
-              </button>
-            </div>
-          </div>
-          <nav className="mx-auto flex max-w-[1280px] gap-1 overflow-x-auto px-4 md:px-8" aria-label="Admin sections">
-            {TABS.map(([t, label, n]) => (
-              <button
-                key={t}
-                onClick={() => {
-                  setTab(t);
-                  setEditing(null);
-                }}
-                className={`-mb-px flex h-11 shrink-0 items-center gap-2 border-b-2 px-3 text-[14px] ${tab === t ? "border-brand font-semibold text-brand" : "border-transparent text-muted hover:text-ink"}`}
-              >
-                {label}
-                {n ? <span className="rounded-full bg-fresh px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">{n}</span> : null}
-              </button>
-            ))}
-            <a href="/admin/referrals" className="-mb-px flex h-11 shrink-0 items-center border-b-2 border-transparent px-3 text-[14px] text-muted hover:text-ink">
-              Referrals & partners
-            </a>
-            <a href="/admin/manager" className="-mb-px flex h-11 shrink-0 items-center border-b-2 border-transparent px-3 text-[14px] text-muted hover:text-ink">
-              Owners
-            </a>
-            <a href="/admin/community" className="-mb-px flex h-11 shrink-0 items-center border-b-2 border-transparent px-3 text-[14px] text-muted hover:text-ink">
-              Community & passes
-            </a>
-            <a href="/admin/projects" className="-mb-px flex h-11 shrink-0 items-center border-b-2 border-transparent px-3 text-[14px] text-muted hover:text-ink">
-              Partner projects
-            </a>
-          </nav>
-        </header>
-
-        <main className="mx-auto max-w-[1280px] px-4 py-7 md:px-8">
+    <MarketplaceProvider listings={all} syncUrl={false}>
+      <div>
+        <main key={tab} className="admin-in mx-auto max-w-[1240px] px-4 py-5 md:px-8 md:py-8">
           {editing ? (
             <>
-              <h1 className="mb-5 text-[22px] font-bold">{editing.id ? `Edit ${editing.id}` : "New listing"}</h1>
+              <div className="mb-5"><AdminPageHeader title={editing.id ? `Edit ${editing.id}` : "New listing"} actions={<Button variant="outline" onClick={() => setEditing(null)}>Back</Button>} /></div>
               <ListingForm
                 initial={editing}
                 onCancel={() => setEditing(null)}
@@ -201,7 +154,7 @@ export function AdminConsole(props: {
                   setAll((cur) => [l, ...cur.filter((x) => x.id !== l.id)]);
                   setAdminIds((s) => new Set(s).add(l.id));
                   setEditing(null);
-                  setTab("listings");
+                  setTab("listings" as ConsoleTab);
                   flash(`Saved ${l.id}`);
                 }}
               />
@@ -286,7 +239,7 @@ export function AdminConsole(props: {
           />
         )}
 
-        {toast && <div className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink px-5 py-3 text-[14px] font-medium text-white shadow-lg">{toast}</div>}
+        {toast && <div role="status" className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink px-5 py-3 text-[14px] font-medium text-white shadow-lg lg:bottom-6">{toast}</div>}
       </div>
     </MarketplaceProvider>
   );
@@ -310,39 +263,55 @@ function Inbox({ leads, listings, onPatch, onCreateListing, onMatch }: { leads: 
 
   return (
     <div>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-        {[
-          ["New", leads.filter((l) => l.status === "new").length],
-          ["Last 24 h", today],
-          ["Viewing requests", leads.filter((l) => l.kind === "inquiry").length],
-          ["Owners", leads.filter((l) => l.kind === "owner").length],
-          ["Family homes", leads.filter((l) => l.kind === "family").length],
-        ].map(([label, n]) => (
-          <div key={label as string} className="rounded-[18px] bg-white p-4">
-            <p className="text-[26px] font-extrabold leading-none tracking-[-0.03em] text-brand">{n}</p>
-            <p className="mt-1.5 text-[12.5px] text-muted">{label}</p>
-          </div>
-        ))}
+      <AdminPageHeader title="Inbox" description="Every request from the website, the app, Shay and ChatGPT / Claude. Reply on WhatsApp in one tap." />
+      <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-5">
+        <StatCard tone="brand" label="New, waiting for you" value={leads.filter((l) => l.status === "new").length} icon={Sparkles} hint="Reply within the hour" />
+        <StatCard label="Last 24 h" value={today} icon={Clock3} />
+        <StatCard tone="fresh" label="Viewing requests" value={leads.filter((l) => l.kind === "inquiry").length} icon={CalendarClock} />
+        <StatCard label="Owners" value={leads.filter((l) => l.kind === "owner").length} icon={BedDouble} />
+        <div className="hidden xl:block">
+          <StatCard tone="warn" label="Family homes" value={leads.filter((l) => l.kind === "family").length} icon={Home} />
+        </div>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center gap-2">
-        {(["all", "family", "campaign", "inquiry", "tenant", "owner", "roommate", "chat"] as const).map((k) => (
-          <button key={k} onClick={() => setKind(k)} className={`h-9 rounded-full border px-3.5 text-[13px] font-medium ${kind === k ? "border-brand bg-brand text-white" : "border-line bg-white"}`}>
-            {k === "all" ? "Everything" : KIND[k].label}
-          </button>
-        ))}
-        <span className="mx-1 h-6 w-px bg-line-strong" />
-        {(["open", "all", "closed"] as const).map((v) => (
-          <button key={v} onClick={() => setView(v)} className={`h-9 rounded-full px-3 text-[13px] capitalize ${view === v ? "bg-ink font-semibold text-white" : "text-muted"}`}>
-            {v}
-          </button>
-        ))}
-        <input className={`${field} ml-auto max-w-[260px]`} placeholder="Search name, phone, area…" value={q} onChange={(e) => setQ(e.target.value)} />
+      <div className="mt-6 flex flex-col gap-3">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <Tabs value={view} onValueChange={(v) => setView(v as typeof view)}>
+            <TabsList>
+              {(["open", "all", "closed"] as const).map((v) => (
+                <TabsTrigger key={v} value={v}>
+                  {v}
+                  <span className="rounded-full bg-black/10 px-1.5 text-[10.5px] font-bold leading-4">{leads.filter((l) => v === "all" || (v === "open" ? l.status !== "closed" : l.status === "closed")).length}</span>
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+          <div className="relative sm:ml-auto sm:w-[280px]">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input className="pl-9" placeholder="Search name, phone, area…" value={q} onChange={(e) => setQ(e.target.value)} />
+          </div>
+        </div>
+        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
+          {(["all", "family", "campaign", "inquiry", "tenant", "owner", "roommate", "chat"] as const).map((k) => {
+            const n = k === "all" ? leads.length : leads.filter((l) => l.kind === k).length;
+            return (
+              <button
+                key={k}
+                onClick={() => setKind(k)}
+                className={`flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-semibold transition-colors ${kind === k ? "border-brand bg-brand text-white" : "border-border bg-white text-ink-2 hover:border-line-strong"}`}
+              >
+                {k === "all" ? "Everything" : KIND[k].label}
+                <span className={kind === k ? "text-white/70" : "text-muted-foreground"}>{n}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className="mt-4 space-y-3">
         {shown.length === 0 && (
           <div className="rounded-[22px] border border-dashed border-line-strong bg-white px-6 py-14 text-center">
+            <InboxIcon className="mx-auto mb-3 size-8 text-fresh" />
             <p className="text-[17px] font-bold">Nothing here yet</p>
             <p className="mt-1 text-[14px] text-muted">Viewing requests, room requests, owner listings and roommate profiles from the website and app land here.</p>
           </div>
@@ -351,7 +320,8 @@ function Inbox({ leads, listings, onPatch, onCreateListing, onMatch }: { leads: 
           const listing = l.listingId ? listings.find((x) => x.id === l.listingId) : undefined;
           const reply = replyToLead(l.kind, l.name, l.data, { listingTitle: l.listingTitle ?? listing?.title, listingId: l.listingId, areaName });
           return (
-            <div key={l.id} className={`rounded-[20px] border bg-white p-4 md:p-5 ${l.status === "new" ? "border-fresh/50" : "border-line"}`}>
+            <Card key={l.id} className={`relative overflow-hidden p-4 md:p-5 ${l.status === "new" ? "border-fresh/50" : ""}`}>
+              {l.status === "new" && <span className="absolute inset-y-0 left-0 w-1 bg-fresh" aria-hidden />}
               <div className="flex flex-wrap items-center gap-2">
                 <Pill tone={KIND[l.kind].tone}>{KIND[l.kind].label}</Pill>
                 <Pill tone={STATUS_TONE[l.status]}>{l.status}</Pill>
@@ -374,36 +344,36 @@ function Inbox({ leads, listings, onPatch, onCreateListing, onMatch }: { leads: 
                   )}
                   {l.kind === "roommate" && (l.data as Record<string, unknown>).about ? <p className="mt-1 text-[13.5px] italic text-muted">“{String((l.data as Record<string, unknown>).about)}”</p> : null}
                 </div>
-                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <div className="flex shrink-0 flex-wrap items-center gap-2 md:max-w-[52%] md:justify-end">
                   {l.phone ? (
                     <>
                       <WaButton href={wa(l.phone, reply)} onClick={() => l.status === "new" && onPatch(l.id, { status: "contacted" })} label="Reply" />
-                      <a href={tel(l.phone)} className="inline-flex h-9 items-center rounded-[12px] border border-line px-3.5 text-[13px] font-semibold">
-                        Call
-                      </a>
+                      <Button asChild variant="outline">
+                        <a href={tel(l.phone)}>Call</a>
+                      </Button>
                     </>
                   ) : null}
                   {l.email ? (
-                    <a href={`mailto:${l.email}?subject=${encodeURIComponent("Stayshay")}&body=${encodeURIComponent(reply)}`} className="inline-flex h-9 items-center rounded-[12px] border border-line px-3.5 text-[13px] font-semibold">
+                    <a href={`mailto:${l.email}?subject=${encodeURIComponent("Stayshay")}&body=${encodeURIComponent(reply)}`} className="inline-flex h-9 items-center rounded-full border border-border bg-white px-4 text-[13.5px] font-semibold hover:bg-surface">
                       Email
                     </a>
                   ) : null}
                   {l.kind === "owner" &&
                     (l.listingId ? (
-                      <a href={`/listing/${l.listingId.toLowerCase()}`} target="_blank" className="inline-flex h-9 items-center rounded-[12px] bg-brand px-3.5 text-[13px] font-semibold text-white">
+                      <a href={`/listing/${l.listingId.toLowerCase()}`} target="_blank" className="inline-flex h-9 items-center rounded-full bg-brand px-4 text-[13.5px] font-semibold text-white">
                         {listings.find((x) => x.id === l.listingId)?.status === "pending_review" ? "Review in Listings" : "Open listing"}
                       </a>
                     ) : (
-                      <button onClick={() => onCreateListing(l)} className="h-9 rounded-full bg-brand px-3.5 text-[13px] font-semibold text-white">
+                      <button onClick={() => onCreateListing(l)} className="h-9 rounded-full bg-brand px-4 text-[13.5px] font-semibold text-white shadow-[0_6px_16px_-8px_rgb(18_61_46/0.6)] hover:bg-brand-deep">
                         Create listing
                       </button>
                     ))}
                   {l.kind === "roommate" && (
-                    <button onClick={() => onMatch(l.id)} className="h-9 rounded-full bg-brand px-3.5 text-[13px] font-semibold text-white">
+                    <button onClick={() => onMatch(l.id)} className="h-9 rounded-full bg-brand px-4 text-[13.5px] font-semibold text-white shadow-[0_6px_16px_-8px_rgb(18_61_46/0.6)] hover:bg-brand-deep">
                       Find matches
                     </button>
                   )}
-                  <select value={l.status} onChange={(e) => onPatch(l.id, { status: e.target.value as LeadStatus })} className="h-9 rounded-full border border-line bg-white px-3 text-[13px]">
+                  <select value={l.status} onChange={(e) => onPatch(l.id, { status: e.target.value as LeadStatus })} className="h-9 rounded-full border border-border bg-white px-3 text-[13px] outline-none focus:ring-[3px] focus:ring-ring/25">
                     {["new", "contacted", "matched", "closed"].map((s) => (
                       <option key={s} value={s}>
                         {s}
@@ -421,7 +391,7 @@ function Inbox({ leads, listings, onPatch, onCreateListing, onMatch }: { leads: 
                   onBlur={() => notes[l.id] != null && notes[l.id] !== (l.note ?? "") && onPatch(l.id, { note: notes[l.id] })}
                 />
               </div>
-            </div>
+            </Card>
           );
         })}
       </div>
@@ -464,33 +434,39 @@ function Listings({ listings, adminIds, tenancies, onNew, onEdit, onDelete, onSt
 
   return (
     <div>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[24px] font-bold">Listings</h1>
-          <p className="text-[14px] text-muted">
-            {counts("live")} live · {counts("reserved")} reserved · {counts("rented")} rented. Rented and reserved places are hidden from renters.
-          </p>
+      <AdminPageHeader
+        title="Listings"
+        description={`${counts("live")} live · ${counts("reserved")} reserved · ${counts("rented")} rented. Rented and reserved places are hidden from renters.`}
+        actions={
+          <Button size="lg" onClick={onNew}>
+            <Plus /> New listing
+          </Button>
+        }
+      />
+      <div className="mt-5 flex flex-col gap-2 md:flex-row md:items-center">
+        <Tabs value={status} onValueChange={(v) => setStatus(v as typeof status)} className="min-w-0">
+          <TabsList className="w-full md:w-fit">
+            {(["pending_review", "all", "live", "reserved", "rented", "draft"] as const).map((s) => (
+              <TabsTrigger key={s} value={s}>
+                {s === "pending_review" ? "Pending" : s === "draft" ? "Hidden" : s}
+                <span className="rounded-full bg-black/10 px-1.5 text-[10.5px] font-bold leading-4">{s === "all" ? listings.length : counts(s)}</span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+        <div className="relative md:ml-auto md:w-[280px]">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input className="pl-9" placeholder="Search ref, title, area…" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
-        <button onClick={onNew} className="flex h-11 items-center gap-2 rounded-[12px] bg-brand px-5 text-[14.5px] font-semibold text-white">
-          + New listing
-        </button>
-      </div>
-      <div className="mt-5 flex flex-wrap items-center gap-2">
-        {(["pending_review", "all", "live", "reserved", "rented", "draft"] as const).map((s) => (
-          <button key={s} onClick={() => setStatus(s)} className={`h-9 rounded-full border px-3.5 text-[13px] font-medium capitalize ${status === s ? "border-brand bg-brand text-white" : "border-line bg-white"}`}>
-            {s === "pending_review" ? `Pending review (${counts("pending_review")})` : s}
-          </button>
-        ))}
-        <input className={`${field} ml-auto max-w-[280px]`} placeholder="Search ref, title, area…" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
 
-      <div className="mt-4 overflow-hidden rounded-[20px] border border-line bg-white">
+      <Card className="mt-4 overflow-hidden">
         {filtered.slice(0, shown).map((l) => {
           const st = l.status ?? "live";
           const active = tenancies.filter((t) => t.listingId === l.id && t.status === "active");
           const shared = l.type === "bed_space" || l.type === "partition";
           return (
-            <div key={l.id} className="flex flex-col gap-3 border-b border-line p-3 last:border-b-0 md:flex-row md:items-center">
+            <div key={l.id} className="flex flex-col gap-3 border-b border-border p-3.5 transition-colors last:border-b-0 hover:bg-[#fafcfb] md:flex-row md:items-center">
               <div className="flex min-w-0 flex-1 items-center gap-3">
                 <div className="h-14 w-20 shrink-0 overflow-hidden rounded-[10px] bg-surface">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -510,21 +486,21 @@ function Listings({ listings, adminIds, tenancies, onNew, onEdit, onDelete, onSt
                 <Pill tone={STATUS_TONE[st] ?? "bg-surface text-muted"}>{st === "pending_review" ? "pending review" : st}</Pill>
                 {st === "pending_review" ? (
                   <>
-                    <button onClick={() => onStatus(l, "live")} className="h-9 rounded-full bg-brand px-3.5 text-[13px] font-semibold text-white">
+                    <button onClick={() => onStatus(l, "live")} className="h-9 rounded-full bg-brand px-4 text-[13.5px] font-semibold text-white shadow-[0_6px_16px_-8px_rgb(18_61_46/0.6)] hover:bg-brand-deep">
                       Approve & publish
                     </button>
-                    <button onClick={() => window.confirm(`Reject ${l.id}? It stays hidden; you can still edit and publish it later.`) && onStatus(l, "draft")} className="h-9 rounded-full border border-line px-3.5 text-[13px] font-medium">
+                    <button onClick={() => window.confirm(`Reject ${l.id}? It stays hidden; you can still edit and publish it later.`) && onStatus(l, "draft")} className="h-9 rounded-full border border-border bg-white px-4 text-[13.5px] font-medium hover:bg-surface">
                       Reject
                     </button>
                     {l.listerPhone && <WaButton href={wa(l.listerPhone, `Hi ${l.listerName}, this is Stayshay about your listing "${l.title}" (${l.id}).`)} label="Ask lister" />}
                   </>
                 ) : (
-                  <button onClick={() => onAssign(l)} className="h-9 rounded-full bg-brand px-3.5 text-[13px] font-semibold text-white">
+                  <button onClick={() => onAssign(l)} className="h-9 rounded-full bg-brand px-4 text-[13.5px] font-semibold text-white shadow-[0_6px_16px_-8px_rgb(18_61_46/0.6)] hover:bg-brand-deep">
                     Assign tenant
                   </button>
                 )}
                 <Committed listing={l} />
-                <select value={st} onChange={(e) => onStatus(l, e.target.value as ListingStatus)} className="h-9 rounded-full border border-line bg-white px-3 text-[13px]" aria-label="Availability">
+                <select value={st} onChange={(e) => onStatus(l, e.target.value as ListingStatus)} className="h-9 rounded-full border border-border bg-white px-3 text-[13px] outline-none focus:ring-[3px] focus:ring-ring/25" aria-label="Availability">
                   <option value="live">Available</option>
                   <option value="reserved">Reserved</option>
                   <option value="rented">Rented</option>
@@ -533,7 +509,7 @@ function Listings({ listings, adminIds, tenancies, onNew, onEdit, onDelete, onSt
                 </select>
                 {adminIds.has(l.id) && (
                   <>
-                    <button onClick={() => onEdit(l)} className="h-9 rounded-full border border-line px-3.5 text-[13px] font-medium">
+                    <button onClick={() => onEdit(l)} className="h-9 rounded-full border border-border bg-white px-4 text-[13.5px] font-medium hover:bg-surface">
                       Edit
                     </button>
                     <button onClick={() => onDelete(l)} className="h-9 rounded-full px-2 text-[13px] text-warn">
@@ -549,7 +525,7 @@ function Listings({ listings, adminIds, tenancies, onNew, onEdit, onDelete, onSt
           );
         })}
         {filtered.length === 0 && <p className="p-8 text-center text-[14px] text-muted">No listings match.</p>}
-      </div>
+      </Card>
       {shown < filtered.length && (
         <button onClick={() => setShown(shown + 40)} className="mx-auto mt-4 block h-10 rounded-full border border-line bg-white px-5 text-[13.5px] font-semibold">
           Show more ({filtered.length - shown})
@@ -566,7 +542,7 @@ function AssignTenant({ listing, onClose, onDone }: { listing: Listing; onClose:
   const shared = listing.type === "bed_space" || listing.type === "partition";
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 md:items-center" onClick={onClose}>
-      <div className="w-full max-w-[520px] rounded-t-[24px] bg-white p-6 md:rounded-[24px]" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Assign tenant">
+      <div className="max-h-[92vh] w-full max-w-[520px] overflow-y-auto rounded-t-[24px] bg-white p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:rounded-[24px]" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Assign tenant">
         <h2 className="text-[20px] font-bold">Assign a tenant</h2>
         <p className="mt-1 text-[13.5px] text-muted">
           {listing.id} · {listing.title}. The place (or the beds taken) stops showing as available, and the tenancy appears under Tenancies with its end date.
@@ -651,7 +627,7 @@ function Tenancies({ tenancies, onChange, onEnded }: { tenancies: Tenancy[]; onC
 
   return (
     <div>
-      <h1 className="text-[24px] font-bold">Tenancies</h1>
+      <h1 className="text-[22px] font-extrabold tracking-[-0.02em] md:text-[26px]">Tenancies</h1>
       <p className="text-[14px] text-muted">Who is living where, and when each stay ends. Send a renewal reminder about a month before.</p>
       <div className="mt-5 space-y-3">
         {active.length === 0 && (
@@ -664,7 +640,7 @@ function Tenancies({ tenancies, onChange, onEnded }: { tenancies: Tenancy[]; onC
           const d = daysUntil(t.endDate);
           const tone = d < 0 ? "bg-warn text-white" : d <= 14 ? "bg-[#fde2e2] text-[#9b1c1c]" : d <= 30 ? "bg-[#fbefdc] text-[#8a5a14]" : "bg-mint text-brand";
           return (
-            <div key={t.id} className="flex flex-col gap-3 rounded-[20px] border border-line bg-white p-4 md:flex-row md:items-center md:justify-between md:p-5">
+            <div key={t.id} className="flex flex-col gap-3 rounded-[20px] border border-border bg-white shadow-[0_8px_24px_-20px_rgb(18_61_46/0.35)] p-4 md:flex-row md:items-center md:justify-between md:p-5">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <Pill tone={tone}>{d < 0 ? `Ended ${-d} d ago` : d === 0 ? "Ends today" : `Ends in ${d} d`}</Pill>
@@ -686,7 +662,7 @@ function Tenancies({ tenancies, onChange, onEnded }: { tenancies: Tenancy[]; onC
                     if (e.target.value) act(t, "renew", Number(e.target.value));
                     e.target.value = "";
                   }}
-                  className="h-9 rounded-full border border-line bg-white px-3 text-[13px]"
+                  className="h-9 rounded-full border border-border bg-white px-3 text-[13px] outline-none focus:ring-[3px] focus:ring-ring/25"
                   aria-label="Renew"
                 >
                   <option value="">Renew…</option>
@@ -696,7 +672,7 @@ function Tenancies({ tenancies, onChange, onEnded }: { tenancies: Tenancy[]; onC
                     </option>
                   ))}
                 </select>
-                <button onClick={() => window.confirm(`End ${t.tenantName}'s tenancy and make the place available again?`) && act(t, "end")} className="h-9 rounded-full border border-line px-3.5 text-[13px] font-medium">
+                <button onClick={() => window.confirm(`End ${t.tenantName}'s tenancy and make the place available again?`) && act(t, "end")} className="h-9 rounded-full border border-border bg-white px-4 text-[13.5px] font-medium hover:bg-surface">
                   End tenancy
                 </button>
               </div>
@@ -747,7 +723,7 @@ function Roommates({ leads, focus, onFocus, onPatch }: { leads: LeadRecord[]; fo
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
       <div>
-        <h1 className="text-[24px] font-bold">Roommates</h1>
+        <h1 className="text-[22px] font-extrabold tracking-[-0.02em] md:text-[26px]">Roommates</h1>
         <p className="text-[14px] text-muted">Pick a profile to see who fits best. Gender must match; then budget, area, move-in date and habits.</p>
         <div className="mt-4 space-y-2">
           {profiles.map((p) => {
@@ -781,7 +757,7 @@ function Roommates({ leads, focus, onFocus, onPatch }: { leads: LeadRecord[]; fo
             const a = current!.data as unknown as RoommateLead;
             const b = p.data as unknown as RoommateLead;
             return (
-              <div key={p.id} className="rounded-[20px] border border-line bg-white p-4">
+              <div key={p.id} className="rounded-[20px] border border-border bg-white shadow-[0_8px_24px_-20px_rgb(18_61_46/0.35)] p-4">
                 <div className="flex items-center gap-4">
                   <div className="relative h-14 w-14 shrink-0">
                     <svg viewBox="0 0 36 36" className="h-14 w-14 -rotate-90">
@@ -810,7 +786,7 @@ function Roommates({ leads, focus, onFocus, onPatch }: { leads: LeadRecord[]; fo
                       onPatch(current!.id, { status: "matched" });
                       onPatch(p.id, { status: "matched" });
                     }}
-                    className="h-9 rounded-full border border-line px-3.5 text-[13px] font-medium"
+                    className="h-9 rounded-full border border-border bg-white px-4 text-[13.5px] font-medium hover:bg-surface"
                   >
                     Mark both matched
                   </button>
@@ -867,9 +843,9 @@ function Announcements({ list, setList, leads, tenancies, flash }: { list: Annou
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <div>
-        <h1 className="text-[24px] font-bold">Announcements</h1>
+        <h1 className="text-[22px] font-extrabold tracking-[-0.02em] md:text-[26px]">Announcements</h1>
         <p className="text-[14px] text-muted">The live one shows as a banner on the website and in the app. You can also send it on WhatsApp.</p>
-        <div className="mt-4 space-y-3 rounded-[22px] border border-line bg-white p-5">
+        <div className="mt-4 space-y-3 rounded-[22px] border border-border bg-white shadow-[0_8px_24px_-20px_rgb(18_61_46/0.35)] p-5">
           <input className={field} placeholder="Title, e.g. New bed spaces in Al Barsha" value={f.title ?? ""} onChange={(e) => setF({ ...f, title: e.target.value })} />
           <textarea className={`${field} min-h-[110px]`} placeholder="Message" value={f.message ?? ""} onChange={(e) => setF({ ...f, message: e.target.value })} />
           <div className="grid grid-cols-2 gap-3">
@@ -921,7 +897,7 @@ function Announcements({ list, setList, leads, tenancies, flash }: { list: Annou
       </div>
 
       <div>
-        <div className="rounded-[22px] border border-line bg-white p-5">
+        <div className="rounded-[22px] border border-border bg-white shadow-[0_8px_24px_-20px_rgb(18_61_46/0.35)] p-5">
           <h2 className="text-[18px] font-bold">Send on WhatsApp</h2>
           <p className="text-[13.5px] text-muted">{selected ? `“${selected.title}”` : "Pick an announcement on the left."} WhatsApp opens one chat at a time with the message ready.</p>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -986,7 +962,7 @@ function PublicBoard({ profiles, setProfiles, flash }: { profiles: RoommateProfi
     <section className="mb-10">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[24px] font-bold">Public roommate board</h1>
+          <h1 className="text-[22px] font-extrabold tracking-[-0.02em] md:text-[26px]">Public roommate board</h1>
           <p className="text-[14px] text-muted">Profiles people agreed to show. Check the photo and text, then approve. Phone numbers are never shown publicly.</p>
         </div>
         <div className="flex gap-1">
@@ -1000,7 +976,7 @@ function PublicBoard({ profiles, setProfiles, flash }: { profiles: RoommateProfi
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {list.length === 0 && <p className="col-span-full rounded-[18px] bg-white p-6 text-center text-[14px] text-muted">Nothing {show}.</p>}
         {list.map((p) => (
-          <div key={p.id} className="flex gap-3 rounded-[20px] border border-line bg-white p-3">
+          <div key={p.id} className="flex gap-3 rounded-[20px] border border-border bg-white shadow-[0_8px_24px_-20px_rgb(18_61_46/0.35)] p-3">
             <div className="h-20 w-20 shrink-0 overflow-hidden rounded-[14px] bg-mint">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {p.photo ? <img src={p.photo} alt="" className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center text-[24px] font-bold text-brand">{p.firstName[0]}</span>}
@@ -1045,14 +1021,14 @@ function People({ users, leads }: { users: AdminUser[]; leads: LeadRecord[] }) {
     <div>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[24px] font-bold">People</h1>
+          <h1 className="text-[22px] font-extrabold tracking-[-0.02em] md:text-[26px]">People</h1>
           <p className="text-[14px] text-muted">
             {users.length} accounts · {users.filter((u) => u.provider === "google").length} with Google · {users.filter((u) => !u.phone).length} without a phone yet
           </p>
         </div>
         <input className={`${field} max-w-[280px]`} placeholder="Search name, email, phone…" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
-      <div className="mt-4 overflow-hidden rounded-[20px] border border-line bg-white">
+      <div className="mt-4 overflow-hidden rounded-[20px] border border-border bg-white shadow-[0_8px_24px_-20px_rgb(18_61_46/0.35)]">
         {shown.length === 0 && <p className="p-8 text-center text-[14px] text-muted">No accounts yet. People sign up at /login.</p>}
         {shown.map((u) => {
           const requests = leads.filter((l) => l.userId === u.id).length;

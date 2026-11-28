@@ -12,9 +12,8 @@ export function AdminWallet({ items: initial, held }: { items: R[]; held: number
     if (res.ok) setItems((all) => all.map((x) => (x.id === id ? { ...x, status } : x)));
   };
   return (
-    <main className="mx-auto max-w-[1000px] px-4 py-10">
-      <a href="/admin" className="text-[14px] text-muted hover:text-ink">← Admin</a>
-      <h1 className="font-display mt-2 text-[34px]">Wallet</h1>
+    <main className="admin-in mx-auto max-w-[1000px] px-4 py-5 md:px-8 md:py-8">
+      <h1 className="text-[22px] font-extrabold tracking-[-0.02em] md:text-[26px]">Wallet</h1>
       <p className="mt-1 text-[14px] text-ink-2">AED {held.toLocaleString("en-US")} of unspent credits in wallets.</p>
       <ul className="mt-6 space-y-3">
         {items.map((r) => (
@@ -25,8 +24,8 @@ export function AdminWallet({ items: initial, held }: { items: R[]; held: number
             </span>
             {r.status === "requested" && (
               <span className="flex gap-2">
-                <button onClick={() => decide(r.id, "applied")} className="h-10 rounded-[12px] bg-brand px-4 font-semibold text-white">Apply to rent</button>
-                <button onClick={() => decide(r.id, "cancelled")} className="h-10 rounded-[12px] border border-line px-4 font-semibold">Return</button>
+                <button onClick={() => decide(r.id, "applied")} className="h-10 rounded-full bg-brand px-4 font-semibold text-white">Apply to rent</button>
+                <button onClick={() => decide(r.id, "cancelled")} className="h-10 rounded-full border border-border bg-white px-4 font-semibold">Return</button>
               </span>
             )}
           </li>

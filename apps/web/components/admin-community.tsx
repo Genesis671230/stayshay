@@ -20,15 +20,14 @@ export function AdminCommunity({ posts: initial, passes }: { posts: Post[]; pass
   };
   const active = passes.filter((p) => Date.parse(p.periodEnd) > Date.now());
   return (
-    <main className="mx-auto max-w-[1000px] px-4 py-10">
-      <a href="/admin" className="text-[14px] text-muted hover:text-ink">← Admin</a>
-      <h1 className="font-display mt-2 text-[34px]">Community</h1>
+    <main className="admin-in mx-auto max-w-[1000px] px-4 py-5 md:px-8 md:py-8">
+      <h1 className="text-[22px] font-extrabold tracking-[-0.02em] md:text-[26px]">Community</h1>
       <p className="mt-1 text-[14px] text-ink-2">
         {active.length} active passes · AED {active.reduce((s, p) => s + p.amountAed, 0).toLocaleString("en-US")}/month · {posts.length} posts
       </p>
-      <div className="mt-6 flex gap-2">
+      <div className="mt-6 inline-flex gap-0.5 rounded-full bg-white p-1 ring-1 ring-border">
         {(["posts", "passes"] as const).map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={`h-10 rounded-full px-4 text-[14px] font-semibold capitalize ${tab === t ? "bg-ink text-white" : "border border-line"}`}>
+          <button key={t} onClick={() => setTab(t)} className={`h-8 rounded-full px-4 text-[13px] font-semibold capitalize ${tab === t ? "bg-brand text-white shadow-sm" : "text-muted hover:text-ink"}`}>
             {t}
           </button>
         ))}
@@ -37,7 +36,7 @@ export function AdminCommunity({ posts: initial, passes }: { posts: Post[]; pass
         <ul className="mt-6 space-y-3">
           {!posts.length && <li className="text-[14px] text-muted">No posts yet.</li>}
           {posts.map((p) => (
-            <li key={p.id} className={`flex items-start justify-between gap-4 rounded-[16px] border border-line p-4 ${p.hidden ? "opacity-50" : ""}`}>
+            <li key={p.id} className={`flex items-start justify-between gap-4 rounded-[20px] border border-border bg-white p-4 shadow-[0_8px_24px_-20px_rgb(18_61_46/0.35)] ${p.hidden ? "opacity-50" : ""}`}>
               <div className="min-w-0">
                 <p className="text-[12.5px] text-muted">
                   <b className="text-ink">{p.name}</b> · {p.kind} · {area(p.area)} · {date(p.createdAt)}
