@@ -106,11 +106,25 @@ body {
 
 .font-display {
   font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.022em;
-  line-height: 1.1;
+  font-weight: 560;
+  font-variation-settings: "SOFT" 100;
+  font-optical-sizing: auto;
+  letter-spacing: -0.025em;
+  line-height: 1.04;
   text-wrap: balance;
 }
+.font-display em, .font-display i { font-style: italic; font-weight: 400; color: var(--fresh); }
+
+/* Wordmark: Fraunces, soft, tight. */
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 620;
+  font-variation-settings: "SOFT" 100, "opsz" 72;
+  letter-spacing: -0.035em;
+}
+/* Logo: the keyhole glows on hover. */
+.mark-anim .mark-key { transform-origin: 60px 70px; transition: transform .4s cubic-bezier(.2,.9,.3,1.4), filter .4s; }
+.group\/logo:hover .mark-anim .mark-key, a:hover > .mark-anim .mark-key { transform: scale(1.12); filter: drop-shadow(0 0 6px rgb(110 231 183 / .9)); }
 
 .font-figure {
   font-family: var(--font-figure);
@@ -533,3 +547,15 @@ label {
 @media (prefers-reduced-motion: reduce) {
   .hs-scene, .hs-on .hs-card, .hs-on .hs-pop, .hs-on .hs-chip, .hs-on .hs-kb, .hs-on .hs-kb2, .hs-pulse { animation: none !important; transition: none !important; opacity: 1; }
 }
+
+/* ---------- Branded buttons, site-wide ---------- */
+a.bg-brand, button.bg-brand {
+  border-radius: 9999px;
+  background-image: linear-gradient(180deg, #1d5c45 0%, #123d2e 55%, #0b2a1f 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), 0 10px 24px -12px rgb(18 61 46 / .75);
+  transition: transform .2s cubic-bezier(.2,.9,.3,1.3), box-shadow .2s, filter .2s;
+}
+a.bg-brand:hover, button.bg-brand:hover { transform: translateY(-1px); filter: brightness(1.08); box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), 0 14px 30px -12px rgb(18 61 46 / .85), 0 0 0 4px rgb(110 231 183 / .18); }
+a.bg-brand:active, button.bg-brand:active { transform: translateY(0) scale(.98); }
+a.bg-whatsapp, button.bg-whatsapp { border-radius: 9999px; box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), 0 10px 24px -12px rgb(29 158 87 / .8); transition: transform .2s, filter .2s; }
+a.bg-whatsapp:hover, button.bg-whatsapp:hover { transform: translateY(-1px); filter: brightness(1.06); }

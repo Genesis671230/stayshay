@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter_Tight, Plus_Jakarta_Sans } from "next/font/google";
+import { Fraunces, Manrope } from "next/font/google";
 import { BRAND } from "@stayshay/core";
 import "./globals.css";
 import { AnnouncementBar } from "@/components/announcement-bar";
@@ -13,8 +13,9 @@ import { LiveBeacon } from "@/components/live-beacon";
 import { activeAnnouncement } from "@/lib/store";
 import { GA_ID, SITE, organizationLd, websiteLd } from "@/lib/seo";
 
-const display = Inter_Tight({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-display-face", display: "swap" });
-const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-jakarta", display: "swap" });
+// Brand pair: Fraunces (soft serif, headlines + wordmark) with Manrope (body, UI, numbers).
+const display = Fraunces({ subsets: ["latin"], axes: ["SOFT", "opsz"], variable: "--font-display-face", display: "swap" });
+const jakarta = Manrope({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 
 const title = `${BRAND.name} — Rooms, Bed Spaces & Studios for Monthly Rent in UAE`;
 const description =

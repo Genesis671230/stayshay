@@ -93,23 +93,40 @@ export function Icon({ name, size = 18, ...rest }: { name: IconName; size?: numb
 }
 
 /** The Stayshay mark: forest squircle with the ivory S-mark. `light` flips it for dark backgrounds. */
-export function Mark({ size = 30, light = false }: { size?: number; light?: boolean }) {
-  const bg = light ? "#F6F3EC" : "#1B3F2E";
-  const fg = light ? "#1B3F2E" : "#F6F3EC";
+/** Stayshay mark: an arched doorway with a keyhole. "Your place, your key." */
+export const MARK_PATHS = {
+  door: "M34 104V58a26 26 0 0 1 52 0v46Z",
+  keyhole: "M60 52.5a9.5 9.5 0 0 1 5.6 17.2L68.5 90h-17l2.9-20.3A9.5 9.5 0 0 1 60 52.5Z",
+};
+
+export function Mark({ size = 30, light = false, animated = false }: { size?: number; light?: boolean; animated?: boolean }) {
+  const id = light ? "ssl" : "ssd";
   return (
-    <svg width={size} height={size} viewBox="415 248.5 1100 1100" aria-hidden className="shrink-0">
-      <rect x="415" y="248.5" width="1100" height="1100" rx="250" fill={bg} />
-      <path d="M614 407H744V858L1144 407H1316L744 1057H1000L903 1190H614Z" fill={fg} />
-      <path d="M1135 700L1275 870C1300 902 1316 945 1316 1000C1316 1105 1235 1190 1130 1190H975L1072 1057H1125C1160 1057 1187 1030 1187 995C1187 975 1180 960 1167 945L1050 797Z" fill={fg} />
+    <svg width={size} height={size} viewBox="0 0 120 120" aria-hidden className={`shrink-0 ${animated ? "mark-anim" : ""}`}>
+      <defs>
+        <linearGradient id={`${id}-bg`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor={light ? "#FBF8F0" : "#1D5C45"} />
+          <stop offset="1" stopColor={light ? "#EDE7D8" : "#0B2A1F"} />
+        </linearGradient>
+        <linearGradient id={`${id}-door`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={light ? "#1D5C45" : "#A7F3CF"} />
+          <stop offset="1" stopColor={light ? "#0B2A1F" : "#2B9A6A"} />
+        </linearGradient>
+      </defs>
+      <rect width="120" height="120" rx="34" fill={`url(#${id}-bg)`} />
+      <path d={MARK_PATHS.door} fill={`url(#${id}-door)`} />
+      <path className="mark-key" d={MARK_PATHS.keyhole} fill={light ? "#6EE7B7" : "#0F3427"} />
     </svg>
   );
 }
 
-export function Logo({ className = "", light = false, size = 30 }: { className?: string; light?: boolean; animated?: boolean; size?: number }) {
+export function Logo({ className = "", light = false, size = 30, animated = true }: { className?: string; light?: boolean; animated?: boolean; size?: number }) {
   return (
-    <span className={`inline-flex items-center gap-2 ${className}`}>
-      <Mark size={size} light={light} />
-      <span className={`text-[22px] font-semibold leading-none tracking-[-0.03em] ${light ? "text-[#F6F3EC]" : "text-[#1B3F2E]"}`}>stayshay</span>
+    <span className={`group/logo inline-flex items-center gap-2.5 ${className}`}>
+      <Mark size={size} light={light} animated={animated} />
+      <span className={`wordmark leading-none ${light ? "text-[#F6F3EC]" : "text-[#123d2e]"}`} style={{ fontSize: Math.round(size * 0.82) }}>
+        stayshay
+      </span>
     </span>
   );
 }
