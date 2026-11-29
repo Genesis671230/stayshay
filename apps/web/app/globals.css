@@ -559,3 +559,35 @@ a.bg-brand:hover, button.bg-brand:hover { transform: translateY(-1px); filter: b
 a.bg-brand:active, button.bg-brand:active { transform: translateY(0) scale(.98); }
 a.bg-whatsapp, button.bg-whatsapp { border-radius: 9999px; box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), 0 10px 24px -12px rgb(29 158 87 / .8); transition: transform .2s, filter .2s; }
 a.bg-whatsapp:hover, button.bg-whatsapp:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.hs-crew { opacity: 0; }
+.hs-on .hs-crew { animation: hs-pop .5s cubic-bezier(.2,.9,.3,1.4) both; }
+.hs-on .hs-van { animation: hs-van 1.1s cubic-bezier(.2,.8,.2,1) both, hs-bump .35s .9s ease-in-out 3; }
+@keyframes hs-van { from { transform: translateX(-240%); } to { transform: none; } }
+@keyframes hs-bump { 50% { translate: 0 -2px; } }
+.hs-on .hs-road { animation: hs-road .6s linear 2; }
+@keyframes hs-road { to { background-position: -26px 0; } }
+.hs-job { width: 0; }
+.hs-on .hs-job { animation: hs-job 2.4s .5s cubic-bezier(.4,0,.2,1) forwards; }
+@keyframes hs-job { to { width: 100%; } }
+.hs-bubble { opacity: 0; }
+.hs-on .hs-bubble { animation: hs-pop .45s cubic-bezier(.2,.9,.3,1.3) both; }
+
+/* ---------- Scroll reveal (components/reveal.tsx) ---------- */
+.reveal-on main section:not(.in), .reveal-on [data-reveal]:not(.in) { opacity: 0; transform: translateY(32px); }
+.reveal-on main section, .reveal-on [data-reveal] { transition: opacity .8s ease, transform .9s cubic-bezier(.2,.8,.2,1); }
+.reveal-on main section:not(.in) img:not(.no-reveal) { transform: scale(1.07); }
+.reveal-on main section img:not(.no-reveal) { transition: transform 1.6s cubic-bezier(.2,.8,.2,1); }
+.reveal-on [data-stagger] > * { transition: opacity .6s ease, transform .7s cubic-bezier(.2,.8,.2,1); }
+.reveal-on section:not(.in) [data-stagger] > * { opacity: 0; transform: translateY(18px) scale(.98); }
+.reveal-on section.in [data-stagger] > *:nth-child(2) { transition-delay: .08s; }
+.reveal-on section.in [data-stagger] > *:nth-child(3) { transition-delay: .16s; }
+.reveal-on section.in [data-stagger] > *:nth-child(4) { transition-delay: .24s; }
+.reveal-on section.in [data-stagger] > *:nth-child(5) { transition-delay: .32s; }
+.reveal-on section.in [data-stagger] > *:nth-child(6) { transition-delay: .4s; }
+.reveal-on section.in [data-stagger] > *:nth-child(n+7) { transition-delay: .48s; }
+/* Branded icon glow used in feature tiles */
+.glow-icon { animation: glow-icon 3.2s ease-in-out infinite; }
+@keyframes glow-icon { 0%, 100% { box-shadow: 0 0 0 0 rgb(110 231 183 / 0); } 50% { box-shadow: 0 0 0 8px rgb(110 231 183 / .14), 0 0 24px rgb(110 231 183 / .35); } }
+.step-line { background: linear-gradient(90deg, #6ee7b7, #2b9a6a); transform-origin: left; transform: scaleX(0); transition: transform 1.4s .3s cubic-bezier(.2,.8,.2,1); }
+section.in .step-line, html:not(.reveal-on) .step-line { transform: none; }
+@media (prefers-reduced-motion: reduce) { .glow-icon { animation: none; } }

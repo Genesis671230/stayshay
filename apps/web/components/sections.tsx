@@ -1,51 +1,79 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BRAND, PHOTOS } from "@stayshay/core/src/client.ts";
+import { ArrowRight, BadgeCheck, BadgePercent, CalendarCheck, Flag, Home, KeyRound, Search, ShieldCheck, Sparkles, Users, Wallet, type LucideIcon } from "lucide-react";
 import { Icon, Logo } from "./ui";
-import { stayshayWhatsapp } from "@/lib/contact";
+import { StoryFilm } from "./story-film";
+import { WHATSAPP_LINES, stayshayWhatsapp } from "@/lib/contact";
 
-const H2 = "font-display mt-2 text-[34px] leading-[1.08] md:text-[44px]";
+const H2 = "font-display mt-2 text-[36px] leading-[1.02] md:text-[52px]";
 
-const TENANT_STEPS = [
-  ["Search or ask", "By area, metro or budget."],
-  ["Check the details", "Rent, deposit and bills, upfront."],
-  ["Book a viewing", "One tap on WhatsApp."],
-  ["View, then pay", "Never pay before you’ve seen it."],
-];
-const OWNER_STEPS = [
-  ["Tell us about it", "Type, area and rent."],
-  ["Send photos", "We write the listing."],
-  ["Get verified", "Phone, ID and permit."],
-  ["Take inquiries", "Mark it rented in one tap."],
+const STEPS: { icon: LucideIcon; t: string }[] = [
+  { icon: Search, t: "Search or ask Shay" },
+  { icon: Sparkles, t: "Matches in seconds" },
+  { icon: CalendarCheck, t: "Free viewing" },
+  { icon: KeyRound, t: "Move in" },
 ];
 
+/** How it works: the film plays the real flow; four icons carry the steps. */
 export function HowItWorks() {
   return (
-    <section className="mx-auto max-w-[1240px] px-4 py-12 md:px-8 md:py-24">
-      <h2 className={H2}>How it works</h2>
-      <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {[
-          ["For renters", TENANT_STEPS, "/find", "Find me a room"],
-          ["For owners", OWNER_STEPS, "/list", "List your place"],
-        ].map(([title, steps, href, cta]) => (
-          <div key={title as string} className="rounded-[22px] border border-line p-6 md:p-8">
-            <div className="flex items-center justify-between gap-4">
-              <h3 className="font-display text-[26px]">{title as string}</h3>
-              <Link href={href as string} className="flex h-10 shrink-0 items-center gap-1.5 rounded-[12px] bg-brand px-4 text-[14px] font-medium text-white">
-                {cta as string}
-              </Link>
-            </div>
-            <ol className="mt-6 space-y-5">
-              {(steps as string[][]).map(([t, d], i) => (
-                <li key={t} className="flex gap-4">
-                  <span className="font-figure flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line-strong text-[13px] font-semibold text-brass">{i + 1}</span>
-                  <span>
-                    <span className="block text-[15px] font-medium">{t}</span>
-                    <span className="mt-0.5 block text-[14px] leading-relaxed text-muted">{d}</span>
-                  </span>
-                </li>
-              ))}
-            </ol>
+    <section className="relative overflow-hidden bg-brand-deep text-white">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_85%_10%,rgb(110_231_183/0.16),transparent_60%),radial-gradient(50%_50%_at_0%_100%,rgb(43_154_106/0.22),transparent_60%)]" aria-hidden />
+      <div className="relative mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-10 px-4 py-14 md:px-8 md:py-24 lg:grid-cols-[minmax(0,1fr)_420px]">
+        <div>
+          <h2 className="font-display text-[40px] leading-[1] md:text-[60px]">
+            Ask. Match. <em className="text-[#6ee7b7]">Move in.</em>
+          </h2>
+          <ol className="relative isolate mt-10 grid grid-cols-2 gap-6 sm:grid-cols-4" data-stagger>
+            {STEPS.map(({ icon: I, t }, i) => (
+              <li key={t} className="relative">
+                <span className="glow-icon grid size-14 place-items-center rounded-[18px] bg-[#174d3a] ring-1 ring-white/15" style={{ animationDelay: `${i * 0.8}s` }}>
+                  <I className="size-6 text-[#6ee7b7]" />
+                </span>
+                <span className="font-figure mt-3 block text-[12px] font-bold text-white/45">0{i + 1}</span>
+                <span className="mt-0.5 block text-[15px] font-semibold leading-snug">{t}</span>
+              </li>
+            ))}
+            <span className="step-line pointer-events-none absolute left-7 right-7 top-7 -z-10 hidden h-px sm:block" aria-hidden />
+          </ol>
+          <div className="mt-10 flex flex-wrap gap-3">
+            <Link href="/find" className="inline-flex h-12 items-center gap-2 rounded-full bg-brand px-6 text-[15px] font-bold text-white">
+              Find me a room <ArrowRight className="size-4" />
+            </Link>
+            <Link href="/list" className="inline-flex h-12 items-center gap-2 rounded-full bg-white/10 px-6 text-[15px] font-bold text-white ring-1 ring-white/20 hover:bg-white/15">
+              List your place
+            </Link>
+          </div>
+        </div>
+        <StoryFilm stories={["room", "moving"]} />
+      </div>
+    </section>
+  );
+}
+
+export function Trust() {
+  const items: { icon: LucideIcon; title: string }[] = [
+    { icon: ShieldCheck, title: "Consent & permit checked" },
+    { icon: BadgeCheck, title: "Lister ID verified" },
+    { icon: Flag, title: "Reports reviewed in 24 h" },
+    { icon: Wallet, title: "Never pay before viewing" },
+  ];
+  return (
+    <section className="mx-auto max-w-[1240px] px-4 py-14 md:px-8 md:py-20">
+      <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+        <h2 className="font-display text-[36px] leading-[1.02] md:text-[52px]">
+          Safe <em>by design.</em>
+        </h2>
+        <p className="max-w-[360px] text-[12px] leading-relaxed text-muted">Badges show what Stayshay has checked, not a government approval.</p>
+      </div>
+      <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4" data-stagger>
+        {items.map(({ icon: I, title }, i) => (
+          <div key={title} className="group rounded-[22px] border border-line bg-white p-5 shadow-[0_12px_30px_-24px_rgb(18_61_46/0.5)] transition-transform hover:-translate-y-1">
+            <span className="glow-icon grid size-12 place-items-center rounded-[16px] bg-brand text-[#6ee7b7]" style={{ animationDelay: `${i * 0.7}s` }}>
+              <I className="size-5" />
+            </span>
+            <p className="mt-4 text-[15px] font-bold leading-snug">{title}</p>
           </div>
         ))}
       </div>
@@ -53,79 +81,41 @@ export function HowItWorks() {
   );
 }
 
-export function Trust() {
-  const items: { icon: Parameters<typeof Icon>[0]["name"]; title: string; body: string }[] = [
-    {
-      icon: "shield",
-      title: "Verified compliant",
-      body: "Landlord consent and permits, checked by us.",
-    },
-    { icon: "key", title: "Verified lister", body: "Phone and Emirates ID checked." },
-    { icon: "flag", title: "Report in two taps", body: "We review every report within 24 hours." },
-    { icon: "wallet", title: "Never pay before viewing", body: "See it first. We never ask for money on WhatsApp." },
-  ];
-  return (
-    <section className="bg-brand text-white">
-      <div className="mx-auto grid max-w-[1240px] grid-cols-1 gap-12 px-4 py-12 md:px-8 md:py-24 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-        <div>
-          <p className="eyebrow">Trust &amp; safety</p>
-          <h2 className={`${H2} text-white`}>Safe by design</h2>
-          <p className="mt-6 max-w-[440px] border-l-2 border-brass pl-4 text-[13px] leading-relaxed text-white/60">
-            Badges show what we’ve checked. They aren’t a government approval or a legal guarantee. Read the listing and your contract before you sign.
-          </p>
-        </div>
-        <div className="grid grid-cols-1 gap-px overflow-hidden rounded-[16px] bg-white/12 sm:grid-cols-2">
-          {items.map((it) => (
-            <div key={it.title} className="bg-brand p-6">
-              <span className="block h-2 w-2 rounded-full bg-[#6ee7b7] shadow-[0_0_14px_#6ee7b7]" />
-              <h3 className="mt-4 text-[16px] font-semibold">{it.title}</h3>
-              <p className="m-short mt-1.5 text-[14px] leading-relaxed text-white/70">{it.body}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export function ListerCta() {
-  const benefits = [
-    ["Free to list", "No commission, no card."],
-    ["Ready-to-move renters", "With budget and move-in date."],
-    ["Verified badge", "Upload consent and permit."],
-    ["Rented in one tap", "The calls stop."],
+  const perks: { icon: LucideIcon; t: string }[] = [
+    { icon: BadgePercent, t: "Free, zero commission" },
+    { icon: Users, t: "Ready-to-move renters" },
+    { icon: BadgeCheck, t: "Verified badge" },
+    { icon: KeyRound, t: "Rented in one tap" },
   ];
   return (
-    <section id="list" className="mx-auto max-w-[1240px] px-4 py-12 md:px-8 md:py-24">
-      <div className="grid grid-cols-1 overflow-hidden rounded-[22px] border border-line lg:grid-cols-2">
-        <div className="relative min-h-[280px] bg-surface">
-          <Image src={PHOTOS.hero[1] ?? PHOTOS.hero[0]} alt="Furnished room ready for tenants" fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
-        </div>
-        <div className="p-6 md:p-10">
-          <p className="eyebrow">For owners and landlords</p>
-          <h2 className={H2}>List your room, free</h2>
-          <p className="m-short mt-4 text-[15.5px] leading-relaxed text-ink-2">Five minutes. No commission.</p>
-          <ul className="mt-6 space-y-3.5">
-            {benefits.map(([t, d]) => (
-              <li key={t} className="flex gap-3">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-fresh shadow-[0_0_10px_#27ae78]" />
-                <span className="text-[14.5px]">
-                  <span className="font-medium">{t}.</span> <span className="text-muted">{d}</span>
+    <section id="list" className="mx-auto max-w-[1240px] px-4 py-14 md:px-8 md:py-24">
+      <div className="relative grid grid-cols-1 items-center gap-10 overflow-hidden rounded-[32px] bg-[linear-gradient(135deg,#123d2e,#0b2a1f)] p-6 text-white md:p-12 lg:grid-cols-[420px_minmax(0,1fr)]">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_100%_0%,rgb(110_231_183/0.16),transparent_60%)]" aria-hidden />
+        <StoryFilm stories={["owner"]} className="relative" />
+        <div className="relative">
+          <h2 className="font-display text-[38px] leading-[1.02] md:text-[56px]">
+            List it. <em className="text-[#6ee7b7]">Rent it.</em>
+          </h2>
+          <ul className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2" data-stagger>
+            {perks.map(({ icon: I, t }) => (
+              <li key={t} className="flex items-center gap-3 rounded-[18px] bg-white/[0.06] p-3.5 ring-1 ring-white/10">
+                <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-[#6ee7b7] text-brand-deep">
+                  <I className="size-5" />
                 </span>
+                <span className="text-[14.5px] font-semibold">{t}</span>
               </li>
             ))}
           </ul>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link href="/list" className="flex h-12 items-center justify-center gap-2 rounded-[12px] bg-brand px-6 text-[15px] font-medium text-white">
-              List for free
+            <Link href="/list" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#6ee7b7] px-6 text-[15px] font-bold text-brand-deep transition-transform hover:-translate-y-0.5">
+              List for free <ArrowRight className="size-4" />
             </Link>
-            <Link href="/manager" className="flex h-12 items-center justify-center rounded-[12px] border border-line-strong px-6 text-[15px] font-medium">
-              Manage tenants and rent, free
+            <Link href="/manager" className="inline-flex h-12 items-center justify-center rounded-full bg-white/10 px-6 text-[15px] font-bold ring-1 ring-white/20 hover:bg-white/15">
+              Manage tenants &amp; rent
             </Link>
           </div>
-          <p className="mt-4 text-[12.5px] leading-relaxed text-muted">
-            Partitions and bed spaces need landlord consent and the applicable permit. We may pause listings we can’t check.
-          </p>
+          <p className="mt-4 text-[11.5px] text-white/50">Partitions and bed spaces need landlord consent and a permit.</p>
         </div>
       </div>
     </section>
@@ -134,25 +124,26 @@ export function ListerCta() {
 
 export function FinalCta() {
   return (
-    <section id="request" className="border-t border-line bg-surface">
-      <div className="mx-auto grid max-w-[1240px] grid-cols-1 gap-4 px-4 py-16 md:grid-cols-2 md:px-8 md:py-20">
+    <section id="request" className="mx-auto max-w-[1240px] px-4 py-14 md:px-8 md:py-20">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2" data-stagger>
         {[
-          ["Looking for a place?", "Answer five quick questions. We’ll show what fits now and WhatsApp you new matches.", "/find", "Find me a room", PHOTOS.hero[2] ?? PHOTOS.hero[0]],
-          ["Have a room to rent?", "List for free in two minutes and get renters who already know your price and rules.", "/list", "List your place", PHOTOS.hero[0]],
-        ].map(([t, d, href, cta, img]) => (
-          <Link key={href} href={href!} className="group grid grid-cols-[minmax(0,1fr)_120px] overflow-hidden rounded-[22px] border border-line bg-white sm:grid-cols-[minmax(0,1fr)_180px]">
-            <span className="p-6 md:p-8">
-              <span className="font-display block text-[26px] leading-tight md:text-[30px]">{t}</span>
-              <span className="m-short mt-2 block text-[14.5px] leading-relaxed text-muted">{d}</span>
-              <span className="mt-5 inline-flex h-11 items-center gap-2 rounded-[12px] bg-brand px-5 text-[14.5px] font-medium text-white">
-                {cta}
+          ["Find my place", "/find", PHOTOS.hero[2] ?? PHOTOS.hero[0], Search],
+          ["List my place", "/list", PHOTOS.hero[0], Home],
+        ].map(([t, href, img, I]) => {
+          const Ico = I as LucideIcon;
+          return (
+            <Link key={href as string} href={href as string} className="group relative flex h-[240px] items-end overflow-hidden rounded-[28px] md:h-[300px]">
+              {img && <Image src={img as string} alt="" fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover transition-transform duration-[1.2s] group-hover:scale-[1.06]" />}
+              <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent_30%,rgb(9_44_34/0.9))]" />
+              <span className="relative flex w-full items-center justify-between p-6 text-white md:p-8">
+                <span className="font-display text-[32px] leading-none md:text-[42px]">{t as string}</span>
+                <span className="grid size-14 place-items-center rounded-full bg-[#6ee7b7] text-brand-deep transition-transform group-hover:rotate-[-12deg] group-hover:scale-110">
+                  <Ico className="size-6" />
+                </span>
               </span>
-            </span>
-            <span className="relative bg-surface">
-              {img && <Image src={img} alt="" fill sizes="180px" className="object-cover transition-transform duration-700 group-hover:scale-[1.04]" />}
-            </span>
-          </Link>
-        ))}
+            </Link>
+          );
+        })}
       </div>
     </section>
   );
@@ -239,7 +230,7 @@ export function Footer() {
             ["Renters", [["Bed spaces", "/rent/bed-space"], ["Partitions", "/rent/partitions"], ["Rooms", "/rent/rooms"], ["Studios", "/rent/studios"], ["Family 2BHK / 3BHK", "/family"], ["Family sharing", "/family/family-sharing-apartment-dubai"], ["Near metro (family)", "/family/family-apartment-near-metro-dubai"], ["Moving to Dubai", "/move"], ["New to Dubai guide", "/blog/new-to-dubai-guide"], ["Best deals", "/deals"], ["Find me a room", "/find"]]],
             ["Community", [["Roommates", "/roommates"], ["List your place", "/list"], ["Owner manager", "/manager"], ["Free tools", "/tools"], ["Roommate Swipe", "/swipe"], ["Is my rent fair?", "/tools/fair-rent"], ["StayFit", "/stayfit"], ["Win AED 5,000", "/win"], ["Refer & earn", "/refer"], ["Partner brokers", "/partners"], ["All areas", "/areas"], ["Guides", "/blog"], ["Map", "/search?view=map"]]],
             ["Home services", [["All services", "/services"], ["AC service & repair", "/services/ac-maintenance"], ["Plumbing", "/services/plumbing"], ["Electrical", "/services/electrical"], ["Painting", "/services/painting"], ["Deep cleaning", "/services/deep-cleaning"], ["Pest control", "/services/pest-control"], ["Movers", "/services/movers"], ["Interior design", "/services/interior-design"], ["Renovation & fit-out", "/services/renovation"], ["Furnishing packages", "/services/furnishing"], ["Holiday home setup", "/services/holiday-home-setup"]]],
-            ["Company", [["About", "/about"], ["Shay in ChatGPT & Claude", "/ai"], ["Terms", "/terms"], ["Privacy", "/privacy"], [BRAND.whatsappDisplay, `https://wa.me/${BRAND.whatsapp}`], [BRAND.supportEmail, `mailto:${BRAND.supportEmail}`]]],
+            ["Company", [["About", "/about"], ["Shay in ChatGPT & Claude", "/ai"], ["Terms", "/terms"], ["Privacy", "/privacy"], ...WHATSAPP_LINES.map((l) => [`${l.display} · ${l.label}`, `https://wa.me/${l.number}`]), [BRAND.supportEmail, `mailto:${BRAND.supportEmail}`]]],
           ] as [string, [string, string][]][]
         ).map(([title, links]) => (
           <div key={title}>

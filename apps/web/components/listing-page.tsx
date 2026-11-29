@@ -168,7 +168,7 @@ export function ViewingFunnel({ listing }: { listing: Listing }) {
     await fetch("/api/inquiry", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...check.value, via: "whatsapp", refCode: ref || undefined }) }).catch(() => null);
     setBusy(false);
     setStep(3);
-    const url = stayshayWhatsapp(whatsappMessage(listing, { ...check.value, message: [check.value.message, ref && `Referral code: ${ref}`].filter(Boolean).join(". ") }));
+    const url = stayshayWhatsapp(whatsappMessage(listing, { ...check.value, message: [check.value.message, ref && `Referral code: ${ref}`].filter(Boolean).join(". ") }), listing.areaSlug);
     if (tab) tab.location.href = url;
     else window.location.href = url;
   };
@@ -197,7 +197,7 @@ export function ViewingFunnel({ listing }: { listing: Listing }) {
       </div>
 
       <a
-        href={stayshayWhatsapp(whatsappMessage(listing, {}))}
+        href={stayshayWhatsapp(whatsappMessage(listing, {}), listing.areaSlug)}
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => {
@@ -312,7 +312,7 @@ export function ViewingFunnel({ listing }: { listing: Listing }) {
           <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-2">
             Ref {listing.id}. WhatsApp opened with your details. If it didn’t, tap below. Never pay before viewing.
           </p>
-          <a href={stayshayWhatsapp(whatsappMessage(listing, { name: f.name, moveIn: f.moveIn }))} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex text-[13.5px] font-medium text-whatsapp underline underline-offset-4">
+          <a href={stayshayWhatsapp(whatsappMessage(listing, { name: f.name, moveIn: f.moveIn }), listing.areaSlug)} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex text-[13.5px] font-medium text-whatsapp underline underline-offset-4">
             Open WhatsApp again
           </a>
         </div>
@@ -353,7 +353,7 @@ export function MobileBookingBar({ listing }: { listing: Listing }) {
             Viewing
           </button>
           <a
-            href={stayshayWhatsapp(whatsappMessage(listing, {}))}
+            href={stayshayWhatsapp(whatsappMessage(listing, {}), listing.areaSlug)}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => pingWa("listing", `${listing.id} · ${listing.title}`)}

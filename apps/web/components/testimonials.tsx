@@ -30,7 +30,7 @@ export async function Testimonials({ tool, title = "What our renters say", class
       </div>
 
       {reviews.length > 0 && (
-        <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div data-stagger className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {reviews.map((r) => (
             <figure key={r.id} className="flex flex-col rounded-[24px] border border-brand/15 bg-[#ecf8ee] p-6 md:p-7">
               <Stars n={r.rating} />

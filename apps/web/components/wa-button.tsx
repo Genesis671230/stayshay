@@ -21,9 +21,9 @@ export function pingWa(kind: string, label: string) {
 }
 
 /** One tap to WhatsApp with the request typed out. No form, no steps. Works without JS too (plain link). */
-export function WaButton({ text, kind = "ask", label, className, children }: { text: string; kind?: string; label: string; className?: string; children: React.ReactNode }) {
+export function WaButton({ text, kind = "ask", label, className, children, areaSlug }: { text: string; kind?: string; label: string; className?: string; children: React.ReactNode; areaSlug?: string }) {
   return (
-    <a href={stayshayWhatsapp(text)} target="_blank" rel="noopener noreferrer" onClick={() => pingWa(kind, label)} className={className}>
+    <a href={stayshayWhatsapp(text, areaSlug)} target="_blank" rel="noopener noreferrer" onClick={() => pingWa(kind, label)} className={className}>
       {children}
     </a>
   );

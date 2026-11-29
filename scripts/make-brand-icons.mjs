@@ -9,6 +9,15 @@ const files = {
   "stayshay-icon.svg": mark(), "stayshay-mark.svg": mark(), "stayshay-forest-mark.svg": mark(), "stayshay-ivory-mark.svg": mark(true),
   "stayshay-forest-appicon.svg": mark(false, 0), "stayshay-mono-mark.svg": mono,
 };
+const inner = (light) => mark(light).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "").replaceAll('id="b"', `id="b${+light}"`).replaceAll('id="d"', `id="d${+light}"`).replaceAll("url(#b)", `url(#b${+light})`).replaceAll("url(#d)", `url(#d${+light})`);
+const word = (x, y, size, color, anchor = "start") => `<text x="${x}" y="${y}" font-family="Fraunces, Georgia, serif" font-weight="600" font-size="${size}" letter-spacing="-${size * 0.035}" fill="${color}" text-anchor="${anchor}">stayshay</text>`;
+const horizontal = (light) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 120"><g>${inner(light)}</g>${word(142, 84, 92, light ? "#F6F3EC" : "#123D2E")}</svg>`;
+const stacked = (light) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 250"><g transform="translate(100 0)">${inner(light)}</g>${word(160, 228, 76, light ? "#F6F3EC" : "#123D2E", "middle")}</svg>`;
+Object.assign(files, {
+  "stayshay-forest-horizontal.svg": horizontal(false), "stayshay-ivory-horizontal.svg": horizontal(true),
+  "stayshay-forest-stacked.svg": stacked(false), "stayshay-ivory-stacked.svg": stacked(true), "stayshay-mono-stacked.svg": stacked(false),
+  "stayshay-forest-animated.svg": mark(),
+});
 for (const [f, s] of Object.entries(files)) writeFileSync(`${out}/brand/${f}`, s);
 const png = (size, rx = 34) => sharp(Buffer.from(mark(false, rx))).resize(size, size).png().toBuffer();
 writeFileSync(`${out}/brand/icon-48.png`, await png(48));

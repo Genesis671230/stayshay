@@ -69,7 +69,6 @@ export function WorkShowcase({ service, title = "Our work speaks first", eyebrow
         <div>
           <p className="eyebrow">{eyebrow}</p>
           <h2 className="font-display mt-2 text-[32px] leading-[1.04] md:text-[48px]">{title}</h2>
-          <p className="mt-2 max-w-[620px] text-[15.5px] text-ink-2">Villas, penthouses and offices designed and built end to end by our team in Dubai.</p>
         </div>
         <Link href="/work" className="inline-flex h-11 shrink-0 items-center gap-2 self-start rounded-full border border-line-strong px-5 text-[14.5px] font-semibold hover:border-ink md:self-auto">
           View all projects <span aria-hidden>↗</span>

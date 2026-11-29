@@ -28,9 +28,8 @@ export function Categories() {
           <p className="eyebrow">Browse by type</p>
           <h2 className="font-display mt-2 text-[32px] leading-[1.08] md:text-[44px]">Find your place</h2>
         </div>
-        <p className="max-w-[380px] text-[15px] text-muted">From a shared bed near the metro to a studio of your own. Every price shown is the real monthly rent.</p>
       </div>
-      <div className="mt-8 grid grid-cols-2 gap-3 md:h-[540px] md:grid-cols-4 md:grid-rows-2 md:gap-4">
+      <div data-stagger className="mt-8 grid grid-cols-2 gap-3 md:h-[540px] md:grid-cols-4 md:grid-rows-2 md:gap-4">
         {CATS.map((c, i) => (
           <Link
             key={c.type}
@@ -162,7 +161,6 @@ export function FurnishedBand() {
         <div className="relative max-w-[560px] px-6 py-12 text-white md:px-12 md:py-16">
           <p className="text-[12.5px] font-semibold uppercase tracking-[0.14em] text-white/75">Furnished · monthly · no yearly contract</p>
           <h2 className="font-display mt-3 text-[34px] leading-[1.04] md:text-[52px]">Move in with just a suitcase.</h2>
-          <p className="mt-4 text-[15.5px] text-white/85">Furnished studios and private rooms across Dubai, paid month to month, with bills and deposit shown before you message.</p>
           <dl className="mt-6 flex gap-8">
             {from(studios) != null && (
               <div>
@@ -232,7 +230,7 @@ export function Areas() {
     <section className="mx-auto max-w-[1240px] px-4 py-16 md:px-8 md:py-24">
       <p className="eyebrow">Neighbourhoods</p>
       <h2 className="font-display mt-2 text-[34px] leading-[1.08] md:text-[44px]">Neighbourhoods</h2>
-      <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div data-stagger className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
         {top.map((slug) => {
           const a = AREA_BY_SLUG.get(slug)!;
           const m = median(LISTINGS.filter((l) => l.areaSlug === slug).map((l) => l.priceAed));

@@ -19,7 +19,7 @@ export function CampaignBand() {
             See the challenge
           </Link>
         </div>
-        <ul className="grid grid-cols-2 gap-3">
+        <ul data-stagger className="grid grid-cols-2 gap-3">
           {CAMPAIGN.tracks.map((t) => (
             <li key={t.key} className="relative aspect-[4/5] overflow-hidden rounded-[22px] md:aspect-[4/4.2]">
               <Image src={PHOTO[t.key]} alt="" fill sizes="(min-width: 1024px) 260px, 45vw" className="object-cover" />

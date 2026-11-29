@@ -109,7 +109,7 @@ export function SeoLanding({
                 </div>
               )}
               <div className="mt-6 grid grid-cols-2 gap-2.5 sm:flex">
-                <WaButton text={waText} kind="ask" label={eyebrow} className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-whatsapp px-5 text-[15px] font-semibold text-white">
+                <WaButton text={waText} kind="ask" label={eyebrow} areaSlug={area?.slug} className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-whatsapp px-5 text-[15px] font-semibold text-white">
                   <Icon name="whatsapp" size={18} /> WhatsApp
                 </WaButton>
                 <Link href={searchHref} className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-line px-5 text-[15px] font-semibold text-ink hover:border-ink">

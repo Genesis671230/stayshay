@@ -11,7 +11,7 @@ import { aed } from "./ui";
 import { useMarketplace } from "./marketplace";
 import { openShay } from "./shay-chat";
 import { Shay } from "./shay";
-import { HeroStory } from "./hero-story";
+import { StoryFilm } from "./story-film";
 
 // Full-bleed hero. Set NEXT_PUBLIC_HERO_VIDEO to an mp4 URL to play a muted loop over the photo.
 const HERO_IMAGE = "/photos/living.jpg";
@@ -39,7 +39,7 @@ export function Hero() {
         <div className="absolute inset-0 bg-[linear-gradient(100deg,rgb(9_44_34/0.9)_0%,rgb(9_44_34/0.72)_45%,rgb(9_44_34/0.35)_100%)]" aria-hidden />
 
         <div className="relative mx-auto max-w-[1240px] px-5 pb-8 pt-14 md:px-10 md:pb-10 md:pt-20">
-          <div className="grid grid-cols-1 items-end gap-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="grid grid-cols-1 items-end gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
             <div>
               <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[12.5px] font-semibold text-white backdrop-blur">
                 Furnished monthly living · Dubai &amp; the UAE
@@ -55,7 +55,7 @@ export function Hero() {
             </div>
 
             <div className="hidden lg:block">
-              <HeroStory />
+              <StoryFilm />
             </div>
           </div>
 
@@ -126,7 +126,7 @@ export function Hero() {
           </div>
 
           <div className="mx-auto mt-7 max-w-[420px] lg:hidden">
-            <HeroStory compact />
+            <StoryFilm compact />
           </div>
 
           <div className="mt-8 max-w-[1060px] pb-2">

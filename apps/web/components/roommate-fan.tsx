@@ -48,7 +48,6 @@ export function RoommateFan({ people }: { people: PublicRoommate[] }) {
       >
         <div className="relative z-10 mx-auto max-w-[680px] text-center">
           <h2 className="font-display text-[34px] text-white md:text-[52px]">Meet your roommates</h2>
-          <p className="mx-auto mt-3 max-w-[420px] text-[15px] text-white/65 md:text-[16px]">Real people, checked by our team. Swipe right to like.</p>
         </div>
 
         {n === 0 ? (
