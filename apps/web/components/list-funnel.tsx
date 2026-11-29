@@ -1,13 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Check, CheckCircle2, Film, ImageIcon, ImagePlus, Loader2, Minus, Play, Plus, ShieldCheck, Star, UploadCloud, Video, X } from "lucide-react";
 import { QuickSignIn, useMe } from "@/components/quick-signin";
 import { AMENITY_LABEL, AREA_BY_SLUG, PHOTOS, TYPE_LABEL, coverFor, median, type Amenity, type Area, type Gender, type ListingType } from "@stayshay/core/src/client.ts";
-import { AsideStat, FunnelShell, OptionCard, fieldCls } from "@/components/funnel";
+import { AsideStat, FunnelShell, OptionCard } from "@/components/funnel";
 import { AreaCombobox } from "@/components/search-bar";
 import { useMarketplace } from "@/components/marketplace";
-import { Badge, Icon, aed } from "@/components/ui";
+import { Badge as Chip, Icon, aed } from "@/components/ui";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Progress } from "@/components/ui/progress";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 import { Shay } from "@/components/shay";
 import { stayshayWhatsapp } from "@/lib/contact";
 
@@ -42,6 +52,9 @@ export function ListFunnel() {
   const [busy, setBusy] = useState(false);
   // Photos are shrunk in the browser to ~1600px JPEG data URLs: fast uploads, and they survive a Google sign-in round trip.
   const [photos, setPhotos] = useState<string[]>([]);
+  const [videos, setVideos] = useState<VideoItem[]>([]);
+  const readyVideos = videos.filter((v) => v.status === "ready" && v.token);
+  const videoBusy = videos.some((v) => v.status === "uploading" || v.status === "processing");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [bathroom, setBathroom] = useState("Shared Bathroom");
@@ -73,6 +86,7 @@ export function ListFunnel() {
       setSpaces(d.spaces);
       setHousehold(d.household);
       setPhotos(d.photos ?? []);
+      setVideos(d.videos ?? []);
       setTitle(d.title);
       setDescription(d.description);
       setBathroom(d.bathroom);
@@ -83,7 +97,7 @@ export function ListFunnel() {
   }, []);
   const saveDraft = () => {
     try {
-      sessionStorage.setItem(DRAFT, JSON.stringify({ type, areaSlug: area?.slug, rent, billsIncluded, deposit, spaces, household, photos, title, description, bathroom, availability, amenities }));
+      sessionStorage.setItem(DRAFT, JSON.stringify({ type, areaSlug: area?.slug, rent, billsIncluded, deposit, spaces, household, photos, videos: readyVideos.map(({ preview: _p, ...v }) => v), title, description, bathroom, availability, amenities }));
     } catch {
       /* too big for session storage: they'll re-add photos */
     }
@@ -147,6 +161,7 @@ export function ListFunnel() {
         bathroom,
         availability,
         amenities,
+        videos: readyVideos.map((v) => v.token),
         listerName: name,
         listerPhone: phone,
         listerEmail: email,
@@ -200,20 +215,28 @@ export function ListFunnel() {
             ))}
           </ol>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href={stayshayWhatsapp(`Hi Stayshay, I just submitted listing ${submitted}.`)} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center gap-2 rounded-[12px] bg-whatsapp px-6 text-[15px] font-semibold text-white">
-              <Icon name="whatsapp" size={18} /> Message the team
-            </a>
-            <Link href="/list" onClick={() => window.location.reload()} className="inline-flex h-12 items-center rounded-full border border-line px-6 text-[15px] font-semibold">
-              List another place
-            </Link>
+            <Button asChild variant="whatsapp" size="lg" className="h-12 px-6 text-[15px]">
+              <a href={stayshayWhatsapp(`Hi Stayshay, I just submitted listing ${submitted}.`)} target="_blank" rel="noopener noreferrer">
+                <Icon name="whatsapp" size={18} /> Message the team
+              </a>
+            </Button>
+            <Button asChild variant="outline" size="lg" className="h-12 px-6 text-[15px]">
+              <Link href="/list" onClick={() => window.location.reload()}>
+                List another place
+              </Link>
+            </Button>
           </div>
         </div>
         <div>
           <p className="mb-3 text-[13px] font-semibold">Your listing (pending review)</p>
-          <div className="overflow-hidden rounded-[24px] border border-line bg-white">
+          <Card className="media-in overflow-hidden rounded-[24px]">
             <div className="relative aspect-[4/3] bg-surface">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {photos[0] && <img src={photos[0]} alt="" className="h-full w-full object-cover" />}
+              {readyVideos[0]?.src ? (
+                <video src={readyVideos[0].preview ?? readyVideos[0].src} poster={readyVideos[0].poster ?? photos[0]} muted loop autoPlay playsInline className="h-full w-full object-cover" />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                photos[0] && <img src={photos[0]} alt="" className="h-full w-full object-cover" />
+              )}
               <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-[11.5px] font-bold text-[#8a5a14]">Pending review</span>
               <span className="absolute bottom-3 left-3 rounded-full bg-white px-3 py-1.5 text-[14px] font-extrabold shadow-md">
                 {aed(Number(rent))}
@@ -226,12 +249,17 @@ export function ListFunnel() {
                 {type ? TYPE_LABEL[type] : ""} · {area?.name}
               </p>
               <div className="mt-2 flex flex-wrap gap-1.5">
-                {billsIncluded && <Badge>Bills included</Badge>}
-                {!Number(deposit) && <Badge>No deposit</Badge>}
-                <Badge>{HOUSEHOLD.find((h) => h.v === household)?.label}</Badge>
+                {billsIncluded && <Chip>Bills included</Chip>}
+                {!Number(deposit) && <Chip>No deposit</Chip>}
+                <Chip>{HOUSEHOLD.find((h) => h.v === household)?.label}</Chip>
+                {readyVideos.length > 0 && (
+                  <Chip>
+                    {readyVideos.length} video{readyVideos.length > 1 ? "s" : ""}
+                  </Chip>
+                )}
               </div>
             </div>
-          </div>
+          </Card>
         </div>
       </div>
     );
@@ -270,33 +298,54 @@ export function ListFunnel() {
 
       {step === 3 && (
         <FunnelShell step={3} total={TOTAL} title="Set your rent and terms" aside={aside} image={image} onBack={() => setStep(2)} onNext={() => setStep(4)} nextDisabled={!(Number(rent) >= 200)}>
-          <label className="block">
-            <span className="mb-1.5 block text-[13px] font-medium">Monthly rent (AED)</span>
-            <input className={`${fieldCls} font-figure text-[22px]`} inputMode="numeric" value={rent} onChange={(e) => setRent(e.target.value.replace(/\D/g, ""))} placeholder={market?.median ? String(market.median) : "1500"} />
-          </label>
-          {market?.median && (
-            <p className="mt-2 text-[13px] text-muted">
-              Similar places {market.scope}: <span className="font-figure text-ink">{aed(market.low!)} – {aed(market.high!)}</span>, typically <span className="font-figure text-ink">{aed(market.median)}</span>.
-            </p>
-          )}
-          <div className="mt-6 grid grid-cols-2 gap-2">
+          <Card className="p-5">
+            <Label htmlFor="rent">Monthly rent</Label>
+            <div className="relative mt-2">
+              <span className="font-figure pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[15px] font-semibold text-muted">AED</span>
+              <Input id="rent" className="font-figure h-16 rounded-[16px] pl-16 text-[26px] font-semibold" inputMode="numeric" value={rent} onChange={(e) => setRent(e.target.value.replace(/\D/g, ""))} placeholder={market?.median ? String(market.median) : "1500"} />
+            </div>
+            {market?.median && (
+              <div className="mt-4">
+                <div className="flex justify-between text-[12px] text-muted">
+                  <span className="font-figure">{aed(market.low!)}</span>
+                  <span>
+                    Typical <span className="font-figure font-semibold text-ink">{aed(market.median)}</span> {market.scope}
+                  </span>
+                  <span className="font-figure">{aed(market.high!)}</span>
+                </div>
+                <div className="relative mt-2 h-2 rounded-full bg-[linear-gradient(90deg,#d3f0b9,#2b9a6a,#123d2e)]">
+                  {Number(rent) > 0 && market.high! > market.low! && (
+                    <span
+                      className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white bg-brand shadow-[0_2px_8px_rgb(0_0_0/0.3)] transition-[left] duration-300"
+                      style={{ left: `${Math.min(100, Math.max(0, ((Number(rent) - market.low!) / (market.high! - market.low!)) * 100))}%` }}
+                    />
+                  )}
+                </div>
+              </div>
+            )}
+          </Card>
+          <div className="mt-5 grid grid-cols-2 gap-1 rounded-full bg-surface p-1 ring-1 ring-border">
             {[true, false].map((b) => (
-              <button key={String(b)} onClick={() => setBills(b)} className={`h-11 rounded-[12px] border text-[14px] ${billsIncluded === b ? "border-brand bg-brand text-white" : "border-line text-ink-2"}`}>
+              <button key={String(b)} type="button" onClick={() => setBills(b)} className={cn("h-10 rounded-full text-[14px] font-semibold transition-all", billsIncluded === b ? "bg-brand text-white shadow-[0_6px_16px_-8px_rgb(18_61_46/0.7)]" : "text-ink-2 hover:text-ink")}>
                 {b ? "Bills included" : "Bills extra"}
               </button>
             ))}
           </div>
-          <div className="mt-6 grid grid-cols-2 gap-4">
-            <label className="block">
-              <span className="mb-1.5 block text-[13px] font-medium">Deposit (AED)</span>
-              <input className={fieldCls} inputMode="numeric" value={deposit} onChange={(e) => setDeposit(e.target.value.replace(/\D/g, ""))} placeholder="0" />
-            </label>
-            <div>
-              <span className="mb-1.5 block text-[13px] font-medium">{type === "bed_space" ? "Beds available" : "Spaces available"}</span>
-              <div className="flex h-[54px] items-center justify-between rounded-[16px] border border-line px-2">
-                <button onClick={() => setSpaces(Math.max(1, spaces - 1))} className="h-10 w-10 rounded-[12px] text-[20px] hover:bg-surface" aria-label="Fewer">−</button>
+          <div className="mt-5 grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="deposit">Deposit (AED)</Label>
+              <Input id="deposit" className="font-figure h-12 text-[16px]" inputMode="numeric" value={deposit} onChange={(e) => setDeposit(e.target.value.replace(/\D/g, ""))} placeholder="0" />
+            </div>
+            <div className="space-y-2">
+              <Label>{type === "bed_space" ? "Beds available" : "Spaces available"}</Label>
+              <div className="flex h-12 items-center justify-between rounded-[14px] border border-border bg-white px-1.5">
+                <Button variant="ghost" size="icon" onClick={() => setSpaces(Math.max(1, spaces - 1))} aria-label="Fewer">
+                  <Minus />
+                </Button>
                 <span className="font-figure text-[18px] font-semibold">{spaces}</span>
-                <button onClick={() => setSpaces(Math.min(50, spaces + 1))} className="h-10 w-10 rounded-[12px] text-[20px] hover:bg-surface" aria-label="More">+</button>
+                <Button variant="ghost" size="icon" onClick={() => setSpaces(Math.min(50, spaces + 1))} aria-label="More">
+                  <Plus />
+                </Button>
               </div>
             </div>
           </div>
@@ -311,9 +360,10 @@ export function ListFunnel() {
             ))}
           </div>
           {type === "partition" && (
-            <p className="mt-6 rounded-[16px] border border-line px-4 py-3 text-[13.5px] leading-relaxed text-ink-2">
+            <Card className="mt-6 flex gap-3 border-warn/20 bg-warn-bg/50 p-4 text-[13.5px] leading-relaxed text-ink-2">
+              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-warn" />
               Partitions need the landlord’s written consent and a permit under Dubai’s shared-housing rules. You can share them after signing up to earn the Verified compliant badge.
-            </p>
+            </Card>
           )}
         </FunnelShell>
       )}
@@ -323,10 +373,12 @@ export function ListFunnel() {
           step={5}
           total={TOTAL}
           title="Show it off"
-          subtitle="Bright photos and a clear title get far more inquiries. Our team reviews everything before it goes live."
+          subtitle="Bright photos and a short video tour get far more inquiries. Our team reviews everything before it goes live."
           aside={aside}
           image={image}
           onBack={() => setStep(4)}
+          nextDisabled={videoBusy}
+          footerNote={videoBusy ? "Finishing your video…" : undefined}
           onNext={() => {
             const e: Record<string, string> = {};
             if (!photos.length) e.photos = "Add at least one photo";
@@ -335,73 +387,70 @@ export function ListFunnel() {
             if (!Object.keys(e).length) setStep(6);
           }}
         >
-          <div className="space-y-5">
-            <div>
-              <span className="mb-2 block text-[13px] font-medium">Photos ({photos.length}/10)</span>
-              <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-                {photos.map((p, i) => (
-                  <div key={i} className="group relative aspect-square overflow-hidden rounded-[14px] bg-surface">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p} alt="" className="h-full w-full object-cover" />
-                    {i === 0 && <span className="absolute left-1.5 top-1.5 rounded-full bg-white px-2 py-0.5 text-[10.5px] font-bold">Cover</span>}
-                    <button type="button" onClick={() => setPhotos(photos.filter((_, j) => j !== i))} aria-label="Remove photo" className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-ink shadow">
-                      <Icon name="close" size={13} />
-                    </button>
-                  </div>
-                ))}
-                {photos.length < 10 && (
-                  <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-[14px] border-2 border-dashed border-line-strong text-[12px] font-semibold text-muted hover:border-brand hover:text-brand">
-                    <Icon name="grid" size={20} />
-                    Add photos
-                    <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => addPhotos(e.target.files)} />
-                  </label>
-                )}
-              </div>
-              {errors.photos && <span className="mt-1 block text-[12.5px] text-warn">{errors.photos}</span>}
-              <p className="mt-2 text-[12.5px] text-muted">Room, bathroom, kitchen and building. The first photo is the cover.</p>
+          <div className="space-y-6">
+            <MediaUploader photos={photos} setPhotos={setPhotos} videos={videos} setVideos={setVideos} error={errors.photos} />
+            <div className="space-y-2">
+              <Label htmlFor="title">Title</Label>
+              <Input id="title" className="h-12 text-[15.5px]" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={type && area ? `${TYPE_LABEL[type]} near ${area.nearMetro ?? area.name} metro` : "e.g. Partition near Mall of the Emirates metro"} maxLength={100} />
+              {errors.title && <p className="text-[12.5px] font-medium text-warn">{errors.title}</p>}
             </div>
-            <label className="block">
-              <span className="mb-1.5 block text-[13px] font-medium">Title</span>
-              <input className={fieldCls} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={type && area ? `${TYPE_LABEL[type]} near ${area.nearMetro ?? area.name} metro` : "e.g. Partition near Mall of the Emirates metro"} maxLength={100} />
-              {errors.title && <span className="mt-1 block text-[12.5px] text-warn">{errors.title}</span>}
-            </label>
-            <label className="block">
-              <span className="mb-1.5 block text-[13px] font-medium">
+            <div className="space-y-2">
+              <Label htmlFor="desc">
                 Description <span className="font-normal text-muted">(optional)</span>
-              </span>
-              <textarea className={`${fieldCls} min-h-[110px]`} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={3000} placeholder="What’s included, who lives there, house rules, nearby shops and transport…" />
-            </label>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <label className="block">
-                <span className="mb-1.5 block text-[13px] font-medium">Bathroom</span>
-                <select className={fieldCls} value={bathroom} onChange={(e) => setBathroom(e.target.value)}>
-                  <option>Shared Bathroom</option>
-                  <option>Private Bathroom</option>
-                  <option>Attached Bathroom</option>
-                </select>
-              </label>
-              <label className="block">
-                <span className="mb-1.5 block text-[13px] font-medium">Availability</span>
-                <select className={fieldCls} value={availability} onChange={(e) => setAvailability(e.target.value)}>
-                  <option>Ready to move</option>
-                  <option>Available next week</option>
-                  <option>Available next month</option>
-                </select>
-              </label>
+              </Label>
+              <Textarea id="desc" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={3000} placeholder="What’s included, who lives there, house rules, nearby shops and transport…" />
+              <p className="font-figure text-right text-[11.5px] text-muted">{description.length}/3000</p>
             </div>
-            <div>
-              <span className="mb-2 block text-[13px] font-medium">What’s included</span>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label>Bathroom</Label>
+                <Select value={bathroom} onValueChange={setBathroom}>
+                  <SelectTrigger aria-label="Bathroom">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {["Shared Bathroom", "Private Bathroom", "Attached Bathroom"].map((o) => (
+                      <SelectItem key={o} value={o}>
+                        {o}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Availability</Label>
+                <Select value={availability} onValueChange={setAvailability}>
+                  <SelectTrigger aria-label="Availability">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {["Ready to move", "Available next week", "Available next month"].map((o) => (
+                      <SelectItem key={o} value={o}>
+                        {o}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="space-y-2.5">
+              <Label>What’s included</Label>
               <div className="flex flex-wrap gap-2">
-                {(Object.keys(AMENITY_LABEL) as Amenity[]).map((a) => (
-                  <button
-                    type="button"
-                    key={a}
-                    onClick={() => setAmenities(amenities.includes(a) ? amenities.filter((x) => x !== a) : [...amenities, a])}
-                    className={`h-9 rounded-full border px-3.5 text-[13px] font-medium ${amenities.includes(a) ? "border-brand bg-mint text-brand" : "border-line bg-white text-ink-2"}`}
-                  >
-                    {AMENITY_LABEL[a]}
-                  </button>
-                ))}
+                {(Object.keys(AMENITY_LABEL) as Amenity[]).map((a) => {
+                  const on = amenities.includes(a);
+                  return (
+                    <button
+                      type="button"
+                      key={a}
+                      aria-pressed={on}
+                      onClick={() => setAmenities(on ? amenities.filter((x) => x !== a) : [...amenities, a])}
+                      className={cn("inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-semibold transition-all", on ? "border-fresh bg-mint text-brand" : "border-border bg-white text-ink-2 hover:border-line-strong")}
+                    >
+                      {on && <Check className="size-3.5" strokeWidth={3} />}
+                      {AMENITY_LABEL[a]}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -410,32 +459,227 @@ export function ListFunnel() {
 
       {step === 6 && (
         <FunnelShell step={6} total={TOTAL} title="Who should renters contact?" subtitle="Inquiries come to you on WhatsApp with name, move-in date and budget. Your number isn’t shown publicly." aside={aside} image={image} onBack={() => setStep(5)} onNext={submit} nextLabel="Submit for review" busy={busy}>
-          <div className="space-y-4">
+          <div className="space-y-5">
             {!me && <QuickSignIn next="/list" google={google} onBeforeLeave={saveDraft} note="Track your listing and get inquiries faster." />}
-            <label className="block">
-              <span className="mb-1.5 block text-[13px] font-medium">Your name</span>
-              <input className={fieldCls} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
-              {errors.name && <span className="mt-1 block text-[12.5px] text-warn">{errors.name}</span>}
-            </label>
-            <label className="block">
-              <span className="mb-1.5 block text-[13px] font-medium">WhatsApp number</span>
-              <input className={fieldCls} type="tel" inputMode="tel" autoComplete="tel" placeholder="050 123 4567" value={phone} onChange={(e) => setPhone(e.target.value)} />
-              {errors.phone && <span className="mt-1 block text-[12.5px] text-warn">{errors.phone}</span>}
-            </label>
-            <label className="block">
-              <span className="mb-1.5 block text-[13px] font-medium">
+            <div className="space-y-2">
+              <Label htmlFor="name">Your name</Label>
+              <Input id="name" className="h-12 text-[15.5px]" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
+              {errors.name && <p className="text-[12.5px] font-medium text-warn">{errors.name}</p>}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="phone">WhatsApp number</Label>
+              <Input id="phone" className="h-12 text-[15.5px]" type="tel" inputMode="tel" autoComplete="tel" placeholder="050 123 4567" value={phone} onChange={(e) => setPhone(e.target.value)} />
+              {errors.phone && <p className="text-[12.5px] font-medium text-warn">{errors.phone}</p>}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="email">
                 Email <span className="font-normal text-muted">(optional)</span>
-              </span>
-              <input className={fieldCls} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-            </label>
+              </Label>
+              <Input id="email" className="h-12 text-[15.5px]" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            </div>
             {errors.form && <p className="rounded-[12px] bg-warn-bg px-3.5 py-2.5 text-[13.5px] font-medium text-warn">{errors.form}</p>}
-            <p className="flex items-start gap-2 text-[12.5px] text-muted">
-              <Icon name="shield" size={14} className="mt-0.5 shrink-0" /> Nothing goes public until our team has reviewed it. Partitions and bed spaces need landlord consent and the applicable permit.
-            </p>
+            <Card className="flex items-start gap-3 bg-mint/40 p-4 text-[12.5px] leading-relaxed text-ink-2 shadow-none">
+              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-fresh" /> Nothing goes public until our team has reviewed it. Partitions and bed spaces need landlord consent and the applicable permit.
+            </Card>
           </div>
         </FunnelShell>
       )}
     </>
+  );
+}
+
+/* ---------- Photos + video tours ---------- */
+
+export type VideoItem = { id: string; name: string; status: "uploading" | "processing" | "ready" | "error"; progress: number; token?: string; src?: string; poster?: string | null; preview?: string; error?: string };
+const MAX_VIDEOS = 3;
+const MAX_VIDEO_MB = 100;
+
+function uploadVideo(file: File, onProgress: (p: number) => void): Promise<{ token: string; src: string; poster: string | null }> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/listings/video");
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(Math.round((e.loaded / e.total) * 100));
+    xhr.onload = () => {
+      let j: { ok?: boolean; error?: string; token?: string; src?: string; poster?: string | null } = {};
+      try {
+        j = JSON.parse(xhr.responseText);
+      } catch {}
+      if (xhr.status === 413) return reject(new Error(`Videos can be up to ${MAX_VIDEO_MB} MB`));
+      if (xhr.status >= 200 && xhr.status < 300 && j.ok && j.token) resolve({ token: j.token, src: j.src!, poster: j.poster ?? null });
+      else reject(new Error(j.error ?? "Upload failed. Try again."));
+    };
+    xhr.onerror = () => reject(new Error("Connection lost. Try again."));
+    const body = new FormData();
+    body.set("video", file, file.name);
+    xhr.send(body);
+  });
+}
+
+function MediaUploader({ photos, setPhotos, videos, setVideos, error }: { photos: string[]; setPhotos: React.Dispatch<React.SetStateAction<string[]>>; videos: VideoItem[]; setVideos: React.Dispatch<React.SetStateAction<VideoItem[]>>; error?: string }) {
+  const [drag, setDrag] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const photoInput = useRef<HTMLInputElement>(null);
+  const videoInput = useRef<HTMLInputElement>(null);
+
+  const patch = (id: string, p: Partial<VideoItem>) => setVideos((vs) => vs.map((v) => (v.id === id ? { ...v, ...p } : v)));
+
+  const addFiles = async (files: FileList | File[] | null) => {
+    const all = Array.from(files ?? []);
+    setNote(null);
+    const imgs = all.filter((f) => f.type.startsWith("image/")).slice(0, 10 - photos.length);
+    const vids = all.filter((f) => f.type.startsWith("video/") || /\.(mov|mp4|m4v|webm)$/i.test(f.name)).slice(0, MAX_VIDEOS - videos.length);
+    if (all.some((f) => f.type.startsWith("video/")) && videos.length >= MAX_VIDEOS) setNote(`Up to ${MAX_VIDEOS} videos per listing.`);
+    for (const f of vids) {
+      if (f.size > MAX_VIDEO_MB * 1024 * 1024) {
+        setNote(`${f.name} is over ${MAX_VIDEO_MB} MB. Trim it to under 90 seconds and try again.`);
+        continue;
+      }
+      const id = Math.random().toString(36).slice(2);
+      setVideos((vs) => [...vs, { id, name: f.name, status: "uploading", progress: 0, preview: URL.createObjectURL(f) }]);
+      uploadVideo(f, (p) => patch(id, p >= 100 ? { progress: 100, status: "processing" } : { progress: p }))
+        .then((r) => patch(id, { status: "ready", progress: 100, token: r.token, src: r.src, poster: r.poster }))
+        .catch((e: Error) => patch(id, { status: "error", error: e.message }));
+    }
+    if (imgs.length) {
+      const shrunk = await Promise.all(imgs.map(shrink));
+      setPhotos((p) => [...p, ...shrunk.filter((x): x is string => !!x)].slice(0, 10));
+    }
+  };
+
+  const removeVideo = (v: VideoItem) => {
+    if (v.preview) URL.revokeObjectURL(v.preview);
+    setVideos((vs) => vs.filter((x) => x.id !== v.id));
+  };
+  const empty = !photos.length && !videos.length;
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-end justify-between gap-3">
+        <Label>Photos &amp; video tour</Label>
+        <div className="flex gap-1.5">
+          <Badge variant="secondary" className="font-figure">
+            <ImageIcon /> {photos.length}/10
+          </Badge>
+          <Badge variant="secondary" className="font-figure">
+            <Film /> {videos.length}/{MAX_VIDEOS}
+          </Badge>
+        </div>
+      </div>
+
+      <div
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDrag(true);
+        }}
+        onDragLeave={() => setDrag(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDrag(false);
+          addFiles(e.dataTransfer.files);
+        }}
+        className={cn(
+          "relative overflow-hidden rounded-[22px] border-2 border-dashed p-5 transition-all duration-300",
+          drag ? "scale-[1.01] border-fresh bg-mint/60" : "border-line-strong bg-[linear-gradient(160deg,#f5faf6,#ffffff)]",
+          error && empty && "border-warn/50",
+        )}
+      >
+        {empty ? (
+          <div className="flex flex-col items-center py-6 text-center">
+            <span className="upload-orb grid size-16 place-items-center rounded-full bg-brand text-white">
+              <UploadCloud className="size-7" />
+            </span>
+            <p className="mt-4 text-[16px] font-bold">Drop photos and videos here</p>
+            <p className="mt-1 max-w-[360px] text-[13px] text-muted">Room, bathroom, kitchen and building. A 30–60 second walk-through video gets the most messages.</p>
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+              <Button size="lg" onClick={() => photoInput.current?.click()}>
+                <ImagePlus /> Add photos
+              </Button>
+              <Button size="lg" variant="outline" onClick={() => videoInput.current?.click()}>
+                <Video /> Add a video
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+            {videos.map((v) => (
+              <div key={v.id} className="media-in group relative aspect-square overflow-hidden rounded-[16px] bg-brand-deep text-white ring-1 ring-black/5">
+                {v.status === "ready" && v.poster ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={v.poster} alt="" className="no-reveal h-full w-full object-cover" />
+                ) : v.preview ? (
+                  <video src={v.preview} muted playsInline preload="metadata" className="h-full w-full object-cover opacity-70" />
+                ) : null}
+                <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgb(11_42_31/0.85))]" />
+                <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-black/45 px-2 py-0.5 text-[10.5px] font-bold backdrop-blur">
+                  <Film className="size-3" /> Video
+                </span>
+                {v.status === "ready" && (
+                  <span className="absolute left-1/2 top-1/2 grid size-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-brand shadow-lg">
+                    <Play className="ml-0.5 size-4 fill-current" />
+                  </span>
+                )}
+                <div className="absolute inset-x-2 bottom-2">
+                  {v.status === "error" ? (
+                    <p className="text-[10.5px] font-semibold leading-tight text-[#ffd1c2]">{v.error}</p>
+                  ) : v.status === "ready" ? (
+                    <p className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#bfeed6]">
+                      <CheckCircle2 className="size-3.5" /> Ready
+                    </p>
+                  ) : (
+                    <>
+                      <p className="mb-1 flex items-center gap-1 text-[10.5px] font-semibold text-white/85">
+                        <Loader2 className="size-3 animate-spin" /> {v.status === "uploading" ? `Uploading ${v.progress}%` : "Optimising…"}
+                      </p>
+                      <Progress value={v.status === "processing" ? 100 : v.progress} className="h-1 bg-white/20" indicatorClassName={v.status === "processing" ? "animate-pulse bg-[#6ee7b7]" : "bg-[#6ee7b7]"} />
+                    </>
+                  )}
+                </div>
+                <button type="button" onClick={() => removeVideo(v)} aria-label="Remove video" className="absolute right-1.5 top-1.5 grid size-7 place-items-center rounded-full bg-white/95 text-ink shadow transition-transform hover:scale-110">
+                  <X className="size-3.5" />
+                </button>
+              </div>
+            ))}
+            {photos.map((p, i) => (
+              <div key={p.slice(-40) + i} className="media-in group relative aspect-square overflow-hidden rounded-[16px] bg-surface ring-1 ring-black/5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p} alt="" className="no-reveal h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                {i === 0 ? (
+                  <span className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-brand px-2 py-0.5 text-[10.5px] font-bold text-white">
+                    <Star className="size-3 fill-current" /> Cover
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setPhotos([p, ...photos.filter((_, j) => j !== i)])}
+                    className="absolute bottom-1.5 left-1.5 rounded-full bg-white/95 px-2 py-0.5 text-[10.5px] font-bold text-ink opacity-100 shadow transition-opacity sm:opacity-0 sm:group-hover:opacity-100"
+                  >
+                    Make cover
+                  </button>
+                )}
+                <button type="button" onClick={() => setPhotos(photos.filter((_, j) => j !== i))} aria-label="Remove photo" className="absolute right-1.5 top-1.5 grid size-7 place-items-center rounded-full bg-white/95 text-ink shadow transition-transform hover:scale-110">
+                  <X className="size-3.5" />
+                </button>
+              </div>
+            ))}
+            {photos.length < 10 && (
+              <button type="button" onClick={() => photoInput.current?.click()} className="flex aspect-square flex-col items-center justify-center gap-1.5 rounded-[16px] border border-border bg-white text-[12px] font-semibold text-muted transition-all hover:-translate-y-0.5 hover:border-fresh hover:text-brand">
+                <ImagePlus className="size-5" /> Photos
+              </button>
+            )}
+            {videos.length < MAX_VIDEOS && (
+              <button type="button" onClick={() => videoInput.current?.click()} className="flex aspect-square flex-col items-center justify-center gap-1.5 rounded-[16px] border border-border bg-white text-[12px] font-semibold text-muted transition-all hover:-translate-y-0.5 hover:border-fresh hover:text-brand">
+                <Video className="size-5" /> Video
+              </button>
+            )}
+          </div>
+        )}
+        <input ref={photoInput} type="file" accept="image/*" multiple className="hidden" onChange={(e) => (addFiles(e.target.files), (e.target.value = ""))} />
+        <input ref={videoInput} type="file" accept="video/mp4,video/quicktime,video/webm,video/*" className="hidden" onChange={(e) => (addFiles(e.target.files), (e.target.value = ""))} />
+      </div>
+      {error && <p className="text-[12.5px] font-medium text-warn">{error}</p>}
+      {note && <p className="text-[12.5px] font-medium text-warn">{note}</p>}
+      <p className="text-[12.5px] text-muted">The first photo is the cover. Videos up to {MAX_VIDEO_MB} MB; we keep the first 90 seconds and optimise them for phones.</p>
+    </div>
   );
 }
 

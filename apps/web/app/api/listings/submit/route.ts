@@ -5,10 +5,12 @@ import sharp from "sharp";
 import { AMENITY_LABEL, AREA_BY_SLUG, normalizePhone, type Amenity, type Listing, type ListingType } from "@stayshay/core";
 import { UPLOAD_DIR, addLead, nextAdminId, upsertAdminListing } from "@/lib/store";
 import { currentUser } from "@/lib/auth";
+import { claimVideos } from "@/lib/video";
 
 /**
  * Self-serve listing from any owner (website or app). Saved as "pending_review": invisible to renters until
- * an admin approves it in /admin → Listings. multipart/form-data: `listing` (JSON) + up to 10 `photos`.
+ * an admin approves it in /admin → Listings. multipart/form-data: `listing` (JSON, incl. `videos`: tokens from
+ * /api/listings/video) + up to 10 `photos`.
  */
 const TYPES: ListingType[] = ["bed_space", "partition", "room", "studio", "roommate"];
 const MAX_PHOTOS = 10;
@@ -63,6 +65,7 @@ export async function POST(req: Request) {
     }
   }
 
+  const videos = await claimVideos(d.videos, id);
   const user = await currentUser();
   const amenities = (Array.isArray(d.amenities) ? d.amenities : []).filter((a): a is Amenity => typeof a === "string" && a in AMENITY_LABEL);
   const gender = d.gender === "male" || d.gender === "female" ? d.gender : "any";
@@ -108,6 +111,7 @@ export async function POST(req: Request) {
     rating: 0,
     reviews: 0,
     photos,
+    ...(videos.length ? { videos } : {}),
     description,
     descriptionLines: description.split(/\n+/).map((s) => s.trim()).filter(Boolean),
     status: "pending_review",
@@ -121,5 +125,5 @@ export async function POST(req: Request) {
     { listingId: id, listingTitle: listing.title, source: d.source === "app" ? "app" : "web", userId: user?.id ?? null, email: user?.email ?? (typeof d.listerEmail === "string" && /\S+@\S+\.\S+/.test(d.listerEmail) ? d.listerEmail : null) },
   );
 
-  return NextResponse.json({ ok: true, id, status: "pending_review", photos: photos.length });
+  return NextResponse.json({ ok: true, id, status: "pending_review", photos: photos.length, videos: videos.length });
 }

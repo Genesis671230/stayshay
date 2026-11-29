@@ -124,6 +124,14 @@ export function ListingCard({ listing, onHover }: { listing: Listing; onHover?: 
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           <span className="rounded-full bg-white/95 px-2.5 py-1 text-[11.5px] font-semibold text-ink shadow-sm">{shareTag(listing)}</span>
           {VERIFIED_BADGE(listing)}
+          {!!listing.videos?.length && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-brand px-2.5 py-1 text-[11.5px] font-semibold text-white shadow-sm">
+              <svg viewBox="0 0 24 24" className="size-2.5" fill="currentColor" aria-hidden>
+                <path d="M7 4.5v15l13-7.5Z" />
+              </svg>
+              Video tour
+            </span>
+          )}
         </div>
         <button
           aria-label={isSaved ? "Remove from saved" : "Save"}

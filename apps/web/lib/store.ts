@@ -151,6 +151,7 @@ export function slim(listings: Listing[]): Listing[] {
     ...l,
     description: description.slice(0, 140),
     photos: photos.slice(0, 4),
+    ...(l.videos?.length ? { videos: l.videos.slice(0, 1) } : {}),
   }));
 }
 

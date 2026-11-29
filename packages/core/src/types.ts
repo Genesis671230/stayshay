@@ -52,6 +52,11 @@ export interface RoommateProfile {
   lifestyle: Lifestyle[];
 }
 
+export interface ListingVideo {
+  src: string;
+  poster: string | null;
+}
+
 export interface Listing {
   id: string;
   type: ListingType;
@@ -78,6 +83,8 @@ export interface Listing {
   rating: number;
   reviews: number;
   photos: string[];
+  /** Video tours: H.264 MP4 (transcoded on upload) with a poster frame. */
+  videos?: ListingVideo[];
   description: string;
   profile?: RoommateProfile;
   status?: ListingStatus;

@@ -25,12 +25,18 @@ export function LocationMap({ listing }: { listing: Listing }) {
   );
 }
 
-/* ---------- Gallery: 1 + 4 grid, full-screen viewer ---------- */
+/* ---------- Gallery: 1 + 4 grid (video tour as a tile), full-screen viewer ---------- */
+
+type Media = { kind: "photo"; src: string } | { kind: "video"; src: string; poster: string | null };
 
 export function PhotoGrid({ listing }: { listing: Listing }) {
   const [open, setOpen] = useState<number | null>(null);
-  const photos = listing.photos;
-  const tiles = photos.slice(0, 5);
+  const vids: Media[] = (listing.videos ?? []).map((v) => ({ kind: "video", src: v.src, poster: v.poster }));
+  const pics: Media[] = listing.photos.map((src) => ({ kind: "photo", src }));
+  // Cover photo first, then the video tour(s), then the rest of the photos.
+  const media: Media[] = pics.length ? [pics[0], ...vids, ...pics.slice(1)] : vids;
+  const tiles = media.slice(0, 5);
+  const firstVideo = media.findIndex((m) => m.kind === "video");
 
   return (
     <>
@@ -39,35 +45,65 @@ export function PhotoGrid({ listing }: { listing: Listing }) {
           tiles.length >= 5 ? "md:grid-cols-4 md:grid-rows-2" : tiles.length >= 2 ? `md:grid-cols-[2fr_1fr] ${tiles.length === 2 ? "md:grid-rows-1" : tiles.length === 3 ? "md:grid-rows-2" : "md:grid-rows-3"}` : ""
         }`}
       >
-        {tiles.map((src, i) => (
+        {tiles.map((m, i) => (
           <button
-            key={src}
+            key={m.src}
             onClick={() => setOpen(i)}
-            className={`relative overflow-hidden bg-surface ${
+            className={`group relative overflow-hidden bg-surface ${
               i === 0 ? (tiles.length >= 5 ? "md:col-span-2 md:row-span-2" : tiles.length >= 2 ? "md:row-span-full" : "") : "hidden md:block"
             }`}
-            aria-label={`Open photo ${i + 1}`}
+            aria-label={m.kind === "video" ? "Play video tour" : `Open photo ${i + 1}`}
           >
-            <Image src={src} alt={`${listing.title}, photo ${i + 1}`} fill priority={i === 0} sizes={i === 0 ? "(min-width:768px) 60vw, 100vw" : "30vw"} className="object-cover transition-transform duration-500 hover:scale-[1.02]" />
+            {m.kind === "photo" ? (
+              <Image src={m.src} alt={`${listing.title}, photo ${i + 1}`} fill priority={i === 0} sizes={i === 0 ? "(min-width:768px) 60vw, 100vw" : "30vw"} className="object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+            ) : (
+              <VideoTile media={m} />
+            )}
           </button>
         ))}
-        {photos.length > 1 && (
-          <button onClick={() => setOpen(0)} className="absolute bottom-3 right-3 flex h-9 items-center gap-2 rounded-[12px] border border-brand/10 bg-white px-3.5 text-[13px] font-medium shadow-sm">
-            <Icon name="grid" size={15} /> All {photos.length} photos
-          </button>
-        )}
+        <div className="absolute bottom-3 right-3 flex gap-2">
+          {firstVideo >= 0 && (
+            <button onClick={() => setOpen(firstVideo)} className="flex h-9 items-center gap-2 rounded-full bg-brand px-3.5 text-[13px] font-semibold text-white shadow-[0_8px_20px_-8px_rgb(18_61_46/0.8)] transition-transform hover:scale-[1.03]">
+              <span className="grid size-5 place-items-center rounded-full bg-white/20">
+                <svg viewBox="0 0 24 24" className="ml-px size-2.5" fill="currentColor"><path d="M7 4.5v15l13-7.5Z" /></svg>
+              </span>
+              Video tour
+            </button>
+          )}
+          {listing.photos.length > 1 && (
+            <button onClick={() => setOpen(0)} className="flex h-9 items-center gap-2 rounded-full border border-brand/10 bg-white px-3.5 text-[13px] font-medium shadow-sm">
+              <Icon name="grid" size={15} /> All {listing.photos.length} photos
+            </button>
+          )}
+        </div>
       </div>
-      {open != null && <Lightbox photos={photos} start={open} title={listing.title} onClose={() => setOpen(null)} />}
+      {open != null && <Lightbox media={media} start={open} title={listing.title} onClose={() => setOpen(null)} />}
     </>
   );
 }
 
-function Lightbox({ photos, start, title, onClose }: { photos: string[]; start: number; title: string; onClose: () => void }) {
+/** Grid tile for a video: poster, quietly plays on hover, a glowing play button. */
+function VideoTile({ media }: { media: Extract<Media, { kind: "video" }> }) {
+  const [hover, setHover] = useState(false);
+  return (
+    <span className="absolute inset-0 block" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {media.poster && <img src={media.poster} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />}
+      {hover && <video src={media.src} muted loop autoPlay playsInline className="absolute inset-0 h-full w-full object-cover" />}
+      <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgb(11_42_31/0.7))]" />
+      <span className="play-ring absolute left-1/2 top-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-brand shadow-xl transition-transform group-hover:scale-110">
+        <svg viewBox="0 0 24 24" className="ml-0.5 size-5" fill="currentColor"><path d="M7 4.5v15l13-7.5Z" /></svg>
+      </span>
+    </span>
+  );
+}
+
+function Lightbox({ media, start, title, onClose }: { media: Media[]; start: number; title: string; onClose: () => void }) {
   const [i, setI] = useState(start);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
-      if (e.key === "ArrowRight") setI((x) => Math.min(photos.length - 1, x + 1));
+      if (e.key === "ArrowRight") setI((x) => Math.min(media.length - 1, x + 1));
       if (e.key === "ArrowLeft") setI((x) => Math.max(0, x - 1));
     };
     document.addEventListener("keydown", onKey);
@@ -76,35 +112,51 @@ function Lightbox({ photos, start, title, onClose }: { photos: string[]; start: 
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
     };
-  }, [photos.length, onClose]);
+  }, [media.length, onClose]);
+  const m = media[i];
 
   return createPortal(
-    <div className="fixed inset-0 z-[60] flex flex-col bg-black" role="dialog" aria-modal="true" aria-label="Photos">
+    <div className="fixed inset-0 z-[60] flex flex-col bg-black" role="dialog" aria-modal="true" aria-label="Photos and video">
       <div className="flex items-center justify-between px-4 py-3 text-white">
         <span className="font-figure text-[14px]">
-          {i + 1} / {photos.length}
+          {i + 1} / {media.length}
+          {m.kind === "video" && <span className="ml-2 rounded-full bg-white/15 px-2 py-0.5 text-[11.5px] font-semibold">Video tour</span>}
         </span>
         <button onClick={onClose} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-[12px] hover:bg-white/10">
           <Icon name="close" />
         </button>
       </div>
       <div className="relative flex-1">
-        <Image src={photos[i]} alt={`${title}, photo ${i + 1}`} fill sizes="100vw" className="object-contain" />
+        {m.kind === "photo" ? (
+          <Image src={m.src} alt={`${title}, photo ${i + 1}`} fill sizes="100vw" className="object-contain" />
+        ) : (
+          <video key={m.src} src={m.src} poster={m.poster ?? undefined} controls autoPlay playsInline className="absolute inset-0 h-full w-full object-contain" />
+        )}
         {i > 0 && (
           <button onClick={() => setI(i - 1)} aria-label="Previous" className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-ink">
             <Icon name="chevron-left" />
           </button>
         )}
-        {i < photos.length - 1 && (
+        {i < media.length - 1 && (
           <button onClick={() => setI(i + 1)} aria-label="Next" className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-ink">
             <Icon name="chevron-right" />
           </button>
         )}
       </div>
       <div className="snap-x-strip snap-photos flex gap-2 overflow-x-auto px-4 py-3">
-        {photos.map((p, j) => (
-          <button key={p} onClick={() => setI(j)} className={`relative h-14 w-20 shrink-0 overflow-hidden rounded-[6px] ${j === i ? "ring-2 ring-white" : "opacity-60"}`}>
-            <Image src={p} alt="" fill sizes="80px" className="object-cover" />
+        {media.map((p, j) => (
+          <button key={p.src} onClick={() => setI(j)} className={`relative h-14 w-20 shrink-0 overflow-hidden rounded-[6px] bg-white/10 ${j === i ? "ring-2 ring-white" : "opacity-60"}`}>
+            {p.kind === "photo" ? (
+              <Image src={p.src} alt="" fill sizes="80px" className="object-cover" />
+            ) : (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {p.poster && <img src={p.poster} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+                <span className="absolute inset-0 grid place-items-center bg-black/30 text-white">
+                  <svg viewBox="0 0 24 24" className="size-4" fill="currentColor"><path d="M7 4.5v15l13-7.5Z" /></svg>
+                </span>
+              </>
+            )}
           </button>
         ))}
       </div>

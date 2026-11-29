@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AREA_BY_SLUG, TYPE_LABEL, type Listing } from "@stayshay/core/src/client.ts";
-import { aed } from "./ui";
+import { Mark, aed } from "./ui";
 import { Shay } from "./shay";
 import { openShay } from "./shay-chat";
 import { useMarketplace } from "./marketplace";
@@ -159,7 +159,26 @@ export function StoryFilm({ stories: keys = ["room", "moving", "owner", "service
   const [step, setStep] = useState(0);
   const [typed, setTyped] = useState(0);
   const [still, setStill] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [clock, setClock] = useState(0);
+  const root = useRef<HTMLDivElement>(null);
   const story = stories[s % stories.length];
+  const halt = still || paused || hidden;
+
+  // Pause while off screen (saves battery) and while someone hovers to read.
+  useEffect(() => {
+    const el = root.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([e]) => setHidden(!e.isIntersecting), { threshold: 0.15 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (halt) return;
+    const t = setInterval(() => setClock((c) => c + 1), 1000);
+    return () => clearInterval(t);
+  }, [halt]);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -169,46 +188,72 @@ export function StoryFilm({ stories: keys = ["room", "moving", "owner", "service
     }
   }, []);
 
+  // Time left in the current scene, so a pause (hover / off screen) resumes where it stopped, in step with the bar.
+  const left = useRef(DUR[0]);
+  const scene = useRef("");
   useEffect(() => {
-    if (still) return;
+    const id = `${s}-${step}`;
+    if (scene.current !== id) {
+      scene.current = id;
+      left.current = DUR[step];
+    }
+    if (halt) return;
+    const t0 = Date.now();
     const t = setTimeout(() => {
       if (step === 3) {
         setStep(0);
         setTyped(0);
         setS((x) => x + 1);
       } else setStep(step + 1);
-    }, DUR[step]);
-    return () => clearTimeout(t);
-  }, [step, still]);
+    }, left.current);
+    return () => {
+      clearTimeout(t);
+      left.current -= Date.now() - t0;
+    };
+  }, [s, step, halt]);
 
   useEffect(() => {
-    if (still || step !== 0 || typed >= story.query.length) return;
+    if (halt || step !== 0 || typed >= story.query.length) return;
     const t = setTimeout(() => setTyped((n) => n + 1), typed === 0 ? 380 : 36);
     return () => clearTimeout(t);
-  }, [typed, step, story.query, still]);
+  }, [typed, step, story.query, halt]);
 
   const jump = (i: number) => {
     setS(i);
     setStep(0);
     setTyped(0);
+    setClock(0);
   };
   const tabs = stories.length > 1;
   const h = compact ? "h-[380px]" : "h-[420px]";
   const top = tabs ? 104 : 64;
   const a = story.arrive;
+  const tc = `00:${String(clock % 60).padStart(2, "0")}`;
+  const doneTyping = typed >= story.query.length;
 
   return (
-    <div className={`hs relative w-full overflow-hidden rounded-[28px] border border-white/15 bg-[#0b2a1f]/70 text-white shadow-[0_30px_80px_-30px_rgb(0_0_0/0.7)] backdrop-blur-md ${h} ${className}`}>
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_50%_at_100%_0%,rgb(110_231_183/0.18),transparent_60%)]" aria-hidden />
+    <div
+      ref={root}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      className={`hs-frame relative w-full rounded-[30px] p-px shadow-[0_40px_100px_-30px_rgb(5_25_18/0.85),0_0_0_1px_rgb(255_255_255/0.04)] ${halt && !still ? "hs-paused" : ""} ${className}`}
+    >
+    <div className={`hs relative w-full overflow-hidden rounded-[29px] bg-[#0a241b] text-white ${h}`}>
+      <div className="hs-aurora pointer-events-none absolute inset-0" aria-hidden>
+        <span className="hs-blob hs-blob-a" />
+        <span className="hs-blob hs-blob-b" />
+      </div>
+      <div className="hs-grain pointer-events-none absolute inset-0 z-[5]" aria-hidden />
+      <div className="pointer-events-none absolute inset-0 z-[5] bg-[radial-gradient(120%_90%_at_50%_40%,transparent_55%,rgb(0_0_0/0.45)_100%)]" aria-hidden />
       {tabs && (
-        <div className="no-scrollbar absolute inset-x-3 top-3 z-20 flex gap-1 overflow-x-auto rounded-full bg-white/[0.08] p-1" role="tablist" aria-label="Stories">
+        <div className="no-scrollbar absolute inset-x-3 top-3 z-20 flex gap-1 overflow-x-auto rounded-full border border-white/10 bg-white/[0.06] p-1 backdrop-blur-md" role="tablist" aria-label="Stories">
           {stories.map((x, i) => (
             <button
               key={x.key}
               role="tab"
               aria-selected={i === s % stories.length}
               onClick={() => jump(i)}
-              className={`h-7 shrink-0 rounded-full px-3 text-[11.5px] font-bold transition-colors ${i === s % stories.length ? "bg-[#6ee7b7] text-brand-deep" : "text-white/70 hover:text-white"}`}
+              className={`h-7 shrink-0 rounded-full px-3 text-[11.5px] font-bold transition-all duration-300 ${i === s % stories.length ? "bg-[linear-gradient(135deg,#a7f3cf,#6ee7b7)] text-brand-deep shadow-[0_0_18px_rgb(110_231_183/0.45)]" : "text-white/65 hover:bg-white/10 hover:text-white"}`}
             >
               {x.tab}
             </button>
@@ -217,11 +262,14 @@ export function StoryFilm({ stories: keys = ["room", "moving", "owner", "service
       )}
       <div className="absolute inset-x-0 z-10 flex items-center gap-3 px-4" style={{ top: tabs ? 52 : 16 }}>
         <Shay size={32} mood={step === 0 ? (typed >= story.query.length ? "thinking" : "talking") : step === 1 ? "thinking" : "happy"} />
-        <p key={`${s}-${step}`} className="hs-fade min-w-0 flex-1 truncate text-[14px] font-semibold">
-          {story.lines[step]}
-        </p>
-        <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-white/10 px-2 py-1 text-[10.5px] font-semibold text-white/80">
-          <span className="hs-rec size-1.5 rounded-full bg-[#6ee7b7]" /> Live
+        <div key={`${s}-${step}`} className="hs-fade min-w-0 flex-1 leading-tight">
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#6ee7b7]/80">
+            {String(step + 1).padStart(2, "0")} · {story.steps[step]}
+          </p>
+          <p className="truncate text-[14px] font-semibold">{story.lines[step]}</p>
+        </div>
+        <span className="font-figure flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-black/20 px-2 py-1 text-[10.5px] font-semibold text-white/80 backdrop-blur">
+          <span className={`size-1.5 rounded-full ${halt && !still ? "bg-white/50" : "hs-rec bg-[#ff6b5e]"}`} /> {halt && !still ? "Paused" : tc}
         </span>
       </div>
 
@@ -237,13 +285,19 @@ export function StoryFilm({ stories: keys = ["room", "moving", "owner", "service
                 {story.query.slice(0, typed)}
                 <span className="hs-caret ml-px inline-block h-[15px] w-[2px] translate-y-[2px] bg-fresh" />
               </span>
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand text-white">
+              <span className={`relative grid size-7 shrink-0 place-items-center rounded-full bg-brand text-white transition-transform ${doneTyping ? "hs-press" : ""}`}>
+                {doneTyping && <span className="hs-ripple absolute inset-0 rounded-full" />}
                 <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
               </span>
             </div>
           </div>
+          {doneTyping && !still && (
+            <svg viewBox="0 0 24 24" className="hs-cursor pointer-events-none absolute right-1 top-5 z-10 size-6 drop-shadow-[0_4px_8px_rgb(0_0_0/0.5)]" aria-hidden>
+              <path d="M5 3l14 8-6 1.6L10 19Z" fill="#fff" stroke="#0b2a1f" strokeWidth="1.4" strokeLinejoin="round" />
+            </svg>
+          )}
           <div className="mt-3 flex flex-wrap gap-1.5">
             {story.chips.map((c, i) => (
               <span key={c} className="hs-chip rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[11.5px] font-medium text-white/85" style={{ animationDelay: `${1.4 + i * 0.22}s` }}>
@@ -258,17 +312,23 @@ export function StoryFilm({ stories: keys = ["room", "moving", "owner", "service
 
         {/* 1 · results */}
         <div className={`hs-scene ${step === 1 ? "hs-on" : ""}`}>
-          <p className="text-[12px] font-semibold text-[#bfeed6]">{story.caption} · in seconds</p>
+          <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[#bfeed6]">
+            <span className="hs-rec size-1.5 rounded-full bg-[#6ee7b7]" /> {story.caption} · in seconds
+          </p>
           <div className="mt-2 space-y-2">
             {story.cards.map((r, i) => (
-              <div key={r.id} className="hs-card flex items-center gap-3 rounded-[16px] bg-white p-2 text-ink" style={{ animationDelay: `${0.12 + i * 0.26}s` }}>
+              <div key={r.id} className="hs-card relative flex items-center gap-3 overflow-hidden rounded-[16px] bg-white p-2 text-ink shadow-[0_14px_30px_-18px_rgb(0_0_0/0.7)]" style={{ animationDelay: `${0.12 + i * 0.26}s` }}>
+                <span className="hs-shine pointer-events-none absolute inset-0" style={{ animationDelay: `${0.5 + i * 0.26}s` }} />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={r.photo} alt="" className="h-12 w-16 shrink-0 rounded-[10px] object-cover" loading="lazy" />
                 <div className="min-w-0 flex-1 leading-tight">
                   <p className="truncate text-[13px] font-bold">{r.title}</p>
                   <p className="truncate text-[11.5px] text-muted">{r.meta}</p>
                 </div>
-                <span className="shrink-0 rounded-full bg-mint px-2 py-1 text-[11px] font-bold text-brand">{r.tag}</span>
+                <span className="flex shrink-0 flex-col items-end gap-0.5">
+                  <span className="rounded-full bg-[linear-gradient(135deg,#e1efe4,#d3f0b9)] px-2 py-1 text-[11px] font-bold text-brand">{r.tag}</span>
+                  {i === 0 && story.key === "room" && <span className="text-[9.5px] font-bold uppercase tracking-wide text-fresh">Best match</span>}
+                </span>
               </div>
             ))}
             {story.key === "owner" && (
@@ -368,11 +428,16 @@ export function StoryFilm({ stories: keys = ["room", "moving", "owner", "service
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={story.done.photo} alt="" className="hs-kb2 absolute inset-0 h-full w-full object-cover" />
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgb(9_44_34/0.3)_0%,rgb(9_44_34/0.88)_75%)]" />
-            {[...Array(12)].map((_, i) => (
-              <span key={i} className="hs-spark absolute size-1.5 rounded-full bg-[#6ee7b7]" style={{ left: `${8 + ((i * 37) % 84)}%`, top: `${18 + ((i * 53) % 55)}%`, animationDelay: `${(i % 6) * 0.15}s` }} />
+            <div className="hs-rays pointer-events-none absolute left-1/2 top-[44%] size-[520px] -translate-x-1/2 -translate-y-1/2" aria-hidden />
+            {[...Array(18)].map((_, i) => (
+              <span
+                key={i}
+                className={`hs-spark absolute ${i % 3 === 0 ? "h-2.5 w-1 rounded-[1px]" : "size-1.5 rounded-full"}`}
+                style={{ left: `${6 + ((i * 37) % 88)}%`, top: `${14 + ((i * 53) % 60)}%`, animationDelay: `${(i % 6) * 0.14}s`, background: ["#6ee7b7", "#d3f0b9", "#ffffff"][i % 3], rotate: `${(i * 47) % 180}deg` }}
+              />
             ))}
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="hs-key grid size-16 place-items-center rounded-full bg-white text-brand shadow-[0_0_0_10px_rgb(110_231_183/0.18)]">
+              <span className="hs-key relative grid size-16 place-items-center rounded-full bg-white text-brand shadow-[0_0_0_10px_rgb(110_231_183/0.18),0_0_60px_rgb(110_231_183/0.55)]">
                 <DoneIcon icon={story.done.icon} />
               </span>
               <p className="hs-pop font-display mt-4 text-[30px] leading-none" style={{ animationDelay: ".35s" }}>
@@ -381,6 +446,9 @@ export function StoryFilm({ stories: keys = ["room", "moving", "owner", "service
               <p className="hs-pop mt-2 text-[12.5px] text-white/80" style={{ animationDelay: ".55s" }}>
                 {story.done.sub}
               </p>
+              <span className="hs-pop mt-4 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold text-white/85 backdrop-blur" style={{ animationDelay: ".8s" }}>
+                <Mark size={14} light /> Stayshay
+              </span>
             </div>
           </div>
         </div>
@@ -392,17 +460,18 @@ export function StoryFilm({ stories: keys = ["room", "moving", "owner", "service
             <div className="h-[3px] overflow-hidden rounded-full bg-white/15">
               <div
                 key={`${s}-${i}-${step}`}
-                className={`h-full rounded-full bg-[#6ee7b7] ${i < step || still ? "w-full" : i === step ? "hs-bar" : "w-0"}`}
+                className={`h-full rounded-full bg-[linear-gradient(90deg,#2b9a6a,#6ee7b7)] ${i < step || still ? "w-full" : i === step ? "hs-bar shadow-[0_0_10px_rgb(110_231_183/0.8)]" : "w-0"}`}
                 style={i === step && !still ? { animationDuration: `${DUR[i]}ms` } : undefined}
               />
             </div>
             <p className={`mt-1 text-[10px] font-semibold ${i === step ? "text-white" : "text-white/45"}`}>{label}</p>
           </div>
         ))}
-        <button onClick={() => openShay()} className="ml-1 h-8 shrink-0 rounded-full bg-[#6ee7b7] px-3 text-[12px] font-bold text-brand-deep transition-transform hover:scale-105">
+        <button onClick={() => openShay()} className="ml-1 h-8 shrink-0 rounded-full bg-[linear-gradient(135deg,#a7f3cf,#6ee7b7)] px-3.5 text-[12px] font-bold text-brand-deep shadow-[0_0_20px_rgb(110_231_183/0.35)] transition-transform hover:scale-105">
           Ask Shay
         </button>
       </div>
+    </div>
     </div>
   );
 }

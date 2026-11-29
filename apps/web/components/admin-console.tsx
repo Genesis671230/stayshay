@@ -468,10 +468,11 @@ function Listings({ listings, adminIds, tenancies, onNew, onEdit, onDelete, onSt
           return (
             <div key={l.id} className="flex flex-col gap-3 border-b border-border p-3.5 transition-colors last:border-b-0 hover:bg-[#fafcfb] md:flex-row md:items-center">
               <div className="flex min-w-0 flex-1 items-center gap-3">
-                <div className="h-14 w-20 shrink-0 overflow-hidden rounded-[10px] bg-surface">
+                <a href={l.videos?.[0]?.src ?? l.photos[0]} target="_blank" rel="noreferrer" className="relative h-14 w-20 shrink-0 overflow-hidden rounded-[10px] bg-surface">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {l.photos[0] && <img src={l.photos[0]} alt="" className="h-full w-full object-cover" />}
-                </div>
+                  {!!l.videos?.length && <span className="absolute bottom-1 right-1 rounded-full bg-brand px-1.5 py-px text-[9.5px] font-bold text-white">▶ {l.videos.length}</span>}
+                </a>
                 <div className="min-w-0">
                   <p className="truncate text-[14.5px] font-semibold">{l.title}</p>
                   <p className="truncate text-[12.5px] text-muted">
