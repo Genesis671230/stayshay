@@ -23,7 +23,7 @@ export interface Service {
   keywords: string[];
 }
 
-export const GROUP_LABEL: Record<ServiceGroup, string> = { maintenance: "Maintenance, moving & pick-up", interiors: "Interiors & fit-out" };
+export const GROUP_LABEL: Record<ServiceGroup, string> = { maintenance: "Home, moving & care", interiors: "Interiors & fit-out" };
 
 const COMMON_FAQ: [string, string][] = [
   ["How do I book?", "Tap a job or the WhatsApp button. Your request opens in WhatsApp already typed out. Add a photo of the problem, your area and a time that suits you, and we reply with a quote and a slot."],
@@ -158,6 +158,29 @@ export const SERVICES: Service[] = [
       ...COMMON_FAQ,
     ],
     keywords: ["pick and drop dubai", "monthly pick and drop service dubai", "airport pickup dubai", "office pick and drop dubai"],
+  },
+  {
+    slug: "salon-at-home",
+    group: "maintenance",
+    name: "Salon at home",
+    hint: "Hair, beard, nails, threading, facials",
+    photo: "/photos/salon-at-home.jpg",
+    h1: "Salon at home in Dubai: haircut, grooming, nails and facials",
+    answer: "Haircut, beard trim, manicure, threading or a facial without leaving your room. Send the services you want, your area and a time on WhatsApp and we reply with a quote and a slot.",
+    includes: [
+      "Men's haircut and beard trim",
+      "Ladies' haircut, blow-dry and styling",
+      "Manicure and pedicure",
+      "Threading, waxing and facials",
+      "Group bookings for flatmates on the same visit",
+    ],
+    jobs: ["Men's haircut + beard", "Ladies' haircut / blow-dry", "Manicure & pedicure", "Threading & facial", "Book for flatmates together"],
+    faq: [
+      ["Can I ask for a woman professional?", "Yes. Say so when you book on WhatsApp and we confirm who is coming before the visit."],
+      ["Can flatmates book on the same visit?", "Yes. Tell us how many people and which services, and we send enough people to do it in one visit."],
+      ...COMMON_FAQ,
+    ],
+    keywords: ["salon at home dubai", "home salon services dubai", "haircut at home dubai", "ladies salon at home dubai"],
   },
   {
     slug: "interior-design",

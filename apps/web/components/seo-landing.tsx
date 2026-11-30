@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { WaButton } from "./wa-button";
+import { OfferRow } from "./service-offers";
 import Link from "next/link";
 import { AREAS, TYPE_LABEL, TYPE_LABEL_PLURAL, type Area, type Listing, type ListingType, PHOTOS } from "@stayshay/core/src/client.ts";
 import { Header } from "./header";
@@ -149,6 +150,10 @@ export function SeoLanding({
               <PriceTable listings={all} type={type} limit={20} />
             </details>
           )}
+
+          <section className="mt-14">
+            <OfferRow area={area?.name} areaSlug={area?.slug} title={area ? `Living in ${area.name}? We can help with` : "Moving in? We can help with"} />
+          </section>
 
           <section className="mt-10">
             <h2 className="text-[18px] font-bold">{area ? `Near ${area.name}` : "Popular areas"}</h2>

@@ -1,13 +1,14 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import { AREA_BY_SLUG, TYPE_LABEL, TYPE_LABEL_PLURAL, type Listing, type ListingFilters, type ListingType, type SortKey } from "@stayshay/core/src/client.ts";
 import { Icon, aed } from "./ui";
 import { ListingCard, listingHref } from "./listing-card";
+import { OFFER_ORDER, OfferCard } from "./service-offers";
 import { useMarketplace } from "./marketplace";
 
 const MapView = dynamic(() => import("./map-view"), {
@@ -217,6 +218,7 @@ export function Explorer({ variant = "home" }: { variant?: "home" | "search" }) 
     TOGGLES.filter((t) => t.on(filters)).length;
 
   const areaNames = (filters.areaSlugs ?? []).map((s) => AREA_BY_SLUG.get(s)?.name ?? s);
+  const offerArea = filters.areaSlugs?.length === 1 ? (AREA_BY_SLUG.get(filters.areaSlugs[0]) ?? null) : null;
   const heading =
     (filters.types?.length === 1 ? TYPE_LABEL_PLURAL[filters.types[0]] : "Places") + (areaNames.length ? ` in ${areaNames.join(", ")}` : " across the UAE");
 
@@ -343,8 +345,14 @@ export function Explorer({ variant = "home" }: { variant?: "home" | "search" }) 
             ) : (
               <>
                 <div className={`mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 ${split ? "" : "lg:grid-cols-3 xl:grid-cols-4"}`}>
-                  {results.slice(0, shown).map((l) => (
-                    <ListingCard key={l.id} listing={l} onHover={setHoverId} />
+                  {results.slice(0, shown).map((l, i) => (
+                    <Fragment key={l.id}>
+                      <ListingCard listing={l} onHover={setHoverId} />
+                      {/* A service offer after every 6th place, rotating, named for the area being searched. */}
+                      {(i + 1) % 6 === 0 && i + 1 < results.length && (
+                        <OfferCard kind={OFFER_ORDER[((i + 1) / 6 - 1) % OFFER_ORDER.length]} area={offerArea?.name} areaSlug={offerArea?.slug} />
+                      )}
+                    </Fragment>
                   ))}
                 </div>
                 {more}

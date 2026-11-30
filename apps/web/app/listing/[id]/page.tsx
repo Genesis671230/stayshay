@@ -7,6 +7,7 @@ import { adminAllowed } from "@/lib/admin-guard";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/sections";
 import { Badge, Icon, aed } from "@/components/ui";
+import { OfferRow } from "@/components/service-offers";
 import { LocationMap, MobileBookingBar, PhotoGrid, ShareSave, ViewingFunnel } from "@/components/listing-page";
 import { ListingCard } from "@/components/listing-card";
 import { DemandChips, shareTag } from "@/components/demand-chips";
@@ -209,8 +210,12 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
           </aside>
         </div>
 
+        <section className="mt-6 border-t border-line pt-12">
+          <OfferRow area={areaName} areaSlug={l.areaSlug} title={`Moving to ${areaName}? Add these`} />
+        </section>
+
         {similar.length > 0 && (
-          <section className="mt-6 border-t border-line pt-12">
+          <section className="mt-12 border-t border-line pt-12">
             <div className="flex items-end justify-between gap-4">
               <h2 className="font-display text-[28px]">More near {areaName}</h2>
               <Link href={`/areas/${l.areaSlug}`} className="text-[14px] font-medium underline underline-offset-4">See all</Link>
