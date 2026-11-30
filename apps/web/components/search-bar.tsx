@@ -95,7 +95,7 @@ export function AreaCombobox({ value, onChange }: { value: Area | null; onChange
           aria-autocomplete="list"
           aria-activedescendant={open && options[active] ? `${id}-${options[active].slug}` : undefined}
           autoComplete="off"
-          placeholder="Area, community or metro"
+          placeholder="Area or metro"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -185,18 +185,18 @@ export function SearchBar() {
     );
   };
 
-  const field = "px-5 py-3 md:py-2.5";
+  const field = "px-5 py-3 md:px-4 md:py-2.5";
 
   return (
     <form
       onSubmit={submit}
       role="search"
-      className="grid grid-cols-1 rounded-[18px] border border-line-strong bg-white shadow-[0_8px_28px_rgb(0_0_0/0.07)] md:grid-cols-[1.5fr_1fr_1fr_1fr_auto] md:items-center"
+      className="grid grid-cols-[minmax(0,1fr)_auto] items-center rounded-[18px] border border-line-strong bg-white shadow-[0_8px_28px_rgb(0_0_0/0.07)] md:grid-cols-[1.35fr_1fr_1.15fr_1.15fr_auto]"
     >
-      <div className={`${field} border-b border-line md:border-b-0 md:border-r`}>
+      <div className={`${field} md:border-r md:border-line`}>
         <AreaCombobox value={draftArea} onChange={setDraftArea} />
       </div>
-      <label className={`${field} block border-b border-line md:border-b-0 md:border-r`}>
+      <label className={`${field} hidden md:block md:border-r md:border-line`}>
         <span className="block text-[12px] font-medium">Type</span>
         <select value={type} onChange={(e) => setType(e.target.value as ListingType | "")} className="w-full appearance-none bg-transparent py-0.5 text-[15px] focus:outline-none">
           <option value="">Any type</option>
@@ -207,8 +207,8 @@ export function SearchBar() {
           ))}
         </select>
       </label>
-      <label className={`${field} block border-b border-line md:border-b-0 md:border-r`}>
-        <span className="block text-[12px] font-medium">Budget / month</span>
+      <label className={`${field} hidden md:block md:border-r md:border-line`}>
+        <span className="block text-[12px] font-medium">Budget</span>
         <select value={budget} onChange={(e) => setBudget(e.target.value)} className="w-full appearance-none bg-transparent py-0.5 text-[15px] focus:outline-none">
           <option value="">Any budget</option>
           {BUDGETS.map((b) => (
@@ -218,7 +218,7 @@ export function SearchBar() {
           ))}
         </select>
       </label>
-      <label className={`${field} block border-b border-line md:border-b-0`}>
+      <label className={`${field} hidden md:block`}>
         <span className="block text-[12px] font-medium">Move in by</span>
         <input
           type="date"
@@ -228,10 +228,10 @@ export function SearchBar() {
           className="w-full bg-transparent py-0.5 text-[15px] focus:outline-none"
         />
       </label>
-      <div className="p-2.5">
-        <button type="submit" className="flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-brand px-6 text-[15px] font-medium text-white hover:bg-brand-deep md:w-auto">
+      <div className="p-2 md:p-2.5">
+        <button type="submit" aria-label="Search" className="flex h-12 w-12 items-center justify-center gap-2 rounded-[14px] bg-brand text-[15px] font-medium text-white hover:bg-brand-deep md:w-auto md:rounded-[12px] md:px-6">
           <Icon name="search" size={17} />
-          Search
+          <span className="hidden md:inline">Search</span>
         </button>
       </div>
     </form>

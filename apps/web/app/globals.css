@@ -646,3 +646,14 @@ section.in .step-line, html:not(.reveal-on) .step-line { transform: none; }
 /* ---------- Homepage banners (components/home-visuals.tsx) ---------- */
 .banner { transition: box-shadow .3s, transform .3s; }
 .banner:hover { box-shadow: 0 24px 50px -24px rgb(18 61 46 / .4); transform: translateY(-2px); }
+
+/* ---------- Ask Shay search demo (components/shay-search-demo.tsx) ---------- */
+.ssd-caret { animation: ssd-blink 1s steps(2, start) infinite; }
+@keyframes ssd-blink { to { visibility: hidden; } }
+.ssd-shimmer { background: linear-gradient(90deg, var(--surface) 0%, #e3ece6 50%, var(--surface) 100%); background-size: 200% 100%; animation: ssd-shimmer 1.1s linear infinite; }
+@keyframes ssd-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.ssd-in { animation: ssd-in .35s ease-out both; }
+.ssd-row { animation: ssd-row .5s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes ssd-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ssd-row { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ssd-caret, .ssd-shimmer, .ssd-in, .ssd-row { animation: none !important; } }
