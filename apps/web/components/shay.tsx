@@ -14,10 +14,13 @@ export function Shay({ size = 64, mood = "idle", glow = true, className = "" }: 
     <span className={`shay2 shay2-${mood} ${className}`} style={{ width: size, height: size, ["--s" as string]: `${size}px` }} role="img" aria-label="Shay, the Stayshay assistant">
       {glow && <span className="shay2-glow" aria-hidden />}
       <span className="shay2-body" aria-hidden>
+        <span className="shay2-swirl" />
         <span className="shay2-shine" />
-        <span className="shay2-eyes">
-          <span className="shay2-eye" />
-          <span className="shay2-eye" />
+        <span className="shay2-visor">
+          <span className="shay2-eyes">
+            <span className="shay2-eye" />
+            <span className="shay2-eye" />
+          </span>
         </span>
       </span>
     </span>

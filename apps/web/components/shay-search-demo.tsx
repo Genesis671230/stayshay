@@ -3,225 +3,316 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AREA_BY_SLUG, TYPE_LABEL, type Listing } from "@stayshay/core/src/client.ts";
-import { ArrowUp, MapPin, Sparkles } from "lucide-react";
+import { AREA_BY_SLUG, TYPE_LABEL, type Listing, type ListingType } from "@stayshay/core/src/client.ts";
+import { ArrowUp, BadgePercent, BedDouble, Building2, DoorOpen, MapPin, Sparkles, Wrench, type LucideIcon } from "lucide-react";
 import { aed } from "./ui";
 import { Shay } from "./shay";
 import { openShay } from "./shay-chat";
+import { WaButton } from "./wa-button";
 import { useMarketplace } from "./marketplace";
 import { listingHref } from "./listing-card";
+import { SERVICES } from "@/lib/services";
 
 /**
- * "Ask Shay" search, played as a short loop: a request types itself, Shay checks the live listings and the
- * real matches (photo, area, price) slide in. Every query and result is built from live listings, so nothing
- * shown is invented. It is also a working input: tap it, type your own request, and Shay opens with it.
+ * Ask Shay, the hero's AI search. Tabs (studio, room, partition, cheapest in Dubai, home services) each play a
+ * request: it types itself, Shay scans real listing photos in orbit, and the real matches land as photo cards.
+ * Every query, count, photo and price comes from live listings. Visitors can pick a tab or type their own
+ * request, which opens Shay with it.
  */
 
-type Scene = { query: string; results: Listing[]; total: number };
+type Tab = { key: string; label: string; icon: LucideIcon };
+const TABS: Tab[] = [
+  { key: "studio", label: "Studio", icon: Building2 },
+  { key: "room", label: "Room", icon: DoorOpen },
+  { key: "partition", label: "Partition", icon: BedDouble },
+  { key: "cheap", label: "Cheapest in Dubai", icon: BadgePercent },
+  { key: "services", label: "Home services", icon: Wrench },
+];
 
-const PHASE_MS = { typing: 45, think: 1100, results: 4200 } as const;
+type Scene = { key: string; query: string; listings: Listing[]; total: number };
+type Service = (typeof SERVICES)[number];
+const SERVICE_PICKS = ["ac-maintenance", "plumbing", "deep-cleaning"];
+const MS = { type: 38, think: 1700, show: 5200 };
 
-function useScenes(all: Listing[]): Scene[] {
+// Imported areas default to "Dubai"; names like "Al Qasimia (Sharjah)" say otherwise.
+const OTHER_EMIRATE = /sharjah|ajman|abu dhabi|ras al khaimah|umm al quwain|fujairah/i;
+const inDubai = (l: Listing) => {
+  const a = AREA_BY_SLUG.get(l.areaSlug);
+  return a?.emirate === "Dubai" && !OTHER_EMIRATE.test(a.name);
+};
+const areaName = (l: Listing) => AREA_BY_SLUG.get(l.areaSlug)?.name ?? l.areaSlug;
+
+function useScenes(all: Listing[]): { scenes: Scene[]; live: Listing[] } {
   return useMemo(() => {
     const live = all.filter((l) => (l.status ?? "live") === "live" && l.photos?.[0]);
-    const groups = new Map<string, Listing[]>();
-    for (const l of live) {
-      const k = `${l.areaSlug}|${l.type}`;
-      groups.set(k, [...(groups.get(k) ?? []), l]);
-    }
+    const dubai = live.filter(inDubai).sort((a, b) => a.priceAed - b.priceAed);
     const scenes: Scene[] = [];
-    const usedAreas = new Set<string>();
-    const usedTypes = new Map<string, number>();
-    // Busiest area + type pairs first, one per area, so each loop shows a different part of the city.
-    for (const ls of [...groups.values()].sort((a, b) => b.length - a.length)) {
-      const { areaSlug, type } = ls[0];
-      if (ls.length < 2 || usedAreas.has(areaSlug) || (usedTypes.get(type) ?? 0) >= 2) continue;
-      const top = [...ls].sort((a, b) => a.priceAed - b.priceAed).slice(0, 3);
-      const cap = Math.ceil((top[top.length - 1].priceAed + 1) / 250) * 250;
-      const area = AREA_BY_SLUG.get(areaSlug)?.name ?? areaSlug;
-      const total = ls.filter((l) => l.priceAed <= cap).length;
-      scenes.push({ query: `${TYPE_LABEL[type]} in ${area} under ${aed(cap)}`, results: top, total });
-      usedAreas.add(areaSlug);
-      usedTypes.set(type, (usedTypes.get(type) ?? 0) + 1);
-      if (scenes.length === 4) break;
-    }
-    return scenes;
+    const ofType = (key: string, type: ListingType, label: string) => {
+      const ls = dubai.filter((l) => l.type === type);
+      if (ls.length < 3) return;
+      const top = ls.slice(0, 3);
+      const cap = Math.ceil((top[2].priceAed + 1) / 250) * 250;
+      scenes.push({ key, query: `${label} in Dubai under ${aed(cap)}`, listings: top, total: ls.filter((l) => l.priceAed <= cap).length });
+    };
+    ofType("studio", "studio", "Studio");
+    ofType("room", "room", "Private room");
+    ofType("partition", "partition", "Partition");
+    if (dubai.length >= 3) scenes.push({ key: "cheap", query: "Cheapest place to stay in Dubai this month", listings: dubai.slice(0, 3), total: dubai.length });
+    scenes.push({ key: "services", query: "AC service, a plumber and a deep clean this week", listings: [], total: 0 });
+    return { scenes, live };
   }, [all]);
 }
 
 export function ShaySearchDemo({ className = "" }: { className?: string }) {
   const { all } = useMarketplace();
-  const scenes = useScenes(all);
-  const liveCount = useMemo(() => all.filter((l) => (l.status ?? "live") === "live").length, [all]);
+  const { scenes, live } = useScenes(all);
+  const tabs = TABS.filter((t) => scenes.some((s) => s.key === t.key));
   const [i, setI] = useState(0);
   const [chars, setChars] = useState(0);
-  const [phase, setPhase] = useState<"typing" | "think" | "results">("typing");
-  const [own, setOwn] = useState<string | null>(null); // visitor typing their own request
+  const [phase, setPhase] = useState<"typing" | "think" | "show">("typing");
+  const [own, setOwn] = useState<string | null>(null);
   const [still, setStill] = useState(false);
   const [visible, setVisible] = useState(true);
   const root = useRef<HTMLDivElement>(null);
-  const scene = scenes.length ? scenes[i % scenes.length] : null;
+  const scene = scenes[i % scenes.length];
+  const orbit = useMemo(() => live.slice(0, 8).map((l) => l.photos[0]), [live]);
+  const services = useMemo(() => SERVICE_PICKS.map((s) => SERVICES.find((x) => x.slug === s)).filter((s): s is Service => !!s), []);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     setStill(mq.matches);
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.2 });
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.15 });
     if (root.current) io.observe(root.current);
     return () => io.disconnect();
   }, []);
 
-  // The loop: type → think → results → next scene. Pauses off screen and while the visitor types.
   useEffect(() => {
     if (!scene || own !== null || !visible) return;
     if (still) {
       setChars(scene.query.length);
-      setPhase("results");
+      setPhase("show");
       return;
     }
     let t: ReturnType<typeof setTimeout>;
-    if (phase === "typing") {
-      t = chars < scene.query.length ? setTimeout(() => setChars((c) => c + 1), PHASE_MS.typing) : setTimeout(() => setPhase("think"), 350);
-    } else if (phase === "think") {
-      t = setTimeout(() => setPhase("results"), PHASE_MS.think);
-    } else {
+    if (phase === "typing") t = chars < scene.query.length ? setTimeout(() => setChars((c) => c + 1), MS.type) : setTimeout(() => setPhase("think"), 300);
+    else if (phase === "think") t = setTimeout(() => setPhase("show"), MS.think);
+    else
       t = setTimeout(() => {
         setI((x) => x + 1);
         setChars(0);
         setPhase("typing");
-      }, PHASE_MS.results);
-    }
+      }, MS.show);
     return () => clearTimeout(t);
   }, [scene, phase, chars, own, visible, still]);
 
   if (!scene) return null;
 
-  const shown = own ?? scene.query.slice(0, chars);
-  const submit = () => openShay((own ?? "").trim() || scene.query);
+  const play = (key: string) => {
+    const n = scenes.findIndex((s) => s.key === key);
+    if (n < 0) return;
+    setOwn(null);
+    setI(n);
+    setChars(0);
+    setPhase(still ? "show" : "typing");
+  };
+  const typed = own ?? scene.query.slice(0, chars);
+  const isServices = scene.key === "services";
+  const showing = phase === "show" && own === null;
 
   return (
-    <div ref={root} className={`overflow-hidden rounded-[26px] bg-white text-ink shadow-[0_30px_70px_-20px_rgb(0_0_0/0.45)] ring-1 ring-black/5 ${className}`}>
-      {/* Header */}
-      <div className="flex items-center gap-2.5 border-b border-line px-4 py-3">
-        <Shay size={30} mood={phase === "think" ? "thinking" : phase === "results" ? "happy" : "talking"} glow={false} />
-        <div className="min-w-0 flex-1 leading-tight">
-          <p className="text-[14px] font-bold">Ask Shay</p>
-          <p className="text-[11.5px] text-muted">AI search across {liveCount || "all"} live places</p>
-        </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-mint px-2.5 py-1 text-[11px] font-bold text-brand">
-          <span className="size-1.5 animate-pulse rounded-full bg-fresh" /> Live
-        </span>
-      </div>
+    <div ref={root} className={`ai-frame relative rounded-[30px] p-[1.5px] shadow-[0_40px_90px_-30px_rgb(0_0_0/0.7)] ${className}`}>
+      <div className="relative overflow-hidden rounded-[29px] bg-[#06190f]/90 text-white backdrop-blur-xl">
+        <div className="ai-aurora pointer-events-none absolute inset-0" aria-hidden />
 
-      {/* Request */}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          submit();
-        }}
-        className="p-3"
-      >
-        <label className="flex items-center gap-2 rounded-[16px] bg-surface py-1.5 pl-3.5 pr-1.5 ring-1 ring-line focus-within:ring-2 focus-within:ring-brand">
-          <Sparkles className="size-4 shrink-0 text-fresh" aria-hidden />
-          <span className="relative min-w-0 flex-1">
-            <input
-              value={own ?? ""}
-              onFocus={() => setOwn((v) => v ?? "")}
-              onBlur={() => own === "" && setOwn(null)}
-              onChange={(e) => setOwn(e.target.value)}
-              placeholder={own === null ? "" : "Describe the place you want"}
-              aria-label="Ask Shay for a place"
-              className="w-full bg-transparent py-1.5 text-[14.5px] font-medium text-ink placeholder:text-muted focus:outline-none"
-            />
-            {own === null && (
-              <span className="pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-nowrap text-[14.5px] font-medium text-ink" aria-hidden>
-                <span className="truncate">{shown}</span>
-                {phase === "typing" && <span className="ssd-caret ml-px inline-block h-[18px] w-[2px] shrink-0 bg-brand" />}
-              </span>
-            )}
+        {/* Header */}
+        <div className="relative flex items-center gap-3 px-4 pb-2.5 pt-4">
+          <Shay size={38} mood={phase === "think" ? "thinking" : showing ? "happy" : "talking"} glow={false} />
+          <div className="min-w-0 flex-1 leading-tight">
+            <p className="text-[15px] font-bold tracking-[-0.01em]">Ask Shay</p>
+            <p className="text-[11.5px] text-white/55">AI concierge · {live.length} live places</p>
+          </div>
+          <span className="ai-chip inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold text-[#06190f]">
+            <Sparkles className="size-3" /> AI
           </span>
-          <button type="submit" aria-label="Ask Shay" className={`grid size-9 shrink-0 place-items-center rounded-[12px] text-white transition-colors ${own || phase !== "typing" ? "bg-brand" : "bg-brand/40"}`}>
-            <ArrowUp className="size-4" />
-          </button>
-        </label>
-      </form>
+        </div>
 
-      {/* Answer */}
-      <div className="relative min-h-[300px] px-3 pb-3" aria-live="polite">
-        {(own !== null || phase === "typing") && (
-          <div>
-            <p className="px-1 text-[12.5px] text-muted">
-              {own !== null ? "Press enter and Shay finds matching places, then sets up a free viewing on WhatsApp." : "Type it the way you’d say it. Area, budget, move-in, any language."}
-            </p>
-            <div className="mt-2.5 space-y-2 opacity-60" aria-hidden>
-              {[0, 1, 2].map((k) => (
-                <div key={k} className="flex items-center gap-3 rounded-[16px] p-1.5 ring-1 ring-line">
-                  <span className="size-14 shrink-0 rounded-[12px] bg-surface" />
-                  <span className="flex-1 space-y-2">
-                    <span className="block h-3 w-3/4 rounded-full bg-surface" />
-                    <span className="block h-3 w-1/2 rounded-full bg-surface" />
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {own === null && phase === "think" && (
-          <div>
-            <p className="ssd-in px-1 text-[12.5px] font-semibold text-ink-2">Checking {liveCount} live places…</p>
-            <div className="mt-2.5 space-y-2">
-              {[0, 1, 2].map((k) => (
-                <div key={k} className="flex items-center gap-3 rounded-[16px] p-1.5 ring-1 ring-line">
-                  <span className="ssd-shimmer size-14 shrink-0 rounded-[12px]" />
-                  <span className="flex-1 space-y-2">
-                    <span className="ssd-shimmer block h-3 w-3/4 rounded-full" />
-                    <span className="ssd-shimmer block h-3 w-1/2 rounded-full" />
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {own === null && phase === "results" && (
-          <div key={i}>
-            <p className="ssd-in px-1 text-[12.5px] text-ink-2">
-              <span className="font-bold text-brand">{scene.total} {scene.total === 1 ? "match" : "matches"}</span> · cheapest first
-            </p>
-            <ul className="mt-2.5 space-y-2">
-              {scene.results.map((l, k) => (
-                <li key={l.id} className="ssd-row" style={{ animationDelay: `${k * 120}ms` }}>
-                  <Link href={listingHref(l)} className="group flex items-center gap-3 rounded-[16px] p-1.5 pr-3 ring-1 ring-line transition-colors hover:bg-surface">
-                    <span className="relative size-14 shrink-0 overflow-hidden rounded-[12px] bg-surface">
-                      <Image src={l.photos[0]} alt="" fill sizes="56px" className="object-cover" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13.5px] font-semibold leading-snug">{l.title}</span>
-                      <span className="mt-0.5 flex items-center gap-1 truncate text-[12px] text-muted">
-                        <MapPin className="size-3 shrink-0" /> {AREA_BY_SLUG.get(l.areaSlug)?.name ?? l.areaSlug} · {TYPE_LABEL[l.type]}
-                      </span>
-                    </span>
-                    <span className="shrink-0 text-right leading-tight">
-                      <span className="block text-[14px] font-extrabold">{aed(l.priceAed)}</span>
-                      <span className="text-[11px] text-muted">/month</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <button onClick={() => openShay(scene.query)} className="ssd-row mt-2.5 flex h-10 w-full items-center justify-center rounded-[14px] bg-brand text-[13.5px] font-bold text-white" style={{ animationDelay: "420ms" }}>
-              Book a free viewing with Shay
+        {/* Request */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            openShay((own ?? "").trim() || scene.query);
+          }}
+          className="relative px-3"
+        >
+          <label className="flex items-center gap-2 rounded-[18px] bg-white/[0.07] py-1.5 pl-3.5 pr-1.5 ring-1 ring-white/12 transition focus-within:bg-white/[0.1] focus-within:ring-[#6ee7b7]/60">
+            <Sparkles className="size-4 shrink-0 text-[#6ee7b7]" aria-hidden />
+            <span className="relative min-w-0 flex-1">
+              <input
+                value={own ?? ""}
+                onFocus={() => setOwn((v) => v ?? "")}
+                onBlur={() => own === "" && setOwn(null)}
+                onChange={(e) => setOwn(e.target.value)}
+                placeholder={own === null ? "" : "Describe your place, any language"}
+                aria-label="Ask Shay for a place or a service"
+                className="w-full bg-transparent py-2 text-[14.5px] font-medium text-white placeholder:text-white/40 focus:outline-none"
+              />
+              {own === null && (
+                <span className="pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-nowrap text-[14.5px] font-medium" aria-hidden>
+                  <span className="truncate">{typed}</span>
+                  {phase === "typing" && <span className="ai-caret ml-0.5 inline-block h-[18px] w-[2px] shrink-0 rounded-full bg-[#6ee7b7]" />}
+                </span>
+              )}
+            </span>
+            <button type="submit" aria-label="Ask Shay" className="ai-send grid size-10 shrink-0 place-items-center rounded-[14px] text-[#06190f]">
+              <ArrowUp className="size-[18px]" strokeWidth={2.6} />
             </button>
-          </div>
-        )}
-      </div>
+          </label>
+        </form>
 
-      {/* Scene dots */}
-      <div className="flex justify-center gap-1.5 pb-3" aria-hidden>
-        {scenes.map((_, k) => (
-          <span key={k} className={`h-1.5 rounded-full transition-all duration-500 ${k === i % scenes.length ? "w-5 bg-brand" : "w-1.5 bg-line-strong"}`} />
-        ))}
+        {/* Tabs */}
+        <div className="roomie-scroll relative mt-3 flex gap-1.5 overflow-x-auto px-3" role="tablist" aria-label="Try a search">
+          {tabs.map(({ key, label, icon: I }) => {
+            const on = key === scene.key && own === null;
+            return (
+              <button
+                key={key}
+                role="tab"
+                aria-selected={on}
+                onClick={() => play(key)}
+                className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold transition-all ${on ? "bg-white text-[#06190f] shadow-[0_0_24px_rgb(110_231_183/0.45)]" : "bg-white/[0.06] text-white/70 ring-1 ring-white/10 hover:bg-white/[0.12] hover:text-white"}`}
+              >
+                <I className="size-3.5" /> {label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Stage */}
+        <div className="relative mt-3 h-[300px] px-3" aria-live="polite">
+          {!showing && (
+            <div className="absolute inset-x-3 inset-y-0 grid place-items-center overflow-hidden rounded-[22px] bg-white/[0.03] ring-1 ring-white/[0.06]">
+              <div className="relative size-[240px]" aria-hidden>
+                <span className="ai-ring absolute inset-0 rounded-full" />
+                <span className="ai-ring absolute inset-[40px] rounded-full" />
+                <span className={`ai-scan absolute inset-0 rounded-full transition-opacity duration-500 ${phase === "think" ? "opacity-100" : "opacity-0"}`} />
+                <div className={`ai-spin absolute inset-0 ${phase === "think" ? "ai-fast" : ""}`}>
+                  {orbit.map((src, k) => {
+                    const a = (k / orbit.length) * Math.PI * 2;
+                    const r = k % 2 ? 80 : 120;
+                    return (
+                      <span key={k} className="absolute size-11" style={{ left: `calc(50% + ${(Math.cos(a) * r).toFixed(1)}px - 22px)`, top: `calc(50% + ${(Math.sin(a) * r).toFixed(1)}px - 22px)` }}>
+                        <span className="ai-thumb relative block size-full overflow-hidden rounded-full ring-2 ring-white/70">
+                          <Image src={src} alt="" fill sizes="44px" className="object-cover" />
+                        </span>
+                      </span>
+                    );
+                  })}
+                </div>
+                <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+                  <Shay size={64} mood={phase === "think" ? "thinking" : "idle"} />
+                </span>
+              </div>
+              <p className="absolute bottom-3 rounded-full bg-black/30 px-3 py-1 text-[12px] font-semibold text-white/80 backdrop-blur">
+                {own !== null ? "Type it the way you’d say it, then press enter" : phase === "think" ? (isServices ? "Finding the right team near you…" : `Scanning ${live.length} live places…`) : "Listening…"}
+              </p>
+            </div>
+          )}
+
+          {showing && !isServices && (
+            <div key={i} className="flex h-full flex-col gap-2">
+              <ResultCard l={scene.listings[0]} big badge={scene.key === "cheap" ? "Cheapest in Dubai" : "Best match"} delay={0} />
+              <div className="grid min-h-0 flex-1 grid-cols-2 gap-2">
+                <ResultCard l={scene.listings[1]} delay={140} />
+                <ResultCard l={scene.listings[2]} delay={260} />
+              </div>
+            </div>
+          )}
+
+          {showing && isServices && (
+            <div key={i} className="flex h-full flex-col gap-2">
+              {services[0] && <ServiceTile s={services[0]} big delay={0} />}
+              <div className="grid min-h-0 flex-1 grid-cols-2 gap-2">
+                {services.slice(1).map((s, k) => (
+                  <ServiceTile key={s.slug} s={s} delay={140 + k * 120} />
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="relative flex items-center gap-3 p-3">
+          <p className="min-w-0 flex-1 truncate pl-1 text-[12.5px] text-white/65">
+            {showing ? (
+              isServices ? (
+                <>
+                  Quoted per job · <span className="font-semibold text-white">on WhatsApp</span>
+                </>
+              ) : (
+                <>
+                  <span className="font-bold text-[#6ee7b7]">{scene.total} matches</span>
+                  <span className="hidden sm:inline"> · cheapest first</span>
+                </>
+              )
+            ) : (
+              "Zero commission"
+            )}
+          </p>
+          {isServices ? (
+            <WaButton text="Hi Stayshay, I need AC service, a plumber and a deep clean. Area: … Time: …" kind="service" label="Ask Shay services" className="ai-send inline-flex h-10 shrink-0 items-center rounded-[14px] px-4 text-[13px] font-bold text-[#06190f]">
+              Get quotes
+            </WaButton>
+          ) : (
+            <button onClick={() => openShay(scene.query)} className="ai-send inline-flex h-10 shrink-0 items-center rounded-[14px] px-4 text-[13px] font-bold text-[#06190f]">
+              Book a free viewing
+            </button>
+          )}
+        </div>
       </div>
     </div>
+  );
+}
+
+function ResultCard({ l, big = false, badge, delay }: { l?: Listing; big?: boolean; badge?: string; delay: number }) {
+  if (!l) return <div />;
+  return (
+    <Link href={listingHref(l)} className={`ai-card group relative block overflow-hidden rounded-[20px] ring-1 ring-white/10 ${big ? "h-[168px] shrink-0" : "h-full"}`} style={{ animationDelay: `${delay}ms` }}>
+      <Image src={l.photos[0]} alt={l.title} fill sizes={big ? "440px" : "220px"} className="object-cover transition-transform duration-700 group-hover:scale-105" />
+      <span className="absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0)_35%,rgb(4_20_13/0.92)_100%)]" />
+      {badge && (
+        <span className="ai-chip absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold text-[#06190f]">
+          <Sparkles className="size-3" /> {badge}
+        </span>
+      )}
+      <span className={`absolute right-2.5 top-2.5 rounded-full bg-white/95 px-2.5 py-1 font-extrabold text-[#06190f] shadow ${big ? "text-[13px]" : "text-[11.5px]"}`}>
+        {aed(l.priceAed)}
+        <span className="font-semibold text-[#06190f]/55">/mo</span>
+      </span>
+      <span className="absolute inset-x-3 bottom-2.5">
+        {big && <span className="block truncate text-[14px] font-bold leading-snug">{l.title}</span>}
+        <span className={`flex items-center gap-1 truncate text-white/85 ${big ? "text-[12px]" : "text-[11.5px] font-semibold"}`}>
+          <MapPin className="size-3 shrink-0" /> {areaName(l)}
+          {big ? ` · ${TYPE_LABEL[l.type]}` : ""}
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+function ServiceTile({ s, big = false, delay }: { s: Service; big?: boolean; delay: number }) {
+  return (
+    <Link href={`/services/${s.slug}`} className={`ai-card group relative block overflow-hidden rounded-[20px] ring-1 ring-white/10 ${big ? "h-[168px] shrink-0" : "h-full"}`} style={{ animationDelay: `${delay}ms` }}>
+      <Image src={s.photo} alt={s.name} fill sizes={big ? "440px" : "220px"} className="object-cover transition-transform duration-700 group-hover:scale-105" />
+      <span className="absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0)_30%,rgb(4_20_13/0.92)_100%)]" />
+      {big && (
+        <span className="ai-chip absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold text-[#06190f]">
+          <Wrench className="size-3" /> Home services
+        </span>
+      )}
+      <span className="absolute inset-x-3 bottom-2.5">
+        <span className={`block truncate font-bold leading-snug ${big ? "text-[14px]" : "text-[12.5px]"}`}>{s.name}</span>
+        {big && <span className="block truncate text-[12px] text-white/75">{s.hint}</span>}
+      </span>
+    </Link>
   );
 }

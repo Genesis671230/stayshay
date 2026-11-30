@@ -29,24 +29,25 @@ export default async function Home() {
       <main>
         <Hero />
         <CategoryTiles />
-        <ServiceBanners />
         <TypeSpotlight type="partition" />
         <TypeSpotlight type="room" tone="tint" />
         <FurnishedBand />
-        <RoommateFan people={people} />
-        <ServicesShowcase />
-        <WorkShowcase compact className="py-12" />
         <Rails />
-        <CampaignBand />
-        <ToolsStrip />
+        <RoommateFan people={people} />
         <HowItWorks />
-        <Trust />
-        <ListerCta />
         <AreaTiles />
         <Areas tiles={false} />
+        <Trust />
+        <ListerCta />
         <Testimonials />
-        <Faq />
+        <ToolsStrip />
         <FamilyStrip />
+        {/* Services live together near the bottom: one place, not in every section. */}
+        <ServicesShowcase />
+        <ServiceBanners />
+        <WorkShowcase compact className="py-12" />
+        <CampaignBand />
+        <Faq />
         <FinalCta />
       </main>
       <Footer />

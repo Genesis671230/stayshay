@@ -37,12 +37,12 @@ export function Hero() {
         <div className="absolute inset-0 bg-[linear-gradient(100deg,rgb(9_44_34/0.9)_0%,rgb(9_44_34/0.72)_45%,rgb(9_44_34/0.35)_100%)]" aria-hidden />
 
         <div className="relative mx-auto max-w-[1240px] px-5 pb-6 pt-9 md:px-10 md:pb-10 md:pt-16">
-          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12">
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_430px] lg:gap-12">
             <div className="min-w-0">
               <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[12px] font-semibold text-white backdrop-blur md:px-3.5 md:py-1.5 md:text-[12.5px]">
                 <span className="size-1.5 rounded-full bg-[#6ee7b7]" /> Furnished monthly living · Dubai &amp; the UAE
               </span>
-              <h1 className="font-display mt-5 text-[35px] leading-[1.02] tracking-[-0.01em] text-white sm:text-[58px] md:mt-6 lg:text-[72px]">
+              <h1 className="font-display mt-5 text-[35px] leading-[1.02] tracking-[-0.01em] text-white sm:text-[58px] md:mt-6 lg:text-[62px] xl:text-[68px]">
                 Dubai’s best addresses.
                 <br />
                 <span className="text-[#bfeed6]">For a share of the rent.</span>
