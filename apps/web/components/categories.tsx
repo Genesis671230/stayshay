@@ -215,7 +215,7 @@ export function Rails() {
   );
 }
 
-export function Areas() {
+export function Areas({ tiles = true }: { tiles?: boolean } = {}) {
   const { all: LISTINGS } = useMarketplace();
   const counts = LISTINGS.reduce<Record<string, number>>((acc, l) => ((acc[l.areaSlug] = (acc[l.areaSlug] ?? 0) + 1), acc), {});
   const top = Object.entries(counts)
@@ -227,7 +227,9 @@ export function Areas() {
   const emirates = [...new Set(AREAS.filter((a) => counts[a.slug]).map((a) => a.emirate))];
 
   return (
-    <section className="mx-auto max-w-[1240px] px-4 py-16 md:px-8 md:py-24">
+    <section className={`mx-auto max-w-[1240px] px-4 md:px-8 ${tiles ? "py-16 md:py-24" : "pb-16 pt-10 md:pb-24"}`}>
+      {tiles && (
+        <>
       <p className="eyebrow">Neighbourhoods</p>
       <h2 className="font-display mt-2 text-[34px] leading-[1.08] md:text-[44px]">Neighbourhoods</h2>
       <div data-stagger className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -247,7 +249,9 @@ export function Areas() {
           );
         })}
       </div>
-      <div className="mt-10 grid grid-cols-1 gap-8 border-t border-line pt-8 sm:grid-cols-2 lg:grid-cols-4">
+        </>
+      )}
+      <div className={`${tiles ? "mt-10 border-t border-line pt-8" : ""} grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4`}>
         {emirates.map((em) => (
           <div key={em}>
             <p className="text-[13px] font-semibold">{em}</p>

@@ -33,7 +33,7 @@ export async function llmsTxt(full: boolean): Promise<string> {
     "- Families needing a 1BHK, 2BHK, 3BHK or family sharing room, and people moving to Dubai, can send a brief; Stayshay's team replies on WhatsApp with real options. Free for families.",
     ...ALL_GUIDES.map((g) => `- [${g.h1}](${SITE}${g.path}): ${g.answer}`),
     "",
-    "## Home services (maintenance and interiors)",
+    "## Home services (maintenance, moving, pick and drop, interiors)",
     "- One tap to WhatsApp, quote before anyone comes. Dubai first, Sharjah and Ajman on request.",
     ...SERVICES.map((s) => `- [${s.name}](${SITE}/services/${s.slug}): ${s.answer}`),
     "",

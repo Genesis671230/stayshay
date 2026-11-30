@@ -8,7 +8,8 @@ import { Header } from "@/components/header";
 import { Hero } from "@/components/hero";
 import { RoommateFan } from "@/components/roommate-fan";
 import { publicRoommates } from "@/lib/roommates";
-import { Areas, Categories, Rails, TypeSpotlight, FurnishedBand } from "@/components/categories";
+import { Areas, Rails, TypeSpotlight, FurnishedBand } from "@/components/categories";
+import { AreaTiles, CategoryTiles, ServiceBanners } from "@/components/home-visuals";
 import { Faq, FinalCta, Footer, HowItWorks, ListerCta, ToolsStrip, Trust } from "@/components/sections";
 import { MarketplaceProvider } from "@/components/marketplace";
 import { getAllListings, slim } from "@/lib/store";
@@ -27,10 +28,11 @@ export default async function Home() {
       <Header />
       <main>
         <Hero />
+        <CategoryTiles />
+        <ServiceBanners />
         <TypeSpotlight type="partition" />
         <TypeSpotlight type="room" tone="tint" />
         <FurnishedBand />
-        <Categories />
         <RoommateFan people={people} />
         <ServicesShowcase />
         <WorkShowcase compact className="py-12" />
@@ -40,7 +42,8 @@ export default async function Home() {
         <HowItWorks />
         <Trust />
         <ListerCta />
-        <Areas />
+        <AreaTiles />
+        <Areas tiles={false} />
         <Testimonials />
         <Faq />
         <FamilyStrip />

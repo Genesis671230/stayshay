@@ -23,7 +23,7 @@ export interface Service {
   keywords: string[];
 }
 
-export const GROUP_LABEL: Record<ServiceGroup, string> = { maintenance: "Maintenance", interiors: "Interiors & fit-out" };
+export const GROUP_LABEL: Record<ServiceGroup, string> = { maintenance: "Maintenance, moving & pick-up", interiors: "Interiors & fit-out" };
 
 const COMMON_FAQ: [string, string][] = [
   ["How do I book?", "Tap a job or the WhatsApp button. Your request opens in WhatsApp already typed out. Add a photo of the problem, your area and a time that suits you, and we reply with a quote and a slot."],
@@ -135,6 +135,29 @@ export const SERVICES: Service[] = [
     jobs: ["Move one room", "Move a studio / 1BHK", "Move 2BHK / 3BHK", "Van with 2 helpers"],
     faq: COMMON_FAQ,
     keywords: ["movers dubai", "cheap movers dubai", "small move dubai"],
+  },
+  {
+    slug: "pick-and-drop",
+    group: "maintenance",
+    name: "Pick & drop",
+    hint: "Airport pick-up, viewings, daily office rides",
+    photo: "/visuals/pickdrop.webp",
+    h1: "Pick and drop service in Dubai: airport pick-up, viewings and office rides",
+    answer: "Landing in Dubai, going to see a room, or need a ride to work every day? Send your pick-up point, drop-off and time on WhatsApp and we confirm a driver and a price before you travel. Monthly office pick and drop is quoted per route.",
+    includes: [
+      "Airport pick-up from DXB and DWC straight to your new room",
+      "Rides to viewings, so you can see three places in one evening",
+      "Monthly pick and drop between home and office or metro",
+      "School and university pick and drop on a fixed schedule",
+      "Luggage help on move-in day",
+    ],
+    jobs: ["Airport pick-up (DXB)", "Ride to viewings tonight", "Monthly office pick & drop", "School / university pick & drop", "Move-in day with luggage"],
+    faq: [
+      ["How is pick and drop priced?", "Per trip for airport and viewing rides, and per month for daily office or school routes. We tell you the full price on WhatsApp before the ride is booked."],
+      ["Can you pick me up from the airport when I first arrive?", "Yes. Send your flight number and the area of your room. The driver tracks the flight and waits at arrivals, and can drop you straight at the viewing or your new place."],
+      ...COMMON_FAQ,
+    ],
+    keywords: ["pick and drop dubai", "monthly pick and drop service dubai", "airport pickup dubai", "office pick and drop dubai"],
   },
   {
     slug: "interior-design",
