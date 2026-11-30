@@ -3,7 +3,6 @@ import Link from "next/link";
 import { BRAND, PHOTOS } from "@stayshay/core/src/client.ts";
 import { ArrowRight, BadgeCheck, BadgePercent, CalendarCheck, Flag, Home, KeyRound, Search, ShieldCheck, Sparkles, Users, Wallet, type LucideIcon } from "lucide-react";
 import { Icon, Logo } from "./ui";
-import { StoryFilm } from "./story-film";
 import { WHATSAPP_LINES, stayshayWhatsapp } from "@/lib/contact";
 
 const H2 = "font-display mt-2 text-[36px] leading-[1.02] md:text-[52px]";
@@ -46,7 +45,9 @@ export function HowItWorks() {
             </Link>
           </div>
         </div>
-        <StoryFilm stories={["room", "moving"]} />
+        <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] ring-1 ring-white/15">
+          <Image src="/photos/furnished-living.jpg" alt="A furnished shared flat in Dubai" fill sizes="(min-width:1024px) 420px, 100vw" className="object-cover" />
+        </div>
       </div>
     </section>
   );
@@ -92,7 +93,9 @@ export function ListerCta() {
     <section id="list" className="mx-auto max-w-[1240px] px-4 py-14 md:px-8 md:py-24">
       <div className="relative grid grid-cols-1 items-center gap-10 overflow-hidden rounded-[32px] bg-[linear-gradient(135deg,#123d2e,#0b2a1f)] p-6 text-white md:p-12 lg:grid-cols-[420px_minmax(0,1fr)]">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_100%_0%,rgb(110_231_183/0.16),transparent_60%)]" aria-hidden />
-        <StoryFilm stories={["owner"]} className="relative" />
+        <div className="relative aspect-[4/5] overflow-hidden rounded-[24px] ring-1 ring-white/15">
+          <Image src="/photos/manager.jpg" alt="A landlord handing over keys" fill sizes="(min-width:1024px) 420px, 100vw" className="object-cover" />
+        </div>
         <div className="relative">
           <h2 className="font-display text-[38px] leading-[1.02] md:text-[56px]">
             List it. <em className="text-[#6ee7b7]">Rent it.</em>

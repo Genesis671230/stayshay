@@ -10,7 +10,6 @@ import { RoommateFan } from "@/components/roommate-fan";
 import { publicRoommates } from "@/lib/roommates";
 import { Areas, Rails, TypeSpotlight, FurnishedBand } from "@/components/categories";
 import { AreaTiles, CategoryTiles, ServiceBanners } from "@/components/home-visuals";
-import { OfferRow } from "@/components/service-offers";
 import { Faq, FinalCta, Footer, HowItWorks, ListerCta, ToolsStrip, Trust } from "@/components/sections";
 import { MarketplaceProvider } from "@/components/marketplace";
 import { getAllListings, slim } from "@/lib/store";
@@ -38,9 +37,6 @@ export default async function Home() {
         <ServicesShowcase />
         <WorkShowcase compact className="py-12" />
         <Rails />
-        <section className="mx-auto max-w-[1240px] px-4 pt-14 md:px-8">
-          <OfferRow title="Everything for your move, one WhatsApp away" />
-        </section>
         <CampaignBand />
         <ToolsStrip />
         <HowItWorks />
