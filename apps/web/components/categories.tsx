@@ -124,7 +124,7 @@ export function TypeSpotlight({ type, tone = "light" }: { type: "partition" | "r
                 <dd className="font-figure text-[22px] font-bold">{of.length}</dd>
               </div>
             </dl>
-            <Link href={`/search?type=${type}`} className="hidden h-11 shrink-0 items-center gap-2 rounded-full bg-ink px-5 text-[14.5px] font-semibold text-white hover:bg-brand-deep md:inline-flex">
+            <Link href={`/search?type=${type}`} className="hidden h-11 shrink-0 items-center gap-2 rounded-full bg-brand px-5 text-[14.5px] font-semibold text-white hover:bg-brand-deep md:inline-flex">
               See all <Icon name="arrow-right" size={14} />
             </Link>
           </div>

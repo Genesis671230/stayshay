@@ -189,7 +189,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
               <h2 className="font-display text-[30px] leading-[1.05] text-brand-deep md:text-[42px]">Want a {x.category === "Office" ? "workplace" : "home"} like {x.name}?</h2>
               <p className="mt-2 max-w-[560px] text-[15.5px] text-brand-deep/80">Send photos and a rough budget. You get a design approach and a clear quote, no obligation.</p>
             </div>
-            <WaButton text={workMessage(x)} kind="service" label={`Work: ${x.name} (footer)`} className="inline-flex h-13 shrink-0 items-center gap-2 rounded-[14px] bg-brand-deep px-7 py-3.5 text-[16px] font-semibold text-white hover:brightness-110">
+            <WaButton text={workMessage(x)} kind="service" label={`Work: ${x.name} (footer)`} className="inline-flex h-13 shrink-0 items-center gap-2 rounded-[14px] bg-brand px-7 py-3.5 text-[16px] font-semibold text-white hover:brightness-110">
               <Icon name="whatsapp" size={20} /> WhatsApp the team
             </WaButton>
           </div>

@@ -37,7 +37,8 @@ export default async function Page() {
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {rows.map(({ s, count, from }) => (
               <li key={s.slug}>
-                <Link href={`/metro/${s.slug}`} className="card block p-5 hover:border-brand">
+                {/* Empty stations are noindex, so link them to the matching form instead of the page. */}
+                <Link href={count ? `/metro/${s.slug}` : "/find"} className="card block p-5 hover:border-brand">
                   <span className="chip">{s.line} Line</span>
                   <span className="mt-3 block text-[17px] font-bold">{s.name}</span>
                   <span className="mt-1 block text-[13.5px] text-muted">{count ? `${count} places · from AED ${from!.toLocaleString("en-US")}` : "Get matched when one comes up"}</span>

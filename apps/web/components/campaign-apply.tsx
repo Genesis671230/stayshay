@@ -41,7 +41,7 @@ export function CampaignApply({ initial = "referrals" }: { initial?: CampaignTra
         </span>
         <p className="font-display mt-4 text-[26px] text-brand-deep">You’re in, {name.split(" ")[0]}.</p>
         <p className="mt-2 text-[15px] text-brand-deep/80">We’ll confirm on WhatsApp. Get your personal link so everyone you bring is counted for you.</p>
-        <Link href="/login?next=/account/referrals" className="mt-5 inline-flex h-12 items-center rounded-[14px] bg-brand-deep px-6 text-[15px] font-semibold text-white">
+        <Link href="/login?next=/account/referrals" className="mt-5 inline-flex h-12 items-center rounded-[14px] bg-brand px-6 text-[15px] font-semibold text-white">
           Get my link
         </Link>
       </div>
@@ -79,7 +79,7 @@ export function CampaignApply({ initial = "referrals" }: { initial?: CampaignTra
       </div>
       <input tabIndex={-1} autoComplete="off" aria-hidden className="hidden" value={website} onChange={(e) => setWebsite(e.target.value)} />
       {err("form")}
-      <button disabled={busy} className="mt-5 flex h-12 w-full items-center justify-center rounded-[14px] bg-brand-deep text-[15.5px] font-semibold text-white transition hover:bg-brand disabled:opacity-60">
+      <button disabled={busy} className="mt-5 flex h-12 w-full items-center justify-center rounded-[14px] bg-brand text-[15.5px] font-semibold text-white transition hover:bg-brand disabled:opacity-60">
         {busy ? "Sending…" : "Join the challenge"}
       </button>
       <a

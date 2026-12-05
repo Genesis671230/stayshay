@@ -12,6 +12,7 @@ import { Areas, Rails, TypeSpotlight, FurnishedBand } from "@/components/categor
 import { AreaTiles, CategoryTiles, ServiceBanners } from "@/components/home-visuals";
 import { Faq, FinalCta, Footer, HowItWorks, ListerCta, ToolsStrip, Trust } from "@/components/sections";
 import { MarketplaceProvider } from "@/components/marketplace";
+import { NeighbourhoodShowcase } from "@/components/neighbourhood-showcase";
 import { getAllListings, slim } from "@/lib/store";
 
 // Admin listings appear as soon as they are saved.
@@ -29,6 +30,7 @@ export default async function Home() {
       <main>
         <Hero />
         <CategoryTiles />
+        <NeighbourhoodShowcase />
         <TypeSpotlight type="partition" />
         <TypeSpotlight type="room" tone="tint" />
         <FurnishedBand />

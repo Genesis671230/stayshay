@@ -83,7 +83,7 @@ export function LockedCard({ p, area }: { p: LockedRoommate; area?: string }) {
         <p className="text-[13px] text-ink-2">
           {aed(p.budget)}/mo · {areaName}
         </p>
-        <button onClick={join} disabled={busy} className="mt-4 h-10 rounded-full bg-brand-deep px-4 text-[13.5px] font-semibold text-white hover:brightness-110 disabled:opacity-60">
+        <button onClick={join} disabled={busy} className="mt-4 h-10 rounded-full bg-brand px-4 text-[13.5px] font-semibold text-white hover:brightness-110 disabled:opacity-60">
           {busy ? "Opening…" : `Unlock · AED ${PASS_PRICE}`}
         </button>
       </div>

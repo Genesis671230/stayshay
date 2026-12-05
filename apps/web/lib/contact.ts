@@ -13,7 +13,7 @@ type Line = { number: string; display: string; label: string; areas: string[]; m
 
 // Bur Dubai side of the Creek and everything south and west of it, down to Marina, JLT and Dubai South.
 const SOUTH_OF_CREEK =
-  /bur-dubai|mankhool|raffa|fahidi|karama|oud-metha|umm-hurair|jaddaf|satwa|jumeirah|jafiliya|hudaiba|al-wasl|al-safa|zabeel|trade-cent|difc|downtown|business-bay|al-quoz|barsha|tecom|internet-city|media-city|knowledge|sufouh|greens|palm|umm-suqeim|al-manara|dubai-hills|meydan|marina|jlt|jbr|jvc|jvt|sports-city|motor-city|arjan|discovery-gardens|furjan|jebel-ali|dubai-south|dubailand|production-city|impz|damac-hills|al-khail/;
+  /bur-dubai|mankhool|raffa|fahidi|karama|oud-metha|umm-hurair|jaddaf|satwa|jumeirah|jafiliya|hudaiba|al-wasl|al-safa|zabeel|trade-cent|difc|downtown|business-bay|al-quoz|barsha|tecom|internet-city|media-city|knowledge|sufouh|greens|palm|umm-suqeim|al-manara|dubai-hills|meydan|marina|jlt|jbr|jvc|jvt|sports-city|motor-city|arjan|discovery-gardens|furjan|jebel-ali|dubai-south|dubailand|production-city|impz|damac-hills|al-khail|city-walk/;
 
 export const WHATSAPP_LINES: Line[] = [
   {

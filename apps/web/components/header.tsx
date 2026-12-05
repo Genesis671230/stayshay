@@ -59,6 +59,12 @@ const RENT: Tile[] = [
     hint: "Your first home, before you land",
     photo: "/photos/executive.jpg",
   },
+  {
+    label: "Best neighbourhoods",
+    href: "/neighbourhoods",
+    hint: "Marina, Downtown, Palm & more",
+    photo: "/photos/areas/dubai-marina.jpg",
+  },
 ];
 
 const COMMUNITY: Tile[] = [
@@ -342,7 +348,7 @@ export function Header() {
                   <Link
                     href="/find"
                     onClick={close}
-                    className="rounded-full bg-brand-deep px-4 py-2 text-[13px] font-bold text-white transition hover:bg-brand"
+                    className="rounded-full bg-brand px-4 py-2 text-[13px] font-bold text-white transition hover:bg-brand"
                   >
                     Find me a room
                   </Link>
@@ -518,7 +524,7 @@ export function Header() {
           </Link>
           <Link
             href="/list"
-            className="hidden h-10 items-center whitespace-nowrap rounded-full bg-brand-deep px-4 text-[14px] font-semibold text-white transition hover:-translate-y-0.5 hover:bg-brand hover:shadow-[0_10px_24px_rgb(18_61_46/0.3)] sm:inline-flex"
+            className="hidden h-10 items-center whitespace-nowrap rounded-full bg-brand px-4 text-[14px] font-semibold text-white transition hover:-translate-y-0.5 hover:bg-brand hover:shadow-[0_10px_24px_rgb(18_61_46/0.3)] sm:inline-flex"
           >
             List your place
           </Link>
@@ -718,7 +724,7 @@ export function Header() {
                 <Link
                   href="/list"
                   onClick={() => setSheet(false)}
-                  className="flex h-11 items-center justify-center rounded-[14px] bg-brand-deep text-[14px] font-semibold text-white"
+                  className="flex h-11 items-center justify-center rounded-[14px] bg-brand text-[14px] font-semibold text-white"
                 >
                   List your place
                 </Link>

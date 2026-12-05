@@ -194,5 +194,26 @@
   "artist": "pj soans",
   "license": "CC BY-SA 3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Al_Rashidiya_1_-_Ajman_-_United_Arab_Emirates_-_panoramio.jpg"
+ },
+ "palm-jumeirah": {
+  "src": "/photos/areas/palm-jumeirah.jpg",
+  "title": "Palm Jumeirah,Dubai (15048707596)",
+  "artist": "Alec Wilson from Khon Kaen, Thailand",
+  "license": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Palm_Jumeirah,Dubai_(15048707596).jpg"
+ },
+ "dubai-hills": {
+  "src": "/photos/areas/dubai-hills.jpg",
+  "title": "Dubai Hills Mall Arcade",
+  "artist": "Alaaeldahshan",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Dubai_Hills_Mall_Arcade.jpg"
+ },
+ "city-walk": {
+  "src": "/photos/areas/city-walk.jpg",
+  "title": "City Walk Dubai",
+  "artist": "Abrar Alnasheet",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:City_Walk_Dubai.jpg"
  }
 }

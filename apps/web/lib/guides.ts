@@ -1,5 +1,6 @@
 import type { FamilyHome, ListingType } from "@stayshay/core";
 import type { Block } from "./blog";
+import { NEIGHBOURHOOD_GUIDES } from "./neighbourhoods";
 
 /**
  * Family-home and relocation landing pages (/family, /family/<slug>, /move, /move/<from>).
@@ -513,6 +514,6 @@ const movePages: Guide[] = ORIGINS.map((o) => ({
 }));
 
 export const MOVE_GUIDES: Guide[] = [moveHub, ...movePages];
-export const ALL_GUIDES = [...FAMILY_GUIDES, ...MOVE_GUIDES];
+export const ALL_GUIDES = [...FAMILY_GUIDES, ...MOVE_GUIDES, ...NEIGHBOURHOOD_GUIDES];
 export const GUIDE_BY_PATH = new Map(ALL_GUIDES.map((g) => [g.path, g]));
 export { ORIGIN_BY_SLUG };
