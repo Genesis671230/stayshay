@@ -14,7 +14,8 @@ uses the new version (the runner resets to `origin/main` first).
 - `~/workspace/stayshay-agents` — separate clone the agents work in (pushes with a write deploy key).
 - `~/workspace/stayshay-data/agents/` — private state: logs, `outreach.jsonl`, `supply.jsonl`,
   `content-log.jsonl`, `supply/management-companies.csv` (never in git: the repo is public), `agent.env`.
-- Claude Code uses `ANTHROPIC_API_KEY` from `apps/web/.env` (billed to that key).
+- Claude Code uses `ANTHROPIC_API_KEY` from `apps/web/.env` (billed to that key), or your Claude plan if
+  `CLAUDE_CODE_OAUTH_TOKEN=<token from \`claude setup-token\`>` is in `agent.env`.
 
 ## Turn on autosend (off by default)
 Create `~/workspace/stayshay-data/agents/agent.env`:

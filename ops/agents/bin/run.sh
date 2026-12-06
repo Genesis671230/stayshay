@@ -32,7 +32,8 @@ case "$TASK" in
   *)       MODEL=${AGENT_MODEL:-claude-sonnet-5-5} ;;
 esac
 
-SUMMARY=$(timeout 75m claude -p "$(cat ops/agents/$TASK.md)
+# A Claude subscription token (`claude setup-token`, saved as CLAUDE_CODE_OAUTH_TOKEN in agent.env) wins over the API key.
+SUMMARY=$(timeout 75m env ${CLAUDE_CODE_OAUTH_TOKEN:+-u ANTHROPIC_API_KEY} claude -p "$(cat ops/agents/$TASK.md)
 
 Today is $(date -u +%F). AGENT_STATE=$AGENT_STATE. OUTREACH_AUTOSEND=${OUTREACH_AUTOSEND:-0}." \
   --append-system-prompt "$(cat ops/agents/context.md)" \
