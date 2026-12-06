@@ -674,11 +674,19 @@ section.in .step-line, html:not(.reveal-on) .step-line { transform: none; }
 .ai-caret { box-shadow: 0 0 8px #a7f3d0; animation: ai-blink 1s steps(2, start) infinite; }
 @keyframes ai-blink { to { visibility: hidden; } }
 /* The orb: soft emerald sphere with a slow flowing light, quicker and breathing while Shay works. */
-.ai-orb { background: radial-gradient(circle at 50% 50%, #34d399 0%, #047857 100%); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18), 0 0 22px rgb(110 231 183 / 0.45); }
-.ai-orb-flow { background: conic-gradient(from var(--ai-a), #ecfccb, #6ee7b7 25%, #059669 45%, #a7f3d0 65%, #ffffff 80%, #ecfccb); filter: blur(6px); opacity: 0.85; animation: ai-turn 5s linear infinite; }
-.ai-orb-gloss { background: radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.95) 0 8%, rgb(255 255 255 / 0) 34%), radial-gradient(circle at 70% 85%, rgb(4 47 33 / 0.45), transparent 55%); box-shadow: inset 0 -3px 8px rgb(4 47 33 / 0.35); }
-.ai-orb-busy { animation: ai-breathe 1.4s ease-in-out infinite; }
-.ai-orb-busy .ai-orb-flow { animation-duration: 1.4s; }
+/* Shay with an orbit: tilted ring split in two halves (behind / in front of her) and one light that circles,
+   moving behind her on the top half of the loop and in front on the bottom half. */
+.ai-orbit { --T: 4.8s; --r: calc(var(--R) * 0.34); }
+.ai-orbit-busy { --T: 1.8s; }
+.ai-orbit-ring { position: absolute; left: 0; right: 0; top: 50%; height: calc(var(--r) * 2); margin-top: calc(var(--r) * -1); border-radius: 50%; border: 1.5px solid rgb(167 243 208 / 0.55); box-shadow: 0 0 10px rgb(110 231 183 / 0.35); transform: rotate(-18deg); pointer-events: none; }
+.ai-orbit-back { clip-path: inset(0 0 50% 0); opacity: 0.55; }
+.ai-orbit-front { clip-path: inset(50% 0 0 0); z-index: 2; }
+.ai-orbit-path { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: rotate(-18deg); animation: ai-orbit-z var(--T) step-end infinite; }
+.ai-orbit-x { position: absolute; animation: ai-orbit-x calc(var(--T) / 2) ease-in-out infinite alternate; }
+.ai-orbit-dot { position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #ecfdf5; box-shadow: 0 0 6px 2px #6ee7b7, 0 0 14px 4px rgb(110 231 183 / 0.5); animation: ai-orbit-y calc(var(--T) / 2) ease-in-out calc(var(--T) / -4) infinite alternate; }
+@keyframes ai-orbit-x { from { transform: translateX(calc(var(--R) * -1)); } to { transform: translateX(var(--R)); } }
+@keyframes ai-orbit-y { from { transform: translateY(calc(var(--r) * -1)) scale(0.7); } to { transform: translateY(var(--r)) scale(1.15); } }
+@keyframes ai-orbit-z { 0% { z-index: 2; } 50% { z-index: 0; } }
 @keyframes ai-breathe { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18), 0 0 18px rgb(110 231 183 / 0.4); } 50% { transform: scale(1.06); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25), 0 0 30px rgb(110 231 183 / 0.7); } }
 .ai-spinner { border: 2px solid rgb(255 255 255 / 0.14); border-top-color: #6ee7b7; animation: ai-spin .8s linear infinite; }
 @keyframes ai-spin { to { transform: rotate(360deg); } }
@@ -690,7 +698,7 @@ section.in .step-line, html:not(.reveal-on) .step-line { transform: none; }
 @keyframes ai-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
 .ai-card { animation: ai-card .7s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes ai-card { from { opacity: 0; transform: translateY(12px) scale(.97); filter: blur(8px); } to { opacity: 1; transform: none; filter: blur(0); } }
-@media (prefers-reduced-motion: reduce) { .ai-frame, .ai-aurora, .ai-caret, .ai-orb-flow, .ai-orb-busy, .ai-spinner, .ai-shimmer-text, .ai-skel, .ai-pop, .ai-card { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .ai-frame, .ai-aurora, .ai-caret, .ai-orbit-path, .ai-orbit-x, .ai-orbit-dot, .ai-spinner, .ai-shimmer-text, .ai-skel, .ai-pop, .ai-card { animation: none !important; } }
 
 /* ---------- Neighbourhood cards (components/neighbourhood-showcase.tsx) ---------- */
 .nb-card { box-shadow: 0 24px 50px -28px rgb(6 25 15 / 0.55); transition: transform .4s cubic-bezier(.2,.8,.2,1), box-shadow .4s; }

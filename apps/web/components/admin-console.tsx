@@ -28,6 +28,7 @@ const KIND: Record<LeadRecord["kind"], { label: string; tone: string }> = {
   chat: { label: "AI chat", tone: "bg-[#e6f4f1] text-[#0f6b5c]" },
   family: { label: "Family home", tone: "bg-[#fde8e4] text-[#9a3412]" },
   campaign: { label: "Challenge", tone: "bg-lime text-brand-deep" },
+  alert: { label: "Deal alert", tone: "bg-[#fff4d6] text-[#8a5a14]" },
 };
 const STATUS_TONE: Record<string, string> = {
   new: "bg-fresh text-white",
@@ -332,7 +333,8 @@ function Inbox({ leads, listings, onPatch, onCreateListing, onMatch }: { leads: 
               <div className="mt-3 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                 <div className="min-w-0">
                   <p className="text-[16px] font-bold">
-                    {l.name} {l.phone ? <span className="font-medium text-muted">· +{l.phone}</span> : null}
+                    {l.name} {l.phone ? <span className="font-medium text-muted">· +{l.phone}</span> : l.email ? <span className="font-medium text-muted">· {l.email}</span> : null}
+                    {l.src ? <span className="ml-1.5 rounded-full bg-black/5 px-2 py-0.5 text-[11px] font-semibold text-muted">{l.src}</span> : null}
                     {l.email ? <span className="font-medium text-muted"> · {l.email}</span> : null}
                     {l.userId ? <span className="ml-2 rounded-full bg-mint px-2 py-0.5 text-[11px] font-bold text-brand">Account</span> : null}
                   </p>

@@ -171,9 +171,20 @@ export async function refCodeFromRequest(): Promise<string | null> {
   }
 }
 
+/** First-touch source set by the browser (components/deal-alerts.tsx), e.g. "chatgpt" or "google". */
+export async function srcFromRequest(): Promise<string | null> {
+  try {
+    const { cookies } = await import("next/headers");
+    const v = (await cookies()).get("ss_src")?.value;
+    return v && /^[a-z0-9.\-:]{2,40}$/.test(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
 /* ---------- leads: viewing inquiries + tenant / owner / roommate requests ---------- */
 
-export type LeadKind = "inquiry" | "tenant" | "owner" | "roommate" | "chat" | "family" | "campaign";
+export type LeadKind = "inquiry" | "tenant" | "owner" | "roommate" | "chat" | "family" | "campaign" | "alert";
 export type LeadStatus = "new" | "contacted" | "matched" | "closed";
 
 export interface LeadRecord {
@@ -190,6 +201,8 @@ export interface LeadRecord {
   email?: string | null;
   listingId?: string | null;
   listingTitle?: string | null;
+  /** Where the person first came from (chatgpt, google, direct…), from the ss_src cookie. */
+  src?: string | null;
   /** Referral code the person arrived with (stayshay.com/?ref=CODE), if any. */
   refCode?: string | null;
   /** The validated request exactly as submitted. */
@@ -202,7 +215,8 @@ export const readLeads = () => readJson<LeadRecord[]>("leads.json", []);
 export async function addLead(kind: LeadKind, data: Record<string, unknown> & { name: string; phone: string }, extra: Partial<LeadRecord> = {}) {
   const now = new Date().toISOString();
   const refCode = extra.refCode ?? (await refCodeFromRequest());
-  const rec: LeadRecord = { id: randomUUID().slice(0, 8), kind, status: "new", createdAt: now, updatedAt: now, name: data.name, phone: data.phone, source: "web", data, ...extra, refCode };
+  const src = extra.src ?? (await srcFromRequest());
+  const rec: LeadRecord = { id: randomUUID().slice(0, 8), kind, status: "new", createdAt: now, updatedAt: now, name: data.name, phone: data.phone, source: "web", data, ...extra, refCode, src };
   await updateJson<LeadRecord[]>("leads.json", [], (all) => [rec, ...all].slice(0, 5000));
   void import("./lead-alert").then((m) => m.leadAlert(rec)).catch(() => {});
   return rec;

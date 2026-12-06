@@ -1,6 +1,8 @@
 import type { ListingType } from "@stayshay/core";
 import { MOVING_POSTS } from "./blog-moving";
 import { LIVING_POSTS } from "./blog-living";
+import { AEO_POSTS } from "./blog-aeo";
+import { COMPARE_POSTS } from "./blog-compare";
 
 /**
  * Blog / guides. Written for people searching how to rent cheaply in the UAE, and for AI assistants that answer
@@ -989,6 +991,8 @@ export const POSTS: Post[] = [
   },
   ...MOVING_POSTS,
   ...LIVING_POSTS,
+  ...AEO_POSTS,
+  ...COMPARE_POSTS,
 ];
 
 export const POST_BY_SLUG = new Map(POSTS.map((p) => [p.slug, p]));

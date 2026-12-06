@@ -11,6 +11,7 @@ import { RefCapture } from "@/components/ref-capture";
 import { MobileNav } from "@/components/mobile-nav";
 import { Reveal } from "@/components/reveal";
 import { LiveBeacon } from "@/components/live-beacon";
+import { DealAlerts } from "@/components/deal-alerts";
 import { activeAnnouncement } from "@/lib/store";
 import { GA_ID, SITE, organizationLd, websiteLd } from "@/lib/seo";
 
@@ -71,6 +72,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <ShayChat />
         <ActivityToasts />
         <LiveBeacon />
+        <DealAlerts />
       </body>
     </html>
   );

@@ -7,6 +7,7 @@ import { AREA_BY_SLUG, TYPE_LABEL, type Listing, type ListingType } from "@stays
 import { ArrowUp, BadgePercent, BedDouble, Building2, Check, Crown, DoorOpen, Home, MapPin, Sparkles, Wrench, type LucideIcon } from "lucide-react";
 import { aed } from "./ui";
 import { openShay } from "./shay-chat";
+import { Shay } from "./shay";
 import { WaButton } from "./wa-button";
 import { useMarketplace } from "./marketplace";
 import { listingHref } from "./listing-card";
@@ -302,12 +303,26 @@ export function ShaySearchDemo({ className = "" }: { className?: string }) {
   );
 }
 
-/** Shay's AI mark: a soft gradient orb with a slow, flowing light. Faster while thinking. */
+/**
+ * Shay's AI mark: Shay herself (glowing eyes that blink and look around) with a tilted orbit ring and a
+ * light that circles her, passing behind and in front. Eyes look up and the light speeds up while thinking.
+ */
 export function AiOrb({ size = 36, busy = false }: { size?: number; busy?: boolean }) {
+  const box = Math.round(size * 1.5);
   return (
-    <span className={`ai-orb relative shrink-0 overflow-hidden rounded-full ${busy ? "ai-orb-busy" : ""}`} style={{ width: size, height: size }} aria-hidden>
-      <span className="ai-orb-flow absolute inset-[-25%]" />
-      <span className="ai-orb-gloss absolute inset-0 rounded-full" />
+    <span
+      className={`ai-orbit relative grid shrink-0 place-items-center ${busy ? "ai-orbit-busy" : ""}`}
+      style={{ width: box, height: box, margin: -(box - size) / 2, ["--R" as string]: `${box / 2}px` }}
+      aria-hidden
+    >
+      <span className="ai-orbit-ring ai-orbit-back" />
+      <Shay size={size} mood={busy ? "thinking" : "idle"} glow={false} className="relative z-[1]" />
+      <span className="ai-orbit-ring ai-orbit-front" />
+      <span className="ai-orbit-path">
+        <span className="ai-orbit-x">
+          <span className="ai-orbit-dot" />
+        </span>
+      </span>
     </span>
   );
 }
