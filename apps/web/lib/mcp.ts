@@ -1,6 +1,8 @@
 import { AREAS, AREA_BY_SLUG, BRAND, TYPE_LABEL, filterListings, parseSearchText, rankDeals, searchAreas, validateInquiry, whatsappLink, whatsappMessage, type Listing, type ListingFilters, type ListingType } from "@stayshay/core";
 import { addLead, getAllListings, getListing } from "./store";
 import { SITE, absolute, areaName, listingUrl } from "./seo";
+import { FEE_TERMS, reservationFee } from "./reserve-fee";
+import { createReservation, validateReserve } from "./reservations";
 
 /**
  * Stayshay MCP server (Model Context Protocol, Streamable HTTP, stateless JSON responses) at /mcp.
@@ -11,7 +13,7 @@ import { SITE, absolute, areaName, listingUrl } from "./seo";
 export const SERVER_INFO = { name: "stayshay", title: "Stayshay: monthly rooms & bed spaces in the UAE", version: "1.0.0", websiteUrl: SITE };
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 
-export const INSTRUCTIONS = `Stayshay (${SITE}) lists affordable monthly housing in the UAE: bed spaces, partitions, private rooms and studios in Dubai, Sharjah and nearby. Use search_listings (or search with plain words) to find places, best_deals for below-market picks, fetch for full details, and request_viewing when the person wants to see a place. Always give the listing link. Prices are monthly in AED. Remind people never to pay before viewing. Renters can also WhatsApp Stayshay on ${BRAND.whatsappDisplay}.`;
+export const INSTRUCTIONS = `Stayshay (${SITE}) lists affordable monthly housing in the UAE: bed spaces, partitions, private rooms and studios in Dubai, Sharjah and nearby. Use search_listings (or search with plain words) to find places, best_deals for below-market picks, fetch for full details, request_viewing when the person wants to see a place, and reserve_place when they want to hold it now (ask for their full name, WhatsApp number, email and move-in date first, confirm the listing and the fee, then share the secure payment link it returns). Reservation fees: bed spaces free, partitions and rooms AED 200, studios 10% of one month's rent; the fee counts toward the first month and is refunded if the place isn't available. Always give the listing link. Prices are monthly in AED. Only pay through Stayshay's Stripe link, never pay an owner directly before viewing. Renters can also WhatsApp Stayshay on ${BRAND.whatsappDisplay}.`;
 
 const TYPES = ["bed_space", "partition", "room", "studio"] as const;
 
@@ -89,6 +91,25 @@ export const TOOLS = [
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true, idempotentHint: false },
   },
+  {
+    name: "reserve_place",
+    title: "Reserve a place (with payment link)",
+    description:
+      "Reserve a listing for the person. First collect and confirm: full name, WhatsApp number, email, move-in date (YYYY-MM-DD) and the listing. Fee: bed space free, partition or room AED 200, studio 10% of one month's rent (counts toward the first month, refunded if unavailable). Returns a secure Stripe payment link to give the person; the place is held once they pay.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        listing_id: { type: "string" },
+        name: { type: "string" },
+        whatsapp: { type: "string", description: "WhatsApp number with country code, e.g. +971 50 123 4567" },
+        email: { type: "string", description: "Email for the receipt" },
+        move_in: { type: "string", description: "Move-in date YYYY-MM-DD" },
+        note: { type: "string" },
+      },
+      required: ["listing_id", "name", "whatsapp", "email", "move_in"],
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true, idempotentHint: false },
+  },
 ];
 
 /* ---------- formatting ---------- */
@@ -104,6 +125,7 @@ function summary(l: Listing) {
     ...(l.priceMaxAed ? { price_up_to_aed: l.priceMaxAed } : {}),
     bills_included: l.billsIncluded,
     deposit_aed: l.deposit,
+    reservation_fee_aed: reservationFee(l),
     who_can_live: l.gender === "any" ? "mixed" : `${l.gender} only`,
     metro: l.metro ?? AREA_BY_SLUG.get(l.areaSlug)?.nearMetro ?? null,
     metro_walk_minutes: l.nearMetroMinutes,
@@ -230,6 +252,32 @@ export async function callTool(name: string, args: Record<string, unknown>, ip: 
       message: `Viewing request sent for "${l.title}". The Stayshay team will WhatsApp ${check.value.name} on +${check.value.phone} to fix a time. Never pay anything before the viewing.`,
       listing: listingUrl(l),
     });
+  }
+
+  if (name === "reserve_place") {
+    const now = Date.now();
+    const recent = (viewingHits.get(ip) ?? []).filter((t) => now - t < 3_600_000);
+    if (recent.length >= 8) return { ...text("Too many requests from here. Ask the person to reserve on the website instead."), isError: true };
+    viewingHits.set(ip, [...recent, now]);
+    const l = await getListing(String(args.listing_id ?? ""));
+    if (!l || reservationFee(l) === null) return { ...text({ error: "No reservable live listing with that id." }), isError: true };
+    const check = validateReserve({ name: args.name, phone: args.whatsapp, email: args.email, moveIn: args.move_in });
+    if (!check.ok) return { ...text({ error: "Please fix these and try again", fields: check.errors }), isError: true };
+    try {
+      const r = await createReservation({ listing: l, ...check.value, note: typeof args.note === "string" ? args.note : undefined, channel: "mcp" }, SITE);
+      return text({
+        ok: true,
+        reservation_id: r.id,
+        fee_aed: r.feeAed,
+        payment_url: r.checkoutUrl ?? null,
+        message: r.feeAed
+          ? `Reservation ${r.id} created for "${l.title}". To hold it, pay AED ${r.feeAed} here: ${r.checkoutUrl} (secure Stripe page, link valid 23 hours). ${FEE_TERMS}`
+          : `Reserved "${l.title}" for free (ref ${r.id}). The Stayshay team will WhatsApp ${r.name} on +${r.phone} to confirm the viewing and move-in.`,
+        listing: listingUrl(l),
+      });
+    } catch {
+      return { ...text({ error: "Online payment is unavailable right now. Send the person the listing link to reserve on the website, or WhatsApp Stayshay." }), isError: true };
+    }
   }
 
   return { ...text(`Unknown tool: ${name}`), isError: true };

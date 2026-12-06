@@ -120,4 +120,6 @@ export interface Listing {
   demand?: { interested: number; committed: number };
   /** Admin-only: the lister's WhatsApp. Stripped before anything reaches renters. */
   listerPhone?: string;
+  /** Stayshay account that listed it through /list. Enquiries and reservations show up in their account. */
+  ownerUserId?: string | null;
 }

@@ -9,6 +9,7 @@ import { useMarketplace } from "./marketplace";
 import { stayshayWhatsapp } from "@/lib/contact";
 import { pingWa } from "./wa-button";
 import { DemandChips, shareTag } from "./demand-chips";
+import { featureBadge } from "@/lib/feature-badge";
 
 const GENDER_LABEL = { male: "Male only", female: "Female only", any: "Mixed" } as const;
 
@@ -97,9 +98,12 @@ const VERIFIED_BADGE = (l: Listing) =>
     </Badge>
   ) : null;
 
+const BADGE_TONE = { deal: "bg-[#ff5a3c] text-white", limited: "bg-[#ffd84d] text-[#3d2c00]", exclusive: "bg-[#0d1f17] text-[#b7f5d6]" } as const;
+
 export function ListingCard({ listing, onHover }: { listing: Listing; onHover?: (id: string | null) => void }) {
-  const { saved, toggleSaved } = useMarketplace();
+  const { saved, toggleSaved, all } = useMarketplace();
   const area = AREA_BY_SLUG.get(listing.areaSlug);
+  const badge = featureBadge(listing, all);
   const isSaved = saved.has(listing.id);
   const shared = listing.type === "bed_space" || listing.type === "partition";
 
@@ -121,7 +125,12 @@ export function ListingCard({ listing, onHover }: { listing: Listing; onHover?: 
     >
       <div className="relative">
         <Gallery listing={listing} sizes="(min-width:1280px) 24vw, (min-width:1024px) 30vw, (min-width:640px) 45vw, 92vw" />
-        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5 pr-12">
+          {badge && (
+            <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-bold shadow-sm ${BADGE_TONE[badge.kind]}`}>
+              {badge.kind === "deal" ? "🔥" : badge.kind === "limited" ? "⏳" : "✦"} {badge.text}
+            </span>
+          )}
           <span className="rounded-full bg-white/95 px-2.5 py-1 text-[11.5px] font-semibold text-ink shadow-sm">{shareTag(listing)}</span>
           {VERIFIED_BADGE(listing)}
           {!!listing.videos?.length && (

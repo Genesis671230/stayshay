@@ -65,7 +65,9 @@ function Conversation({ id }: { id: string }) {
     const t = setInterval(load, 10_000);
     return () => clearInterval(t);
   }, [load]);
-  useEffect(() => end.current?.scrollIntoView({ block: "end" }), [data?.messages.length]);
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: "end" });
+  }, [data?.messages.length]);
 
   const send = async () => {
     if (!text.trim()) return;

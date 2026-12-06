@@ -523,6 +523,12 @@ export function Header() {
             <Trophy /> <span className="relative">Win AED 5,000</span>
           </Link>
           <Link
+            href="/own-a-studio"
+            className="hidden h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0d1f17] px-4 text-[13.5px] font-bold text-[#b7f5d6] transition hover:-translate-y-0.5 xl:inline-flex"
+          >
+            <span className="size-1.5 rounded-full bg-[#6ee7b7] shadow-[0_0_8px_#6ee7b7]" /> Own a studio · AED 4.5k/mo
+          </Link>
+          <Link
             href="/list"
             className="hidden h-10 items-center whitespace-nowrap rounded-full bg-brand px-4 text-[14px] font-semibold text-white transition hover:-translate-y-0.5 hover:bg-brand hover:shadow-[0_10px_24px_rgb(18_61_46/0.3)] sm:inline-flex"
           >
@@ -720,6 +726,13 @@ export function Header() {
                   className="col-span-2 flex h-11 items-center justify-center gap-2 rounded-[14px] bg-lime text-[14px] font-bold text-brand-deep"
                 >
                   <Trophy /> Win AED 500 to 5,000
+                </Link>
+                <Link
+                  href="/own-a-studio"
+                  onClick={() => setSheet(false)}
+                  className="col-span-2 flex h-11 items-center justify-center gap-2 rounded-[14px] bg-[#0d1f17] text-[14px] font-bold text-[#b7f5d6]"
+                >
+                  Own a studio from AED 4,500/month
                 </Link>
                 <Link
                   href="/list"

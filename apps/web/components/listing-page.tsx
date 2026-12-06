@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import { ReserveButton } from "./reserve";
+import { reservationFee } from "@/lib/reserve-fee";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -248,6 +250,9 @@ export function ViewingFunnel({ listing }: { listing: Listing }) {
         </div>
       </div>
 
+      <div className="mt-5">
+        <ReserveButton listing={listing} />
+      </div>
       <a
         href={stayshayWhatsapp(whatsappMessage(listing, {}), listing.areaSlug)}
         target="_blank"
@@ -256,7 +261,7 @@ export function ViewingFunnel({ listing }: { listing: Listing }) {
           pingWa("listing", `${listing.id} · ${listing.title}`);
           track("generate_lead", { method: "whatsapp_direct", listing_id: listing.id, value: listing.priceAed, currency: "AED" });
         }}
-        className="mt-5 flex h-13 w-full items-center justify-center gap-2 rounded-[14px] bg-[#25d366] py-3.5 text-[16px] font-semibold text-white hover:brightness-95"
+        className="mt-3 flex h-13 w-full items-center justify-center gap-2 rounded-[14px] bg-[#25d366] py-3.5 text-[16px] font-semibold text-white hover:brightness-95"
       >
         <Icon name="whatsapp" size={20} /> WhatsApp about this place
       </a>
@@ -401,9 +406,13 @@ export function MobileBookingBar({ listing }: { listing: Listing }) {
           <span className="block text-[12px] text-muted">{listing.availability ?? "Monthly"}</span>
         </p>
         <span className="flex items-center gap-2">
-          <button onClick={() => setOpen(true)} className="h-11 rounded-[12px] border border-line px-3.5 text-[13.5px] font-medium text-ink">
-            Viewing
-          </button>
+          {reservationFee(listing) === null ? (
+            <button onClick={() => setOpen(true)} className="h-11 rounded-[12px] border border-line px-3.5 text-[13.5px] font-medium text-ink">
+              Viewing
+            </button>
+          ) : (
+            <ReserveButton listing={listing} label="Reserve" className="inline-flex h-11 items-center gap-1.5 rounded-[12px] bg-[#158256] px-4 text-[14.5px] font-semibold text-white" />
+          )}
           <a
             href={stayshayWhatsapp(whatsappMessage(listing, {}), listing.areaSlug)}
             target="_blank"

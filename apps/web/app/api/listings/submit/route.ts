@@ -108,6 +108,7 @@ export async function POST(req: Request) {
     listerName: name.split(/\s+/)[0],
     listerPhone: phone!,
     listerType: "owner",
+    ownerUserId: user?.id ?? null,
     rating: 0,
     reviews: 0,
     photos,

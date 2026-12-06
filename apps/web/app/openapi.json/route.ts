@@ -59,6 +59,42 @@ export function GET() {
           responses: { "200": { description: "Listing", content: { "application/json": { schema: listing } } }, "404": { description: "Not live" } },
         },
       },
+      "/api/reserve": {
+        post: {
+          operationId: "reservePlace",
+          summary: "Reserve a listing and get a secure payment link",
+          description:
+            "Ask for and confirm the person's full name, WhatsApp number, email and move-in date before calling. Fee: bed space free, partition or room AED 200, studio 10% of one month's rent; counts toward the first month and is refunded if the place isn't available. Give the person paymentUrl to pay on Stripe.",
+          "x-openai-isConsequential": true,
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["listingId", "name", "phone", "email", "moveIn"],
+                  properties: {
+                    listingId: { type: "string" },
+                    name: { type: "string" },
+                    phone: { type: "string", description: "WhatsApp number with country code" },
+                    email: { type: "string" },
+                    moveIn: { type: "string", description: "YYYY-MM-DD" },
+                    note: { type: "string" },
+                    channel: { type: "string", enum: ["api"], default: "api" },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            "200": {
+              description: "Reservation created",
+              content: { "application/json": { schema: { type: "object", properties: { ok: { type: "boolean" }, reservationId: { type: "string" }, feeAed: { type: "number" }, paymentUrl: { type: ["string", "null"] }, terms: { type: "string" } } } } },
+            },
+            "422": { description: "Missing or invalid details" },
+          },
+        },
+      },
     },
     components: {
       schemas: {
@@ -72,6 +108,7 @@ export function GET() {
             price_aed_per_month: { type: "number" },
             bills_included: { type: "boolean" },
             deposit_aed: { type: "number" },
+            reservation_fee_aed: { type: ["number", "null"], description: "0 = free to reserve" },
             who_can_live: { type: "string" },
             metro: { type: ["string", "null"] },
             photo: { type: ["string", "null"] },

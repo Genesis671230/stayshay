@@ -138,6 +138,14 @@ export async function updateProfile(id: string, patch: { name?: string; phone?: 
   });
 }
 
+export async function setPicture(id: string, picture: string): Promise<void> {
+  await updateUsers<null>((users) => {
+    const i = users.findIndex((u) => u.id === id);
+    if (i >= 0) users[i] = { ...users[i], picture };
+    return { users, result: null };
+  });
+}
+
 /** Gives the user a referral code the first time they need one, and returns it. */
 export async function ensureRefCode(id: string): Promise<string | null> {
   return updateUsers((users) => {

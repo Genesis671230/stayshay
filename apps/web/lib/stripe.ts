@@ -105,6 +105,32 @@ export function createWalletCheckout(o: { userId: string; email: string; amount:
   });
 }
 
+/** One-off reservation fee (lib/reservations.ts). Card statement reads "<account descriptor>* STAYSHAY". */
+export function createReservationCheckout(o: { reservation: import("./reservations").Reservation; origin: string }) {
+  const r = o.reservation;
+  const kind = r.type === "studio" ? "Reservation deposit (10% of first month)" : "Reservation admin fee";
+  return call<CheckoutSession>("POST", "checkout/sessions", {
+    mode: "payment",
+    line_items: [
+      {
+        quantity: 1,
+        price_data: {
+          currency: "aed",
+          unit_amount: r.feeAed * 100,
+          product_data: { name: `Stayshay · ${kind}`, description: `${r.listingTitle} · move-in ${r.moveIn} · ref ${r.id}. Counts toward your first month's rent; fully refunded if the place isn't available.` },
+        },
+      },
+    ],
+    customer_email: r.email,
+    client_reference_id: r.userId ?? r.id,
+    metadata: { product: "stayshay_reservation", reservationId: r.id, listingId: r.listingId },
+    payment_intent_data: { statement_descriptor_suffix: "STAYSHAY", description: `Stayshay reservation ${r.id} · ${r.listingTitle}`, metadata: { reservationId: r.id, listingId: r.listingId } },
+    success_url: `${o.origin}/reserve/done?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${o.origin}/listing/${r.listingId.toLowerCase()}?reserve=cancelled`,
+    expires_at: Math.floor(Date.now() / 1000) + 23 * 3600,
+  });
+}
+
 export const getCheckoutSession = (id: string) => call<CheckoutSession>("GET", `checkout/sessions/${encodeURIComponent(id)}`, { expand: ["subscription"] });
 export const getSubscription = (id: string) => call<StripeSubscription>("GET", `subscriptions/${encodeURIComponent(id)}`);
 export const createPortal = (customer: string, returnUrl: string) => call<{ url: string }>("POST", "billing_portal/sessions", { customer, return_url: returnUrl });

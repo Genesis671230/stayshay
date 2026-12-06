@@ -1,35 +1,204 @@
 import type { Metadata } from "next";
-import { walletEnabled } from "@/lib/wallet";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ArrowRight, CalendarCheck, Gift, Home, Inbox, MessageCircle, Plus, Shield, Users, Wallet } from "lucide-react";
+import { AREA_BY_SLUG, TYPE_LABEL } from "@stayshay/core";
+import { walletEnabled } from "@/lib/wallet";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/sections";
 import { MarketplaceProvider } from "@/components/marketplace";
-import { AccountForm } from "@/components/auth-forms";
+import { ProfileCard, SignOut } from "@/components/account-profile";
 import { currentUser, toPublic } from "@/lib/auth";
+import { ownerData } from "@/lib/owner";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Your account", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Your profile", robots: { index: false, follow: false } };
+
+const STATUS: Record<string, [string, string]> = {
+  live: ["Live", "bg-[#dff6ea] text-[#0f6b3c]"],
+  pending_review: ["In review", "bg-[#fff4d6] text-[#8a5a14]"],
+  draft: ["Draft", "bg-surface text-muted"],
+  reserved: ["Reserved", "bg-[#e7effc] text-[#24508f]"],
+  rented: ["Rented", "bg-[#e7effc] text-[#24508f]"],
+  expired: ["Expired", "bg-surface text-muted"],
+  reported: ["Paused", "bg-[#fde8e4] text-[#9a3412]"],
+};
+const RES: Record<string, string> = { pending_payment: "Awaiting payment", reserved: "Reserved (free)", paid: "Paid · reserved", cancelled: "Cancelled", refunded: "Refunded" };
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+const area = (s: string) => AREA_BY_SLUG.get(s)?.name ?? s;
+
+function Section({ id, title, action, children }: { id?: string; title: string; action?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <section id={id} className="scroll-mt-24">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2 className="text-[19px] font-bold tracking-[-0.01em]">{title}</h2>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
 
 export default async function AccountPage({ searchParams }: { searchParams: Promise<{ complete?: string }> }) {
   const u = await currentUser();
   if (!u) redirect("/login?next=/account");
   const { complete } = await searchParams;
+  const me = toPublic(u);
+  const { listings, requests, reservations, reservedOnMine } = await ownerData(u.id, u.email);
+  const links = [
+    { href: "/messages", label: "Messages", icon: MessageCircle },
+    { href: "/swipe", label: "Roommate Swipe", icon: Users },
+    { href: "/deals", label: "Today’s deals", icon: Home },
+    ...(walletEnabled() ? [{ href: "/wallet", label: "Wallet", icon: Wallet }] : []),
+    { href: "/account/referrals", label: "Refer & earn", icon: Gift },
+    ...(me.admin ? [{ href: "/admin", label: "Admin", icon: Shield }] : []),
+  ];
+
   return (
     <MarketplaceProvider>
       <Header />
-      <AccountForm user={toPublic(u)} complete={complete === "1"} />
-      <div className="mx-auto grid max-w-[560px] gap-3 px-4 pb-16">
-        <div className="grid grid-cols-2 gap-3">
-          <Link href="/swipe" className="card block p-4 text-[15px] font-bold">Roommate Swipe</Link>
-          <Link href="/messages" className="card block p-4 text-[15px] font-bold">Messages</Link>
-        </div>
-        {walletEnabled() && <Link href="/wallet" className="card block p-4 text-[15px] font-bold">Stayshay wallet</Link>}
-        <Link href="/account/referrals" className="glow-panel block rounded-[22px] p-5 text-white">
-          <span className="block text-[12px] font-bold uppercase tracking-[0.14em] text-[#8fe3bd]">Refer & earn</span>
-          <span className="mt-1 block text-[18px] font-bold">Your link, the people you brought in, and your rewards</span>
-        </Link>
-      </div>
+      <main className="mx-auto grid max-w-[760px] gap-8 px-4 pb-16 pt-6">
+        <ProfileCard
+          user={me}
+          complete={complete === "1"}
+          stats={[
+            { label: "My listings", value: listings.length, href: "#listings" },
+            { label: "Requests", value: requests.length + reservedOnMine.length, href: "#requests" },
+            { label: "Reservations", value: reservations.length, href: "#reservations" },
+          ]}
+        />
+
+        <Section
+          id="listings"
+          title="My listings"
+          action={
+            <Link href="/list?new=1" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#158256] px-4 text-[13.5px] font-semibold text-white">
+              <Plus className="size-4" /> List a place
+            </Link>
+          }
+        >
+          {listings.length ? (
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {listings.map((l) => {
+                const [label, tone] = STATUS[l.status ?? "live"] ?? STATUS.live;
+                const asks = requests.filter((r) => r.listingId === l.id).length;
+                return (
+                  <li key={l.id}>
+                    <Link href={`/listing/${l.id.toLowerCase()}`} className="flex gap-3 rounded-[20px] border border-line bg-white p-3 hover:border-ink/40">
+                      <span className="relative size-20 shrink-0 overflow-hidden rounded-[14px] bg-surface">
+                        {l.photos[0] && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={l.photos[0]} alt="" className="h-full w-full object-cover" />
+                        )}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${tone}`}>{label}</span>
+                        <span className="mt-1 block truncate text-[14.5px] font-semibold">{l.title}</span>
+                        <span className="block text-[12.5px] text-muted">
+                          {TYPE_LABEL[l.type]} · {area(l.areaSlug)} · AED {l.priceAed.toLocaleString("en-US")}/mo
+                        </span>
+                        {asks > 0 && <span className="mt-0.5 block text-[12.5px] font-semibold text-[#158256]">{asks} renter request{asks > 1 ? "s" : ""}</span>}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <Link href="/list" className="flex items-center justify-between gap-4 rounded-[20px] border border-dashed border-line-strong bg-white p-5 hover:border-ink/40">
+              <span>
+                <span className="block text-[15.5px] font-bold">Have a room, bed space or studio?</span>
+                <span className="block text-[13.5px] text-muted">List it free in two minutes. Renters’ requests come straight to you here.</span>
+              </span>
+              <ArrowRight className="size-5 shrink-0" />
+            </Link>
+          )}
+        </Section>
+
+        {(listings.length > 0 || requests.length > 0) && (
+          <Section id="requests" title="Requests from renters">
+            {requests.length + reservedOnMine.length ? (
+              <ul className="divide-y divide-line rounded-[20px] border border-line bg-white">
+                {reservedOnMine.map((r) => (
+                  <li key={r.id} className="flex items-center gap-3 p-4">
+                    <CalendarCheck className="size-5 shrink-0 text-[#158256]" />
+                    <span className="min-w-0 flex-1 text-[14px]">
+                      <b>{r.name}</b> reserved <span className="text-muted">{r.listingTitle}</span>
+                      <span className="block text-[12.5px] text-muted">
+                        Move-in {r.moveIn} · {RES[r.status]} · {day(r.createdAt)}
+                      </span>
+                    </span>
+                    <a href={`https://wa.me/${r.phone}`} target="_blank" rel="noopener noreferrer" className="h-9 shrink-0 rounded-full bg-[#25d366] px-3.5 text-[13px] font-semibold leading-9 text-white">
+                      WhatsApp
+                    </a>
+                  </li>
+                ))}
+                {requests.map((r) => (
+                  <li key={r.id} className="flex items-center gap-3 p-4">
+                    <Inbox className="size-5 shrink-0 text-muted" />
+                    <span className="min-w-0 flex-1 text-[14px]">
+                      <b>{r.name}</b> {r.kind === "reservation" ? "started a reservation for" : "wants to view"} <span className="text-muted">{r.listingTitle}</span>
+                      <span className="block truncate text-[12.5px] text-muted">
+                        {r.moveIn && `Move-in ${r.moveIn} · `}
+                        {day(r.at)}
+                        {r.message && ` · “${r.message}”`}
+                      </span>
+                    </span>
+                    {r.phone && (
+                      <a href={`https://wa.me/${r.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="h-9 shrink-0 rounded-full bg-[#25d366] px-3.5 text-[13px] font-semibold leading-9 text-white">
+                        Reply
+                      </a>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="rounded-[20px] border border-line bg-white p-5 text-[14px] text-muted">No requests yet. When a renter asks about or reserves one of your places, it shows up here with their WhatsApp.</p>
+            )}
+          </Section>
+        )}
+
+        <Section id="reservations" title="My reservations">
+          {reservations.length ? (
+            <ul className="divide-y divide-line rounded-[20px] border border-line bg-white">
+              {reservations.map((r) => (
+                <li key={r.id} className="flex items-center justify-between gap-3 p-4 text-[14px]">
+                  <Link href={`/listing/${r.listingId.toLowerCase()}`} className="min-w-0">
+                    <b className="block truncate">{r.listingTitle}</b>
+                    <span className="text-[12.5px] text-muted">
+                      Ref {r.id} · move-in {r.moveIn} · {r.feeAed ? `AED ${r.feeAed}` : "free"}
+                    </span>
+                  </Link>
+                  {r.status === "pending_payment" && r.checkoutUrl ? (
+                    <a href={r.checkoutUrl} className="h-9 shrink-0 rounded-full bg-[#158256] px-3.5 text-[13px] font-semibold leading-9 text-white">
+                      Pay to reserve
+                    </a>
+                  ) : (
+                    <span className="shrink-0 rounded-full bg-surface px-3 py-1 text-[12px] font-semibold">{RES[r.status]}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Link href="/deals" className="flex items-center justify-between rounded-[20px] border border-line bg-white p-5 text-[14px] hover:border-ink/40">
+              <span>
+                <b className="block text-[15px]">No reservations yet</b>
+                <span className="text-muted">Found a place you like? Tap “Reserve now” on it to hold it before someone else does.</span>
+              </span>
+              <ArrowRight className="size-5 shrink-0" />
+            </Link>
+          )}
+        </Section>
+
+        <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {links.map(({ href, label, icon: I }) => (
+            <Link key={href} href={href} className="flex items-center gap-2.5 rounded-[18px] border border-line bg-white p-4 text-[14.5px] font-semibold hover:border-ink/40">
+              <I className="size-5 text-[#158256]" /> {label}
+            </Link>
+          ))}
+        </section>
+        <SignOut />
+      </main>
       <Footer />
     </MarketplaceProvider>
   );
