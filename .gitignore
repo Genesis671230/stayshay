@@ -16,3 +16,6 @@ apps/web/.data-test/
 apps/web/.data-test*
 packages/core/src/data/areas-merged.json
 .gstack/
+
+# Contact lists for agents live on the server only (repo is public)
+ops/supply/
