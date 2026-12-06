@@ -703,3 +703,12 @@ section.in .step-line, html:not(.reveal-on) .step-line { transform: none; }
 /* ---------- Neighbourhood cards (components/neighbourhood-showcase.tsx) ---------- */
 .nb-card { box-shadow: 0 24px 50px -28px rgb(6 25 15 / 0.55); transition: transform .4s cubic-bezier(.2,.8,.2,1), box-shadow .4s; }
 .nb-card:hover { transform: translateY(-4px); box-shadow: 0 34px 60px -28px rgb(6 25 15 / 0.65); }
+
+/* Header "hot project" pill: a light sweep every few seconds. */
+@keyframes hotSheen {
+  0%, 55% { transform: translateX(0) skewX(-20deg); }
+  100% { transform: translateX(520%) skewX(-20deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-\[hotSheen_3\.2s_ease-in-out_infinite\] { animation: none; }
+}

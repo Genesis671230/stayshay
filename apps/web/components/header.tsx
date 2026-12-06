@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { Icon, Logo } from "./ui";
 import { GROUP_LABEL, SERVICES } from "@/lib/services";
+import { HotBadge } from "./sales";
 
 type Tile = { label: string; href: string; hint: string; photo: string };
 
@@ -509,9 +510,16 @@ export function Header() {
               </Panel>
             )}
           </div>
+          <Link
+            href="/buy"
+            className={`flex h-10 items-center whitespace-nowrap rounded-full px-4 text-[14.5px] font-semibold transition-colors ${active(["/buy"]) ? "bg-brand-deep text-white" : "text-ink-2 hover:bg-[#ecf8ee] hover:text-brand-deep"}`}
+          >
+            Buy
+          </Link>
         </nav>
 
         <div className="flex items-center gap-2">
+          <HotBadge />
           <Link
             href="/win"
             className="group relative hidden h-10 items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full bg-lime px-4 text-[13.5px] font-bold text-brand-deep shadow-[0_8px_24px_rgb(211_240_185/0.7)] transition hover:-translate-y-0.5 md:flex"
@@ -524,7 +532,7 @@ export function Header() {
           </Link>
           <Link
             href="/own-a-studio"
-            className="hidden h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0d1f17] px-4 text-[13.5px] font-bold text-[#b7f5d6] transition hover:-translate-y-0.5 xl:inline-flex"
+            className="hidden h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0d1f17] px-4 text-[13.5px] font-bold text-[#b7f5d6] transition hover:-translate-y-0.5 2xl:inline-flex"
           >
             <span className="size-1.5 rounded-full bg-[#6ee7b7] shadow-[0_0_8px_#6ee7b7]" /> Own a studio · AED 4.5k/mo
           </Link>
@@ -728,6 +736,13 @@ export function Header() {
                   <Trophy /> Win AED 500 to 5,000
                 </Link>
                 <Link
+                  href="/buy"
+                  onClick={() => setSheet(false)}
+                  className="col-span-2 flex h-11 items-center justify-center gap-2 rounded-[14px] bg-[linear-gradient(100deg,#1a0b07,#5a1a0a_45%,#ff5a36)] text-[14px] font-bold text-white"
+                >
+                  Buy: off-plan launches & ready homes
+                </Link>
+                <Link
                   href="/own-a-studio"
                   onClick={() => setSheet(false)}
                   className="col-span-2 flex h-11 items-center justify-center gap-2 rounded-[14px] bg-[#0d1f17] text-[14px] font-bold text-[#b7f5d6]"
@@ -753,6 +768,7 @@ export function Header() {
           </div>,
           document.body,
         )}
+      <HotBadge mobile />
     </header>
   );
 }

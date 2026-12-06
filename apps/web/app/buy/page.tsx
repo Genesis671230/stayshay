@@ -1,0 +1,101 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Flame, Handshake, ShieldCheck, Wallet } from "lucide-react";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/sections";
+import { MarketplaceProvider } from "@/components/marketplace";
+import { BuyBrowser, HotStrip } from "@/components/sales";
+import { adminAllowed } from "@/lib/admin-guard";
+import { listSales } from "@/lib/sales";
+import { aed, handoverLabel } from "@/lib/sales-format";
+
+export const dynamic = "force-dynamic";
+// Test phase: kept out of search until listings carry permits and broker agreements.
+export const metadata: Metadata = {
+  title: "Buy property in Dubai: off-plan projects and ready homes",
+  description: "Off-plan launches and ready apartments in Dubai, with payment plans and upfront costs. Ask Stayshay and we handle the developer and agent for you.",
+  robots: { index: false, follow: false },
+  alternates: { canonical: "/buy" },
+};
+
+export default async function BuyPage() {
+  const preview = await adminAllowed().catch(() => false);
+  const items = await listSales({ preview });
+  const hot = items.filter((x) => x.hot).slice(0, 3);
+  return (
+    <MarketplaceProvider>
+      <Header />
+      <main className="bg-[#f7faf8]">
+        <section className="relative overflow-hidden bg-[#06190f] text-white">
+          <div className="absolute inset-0 bg-[radial-gradient(80%_120%_at_0%_0%,rgb(31_158_108/0.45),transparent_60%),radial-gradient(60%_90%_at_100%_100%,rgb(255_90_54/0.22),transparent_60%)]" />
+          <div className="relative mx-auto max-w-[1240px] px-4 pb-12 pt-10 md:px-8 md:pb-16 md:pt-14">
+            {preview && (
+              <p className="mb-5 inline-flex rounded-full bg-white/10 px-3 py-1 text-[12.5px] ring-1 ring-white/20">
+                Admin preview: private items are shown here and marked. Publish them in <Link href="/admin/sales" className="ml-1 font-bold text-lime underline">/admin/sales</Link>.
+              </p>
+            )}
+            <h1 className="max-w-[760px] text-[38px] font-extrabold leading-[1.04] tracking-[-0.03em] sm:text-[54px]">
+              Own in Dubai. <span className="bg-[linear-gradient(90deg,#b7f5d6,#6ee7b7)] bg-clip-text text-transparent">We do the chasing.</span>
+            </h1>
+            <p className="mt-4 max-w-[620px] text-[17px] leading-relaxed text-white/80">
+              New launches, off-plan resales and ready homes. One message to Stayshay and we get the latest price, availability and payment plan from the developer or agent, free for buyers.
+            </p>
+            <div className="mt-7 grid max-w-[720px] gap-3 sm:grid-cols-3">
+              {[
+                [Handshake, "One contact", "We talk to agents and developers for you"],
+                [Wallet, "Every fee upfront", "DLD 4%, agency, trustee, mortgage"],
+                [ShieldCheck, "Checked listings", "RERA-licensed sources only"],
+              ].map(([I, t, d]) => {
+                const Ico = I as typeof Handshake;
+                return (
+                  <div key={t as string} className="rounded-[16px] bg-white/[0.07] p-3.5 ring-1 ring-white/10">
+                    <Ico size={18} className="text-lime" />
+                    <p className="mt-1.5 text-[14px] font-bold">{t as string}</p>
+                    <p className="text-[12.5px] text-white/65">{d as string}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {hot.length > 0 && (
+          <section className="mx-auto max-w-[1240px] px-4 pt-10 md:px-8">
+            <h2 className="flex items-center gap-2 text-[22px] font-extrabold tracking-tight text-ink">
+              <Flame className="text-[#ff5a36]" /> Hot right now
+            </h2>
+            <div className="mt-4 grid gap-4 lg:grid-cols-3">
+              {hot.map((x) => (
+                <Link key={x.id} href={`/buy/${x.id}`} className="group relative block h-[260px] overflow-hidden rounded-[24px] bg-ink text-white">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={x.photos[0]} alt="" className="absolute inset-0 h-full w-full object-cover opacity-80 transition duration-700 group-hover:scale-105" />
+                  <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent_30%,rgb(10_8_6/0.92))]" />
+                  <div className="absolute inset-x-0 bottom-0 p-5">
+                    <HotStrip x={x} compact />
+                    <p className="mt-2 text-[22px] font-extrabold leading-tight">{x.title}</p>
+                    <p className="text-[13.5px] text-white/75">
+                      {x.developer ? `${x.developer} · ` : ""}
+                      {x.area}
+                      {x.handover ? ` · Handover ${handoverLabel(x.handover)}` : ""}
+                    </p>
+                    <p className="mt-1 font-figure text-[18px] font-extrabold text-lime">{x.kind === "project" ? `from ${aed(x.price)}` : aed(x.price)}</p>
+                    {x.offer && <p className="mt-1 text-[13px] font-semibold text-[#ffc7a8]">{x.offer}</p>}
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section className="mx-auto max-w-[1240px] px-4 py-10 md:px-8">
+          {items.length ? (
+            <BuyBrowser items={items} />
+          ) : (
+            <p className="rounded-[20px] bg-white p-10 text-center text-ink-2 ring-1 ring-line">New listings are on the way. Tell us what you want to buy on WhatsApp and we’ll send matches today.</p>
+          )}
+        </section>
+      </main>
+      <Footer />
+    </MarketplaceProvider>
+  );
+}

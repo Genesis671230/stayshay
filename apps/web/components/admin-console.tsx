@@ -31,6 +31,7 @@ const KIND: Record<LeadRecord["kind"], { label: string; tone: string }> = {
   alert: { label: "Deal alert", tone: "bg-[#fff4d6] text-[#8a5a14]" },
   reservation: { label: "Reservation", tone: "bg-[#dff6ea] text-[#0f6b3c]" },
   buyer: { label: "Buyer", tone: "bg-[#ede7fb] text-[#4c2f8f]" },
+  sale: { label: "Sale inquiry", tone: "bg-[#ffe9d6] text-[#9a4a0b]" },
 };
 const STATUS_TONE: Record<string, string> = {
   new: "bg-fresh text-white",

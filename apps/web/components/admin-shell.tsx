@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import {
-  Bell, BedDouble, Building2, ExternalLink, Gift, Handshake, Inbox, KeyRound, LogOut, Megaphone, Menu, MoreHorizontal, Star, UserRoundSearch, Users, Wallet, MessagesSquare,
+  Bell, BedDouble, Building2, ExternalLink, Flame, Gift, Handshake, Inbox, KeyRound, LogOut, Megaphone, Menu, MoreHorizontal, Star, UserRoundSearch, Users, Wallet, MessagesSquare,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -29,6 +29,7 @@ const MORE_ITEMS: Item[] = [
   { key: "referrals", label: "Referrals & partners", icon: Handshake, href: "/admin/referrals" },
   { key: "manager", label: "Owners", icon: Building2, href: "/admin/manager" },
   { key: "community", label: "Community & passes", icon: MessagesSquare, href: "/admin/community" },
+  { key: "sales", label: "Homes for sale", icon: Flame, href: "/admin/sales" },
   { key: "projects", label: "Partner projects", icon: Gift, href: "/admin/projects" },
   { key: "reviews", label: "Reviews", icon: Star, href: "/admin/reviews" },
   { key: "wallet", label: "Wallet", icon: Wallet, href: "/admin/wallet" },
