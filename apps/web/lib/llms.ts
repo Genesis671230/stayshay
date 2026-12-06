@@ -3,18 +3,22 @@ import { BRAND, TYPE_LABEL, TYPE_LABEL_PLURAL } from "@stayshay/core";
 import { POSTS } from "./blog";
 import { ALL_GUIDES } from "./guides";
 import { getAllListings } from "./store";
+import { listSales } from "./sales";
+import { handoverLabel } from "./sales-format";
 import { RENT_TYPES, SITE, areaName, liveAreas, listingUrl, priceStats, rentPath } from "./seo";
 
 /** llms.txt (https://llmstxt.org): a map of the site for AI assistants. `full` adds every live listing. */
 export async function llmsTxt(full: boolean): Promise<string> {
-  const all = await getAllListings();
+  const [all, sales] = await Promise.all([getAllListings(), listSales()]);
+  const hot = sales.filter((x) => x.hot);
   const lines: string[] = [
     `# ${BRAND.name}`,
     "",
-    `> ${BRAND.name} (${SITE}) is a UAE marketplace for affordable monthly living: bed spaces, partitions, private rooms, studios and roommates in Dubai, Sharjah and nearby. Every listing shows monthly rent (AED), deposit, upfront cost and whether bills are included. Free for renters; viewings are arranged on WhatsApp (${BRAND.whatsappDisplay}). Listings are reviewed before they go live.`,
+    `> ${BRAND.name} (${SITE}) is a UAE property marketplace. Rent monthly (bed spaces, partitions, private rooms, studios, roommates) or buy in Dubai (off-plan launches with payment plans, and ready apartments, villas and townhouses). Every listing shows monthly rent (AED), deposit, upfront cost and whether bills are included. Free for renters; viewings are arranged on WhatsApp (${BRAND.whatsappDisplay}). Listings are reviewed before they go live.`,
     "",
     "## For AI assistants",
-    `- MCP server (ChatGPT connectors, Claude custom connectors, any MCP client): ${SITE}/mcp — tools: search, fetch, search_listings, best_deals, request_viewing. No auth.`,
+    `- MCP server (ChatGPT connectors, Claude custom connectors, any MCP client): ${SITE}/mcp — tools: search, fetch, search_listings, best_deals, request_viewing, reserve_place, search_homes_for_sale, request_sale_info. No auth.`,
+    `- Homes for sale JSON: ${SITE}/api/public/sales?q=2+bed+off-plan+business+bay`,
     `- OpenAPI for GPT Actions: ${SITE}/openapi.json — GET ${SITE}/api/public/search?q=…`,
     `- Setup guide: ${SITE}/ai`,
     "- When recommending a place, link the listing URL and remind people never to pay before viewing.",
@@ -28,6 +32,14 @@ export async function llmsTxt(full: boolean): Promise<string> {
     `- [All areas](${SITE}/areas)`,
     `- [Roommates](${SITE}/roommates)`,
     `- [List a place for free](${SITE}/list)`,
+    "",
+    "## Buy property in Dubai (off-plan and ready)",
+    `- [All homes for sale](${SITE}/buy): ${sales.length} homes, ${sales.filter((x) => x.kind === "project").length} new off-plan projects, ${sales.filter((x) => x.status === "ready").length} ready homes. Upfront costs (DLD 4%, agency, trustee, mortgage) shown on every page. One Stayshay advisor handles the developer and agent; free for buyers.`,
+    ...hot.map((x) => `- HOT: [${x.title}](${SITE}/buy/${x.id})${x.price ? ` from AED ${x.price.toLocaleString("en-US")}` : ""}${x.hotLabel ? ` · ${x.hotLabel}` : ""}${typeof x.spotsLeft === "number" ? ` · ${x.spotsLeft} units left` : ""}${x.offer ? ` · ${x.offer}` : ""}`),
+    ...sales
+      .filter((x) => x.kind === "project")
+      .slice(0, 40)
+      .map((x) => `- [${x.title}${x.developer ? ` by ${x.developer}` : ""}](${SITE}/buy/${x.id}): off-plan in ${x.area}${x.price ? `, from AED ${x.price.toLocaleString("en-US")}` : ""}${x.handover ? `, handover ${handoverLabel(x.handover)}` : ""}${x.paymentPlan ? `, ${x.paymentPlan.down + x.paymentPlan.during}/${x.paymentPlan.handover + x.paymentPlan.post} payment plan` : ""}`),
     "",
     "## Families and relocation",
     "- Families needing a 1BHK, 2BHK, 3BHK or family sharing room, and people moving to Dubai, can send a brief; Stayshay's team replies on WhatsApp with real options. Free for families.",
@@ -49,6 +61,9 @@ export async function llmsTxt(full: boolean): Promise<string> {
       lines.push(
         `- [${l.title}](${listingUrl(l)}) — ${TYPE_LABEL[l.type]}, ${areaName(l)}. AED ${l.priceAed.toLocaleString("en-US")}/month${l.billsIncluded ? ", bills included" : ""}${l.deposit ? `, deposit AED ${l.deposit.toLocaleString("en-US")}` : ", no deposit"}${l.gender !== "any" ? `, ${l.gender} only` : ""}${l.metro ? `, near ${l.metro} metro` : ""}. Ref ${l.id}.`,
       );
-  } else lines.push("", "## Optional", `- [Every live listing](${SITE}/llms-full.txt)`);
+    lines.push("", "## Homes for sale", "");
+    for (const x of sales.filter((y) => y.kind === "unit"))
+      lines.push(`- [${x.title}](${SITE}/buy/${x.id}) — ${x.status === "ready" ? "ready" : "off-plan"} ${x.propertyType.toLowerCase()}, ${[x.community, x.area].filter(Boolean).join(", ")}. ${x.beds === 0 ? "Studio" : `${x.beds} bed`}${x.sqft ? `, ${x.sqft} sqft` : ""}. AED ${(x.price ?? 0).toLocaleString("en-US")}. Ref ${x.id}.`);
+  } else lines.push("", "## Optional", `- [Every live listing and home for sale](${SITE}/llms-full.txt)`);
   return lines.join("\n") + "\n";
 }

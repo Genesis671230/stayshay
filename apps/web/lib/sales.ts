@@ -9,8 +9,7 @@ export { aed, aedShort, bedLabel, handoverLabel, slugArea } from "./sales-format
  * Files in STAYSHAY_DATA_DIR/sales: items.json (imported by scripts/import-sales.mjs, replaced on re-import),
  * admin.json (per-item visibility, permit, featuring; survives re-imports), stats.json (views/clicks/leads).
  *
- * Nothing is public by default. An item goes public only when an admin publishes it with a permit or broker
- * agreement reference: advertising property in Dubai needs a DLD/Trakheesi permit held by a licensed broker.
+ * Items are public by default (Stayshay has a marketing agreement with the listing brokers); an admin can hide one.
  */
 
 export type SaleStatus = "offplan" | "ready";
@@ -127,7 +126,7 @@ export function toPublic(x: SaleItem, a: SaleAdmin | undefined): PublicSale {
     spotsLeft: live && typeof a?.spotsLeft === "number" ? a.spotsLeft : null,
     endsAt: live ? a?.endsAt || null : null,
     offer: a?.offer || null,
-    isPublic: a?.visibility === "public",
+    isPublic: a?.visibility !== "private",
   };
 }
 
@@ -137,7 +136,7 @@ const rank = (x: PublicSale, a: SaleAdmin | undefined) => (x.hot ? 0 : 1) * 1e6 
 export async function listSales(opts: { preview?: boolean } = {}): Promise<PublicSale[]> {
   const [{ items }, admin] = await Promise.all([readSaleItems(), readSaleAdmin()]);
   return items
-    .filter((x) => opts.preview || admin[x.id]?.visibility === "public")
+    .filter((x) => opts.preview || admin[x.id]?.visibility !== "private")
     .map((x) => ({ p: toPublic(x, admin[x.id]), a: admin[x.id] }))
     .sort((l, r) => rank(l.p, l.a) - rank(r.p, r.a))
     .map((x) => x.p);
@@ -146,7 +145,7 @@ export async function listSales(opts: { preview?: boolean } = {}): Promise<Publi
 export async function getSale(id: string, opts: { preview?: boolean } = {}): Promise<PublicSale | null> {
   const [{ items }, admin] = await Promise.all([readSaleItems(), readSaleAdmin()]);
   const x = items.find((i) => i.id === id);
-  if (!x || (!opts.preview && admin[id]?.visibility !== "public")) return null;
+  if (!x || (!opts.preview && admin[id]?.visibility === "private")) return null;
   return toPublic(x, admin[id]);
 }
 
@@ -167,7 +166,7 @@ export async function hotSale(opts: { preview?: boolean } = {}): Promise<PublicS
 export async function setSaleAdmin(id: string, patch: Partial<SaleAdmin>): Promise<SaleAdmin> {
   let next: SaleAdmin = { visibility: "private" };
   await updateJson<Record<string, SaleAdmin>>(ADMIN, {}, (all) => {
-    next = { ...(all[id] ?? { visibility: "private" }), ...patch, updatedAt: new Date().toISOString() };
+    next = { ...(all[id] ?? { visibility: "public" }), ...patch, updatedAt: new Date().toISOString() };
     return { ...all, [id]: next };
   });
   return next;
@@ -187,3 +186,53 @@ export function unitsOf(project: PublicSale, all: PublicSale[]): PublicSale[] {
   return all.filter((x) => x.kind === "unit" && (x.community?.toLowerCase() === name || x.building?.toLowerCase().startsWith(name)));
 }
 
+
+/* ---------- search (MCP, public API, Shay) ---------- */
+
+export type SaleQuery = { q?: string; status?: "offplan" | "ready" | "project"; beds?: number; minPrice?: number; maxPrice?: number; area?: string; limit?: number };
+
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/** Reads intent out of plain words: "2 bed off plan business bay under 2m", "ready studio jvc 600k". */
+export function parseSaleText(q: string): SaleQuery {
+  const t = q.toLowerCase();
+  const out: SaleQuery = { q };
+  if (/off[\s-]?plan|launch|new project|payment plan|handover/.test(t)) out.status = "offplan";
+  if (/\bready\b|move in now|vacant|completed/.test(t)) out.status = "ready";
+  if (/studio/.test(t)) out.beds = 0;
+  const b = /(\d)\s*(?:bed|br|bhk|bedroom)/.exec(t);
+  if (b) out.beds = Number(b[1]);
+  const m = /(?:under|below|max|upto|up to|<)\s*(?:aed\s*)?([\d.,]+)\s*(m|k|million)?/.exec(t);
+  if (m) {
+    let n = Number(m[1].replace(/,/g, ""));
+    if (m[2] === "m" || m[2] === "million") n *= 1e6;
+    else if (m[2] === "k") n *= 1e3;
+    else if (n < 100) n *= 1e6;
+    out.maxPrice = n;
+  }
+  return out;
+}
+
+export async function searchSales(query: SaleQuery): Promise<PublicSale[]> {
+  const all = await listSales();
+  const words = norm(query.q ?? "")
+    .split(" ")
+    .filter((w) => w.length > 2 && !/^(buy|sale|for|the|and|with|off|plan|ready|studio|bed|beds|bedroom|under|below|apartment|apartments|flat|dubai|aed|property|home|homes|new|launch|project|projects|payment|handover|max|upto)$/.test(w) && !/^\d/.test(w));
+  const area = query.area ? norm(query.area) : null;
+  const res = all.filter((x) => {
+    if (query.status === "project" && x.kind !== "project") return false;
+    if (query.status === "offplan" && x.status !== "offplan") return false;
+    if (query.status === "ready" && x.status !== "ready") return false;
+    if (typeof query.beds === "number") {
+      const ok = x.kind === "unit" ? (query.beds >= 4 ? (x.beds ?? 0) >= 4 : x.beds === query.beds) : x.bedOptions.includes(query.beds);
+      if (!ok) return false;
+    }
+    if (query.maxPrice && x.price && x.price > query.maxPrice) return false;
+    if (query.minPrice && x.price && x.price < query.minPrice) return false;
+    const hay = norm(`${x.title} ${x.developer ?? ""} ${x.area ?? ""} ${x.community ?? ""} ${x.building ?? ""}`);
+    if (area && !hay.includes(area)) return false;
+    if (words.length && !words.some((w) => hay.includes(w))) return false;
+    return true;
+  });
+  return res.slice(0, Math.max(1, Math.min(30, query.limit ?? 10)));
+}

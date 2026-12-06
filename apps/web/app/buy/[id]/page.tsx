@@ -6,7 +6,9 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/sections";
 import { MarketplaceProvider } from "@/components/marketplace";
 import { HotStrip, ReadMore, SaleCard, SaleContact, SaleGallery, UpfrontCosts } from "@/components/sales";
+import { JsonLd } from "@/components/json-ld";
 import { adminAllowed } from "@/lib/admin-guard";
+import { SITE } from "@/lib/seo";
 import { WHATSAPP_LINES, whatsappFor } from "@/lib/contact";
 import { getSale, listSales, unitsOf } from "@/lib/sales";
 import { aed, bedLabel, handoverLabel, place, slugArea } from "@/lib/sales-format";
@@ -18,7 +20,15 @@ type P = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { id } = await params;
   const x = await getSale(id, { preview: await adminAllowed().catch(() => false) });
-  return { title: x ? `${x.title} · ${aed(x.price)}` : "Home for sale", robots: { index: false, follow: false } };
+  if (!x) return { title: "Home for sale" };
+  const what = x.kind === "project" ? `${x.title}${x.developer ? ` by ${x.developer}` : ""}: off-plan in ${x.area}` : `${bedLabel(x.beds)} ${x.propertyType.toLowerCase()} for sale in ${[x.community, x.area].filter(Boolean).join(", ")}`;
+  const desc = `${what}. ${x.kind === "project" && x.price ? "From " : ""}${aed(x.price)}${x.handover ? `, handover ${handoverLabel(x.handover)}` : ""}${x.paymentPlan ? `, ${x.paymentPlan.down + x.paymentPlan.during}/${x.paymentPlan.handover + x.paymentPlan.post} payment plan` : ""}${x.sqft ? `, ${x.sqft} sqft` : ""}. See upfront costs and ask Stayshay: free for buyers.`;
+  return {
+    title: `${x.kind === "project" ? x.title : what} · ${aed(x.price)}`,
+    description: desc,
+    alternates: { canonical: `/buy/${id}` },
+    openGraph: { title: x.title, description: desc, images: x.photos.slice(0, 1) },
+  };
 }
 
 export default async function SalePage({ params }: P) {
@@ -44,10 +54,51 @@ export default async function SalePage({ params }: P) {
   return (
     <MarketplaceProvider>
       <Header />
-      <main className="mx-auto max-w-[1240px] px-4 pb-16 pt-6 md:px-8">
+      <JsonLd
+        data={[
+          {
+            "@context": "https://schema.org",
+            "@type": "RealEstateListing",
+            name: x.title,
+            url: `${SITE}/buy/${x.id}`,
+            description: x.description.slice(0, 600),
+            image: x.photos.slice(0, 5),
+            ...(x.geo && { contentLocation: { "@type": "Place", name: place(x), geo: { "@type": "GeoCoordinates", latitude: x.geo.lat, longitude: x.geo.lng } } }),
+            about: {
+              "@type": x.propertyType === "Villa" ? "SingleFamilyResidence" : "Apartment",
+              name: x.title,
+              address: { "@type": "PostalAddress", addressLocality: x.area, addressRegion: x.emirate, addressCountry: "AE" },
+              ...(x.kind === "unit" && x.beds !== null && { numberOfBedrooms: x.beds }),
+              ...(x.baths && { numberOfBathroomsTotal: x.baths }),
+              ...(x.sqft && { floorSize: { "@type": "QuantitativeValue", value: x.sqft, unitCode: "FTK" } }),
+              amenityFeature: x.amenities.slice(0, 12).map((a) => ({ "@type": "LocationFeatureSpecification", name: a, value: true })),
+            },
+            ...(x.price && {
+              offers: {
+                "@type": "Offer",
+                price: x.price,
+                priceCurrency: "AED",
+                availability: "https://schema.org/InStock",
+                businessFunction: "http://purl.org/goodrelations/v1#Sell",
+                seller: { "@type": "Organization", name: "Stayshay", url: SITE },
+                ...(x.endsAt && { priceValidUntil: x.endsAt.slice(0, 10) }),
+              },
+            }),
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Buy", item: `${SITE}/buy` },
+              { "@type": "ListItem", position: 2, name: x.title, item: `${SITE}/buy/${x.id}` },
+            ],
+          },
+        ]}
+      />
+      <main className="mx-auto max-w-[1240px] px-4 pb-28 pt-6 md:px-8 lg:pb-16">
         {!x.isPublic && (
           <p className="mb-4 rounded-[14px] bg-[#fff4d6] px-4 py-2.5 text-[13.5px] text-[#7a4f0c]">
-            Private preview (admins only). Publish from <Link href="/admin/sales" className="font-bold underline">/admin/sales</Link> once the permit or broker agreement is in place.
+            Private preview (admins only). Hidden by an admin in <Link href="/admin/sales" className="font-bold underline">/admin/sales</Link>.
           </p>
         )}
         <nav className="mb-3 text-[13px] text-muted">

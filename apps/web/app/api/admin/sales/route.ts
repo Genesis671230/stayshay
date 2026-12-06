@@ -20,9 +20,5 @@ export async function PATCH(req: Request) {
   if ("spotsLeft" in b) patch.spotsLeft = typeof b.spotsLeft === "number" && b.spotsLeft >= 0 ? Math.min(Math.round(b.spotsLeft), 9999) : null;
   if ("endsAt" in b) patch.endsAt = typeof b.endsAt === "string" && !Number.isNaN(Date.parse(b.endsAt)) ? new Date(b.endsAt).toISOString() : null;
   if (typeof b.order === "number") patch.order = Math.round(b.order);
-  if (patch.visibility === "public") {
-    const cur = (await import("@/lib/sales").then((m) => m.readSaleAdmin()))[id];
-    if (!(patch.permit ?? cur?.permit)) return NextResponse.json({ ok: false, error: "Add the DLD permit or broker-agreement reference before publishing." }, { status: 422 });
-  }
   return NextResponse.json({ ok: true, admin: await setSaleAdmin(id, patch) });
 }

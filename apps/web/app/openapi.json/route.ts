@@ -9,10 +9,26 @@ export function GET() {
     info: {
       title: `${BRAND.name} listings`,
       version: "1.0.0",
-      description: "Search live monthly bed spaces, partitions, rooms and studios in Dubai, Sharjah and the UAE. Prices are monthly, in AED.",
+      description: "Search live monthly bed spaces, partitions, rooms and studios in Dubai, Sharjah and the UAE (prices monthly, AED), and Dubai homes for sale: off-plan launches with payment plans and ready homes (prices in AED).",
     },
     servers: [{ url: SITE }],
     paths: {
+      "/api/public/sales": {
+        get: {
+          operationId: "searchHomesForSale",
+          summary: "Search Dubai homes for sale: off-plan projects and units, and ready homes",
+          parameters: [
+            { name: "q", in: "query", description: "Plain words, e.g. '2 bed off-plan Business Bay under 2.5M'", schema: { type: "string" } },
+            { name: "status", in: "query", schema: { type: "string", enum: ["offplan", "ready", "project"] } },
+            { name: "beds", in: "query", description: "0 = studio", schema: { type: "integer" } },
+            { name: "area", in: "query", schema: { type: "string" } },
+            { name: "max_price", in: "query", schema: { type: "number" } },
+            { name: "min_price", in: "query", schema: { type: "number" } },
+            { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 30 } },
+          ],
+          responses: { "200": { description: "Homes for sale with price, beds, payment plan, hot offer and page URL", content: { "application/json": { schema: { type: "object" } } } } },
+        },
+      },
       "/api/public/search": {
         get: {
           operationId: "searchListings",

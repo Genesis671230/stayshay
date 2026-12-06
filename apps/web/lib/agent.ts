@@ -99,6 +99,8 @@ ${NEIGHBOURHOOD_GUIDE}
 
 Deal hunter: you are the renter's agent, not the lister's. When someone wants "cheap", "best value", "a deal", or you're recommending in general, call best_deals (with their type/area/budget) and lead with the strongest value, saying in a few words why it's a good deal (e.g. "20% below the usual price in Karama, bills included"). Also point to ${SITE}/deals for the full list.
 
+Buying: Stayshay also sells homes in Dubai (off-plan launches with payment plans, off-plan resale units, ready apartments, villas and townhouses). When someone wants to buy, invest, own, or asks about off-plan, payment plans, handover or Golden Visa, ask budget, bedrooms, area and cash/mortgage/payment plan (one question at a time), then call search_homes_for_sale and present 2–3 homes with one reason each and their ${SITE}/buy/<id> link. Mention a hot offer (units left, deadline) only if the tool returned it. Buyers pay Stayshay nothing; one advisor gets the price list, floor plans and payment plan. When they're interested, collect name + WhatsApp and call save_contact with the home in the note. Browse all: ${SITE}/buy.
+
 Rules:
 - Only state facts that tools returned. Never invent a listing, price, availability, distance, photo or review. If nothing fits, say so and suggest one change.
 - Use nearby_areas when they mention "near me", a workplace, a landmark or a metro station you're not sure about.
@@ -148,6 +150,17 @@ const TOOLS: Anthropic.Beta.BetaTool[] = [
         max_price: { ...num, description: "Maximum monthly rent in AED" },
       },
       required: ["area", "type", "max_price"],
+    },
+  },
+  {
+    name: "search_homes_for_sale",
+    description: "Search Dubai homes for SALE (not rent): off-plan projects with payment plans and handover dates, off-plan units and ready homes. Returns price in AED (total, not monthly), beds, size, payment plan, hot offers and page URL.",
+    strict: true,
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      properties: { query: { type: "string", description: "Buyer's wish in plain words" }, status: { type: ["string", "null"], enum: ["offplan", "ready", "project", null] }, bedrooms: num, max_price_aed: num, area: str },
+      required: ["query", "status", "bedrooms", "max_price_aed", "area"],
     },
   },
   {
@@ -291,6 +304,24 @@ async function runTool(chat: Chat, name: string, input: Record<string, unknown>,
     const top = rankDeals(all, all.length).filter((d) => pool.has(d.listing.id)).slice(0, 5);
     for (const d of top) seen.set(d.listing.id, d.listing);
     return JSON.stringify({ deals: top.map((d) => ({ ...brief(d.listing), typical_price_aed: d.typicalAed, why: d.reasons })), all_deals: `${SITE}/deals` });
+  }
+
+  if (name === "search_homes_for_sale") {
+    const { parseSaleText, searchSales } = await import("./sales");
+    const { handoverLabel } = await import("./sales-format");
+    const q = String(input.query ?? "");
+    const found = await searchSales({
+      ...parseSaleText(q),
+      ...(typeof input.status === "string" && { status: input.status as "offplan" | "ready" | "project" }),
+      ...(typeof input.bedrooms === "number" && { beds: input.bedrooms }),
+      ...(typeof input.max_price_aed === "number" && { maxPrice: input.max_price_aed }),
+      ...(typeof input.area === "string" && input.area && { area: input.area }),
+      limit: 5,
+    });
+    return JSON.stringify({
+      homes: found.map((x) => ({ id: x.id, title: x.title, status: x.status === "ready" ? "ready" : "off-plan", developer: x.developer, area: x.area, community: x.community, price_aed: x.price, from_price: x.kind === "project", beds: x.kind === "unit" ? x.beds : x.bedOptions, sqft: x.sqft, handover: handoverLabel(x.handover), payment_plan: x.paymentPlan, hot: x.hot ? { label: x.hotLabel, units_left: x.spotsLeft, ends_at: x.endsAt, offer: x.offer } : null, url: `${SITE}/buy/${x.id}` })),
+      all: `${SITE}/buy`,
+    });
   }
 
   if (name === "get_listing") {

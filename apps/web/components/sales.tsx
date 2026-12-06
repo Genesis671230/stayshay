@@ -77,7 +77,7 @@ export function SaleCard({ x }: { x: PublicSale }) {
         <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[11.5px] font-bold text-brand-deep shadow">
           {x.status === "ready" ? "Ready to move" : x.kind === "project" ? "Off-plan project" : "Off-plan"}
         </span>
-        {!x.isPublic && <span className="absolute right-3 top-3 rounded-full bg-ink/85 px-2.5 py-1 text-[11px] font-bold text-white">Private preview</span>}
+        {!x.isPublic && <span className="absolute right-3 top-3 rounded-full bg-ink/85 px-2.5 py-1 text-[11px] font-bold text-white">Hidden</span>}
         <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[11.5px] text-white backdrop-blur">
           <Camera size={12} /> {x.photos.length}
         </span>
@@ -420,7 +420,8 @@ export function SaleContact({ x, wa, waDisplay }: { x: PublicSale; wa: string; w
   const btn = "flex h-12 items-center justify-center gap-2 rounded-[14px] text-[14.5px] font-bold transition";
   const input = "w-full rounded-[12px] border border-line bg-white px-3.5 py-2.5 text-[14px] outline-none focus:border-fresh focus:ring-[3px] focus:ring-[#1f9e6c]/20";
   return (
-    <div className="overflow-hidden rounded-[22px] border border-line bg-white shadow-[0_20px_50px_-30px_rgb(9_44_34/0.5)]">
+    <>
+    <div id="ask" className="scroll-mt-24 overflow-hidden rounded-[22px] border border-line bg-white shadow-[0_20px_50px_-30px_rgb(9_44_34/0.5)]">
       <div className="relative bg-[linear-gradient(120deg,#0b2a20,#123d2e_45%,#1f6b52)] px-5 pb-5 pt-5 text-white">
         <span className="absolute right-4 top-4 text-[12px] font-bold uppercase tracking-[0.14em] text-lime">Stayshay Property Desk</span>
         <div className="mt-6 flex items-center gap-3">
@@ -486,6 +487,24 @@ export function SaleContact({ x, wa, waDisplay }: { x: PublicSale; wa: string; w
         )}
       </div>
     </div>
+    <div className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-white/95 px-3 pb-[max(10px,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-md lg:hidden">
+      <div className="flex items-center gap-2">
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-figure text-[16px] font-extrabold text-ink">{x.price ? aed(x.price) : "Price on request"}</p>
+          <p className="truncate text-[11.5px] text-muted">{x.hot ? `🔥 ${x.hotLabel || "Hot"}${typeof x.spotsLeft === "number" ? ` · ${x.spotsLeft} left` : ""}` : x.area}</p>
+        </div>
+        <a href={`tel:+${wa}`} onClick={() => track(x.id, "call")} aria-label="Call Stayshay" className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-[#eef3f1] text-brand-deep">
+          <Phone size={18} />
+        </a>
+        <a href={`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer" onClick={() => track(x.id, "whatsapp")} className="flex h-11 items-center gap-1.5 rounded-[14px] bg-[#1fa855] px-3.5 text-[13.5px] font-bold text-white">
+          <Icon name="whatsapp" size={17} /> WhatsApp
+        </a>
+        <a href="#ask" className="flex h-11 items-center rounded-[14px] bg-brand-deep px-3.5 text-[13.5px] font-bold text-white">
+          Details
+        </a>
+      </div>
+    </div>
+    </>
   );
 }
 

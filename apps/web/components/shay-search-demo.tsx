@@ -154,7 +154,7 @@ export function ShaySearchDemo({ className = "" }: { className?: string }) {
           className="relative px-3"
         >
           <label className="ai-input flex items-center gap-2 rounded-[18px] py-1.5 pl-3.5 pr-1.5 transition">
-            <Sparkles className="size-4 shrink-0 text-[#a7f3d0]" aria-hidden />
+            <Sparkles className="size-4 shrink-0 text-[#c4b5fd]" aria-hidden />
             <span className="relative min-w-0 flex-1">
               <input
                 value={own ?? ""}
@@ -168,7 +168,7 @@ export function ShaySearchDemo({ className = "" }: { className?: string }) {
               {own === null && (
                 <span className="pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-nowrap text-[14.5px]" aria-hidden>
                   <span className="truncate">{typed}</span>
-                  {phase === "typing" && <span className="ai-caret ml-0.5 inline-block h-[17px] w-[2px] shrink-0 rounded-full bg-[#a7f3d0]" />}
+                  {phase === "typing" && <span className="ai-caret ml-0.5 inline-block h-[17px] w-[2px] shrink-0 rounded-full bg-[#67e8f9]" />}
                 </span>
               )}
             </span>
@@ -206,7 +206,7 @@ export function ShaySearchDemo({ className = "" }: { className?: string }) {
                   const active = phase === "think" && step === k;
                   return (
                     <li key={s} className={`flex items-center gap-2.5 text-[12.5px] transition-opacity duration-500 ${done || active ? "opacity-100" : "opacity-35"}`}>
-                      <span className={`grid size-[18px] shrink-0 place-items-center rounded-full transition-colors duration-300 ${done ? "bg-[#6ee7b7] text-[#06190f]" : "ring-1 ring-white/25"}`}>
+                      <span className={`grid size-[18px] shrink-0 place-items-center rounded-full transition-colors duration-300 ${done ? "ai-done" : "ring-1 ring-white/25"}`}>
                         {done ? <Check className="ai-pop size-3" strokeWidth={3} /> : active ? <span className="ai-spinner size-[18px] rounded-full" /> : null}
                       </span>
                       <span className={active ? "ai-shimmer-text font-semibold" : "text-white/85"}>{s}</span>
@@ -275,11 +275,11 @@ export function ShaySearchDemo({ className = "" }: { className?: string }) {
               "Zero commission"
             ) : scene.kind === "listings" ? (
               <>
-                <span className="font-semibold text-[#a7f3d0]">{scene.total} matches</span>
+                <span className="ai-grad-text font-semibold">{scene.total} matches</span>
                 <span className="hidden sm:inline"> · cheapest first</span>
               </>
             ) : scene.kind === "places" ? (
-              <span className="font-semibold text-[#a7f3d0]">Shay’s picks for you</span>
+              <span className="ai-grad-text font-semibold">Shay’s picks for you</span>
             ) : (
               "Quoted per job on WhatsApp"
             )}

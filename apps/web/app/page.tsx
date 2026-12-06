@@ -10,7 +10,7 @@ import { RoommateFan } from "@/components/roommate-fan";
 import { publicRoommates } from "@/lib/roommates";
 import { Areas, Rails, TypeSpotlight, FurnishedBand } from "@/components/categories";
 import { AreaTiles, CategoryTiles, ServiceBanners } from "@/components/home-visuals";
-import { Faq, FinalCta, Footer, HowItWorks, ListerCta, ToolsStrip, Trust } from "@/components/sections";
+import { Faq, FinalCta, Footer, ListerCta, ToolsStrip } from "@/components/sections";
 import { MarketplaceProvider } from "@/components/marketplace";
 import { NeighbourhoodShowcase } from "@/components/neighbourhood-showcase";
 import { getAllListings, slim } from "@/lib/store";
@@ -36,10 +36,8 @@ export default async function Home() {
         <FurnishedBand />
         <Rails />
         <RoommateFan people={people} />
-        <HowItWorks />
         <AreaTiles />
         <Areas tiles={false} />
-        <Trust />
         <ListerCta />
         <Testimonials />
         <ToolsStrip />

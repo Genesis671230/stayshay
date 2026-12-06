@@ -5,18 +5,26 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/sections";
 import { MarketplaceProvider } from "@/components/marketplace";
 import { BuyBrowser, HotStrip } from "@/components/sales";
+import { JsonLd } from "@/components/json-ld";
 import { adminAllowed } from "@/lib/admin-guard";
+import { SITE, faqLd } from "@/lib/seo";
 import { listSales } from "@/lib/sales";
 import { aed, handoverLabel } from "@/lib/sales-format";
 
 export const dynamic = "force-dynamic";
-// Test phase: kept out of search until listings carry permits and broker agreements.
 export const metadata: Metadata = {
   title: "Buy property in Dubai: off-plan projects and ready homes",
   description: "Off-plan launches and ready apartments in Dubai, with payment plans and upfront costs. Ask Stayshay and we handle the developer and agent for you.",
-  robots: { index: false, follow: false },
   alternates: { canonical: "/buy" },
 };
+
+const FAQ: [string, string][] = [
+  ["Can foreigners buy property in Dubai?", "Yes. Expats and overseas buyers can buy freehold property in designated areas such as Business Bay, Dubai Marina, Downtown, JVC, Dubai South and most new communities. A property worth AED 2 million or more can qualify the owner for a 10-year Golden Visa."],
+  ["What does buying off-plan in Dubai cost upfront?", "Usually a 10–20% down payment to the developer plus the Dubai Land Department fee of 4% of the price and an Oqood registration fee. The rest is paid in stages during construction and at handover, depending on the payment plan (for example 60/40 or 50/50)."],
+  ["What are the fees on a ready property?", "DLD transfer fee 4% plus about AED 580, agency fee usually 2% plus VAT, trustee fee AED 4,000 plus VAT (AED 2,000 under AED 500K), and optional conveyancing. With a mortgage, add 0.25% mortgage registration, a bank arrangement fee and valuation. Every Stayshay listing shows the full estimate."],
+  ["How much down payment do I need for a mortgage?", "UAE banks lend expats up to 80% on a first home under AED 5 million, so the minimum down payment is 20%, plus fees. Above AED 5 million it is usually 30%."],
+  ["Does Stayshay charge buyers?", "No. Stayshay works with the developers and licensed brokers who list the homes; buyers pay no fee to Stayshay. One advisor gets you the price list, floor plans and payment plan and arranges viewings."],
+];
 
 export default async function BuyPage() {
   const preview = await adminAllowed().catch(() => false);
@@ -25,13 +33,24 @@ export default async function BuyPage() {
   return (
     <MarketplaceProvider>
       <Header />
+      <JsonLd
+        data={[
+          faqLd(FAQ),
+          {
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            name: "Homes for sale in Dubai on Stayshay",
+            itemListElement: items.slice(0, 30).map((x, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}/buy/${x.id}`, name: x.title })),
+          },
+        ]}
+      />
       <main className="bg-[#f7faf8]">
         <section className="relative overflow-hidden bg-[#06190f] text-white">
           <div className="absolute inset-0 bg-[radial-gradient(80%_120%_at_0%_0%,rgb(31_158_108/0.45),transparent_60%),radial-gradient(60%_90%_at_100%_100%,rgb(255_90_54/0.22),transparent_60%)]" />
           <div className="relative mx-auto max-w-[1240px] px-4 pb-12 pt-10 md:px-8 md:pb-16 md:pt-14">
             {preview && (
               <p className="mb-5 inline-flex rounded-full bg-white/10 px-3 py-1 text-[12.5px] ring-1 ring-white/20">
-                Admin preview: private items are shown here and marked. Publish them in <Link href="/admin/sales" className="ml-1 font-bold text-lime underline">/admin/sales</Link>.
+                Admin view: hidden items are shown here and marked. Manage them in <Link href="/admin/sales" className="ml-1 font-bold text-lime underline">/admin/sales</Link>.
               </p>
             )}
             <h1 className="max-w-[760px] text-[38px] font-extrabold leading-[1.04] tracking-[-0.03em] sm:text-[54px]">
@@ -93,6 +112,20 @@ export default async function BuyPage() {
           ) : (
             <p className="rounded-[20px] bg-white p-10 text-center text-ink-2 ring-1 ring-line">New listings are on the way. Tell us what you want to buy on WhatsApp and we’ll send matches today.</p>
           )}
+        </section>
+
+        <section className="mx-auto max-w-[900px] px-4 pb-16 md:px-8">
+          <h2 className="text-[26px] font-extrabold tracking-tight text-ink">Buying in Dubai: the short answers</h2>
+          <div className="mt-5 divide-y divide-line rounded-[22px] bg-white ring-1 ring-line">
+            {FAQ.map(([q, a]) => (
+              <details key={q} className="group p-5">
+                <summary className="cursor-pointer list-none text-[16px] font-bold text-ink">
+                  {q} <span className="float-right text-muted transition group-open:rotate-45">+</span>
+                </summary>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{a}</p>
+              </details>
+            ))}
+          </div>
         </section>
       </main>
       <Footer />

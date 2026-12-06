@@ -4,6 +4,7 @@ import { ALL_GUIDES } from "@/lib/guides";
 import { SERVICES } from "@/lib/services";
 import { PROJECTS } from "@/lib/portfolio";
 import { getAllListings } from "@/lib/store";
+import { listSales } from "@/lib/sales";
 import { publicPartners } from "@/lib/referrals";
 import { COLLECTIONS, STATIONS, nearStation } from "@/lib/collections";
 import { RENT_TYPES, SITE, absolute, liveAreas, listingUrl, rentPath } from "@/lib/seo";
@@ -11,7 +12,7 @@ import { RENT_TYPES, SITE, absolute, liveAreas, listingUrl, rentPath } from "@/l
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [all, partners] = await Promise.all([getAllListings(), publicPartners()]);
+  const [all, partners, sales] = await Promise.all([getAllListings(), publicPartners(), listSales()]);
   const now = new Date();
   const page = (path: string, priority: number, changeFrequency: "daily" | "weekly" | "monthly" = "daily") => ({ url: `${SITE}${path}`, lastModified: now, changeFrequency, priority });
   const areas = liveAreas(all);
@@ -20,6 +21,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/search", 0.9),
     page("/deals", 0.9),
     page("/own-a-studio", 0.9),
+    page("/buy", 0.95),
+    ...sales.map((x) => ({ url: `${SITE}/buy/${x.id}`, lastModified: now, changeFrequency: "daily" as const, priority: x.hot ? 0.9 : 0.7, images: x.photos.slice(0, 3) })),
     page("/areas", 0.8),
     page("/roommates", 0.8),
     page("/find", 0.7, "monthly"),

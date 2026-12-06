@@ -9,7 +9,6 @@ co-broke commission.
   Re-import replaces items only; admin choices survive.
 - Agent contacts never leave the server: `toPublic()` drops `agent` and the source link. They show in `/admin/sales`,
   in the lead's `forwardTo` field in the inbox, and in the Telegram alert.
-- Everything starts **private** (admins preview it on /buy). Publishing needs a DLD/Trakheesi permit or broker-agreement
-  reference: advertising Dubai property without one breaks RERA rules. /buy is `noindex` and stays out of the sitemap and MCP.
+- Everything is **public** by default (Stayshay has marketing agreements with the listing brokers); hide an item in /admin/sales. /buy is indexed, in the sitemap, llms.txt, OpenAPI (`/api/public/sales`), the MCP server (`search_homes_for_sale`, `request_sale_info`, `fetch` with B/P ids) and Shay.
 - Featuring (hot badge in the top bar, "Hot right now", units left, countdown, offer line) is set per item in
   `/admin/sales` from the developer's or agent's real numbers. It switches itself off when the deadline passes or units hit 0.

@@ -3,6 +3,8 @@ import { addLead, getAllListings, getListing } from "./store";
 import { SITE, absolute, areaName, listingUrl } from "./seo";
 import { FEE_TERMS, reservationFee } from "./reserve-fee";
 import { createReservation, validateReserve } from "./reservations";
+import { getSale, getSaleWithAgent, parseSaleText, searchSales, type PublicSale } from "./sales";
+import { handoverLabel } from "./sales-format";
 
 /**
  * Stayshay MCP server (Model Context Protocol, Streamable HTTP, stateless JSON responses) at /mcp.
@@ -10,10 +12,10 @@ import { createReservation, validateReserve } from "./reservations";
  * search live listings, rank deals and book viewings. `search` + `fetch` follow the shape ChatGPT expects.
  */
 
-export const SERVER_INFO = { name: "stayshay", title: "Stayshay: monthly rooms & bed spaces in the UAE", version: "1.0.0", websiteUrl: SITE };
+export const SERVER_INFO = { name: "stayshay", title: "Stayshay: rent monthly or buy (off-plan & ready) in Dubai", version: "1.0.0", websiteUrl: SITE };
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 
-export const INSTRUCTIONS = `Stayshay (${SITE}) lists affordable monthly housing in the UAE: bed spaces, partitions, private rooms and studios in Dubai, Sharjah and nearby. Use search_listings (or search with plain words) to find places, best_deals for below-market picks, fetch for full details, request_viewing when the person wants to see a place, and reserve_place when they want to hold it now (ask for their full name, WhatsApp number, email and move-in date first, confirm the listing and the fee, then share the secure payment link it returns). Reservation fees: bed spaces free, partitions and rooms AED 200, studios 10% of one month's rent; the fee counts toward the first month and is refunded if the place isn't available. Always give the listing link. Prices are monthly in AED. Only pay through Stayshay's Stripe link, never pay an owner directly before viewing. Renters can also WhatsApp Stayshay on ${BRAND.whatsappDisplay}.`;
+export const INSTRUCTIONS = `Stayshay (${SITE}) lists affordable monthly housing in the UAE: bed spaces, partitions, private rooms and studios in Dubai, Sharjah and nearby. Use search_listings (or search with plain words) to find places, best_deals for below-market picks, fetch for full details, request_viewing when the person wants to see a place, and reserve_place when they want to hold it now (ask for their full name, WhatsApp number, email and move-in date first, confirm the listing and the fee, then share the secure payment link it returns). Reservation fees: bed spaces free, partitions and rooms AED 200, studios 10% of one month's rent; the fee counts toward the first month and is refunded if the place isn't available. Always give the listing link. Prices are monthly in AED. Only pay through Stayshay's Stripe link, never pay an owner directly before viewing. Renters can also WhatsApp Stayshay on ${BRAND.whatsappDisplay}. Stayshay also sells homes: off-plan launches (payment plans, handover dates) and ready apartments, villas and townhouses in Dubai. For anyone wanting to buy or invest, use search_homes_for_sale, fetch (ids starting B or P) and request_sale_info; buyers pay Stayshay nothing and one advisor handles the developer and agent. Mention hot offers (units left, deadline) only as returned.`;
 
 const TYPES = ["bed_space", "partition", "room", "studio"] as const;
 
@@ -24,7 +26,7 @@ export const TOOLS = [
     name: "search",
     title: "Search Stayshay listings",
     description:
-      "Search live Stayshay rentals in plain words, e.g. 'cheap female bed space in Karama under 900 with bills', 'studio JLT budget 4.5k', 'partition near metro Barsha'. Returns matching listings (id, title, url).",
+      "Search Stayshay in plain words: monthly rentals ('cheap female bed space in Karama under 900 with bills', 'studio JLT budget 4.5k') or homes to buy ('off-plan 1 bed Business Bay payment plan', 'ready 2 bed JVC under 1.5M'). Returns matches (id, title, url).",
     inputSchema: { type: "object", properties: { query: { type: "string", description: "What the person is looking for, in plain words" } }, required: ["query"] },
     annotations: READ_ONLY,
   },
@@ -110,6 +112,44 @@ export const TOOLS = [
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true, idempotentHint: false },
   },
+  {
+    name: "search_homes_for_sale",
+    title: "Search homes for sale (off-plan and ready)",
+    description:
+      "Search Dubai property for sale on Stayshay: new off-plan launches with payment plans and handover dates, off-plan resale units, and ready apartments, villas and townhouses. Plain words work ('2 bed off-plan Business Bay under 2.5M', 'ready studio JVC'), or use the filters. Returns price, beds, size, payment plan, hot offers and the page URL.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "What the buyer wants, in plain words" },
+        status: { type: "string", enum: ["offplan", "ready", "project"], description: "project = whole new developments" },
+        bedrooms: { type: "number", description: "0 = studio" },
+        max_price_aed: { type: "number" },
+        min_price_aed: { type: "number" },
+        area: { type: "string", description: "e.g. Business Bay, JVC, Dubai South" },
+        limit: { type: "number", description: "1–20, default 8" },
+      },
+    },
+    annotations: READ_ONLY,
+  },
+  {
+    name: "request_sale_info",
+    title: "Ask Stayshay about a home for sale",
+    description:
+      "Send a buyer's request (price list, floor plans, payment plan, viewing) for a home for sale to Stayshay's property desk, who reply on WhatsApp. Only call after the person agrees and gives their name and WhatsApp number.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string", description: "Sale id from search_homes_for_sale (starts with B or P)" },
+        name: { type: "string" },
+        whatsapp: { type: "string", description: "WhatsApp number with country code" },
+        buying_with: { type: "string", enum: ["cash", "mortgage", "payment plan", "not sure"] },
+        timeline: { type: "string", description: "e.g. this month, 1–3 months, exploring" },
+        note: { type: "string" },
+      },
+      required: ["id", "name", "whatsapp"],
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true, idempotentHint: false },
+  },
 ];
 
 /* ---------- formatting ---------- */
@@ -157,6 +197,28 @@ function details(l: Listing) {
   };
 }
 
+function saleSummary(x: PublicSale) {
+  return {
+    id: x.id,
+    title: x.title,
+    kind: x.kind === "project" ? "new project" : "unit",
+    status: x.status === "ready" ? "ready to move" : "off-plan",
+    developer: x.developer,
+    location: [x.building, x.community, x.area].filter(Boolean).join(", "),
+    price_aed: x.price,
+    price_note: x.kind === "project" ? "starting price" : undefined,
+    bedrooms: x.kind === "unit" ? (x.beds === 0 ? "studio" : x.beds) : x.bedOptions.map((b) => (b === 0 ? "studio" : b)).filter((v, i, a) => a.indexOf(v) === i),
+    baths: x.baths,
+    sqft: x.sqft,
+    handover: handoverLabel(x.handover),
+    payment_plan: x.paymentPlan ? `${x.paymentPlan.down}% down, ${x.paymentPlan.during}% during construction, ${x.paymentPlan.handover}% on handover${x.paymentPlan.post ? `, ${x.paymentPlan.post}% after` : ""}` : null,
+    hot_offer: x.hot ? { label: x.hotLabel, units_left: x.spotsLeft, ends_at: x.endsAt, offer: x.offer } : null,
+    dld_fee_aed: x.price ? Math.round(x.price * 0.04) : null,
+    photo: x.photos[0] ?? null,
+    url: `${SITE}/buy/${x.id}`,
+  };
+}
+
 function areaFilter(raw: unknown): Pick<ListingFilters, "areaSlugs" | "emirate"> {
   if (typeof raw !== "string" || !raw.trim()) return {};
   const em = raw.trim().toLowerCase().match(/^(dubai|sharjah|ajman|abu dhabi)$/)?.[1];
@@ -183,11 +245,69 @@ export async function callTool(name: string, args: Record<string, unknown>, ip: 
     const f = parseSearchText(AREAS, q);
     let found = filterListings(await getAllListings(), AREAS, f);
     if (!found.length && (f.areaSlugs || f.maxPrice)) found = filterListings(await getAllListings(), AREAS, { ...f, areaSlugs: undefined, emirate: undefined });
-    const results = found.slice(0, 10).map((l) => ({ id: l.id, title: `${l.title} · AED ${l.priceAed.toLocaleString("en-US")}/month · ${areaName(l)}`, url: listingUrl(l) }));
+    const buying = /\b(buy|buying|purchase|for sale|off[\s-]?plan|invest|investment|own|launch|handover|payment plan|ready to move|freehold)\b/i.test(q);
+    const sales = buying ? (await searchSales({ ...parseSaleText(q), limit: 10 })).map((x) => ({ id: x.id, title: `${x.title} · ${x.price ? `AED ${x.price.toLocaleString("en-US")}` : "price on request"} · ${x.status === "ready" ? "ready" : "off-plan"} · ${x.area ?? "Dubai"}`, url: `${SITE}/buy/${x.id}` })) : [];
+    const results = [...sales, ...(buying ? [] : found.slice(0, 10).map((l) => ({ id: l.id, title: `${l.title} · AED ${l.priceAed.toLocaleString("en-US")}/month · ${areaName(l)}`, url: listingUrl(l) })))];
     return text({ results }, { results, total: found.length, understood: f });
   }
 
+  if (name === "search_homes_for_sale") {
+    const parsed = parseSaleText(String(args.query ?? ""));
+    const status = (["offplan", "ready", "project"] as const).find((v) => v === args.status);
+    const found = await searchSales({
+      ...parsed,
+      ...(status && { status }),
+      ...(typeof args.bedrooms === "number" && { beds: args.bedrooms }),
+      ...(typeof args.max_price_aed === "number" && { maxPrice: args.max_price_aed }),
+      ...(typeof args.min_price_aed === "number" && { minPrice: args.min_price_aed }),
+      ...(typeof args.area === "string" && args.area.trim() && { area: args.area }),
+      limit: clamp(args.limit, 8),
+    });
+    const out = { total: found.length, homes: found.map(saleSummary), browse_all: `${SITE}/buy`, how_to_buy: "Ask Stayshay (request_sale_info or the page form). Free for buyers; Stayshay handles the developer and agent." };
+    return text(out, out);
+  }
+
+  if (name === "request_sale_info") {
+    const now = Date.now();
+    const recent = (viewingHits.get(ip) ?? []).filter((t) => now - t < 3_600_000);
+    if (recent.length >= 5) return { ...text("Too many requests from here. Ask the person to WhatsApp Stayshay: " + `https://wa.me/${BRAND.whatsapp}`), isError: true };
+    viewingHits.set(ip, [...recent, now]);
+    const found = await getSaleWithAgent(String(args.id ?? "").trim());
+    const pub = found && (await getSale(found.item.id));
+    if (!found || !pub) return { ...text({ error: "No home for sale with that id." }), isError: true };
+    const name = String(args.name ?? "").trim().slice(0, 80);
+    const digits = String(args.whatsapp ?? "").replace(/\D/g, "");
+    const phone = digits.startsWith("05") && digits.length === 10 ? `971${digits.slice(1)}` : digits;
+    if (name.length < 2 || phone.length < 9 || phone.length > 15) return { ...text({ error: "Need the person's name and WhatsApp number with country code." }), isError: true };
+    const { item } = found;
+    const a = item.agent;
+    await addLead(
+      "sale",
+      {
+        name,
+        phone,
+        intent: String(args.buying_with ?? "").slice(0, 20),
+        when: String(args.timeline ?? "").slice(0, 30),
+        message: String(args.note ?? "").slice(0, 600),
+        item: `${item.title} · ${item.price ? `AED ${item.price.toLocaleString("en-US")}` : "price on request"}`,
+        itemId: item.id,
+        forwardTo: a ? `${a.name} (${a.agency ?? "agency"}${a.brn ? `, BRN ${a.brn}` : ""}) ${a.mobile ?? a.phone ?? ""}${a.email ? ` ${a.email}` : ""}` : item.developer ? `Developer: ${item.developer}` : "",
+        via: "ai-assistant",
+      },
+      { listingId: item.id, listingTitle: item.title, source: "ai" },
+    );
+    return text({ ok: true, message: `Sent. A Stayshay property advisor will WhatsApp ${name} on +${phone} with the price list, floor plans and payment plan for ${item.title}.`, home: `${SITE}/buy/${item.id}` });
+  }
+
   if (name === "fetch") {
+    const sid = String(args.id ?? "").trim();
+    if (/^[BP]\d+$/.test(sid)) {
+      const x = await getSale(sid);
+      if (!x) return { ...text({ error: "No home for sale with that id." }), isError: true };
+      const d = { ...saleSummary(x), description: x.description.slice(0, 2500), amenities: x.amenities, photos: x.photos.slice(0, 8), furnishing: x.furnishing, sale_type: x.saleType, construction_complete_pct: x.completionPct };
+      const doc = { id: x.id, title: x.title, text: JSON.stringify(d, null, 1), url: d.url, metadata: { price_aed: String(x.price ?? ""), area: x.area ?? "", type: "for sale" } };
+      return text(doc, doc);
+    }
     const l = await getListing(String(args.id ?? "").trim());
     if (!l) return { ...text({ error: "No live listing with that id. It may have been rented." }), isError: true };
     const d = details(l);

@@ -31,8 +31,8 @@ export function AdminSales({ importedAt, items, admin: initial, stats, leads }: 
   const totals = useMemo(() => Object.values(stats).reduce((t, s) => ({ views: t.views + s.views, whatsapp: t.whatsapp + s.whatsapp, call: t.call + s.call, email: t.email + s.email, costs: t.costs + s.costs, leads: t.leads + s.leads }), { ...Z }), [stats]);
   const shown = items.filter((x) => {
     const a = admin[x.id];
-    if (f === "public" && a?.visibility !== "public") return false;
-    if (f === "private" && a?.visibility === "public") return false;
+    if (f === "public" && a?.visibility === "private") return false;
+    if (f === "private" && a?.visibility !== "private") return false;
     if (f === "hot" && !a?.hot) return false;
     if (f === "project" && x.kind !== "project") return false;
     if (f === "offplan" && !(x.kind === "unit" && x.status === "offplan")) return false;
@@ -48,7 +48,7 @@ export function AdminSales({ importedAt, items, admin: initial, stats, leads }: 
         <div>
           <h1 className="text-[26px] font-extrabold tracking-tight text-ink">Homes for sale</h1>
           <p className="text-[13.5px] text-muted">
-            {items.length} imported{importedAt ? ` ${new Date(importedAt).toLocaleDateString()}` : ""} · {Object.values(admin).filter((a) => a.visibility === "public").length} public · agents are private: buyers always reach Stayshay
+            {items.length} imported{importedAt ? ` ${new Date(importedAt).toLocaleDateString()}` : ""} · {items.length - Object.values(admin).filter((a) => a.visibility === "private").length} public · agents are private: buyers always reach Stayshay
           </p>
         </div>
         <Link href="/buy" target="_blank" className="inline-flex items-center gap-1.5 rounded-full bg-brand-deep px-4 py-2 text-[13px] font-bold text-white">
@@ -89,7 +89,7 @@ export function AdminSales({ importedAt, items, admin: initial, stats, leads }: 
 
       <div className="mt-4 space-y-2">
         {shown.map((x) => {
-          const a = admin[x.id] ?? { visibility: "private" as const };
+          const a = admin[x.id] ?? { visibility: "public" as const };
           const s = { ...Z, ...stats[x.id] };
           const isOpen = open === x.id;
           const itemLeads = leads.filter((l) => l.itemId === x.id);
@@ -118,8 +118,8 @@ export function AdminSales({ importedAt, items, admin: initial, stats, leads }: 
                     <b className="block text-[14px] text-ink">{s.leads}</b>leads
                   </span>
                 </div>
-                <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11.5px] font-bold ${a.visibility === "public" ? "bg-mint text-brand" : "bg-surface text-muted"}`}>
-                  {a.visibility === "public" ? "Public" : (
+                <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11.5px] font-bold ${a.visibility !== "private" ? "bg-mint text-brand" : "bg-surface text-muted"}`}>
+                  {a.visibility !== "private" ? "Public" : (
                     <>
                       <Lock size={11} className="mr-0.5 inline" /> Private
                     </>
@@ -184,14 +184,14 @@ export function AdminSales({ importedAt, items, admin: initial, stats, leads }: 
                   <div className="space-y-2 text-[13px]">
                     <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">Publishing</p>
                     <label className="block">
-                      <span className="text-muted">DLD permit / broker agreement ref (required to publish)</span>
+                      <span className="text-muted">DLD permit / agreement ref (optional)</span>
                       <input className={input} defaultValue={a.permit ?? ""} onBlur={(e) => e.target.value !== (a.permit ?? "") && save(x.id, { permit: e.target.value })} placeholder="e.g. Trakheesi 7123456789 or co-broke with fäm, 2% split" />
                     </label>
                     <div className="flex gap-2">
-                      <button onClick={() => save(x.id, { visibility: "public" })} className={`flex-1 rounded-[10px] py-2 font-bold ${a.visibility === "public" ? "bg-brand text-white" : "bg-surface text-ink-2"}`}>
+                      <button onClick={() => save(x.id, { visibility: "public" })} className={`flex-1 rounded-[10px] py-2 font-bold ${a.visibility !== "private" ? "bg-brand text-white" : "bg-surface text-ink-2"}`}>
                         Public
                       </button>
-                      <button onClick={() => save(x.id, { visibility: "private" })} className={`flex-1 rounded-[10px] py-2 font-bold ${a.visibility !== "public" ? "bg-ink text-white" : "bg-surface text-ink-2"}`}>
+                      <button onClick={() => save(x.id, { visibility: "private" })} className={`flex-1 rounded-[10px] py-2 font-bold ${a.visibility === "private" ? "bg-ink text-white" : "bg-surface text-ink-2"}`}>
                         Private
                       </button>
                     </div>

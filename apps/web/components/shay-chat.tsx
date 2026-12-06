@@ -444,7 +444,7 @@ export function ShayChat() {
 
   const mood: ShayMood = busy ? "thinking" : hello ? "happy" : "idle";
   // Above the listing page's action bar and the phone tab bar.
-  const lift = /^\/(listing|find|list)\b/.test(path ?? "") || !hidesMobileNav(path ?? "/") ? "bottom-[88px] lg:bottom-6" : "bottom-4";
+  const lift = /^\/(listing|find|list|buy\/)/.test(path ?? "") || !hidesMobileNav(path ?? "/") ? "bottom-[88px] lg:bottom-6" : "bottom-4";
   const wa = `https://wa.me/${BRAND.whatsapp}?text=${encodeURIComponent("Hi Stayshay, I need help finding a place.")}`;
 
   return (

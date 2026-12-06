@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   const s = (k: string, n = 80) => (typeof b[k] === "string" ? (b[k] as string).trim().slice(0, n) : "");
   if (s("website")) return NextResponse.json({ ok: true });
   const found = await getSaleWithAgent(s("id", 20));
-  if (!found || (found.admin?.visibility !== "public" && !(await adminAllowed()))) return NextResponse.json({ ok: false, error: "not_found" }, { status: 404 });
+  if (!found || (found.admin?.visibility === "private" && !(await adminAllowed()))) return NextResponse.json({ ok: false, error: "not_found" }, { status: 404 });
   const errors: Record<string, string> = {};
   const name = s("name");
   const digits = s("phone", 24).replace(/\D/g, "");
