@@ -70,7 +70,8 @@ export function DealAlerts() {
     if (SKIP.test(path)) return;
     let blocked = false;
     try {
-      blocked = !!localStorage.getItem("ss_da_done") || Date.now() - Number(localStorage.getItem("ss_da_closed") || 0) < 3 * DAY;
+      // The year-end offer popup goes first; wait 10 minutes after it before asking for alerts.
+      blocked = !!localStorage.getItem("ss_da_done") || Date.now() - Number(localStorage.getItem("ss_da_closed") || 0) < 3 * DAY || Date.now() - Number(localStorage.getItem("ss_promo_at") || 0) < 10 * 60_000;
       views.current = Number(sessionStorage.getItem("ss_da_pv") || 0) + 1;
       sessionStorage.setItem("ss_da_pv", String(views.current));
     } catch {}
@@ -78,6 +79,9 @@ export function DealAlerts() {
     const fromAi = AI.test(src.current);
     setWant((w) => w || FROM_PATH.find(([re]) => re.test(path))?.[1] || "");
     const show = (why: string) => {
+      try {
+        if (Date.now() - Number(localStorage.getItem("ss_promo_at") || 0) < 10 * 60_000) return;
+      } catch {}
       setOpen((o) => {
         if (!o) track("deal_alert_shown", { why, src: src.current });
         return true;

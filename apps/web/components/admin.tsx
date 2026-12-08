@@ -68,6 +68,8 @@ export const EMPTY: Draft = {
 export function ListingForm({ initial, onSaved, onCancel }: { initial: Draft; onSaved: (l: Listing) => void; onCancel: () => void }) {
   const [d, setD] = useState<Draft>(initial);
   const [files, setFiles] = useState<File[]>([]);
+  const [vids, setVids] = useState<{ token: string; src: string; poster: string | null }[]>([]);
+  const [vidBusy, setVidBusy] = useState("");
   const [paste, setPaste] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -92,8 +94,23 @@ export function ListingForm({ initial, onSaved, onCancel }: { initial: Draft; on
     }));
   };
 
+  const addVideo = async (file: File | undefined) => {
+    if (!file) return;
+    if ((d.videos?.length ?? 0) + vids.length >= 3) return setError("Up to 3 videos per listing.");
+    setError("");
+    setVidBusy(`Uploading ${file.name}… (large videos take a minute)`);
+    const fd = new FormData();
+    fd.set("video", file);
+    const res = await fetch("/api/listings/video", { method: "POST", body: fd }).catch(() => null);
+    const j = res ? await res.json().catch(() => ({})) : {};
+    setVidBusy("");
+    if (!res?.ok || !j.token) return setError(j.error ?? "Video upload failed");
+    setVids((v) => [...v, { token: j.token, src: j.src, poster: j.poster }]);
+  };
+
   const save = async () => {
     setError("");
+    if (vidBusy) return setError("Wait for the video to finish uploading.");
     if (!d.title || !d.areaSlug || !(Number(d.priceAed) > 0)) return setError("Title, area and price are required.");
     if (d.sourceUrl && !d.consentAt && (d.status ?? "live") === "live") return setError("This came from a post. Ask the poster on WhatsApp first, tick “Poster said YES”, then publish. Or save it as a Draft for now.");
     setBusy(true);
@@ -110,6 +127,7 @@ export function ListingForm({ initial, onSaved, onCancel }: { initial: Draft; on
         areaName: a?.name,
         city: a?.emirate,
         utilities: d.billsIncluded ? d.utilities || "All Utilities Included" : d.utilities || "Not included",
+        videoTokens: vids.map((v) => v.token),
         preferredTenant: d.gender === "female" ? ["Female"] : d.gender === "male" ? ["Male"] : d.occupancy === "couple" ? ["Male", "Female", "Couple"] : ["Male", "Female"],
       }),
     );
@@ -172,6 +190,36 @@ export function ListingForm({ initial, onSaved, onCancel }: { initial: Draft; on
             </label>
           </div>
           <p className="mt-2 text-[12px] text-muted">Save the photos from WhatsApp, then add them here. JPG/PNG/WebP, up to 8 MB each.</p>
+        </div>
+        <div className="rounded-[20px] border border-line p-5">
+          <p className="text-[13px] font-bold">Video tour <span className="font-normal text-muted">up to 3, MP4 or MOV from a phone, 100 MB, first 90 seconds kept</span></p>
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            {(d.videos ?? []).map((v) => (
+              <div key={v.src} className="relative aspect-[3/4] overflow-hidden rounded-[10px] bg-black">
+                <video src={v.src} poster={v.poster ?? undefined} className="h-full w-full object-cover" muted playsInline controls preload="metadata" />
+                <button type="button" onClick={() => set("videos", (d.videos ?? []).filter((x) => x.src !== v.src))} className="absolute right-1 top-1 grid size-6 place-items-center rounded-full bg-black/60 text-white" title="Remove">
+                  <Icon name="close" size={12} />
+                </button>
+              </div>
+            ))}
+            {vids.map((v) => (
+              <div key={v.token} className="relative aspect-[3/4] overflow-hidden rounded-[10px] bg-black">
+                <video src={v.src} poster={v.poster ?? undefined} className="h-full w-full object-cover" muted playsInline controls preload="metadata" />
+                <button type="button" onClick={() => setVids(vids.filter((x) => x.token !== v.token))} className="absolute right-1 top-1 grid size-6 place-items-center rounded-full bg-black/60 text-white" title="Remove">
+                  <Icon name="close" size={12} />
+                </button>
+              </div>
+            ))}
+            {(d.videos?.length ?? 0) + vids.length < 3 && (
+              <label className={`flex aspect-[3/4] cursor-pointer flex-col items-center justify-center gap-1 rounded-[10px] border border-dashed border-line-strong text-center text-[11.5px] text-muted hover:border-brand hover:text-brand ${vidBusy ? "pointer-events-none opacity-50" : ""}`}>
+                <span className="text-[20px] leading-none">▶</span>
+                Add video
+                <input type="file" accept="video/mp4,video/quicktime,video/webm,video/x-m4v,video/3gpp" className="hidden" onChange={(e) => { addVideo(e.target.files?.[0]); e.target.value = ""; }} />
+              </label>
+            )}
+          </div>
+          {vidBusy && <p className="mt-2 text-[12px] font-semibold text-brand">{vidBusy}</p>}
+          <p className="mt-2 text-[12px] text-muted">Listings with a video tour get a ▶ badge and play in the gallery.</p>
         </div>
       </div>
 

@@ -691,3 +691,19 @@ section.in .step-line, html:not(.reveal-on) .step-line { transform: none; }
 .ai-grad-text { background: linear-gradient(90deg, #a7f3d0, #6EE7B7 50%, #D9F99D); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .ai-spinner { border-top-color: #6EE7B7; border-right-color: #D9F99D; }
 @media (prefers-reduced-motion: reduce) { .ai-frame::before { animation: none !important; } }
+
+/* Top running ticker */
+.ss-marquee-track { animation: ss-marquee 55s linear infinite; }
+.ss-marquee:hover .ss-marquee-track { animation-play-state: paused; }
+@keyframes ss-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .ss-marquee-track { animation: none; }
+  .ss-marquee { overflow-x: auto; }
+}
+
+/* Year-end offer popup */
+.ss-promo-in { animation: ss-promo-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+@keyframes ss-promo-in { from { opacity: 0; transform: translateY(24px) scale(0.96); } to { opacity: 1; transform: none; } }
+.ss-snow { position: absolute; top: -10px; width: 6px; height: 6px; border-radius: 999px; background: rgb(255 255 255 / 0.75); animation: ss-snow linear infinite; }
+@keyframes ss-snow { to { transform: translateY(420px) translateX(20px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ss-promo-in, .ss-snow { animation: none; } .ss-snow { display: none; } }

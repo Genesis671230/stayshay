@@ -26,8 +26,9 @@ export const CONSOLE_ITEMS: Item[] = [
   { key: "announcements", label: "Announcements", icon: Megaphone, href: "/admin?tab=announcements", tab: "announcements", hint: "Site bar and broadcasts" },
 ];
 const MORE_ITEMS: Item[] = [
+  { key: "apartments", label: "Apartment manager", icon: Building2, href: "/admin/apartments" },
   { key: "referrals", label: "Referrals & partners", icon: Handshake, href: "/admin/referrals" },
-  { key: "manager", label: "Owners", icon: Building2, href: "/admin/manager" },
+  { key: "manager", label: "Owners overview", icon: Users, href: "/admin/manager" },
   { key: "community", label: "Community & passes", icon: MessagesSquare, href: "/admin/community" },
   { key: "sales", label: "Homes for sale", icon: Flame, href: "/admin/sales" },
   { key: "projects", label: "Partner projects", icon: Gift, href: "/admin/projects" },

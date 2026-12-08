@@ -4,6 +4,7 @@ import { join } from "node:path";
 import type { Listing, ListingStatus } from "@stayshay/core";
 import { UPLOAD_DIR, deleteAdminListing, nextAdminId, readAdminListings, upsertAdminListing } from "@/lib/store";
 import { denyUnlessAdmin } from "@/lib/admin-guard";
+import { MAX_VIDEOS, claimVideos } from "@/lib/video";
 
 const guard = async () => !(await denyUnlessAdmin());
 
@@ -44,6 +45,13 @@ export async function POST(req: Request) {
     added.push(`/api/media/${id}/${name}`);
   }
 
+  // Videos already on the listing stay (unless removed in the form); new uploads are claimed by token.
+  const { videoTokens, ...rest } = data as Partial<Listing> & { videoTokens?: unknown };
+  data = rest;
+  const keptVideos = (data.videos ?? []).filter((v) => v && typeof v.src === "string" && v.src.startsWith(`/api/media/${id}/`));
+  const newVideos = await claimVideos(videoTokens, id);
+  const videos = [...keptVideos, ...newVideos].slice(0, MAX_VIDEOS);
+
   const now = new Date().toISOString();
   const listing: Listing = {
     occupancy: "single",
@@ -70,6 +78,7 @@ export async function POST(req: Request) {
     id,
     priceAed: Number(data.priceAed),
     photos: [...kept, ...added],
+    videos,
     status: (data.status ?? "live") as ListingStatus,
     postedAt: data.postedAt ?? now,
   } as Listing;

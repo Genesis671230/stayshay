@@ -60,7 +60,7 @@ export function HotStrip({ x, compact = false }: { x: PublicSale; compact?: bool
         </span>
       )}
       {left && (
-        <span className="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-1 font-figure text-[11.5px] font-bold text-white">
+        <span suppressHydrationWarning className="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-1 font-figure text-[11.5px] font-bold text-white">
           <Timer size={12} /> Ends in {left}
         </span>
       )}
@@ -177,7 +177,7 @@ export function BuyBrowser({ items, initial = {} }: { items: PublicSale[]; initi
         ))}
         <select aria-label="Max price" className="h-9 rounded-full bg-white px-3 text-[13.5px] font-semibold text-ink-2 ring-1 ring-line" value={max ?? ""} onChange={(e) => setMax(e.target.value ? Number(e.target.value) : null)}>
           <option value="">Any price</option>
-          {[750_000, 1_000_000, 1_500_000, 2_000_000, 3_000_000, 5_000_000, 10_000_000].map((n) => (
+          {[...new Set([500_000, 750_000, 1_000_000, 1_500_000, 2_000_000, 3_000_000, 5_000_000, 10_000_000, ...(max ? [max] : [])])].sort((a, b) => a - b).map((n) => (
             <option key={n} value={n}>
               Up to {aedShort(n)}
             </option>

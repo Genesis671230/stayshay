@@ -606,5 +606,374 @@
       "Al Rashidiya",
       "Rashidiya"
     ]
+  },
+  {
+    "slug": "burjuman",
+    "name": "BurJuman",
+    "nameAr": "برجمان",
+    "emirate": "Dubai",
+    "lat": 25.2526,
+    "lng": 55.3033,
+    "nearMetro": "BurJuman",
+    "aliases": [
+      "Burjuman",
+      "Bur Juman",
+      "Burjuman Metro",
+      "Khalid Bin Al Waleed",
+      "Mankhool Burjuman"
+    ]
+  },
+  {
+    "slug": "meena-bazaar",
+    "name": "Meena Bazaar",
+    "nameAr": "مينا بازار",
+    "emirate": "Dubai",
+    "lat": 25.2618,
+    "lng": 55.2965,
+    "nearMetro": "Al Ghubaiba",
+    "aliases": [
+      "Meena Bazar",
+      "Al Souq Al Kabeer",
+      "Souq Al Kabeer",
+      "Al Ghubaiba",
+      "Ghubaiba"
+    ]
+  },
+  {
+    "slug": "abu-hail",
+    "name": "Abu Hail",
+    "nameAr": "أبو هيل",
+    "emirate": "Dubai",
+    "lat": 25.2867,
+    "lng": 55.3319,
+    "nearMetro": "Abu Hail",
+    "aliases": [
+      "Abuhail",
+      "Abu Hayl"
+    ]
+  },
+  {
+    "slug": "al-twar",
+    "name": "Al Twar",
+    "nameAr": "الطوار",
+    "emirate": "Dubai",
+    "lat": 25.2688,
+    "lng": 55.3833,
+    "nearMetro": null,
+    "aliases": [
+      "Twar",
+      "Al Tawar",
+      "Al Twar 1",
+      "Al Twar 2"
+    ]
+  },
+  {
+    "slug": "muhaisnah",
+    "name": "Muhaisnah",
+    "nameAr": "محيصنة",
+    "emirate": "Dubai",
+    "lat": 25.26,
+    "lng": 55.425,
+    "nearMetro": null,
+    "aliases": [
+      "Muhaisna",
+      "Muhaisnah 4",
+      "Sonapur",
+      "Lulu Village"
+    ]
+  },
+  {
+    "slug": "dubai-investments-park",
+    "name": "Dubai Investments Park",
+    "nameAr": "مجمع دبي للاستثمار",
+    "emirate": "Dubai",
+    "lat": 24.993,
+    "lng": 55.166,
+    "nearMetro": null,
+    "aliases": [
+      "DIP",
+      "Investment Park",
+      "Investments Park",
+      "DIP 1",
+      "DIP 2"
+    ]
+  },
+  {
+    "slug": "jbr",
+    "name": "JBR",
+    "nameAr": "جميرا بيتش ريزيدنس",
+    "emirate": "Dubai",
+    "lat": 25.078,
+    "lng": 55.134,
+    "nearMetro": "DMCC",
+    "aliases": [
+      "Jumeirah Beach Residence",
+      "JBR Walk",
+      "The Walk"
+    ]
+  },
+  {
+    "slug": "palm-jumeirah",
+    "name": "Palm Jumeirah",
+    "nameAr": "نخلة جميرا",
+    "emirate": "Dubai",
+    "lat": 25.1124,
+    "lng": 55.139,
+    "nearMetro": null,
+    "aliases": [
+      "Palm",
+      "The Palm",
+      "Palm Jumeira"
+    ]
+  },
+  {
+    "slug": "dubai-hills",
+    "name": "Dubai Hills",
+    "nameAr": "دبي هيلز",
+    "emirate": "Dubai",
+    "lat": 25.11,
+    "lng": 55.245,
+    "nearMetro": null,
+    "aliases": [
+      "Dubai Hills Estate",
+      "Hills Estate"
+    ]
+  },
+  {
+    "slug": "city-walk",
+    "name": "City Walk",
+    "nameAr": "سيتي ووك",
+    "emirate": "Dubai",
+    "lat": 25.205,
+    "lng": 55.262,
+    "nearMetro": null,
+    "aliases": [
+      "Citywalk",
+      "City Walk Dubai"
+    ]
+  },
+  {
+    "slug": "al-wasl",
+    "name": "Al Wasl",
+    "nameAr": "الوصل",
+    "emirate": "Dubai",
+    "lat": 25.195,
+    "lng": 55.255,
+    "nearMetro": null,
+    "aliases": [
+      "Wasl",
+      "Al Wasl Road"
+    ]
+  },
+  {
+    "slug": "umm-suqeim",
+    "name": "Umm Suqeim",
+    "nameAr": "أم سقيم",
+    "emirate": "Dubai",
+    "lat": 25.15,
+    "lng": 55.21,
+    "nearMetro": null,
+    "aliases": [
+      "Um Suqeim",
+      "Umm Suqeim 1",
+      "Umm Suqeim 2",
+      "Umm Suqeim 3"
+    ]
+  },
+  {
+    "slug": "al-sufouh",
+    "name": "Al Sufouh",
+    "nameAr": "الصفوح",
+    "emirate": "Dubai",
+    "lat": 25.1,
+    "lng": 55.17,
+    "nearMetro": "Dubai Internet City",
+    "aliases": [
+      "Sufouh",
+      "Media City",
+      "Internet City"
+    ]
+  },
+  {
+    "slug": "the-greens",
+    "name": "The Greens",
+    "nameAr": "ذا غرينز",
+    "emirate": "Dubai",
+    "lat": 25.095,
+    "lng": 55.17,
+    "nearMetro": "Dubai Internet City",
+    "aliases": [
+      "Greens",
+      "The Views",
+      "Greens and Views"
+    ]
+  },
+  {
+    "slug": "jebel-ali",
+    "name": "Jebel Ali",
+    "nameAr": "جبل علي",
+    "emirate": "Dubai",
+    "lat": 25.01,
+    "lng": 55.12,
+    "nearMetro": "Jebel Ali",
+    "aliases": [
+      "Jabal Ali",
+      "Jebel Ali Village",
+      "JAFZA"
+    ]
+  },
+  {
+    "slug": "warsan",
+    "name": "Warsan",
+    "nameAr": "ورسان",
+    "emirate": "Dubai",
+    "lat": 25.165,
+    "lng": 55.41,
+    "nearMetro": null,
+    "aliases": [
+      "Warsan 1",
+      "Warsan 4"
+    ]
+  },
+  {
+    "slug": "meydan",
+    "name": "Meydan",
+    "nameAr": "ميدان",
+    "emirate": "Dubai",
+    "lat": 25.16,
+    "lng": 55.3,
+    "nearMetro": null,
+    "aliases": [
+      "MBR City",
+      "Sobha Hartland",
+      "Mohammed Bin Rashid City",
+      "Nad Al Sheba"
+    ]
+  },
+  {
+    "slug": "damac-hills",
+    "name": "Damac Hills",
+    "nameAr": "داماك هيلز",
+    "emirate": "Dubai",
+    "lat": 25.028,
+    "lng": 55.251,
+    "nearMetro": null,
+    "aliases": [
+      "Damac Hills 1",
+      "Akoya",
+      "Damac Hills 2"
+    ]
+  },
+  {
+    "slug": "town-square",
+    "name": "Town Square",
+    "nameAr": "تاون سكوير",
+    "emirate": "Dubai",
+    "lat": 25.01,
+    "lng": 55.29,
+    "nearMetro": null,
+    "aliases": [
+      "Town Square Dubai",
+      "Nshama"
+    ]
+  },
+  {
+    "slug": "arabian-ranches",
+    "name": "Arabian Ranches",
+    "nameAr": "المرابع العربية",
+    "emirate": "Dubai",
+    "lat": 25.055,
+    "lng": 55.27,
+    "nearMetro": null,
+    "aliases": [
+      "Ranches",
+      "Arabian Ranches 2",
+      "Arabian Ranches 3"
+    ]
+  },
+  {
+    "slug": "al-mizhar",
+    "name": "Al Mizhar",
+    "nameAr": "المزهر",
+    "emirate": "Dubai",
+    "lat": 25.24,
+    "lng": 55.435,
+    "nearMetro": null,
+    "aliases": [
+      "Mizhar",
+      "Al Mizhar 1"
+    ]
+  },
+  {
+    "slug": "al-safa",
+    "name": "Al Safa",
+    "nameAr": "الصفا",
+    "emirate": "Dubai",
+    "lat": 25.185,
+    "lng": 55.235,
+    "nearMetro": null,
+    "aliases": [
+      "Safa",
+      "Al Safa 1",
+      "Al Safa 2"
+    ]
+  },
+  {
+    "slug": "al-nabba",
+    "name": "Rolla / Al Nabba",
+    "nameAr": "النباعة",
+    "emirate": "Sharjah",
+    "lat": 25.353,
+    "lng": 55.387,
+    "nearMetro": null,
+    "aliases": [
+      "Rolla",
+      "Rolla Square",
+      "Al Nabba",
+      "Al Ghuwair",
+      "Rolla Sharjah"
+    ]
+  },
+  {
+    "slug": "al-jurf",
+    "name": "Al Jurf",
+    "nameAr": "الجرف",
+    "emirate": "Ajman",
+    "lat": 25.4,
+    "lng": 55.49,
+    "nearMetro": null,
+    "aliases": [
+      "Jurf",
+      "Al Jurf Ajman"
+    ]
+  },
+  {
+    "slug": "al-zahiyah",
+    "name": "Tourist Club Area",
+    "nameAr": "الزاهية",
+    "emirate": "Abu Dhabi",
+    "lat": 24.497,
+    "lng": 54.383,
+    "nearMetro": null,
+    "aliases": [
+      "Al Zahiyah",
+      "Tourist Club",
+      "TCA"
+    ]
+  },
+  {
+    "slug": "hamdan-street",
+    "name": "Hamdan Street",
+    "nameAr": "شارع حمدان",
+    "emirate": "Abu Dhabi",
+    "lat": 24.49,
+    "lng": 54.36,
+    "nearMetro": null,
+    "aliases": [
+      "Al Markaziya",
+      "Electra Street",
+      "Electra",
+      "Hamdan St"
+    ]
   }
 ]

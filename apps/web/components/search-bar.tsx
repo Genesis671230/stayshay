@@ -2,9 +2,11 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AREAS, AREA_BY_SLUG, TYPE_LABEL, searchAreas, type Area, type ListingType } from "@stayshay/core/src/client.ts";
+import { AREAS, AREA_BY_SLUG, TYPE_LABEL, parseSearchQuery, searchAreas, type Area, type ListingType } from "@stayshay/core/src/client.ts";
 import { Icon } from "./ui";
 import { searchHref, useMarketplace } from "./marketplace";
+import { openShay } from "./shay-chat";
+import { track } from "./analytics";
 
 const TYPE_OPTIONS: ListingType[] = ["bed_space", "partition", "room", "studio"];
 const BUDGETS = [1000, 1500, 2500, 3500, 5000, 7500];
@@ -234,6 +236,87 @@ export function SearchBar() {
           <span className="hidden md:inline">Search</span>
         </button>
       </div>
+    </form>
+  );
+}
+
+const ASK_EXAMPLES = [
+  "Ladies partition near BurJuman under 1,500, bills included",
+  "Bed space in Karama under 700",
+  "Furnished studio in JLT up to 5,000",
+  "Room for a couple in Al Barsha around 3,000",
+  "Buy a 1 bedroom off-plan in JVC under 900k",
+];
+
+/**
+ * Plain-words search ("AI search"): understood instantly in the browser and shown as chips while typing,
+ * then opens the matching results. Anything it can't read goes to Shay as the first chat message.
+ */
+export function AskBar({ dark = true }: { dark?: boolean }) {
+  const router = useRouter();
+  const [text, setText] = useState("");
+  const [ex, setEx] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setEx((i) => (i + 1) % ASK_EXAMPLES.length), 3200);
+    return () => clearInterval(t);
+  }, []);
+  const q = useMemo(() => (text.trim().length > 2 ? parseSearchQuery(text, AREAS) : null), [text]);
+  const chips = !q
+    ? []
+    : [
+        q.intent === "buy" ? "Buy" : null,
+        q.type ? TYPE_LABEL[q.type] : null,
+        q.beds != null && q.intent === "buy" ? (q.beds ? `${q.beds} bed` : "Studio") : null,
+        q.areaSlug ? AREA_BY_SLUG.get(q.areaSlug)?.name : null,
+        q.maxPrice ? `≤ AED ${q.maxPrice.toLocaleString("en-US")}` : null,
+        q.gender ? (q.gender === "female" ? "Ladies" : "Gents") : null,
+        q.billsIncluded ? "Bills incl." : null,
+      ].filter(Boolean);
+
+  const go = (e: React.FormEvent) => {
+    e.preventDefault();
+    const t = text.trim();
+    if (!t) return;
+    const p = parseSearchQuery(t, AREAS);
+    track("ask_search", { intent: p.intent, understood: p.understood });
+    if (!p.understood) return openShay(t);
+    if (p.intent === "buy") {
+      const u = new URLSearchParams();
+      if (/off[\s-]?plan/i.test(t)) u.set("status", "offplan");
+      else if (/\bready\b/i.test(t)) u.set("status", "ready");
+      if (p.beds != null) u.set("beds", String(p.beds));
+      if (p.maxPrice) u.set("max", String(p.maxPrice));
+      return router.push(`/buy${u.size ? `?${u}` : ""}`);
+    }
+    router.push(searchHref({ areaSlugs: p.areaSlug ? [p.areaSlug] : undefined, types: p.type ? [p.type] : undefined, maxPrice: p.maxPrice, gender: p.gender }));
+  };
+
+  return (
+    <form onSubmit={go} role="search" className={`mt-2.5 rounded-[16px] p-1.5 ${dark ? "bg-white/10 ring-1 ring-white/20 backdrop-blur" : "bg-white ring-1 ring-line"}`}>
+      <div className="flex items-center gap-2">
+        <span className="grid size-9 shrink-0 place-items-center rounded-[11px] bg-[linear-gradient(135deg,#1f9e6c,#6ee7b7)] text-white" aria-hidden>
+          <svg viewBox="0 0 24 24" className="size-4" fill="currentColor"><path d="M12 0C12.9 6.6 17.4 11.1 24 12C17.4 12.9 12.9 17.4 12 24C11.1 17.4 6.6 12.9 0 12C6.6 11.1 11.1 6.6 12 0Z" /></svg>
+        </span>
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          aria-label="Describe what you need in your own words"
+          placeholder={`Try: “${ASK_EXAMPLES[ex]}”`}
+          className={`min-w-0 flex-1 bg-transparent text-[14.5px] focus:outline-none ${dark ? "text-white placeholder:text-white/60" : "text-ink placeholder:text-muted"}`}
+        />
+        <button type="submit" className="h-9 shrink-0 rounded-[11px] bg-white px-3.5 text-[13.5px] font-bold text-brand hover:bg-mint disabled:opacity-50" disabled={!text.trim()}>
+          {q && !q.understood ? "Ask Shay" : "Find"}
+        </button>
+      </div>
+      {chips.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 px-1 pb-1 pt-2" aria-live="polite">
+          {chips.map((c) => (
+            <span key={c} className={`rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${dark ? "bg-[#6ee7b7]/20 text-[#b7f5d6]" : "bg-mint text-brand"}`}>
+              {c}
+            </span>
+          ))}
+        </div>
+      )}
     </form>
   );
 }

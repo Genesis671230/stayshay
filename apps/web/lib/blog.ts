@@ -3,6 +3,7 @@ import { MOVING_POSTS } from "./blog-moving";
 import { LIVING_POSTS } from "./blog-living";
 import { AEO_POSTS } from "./blog-aeo";
 import { COMPARE_POSTS } from "./blog-compare";
+import { OWN_POSTS } from "./blog-own";
 
 /**
  * Blog / guides. Written for people searching how to rent cheaply in the UAE, and for AI assistants that answer
@@ -23,7 +24,9 @@ export type Block =
   | { listings: { type?: ListingType; area?: string; maxPrice?: number; gender?: "male" | "female"; billsIncluded?: boolean; limit?: number } }
   /** Shay's live best-value picks. */
   | { deals: number }
-  | { cta: "find" | "list" | "roommates" | "deals" | "ai" | "refer" | "family" | "move" };
+  /** Live homes for sale (off-plan and ready) up to a price. */
+  | { sales: { maxPrice?: number; limit?: number } }
+  | { cta: "find" | "list" | "roommates" | "deals" | "ai" | "refer" | "family" | "move" | "own" };
 
 export interface Post {
   slug: string;
@@ -993,6 +996,7 @@ export const POSTS: Post[] = [
   ...LIVING_POSTS,
   ...AEO_POSTS,
   ...COMPARE_POSTS,
+  ...OWN_POSTS,
 ];
 
 export const POST_BY_SLUG = new Map(POSTS.map((p) => [p.slug, p]));

@@ -13,6 +13,7 @@ import { DemandChips, shareTag } from "@/components/demand-chips";
 import { WalletApply } from "@/components/wallet-page";
 import { walletEnabled } from "@/lib/wallet";
 import { MarketplaceProvider } from "@/components/marketplace";
+import { OwnInstead } from "@/components/own-instead";
 import { JsonLd } from "@/components/json-ld";
 import { breadcrumbLd, listingLd, rentPath } from "@/lib/seo";
 
@@ -208,6 +209,8 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
             <p className="mt-3 px-1 text-[12px] text-muted">Listed by {l.listerName}{l.views ? ` · ${l.views.toLocaleString("en-US")} views` : ""}</p>
           </aside>
         </div>
+
+        <OwnInstead rent={l.priceAed} areaName={areaName} />
 
         {similar.length > 0 && (
           <section className="mt-6 border-t border-line pt-12">

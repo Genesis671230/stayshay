@@ -12,7 +12,10 @@ import { MobileNav } from "@/components/mobile-nav";
 import { Reveal } from "@/components/reveal";
 import { LiveBeacon } from "@/components/live-beacon";
 import { DealAlerts } from "@/components/deal-alerts";
-import { activeAnnouncement } from "@/lib/store";
+import { TopMarquee } from "@/components/top-marquee";
+import { YearEndOffer } from "@/components/year-end-offer";
+import { activeAnnouncement, getAllListings } from "@/lib/store";
+import { listSales } from "@/lib/sales";
 import { GA_ID, SITE, organizationLd, websiteLd } from "@/lib/seo";
 
 // Brand pair: Fraunces (soft serif, headlines + wordmark) with Manrope (body, UI, numbers).
@@ -58,13 +61,14 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#123D2E", width: "device-width", initialScale: 1 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const a = await activeAnnouncement();
+  const [a, live, sales] = await Promise.all([activeAnnouncement(), getAllListings().then((x) => x.length).catch(() => 0), listSales().then((x) => x.length).catch(() => 0)]);
   return (
     <html lang="en" className={`${jakarta.variable} ${display.variable}`}>
       <body>
         <JsonLd data={[organizationLd(), websiteLd()]} />
         <Analytics id={GA_ID} />
         <RefCapture />
+        <TopMarquee live={live} sales={sales} />
         <AnnouncementBar a={a && { id: a.id, title: a.title, message: a.message, link: a.link ?? null }} />
         {children}
         <MobileNav />
@@ -73,6 +77,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <ActivityToasts />
         <LiveBeacon />
         <DealAlerts />
+        <YearEndOffer />
       </body>
     </html>
   );

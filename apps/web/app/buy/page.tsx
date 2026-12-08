@@ -51,11 +51,6 @@ export default async function BuyPage({ searchParams }: { searchParams: Promise<
         <section className="relative overflow-hidden bg-[#06190f] text-white">
           <div className="absolute inset-0 bg-[radial-gradient(80%_120%_at_0%_0%,rgb(31_158_108/0.45),transparent_60%),radial-gradient(60%_90%_at_100%_100%,rgb(255_90_54/0.22),transparent_60%)]" />
           <div className="relative mx-auto max-w-[1240px] px-4 pb-12 pt-10 md:px-8 md:pb-16 md:pt-14">
-            {preview && (
-              <p className="mb-5 inline-flex rounded-full bg-white/10 px-3 py-1 text-[12.5px] ring-1 ring-white/20">
-                Admin view: hidden items are shown here and marked. Manage them in <Link href="/admin/sales" className="ml-1 font-bold text-lime underline">/admin/sales</Link>.
-              </p>
-            )}
             <h1 className="max-w-[760px] text-[38px] font-extrabold leading-[1.04] tracking-[-0.03em] sm:text-[54px]">
               Own in Dubai. <span className="bg-[linear-gradient(90deg,#b7f5d6,#6ee7b7)] bg-clip-text text-transparent">We do the chasing.</span>
             </h1>

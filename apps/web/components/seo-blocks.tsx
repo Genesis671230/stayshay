@@ -3,6 +3,8 @@ import { AREAS, AREA_BY_SLUG, TYPE_LABEL_PLURAL, filterListings, rankDeals, type
 import type { Block } from "@/lib/blog";
 import { liveAreas, priceStats, rentPath } from "@/lib/seo";
 import { ListingCard } from "./listing-card";
+import { SaleCard } from "./sales";
+import type { PublicSale } from "@/lib/sales";
 import { Icon, aed } from "./ui";
 
 /** "[text](/path)" links and "**bold**" inside plain strings. */
@@ -93,6 +95,7 @@ const CTAS = {
   ai: { title: "Ask Shay, here or in ChatGPT and Claude", body: "Search live Stayshay listings in plain words, wherever you chat.", href: "/ai", label: "How it works" },
   family: { title: "Looking for a 1BHK, 2BHK or 3BHK?", body: "Send your family's brief and get real options with prices on WhatsApp. Free for families.", href: "/family", label: "Find a family home" },
   move: { title: "Moving to Dubai?", body: "Tell us your dates, family size and budget. We line up your first home before you land.", href: "/move", label: "Get relocation help" },
+  own: { title: "Paying AED 5,000+ in rent?", body: "Tell us your monthly. We shortlist studios and 1BRs on developer payment plans that fit it, free.", href: "/own-a-studio#shortlist", label: "Get my free shortlist" },
   refer: { title: "Know someone who's moving?", body: "Share your Stayshay link and earn a reward when they move in. Brokers get a partner profile.", href: "/refer", label: "Refer & earn" },
 } as const;
 
@@ -111,7 +114,7 @@ export function Cta({ kind }: { kind: keyof typeof CTAS }) {
   );
 }
 
-export function Blocks({ blocks, listings }: { blocks: Block[]; listings: Listing[] }) {
+export function Blocks({ blocks, listings, sales = [] }: { blocks: Block[]; listings: Listing[]; sales?: PublicSale[] }) {
   return (
     <>
       {blocks.map((b, i) => {
@@ -123,6 +126,21 @@ export function Blocks({ blocks, listings }: { blocks: Block[]; listings: Listin
         if ("prices" in b) return <PriceTable key={i} listings={listings} type={b.prices} limit={b.limit} />;
         if ("deals" in b) return <DealList key={i} listings={listings} n={b.deals} />;
         if ("cta" in b) return <Cta key={i} kind={b.cta} />;
+        if ("sales" in b) {
+          const max = b.sales.maxPrice ?? Infinity;
+          const picks = sales
+            .filter((x) => x.price && x.price <= max && x.photos.length)
+            .sort((a, c) => Number(c.hot) - Number(a.hot) || (a.price ?? 0) - (c.price ?? 0))
+            .slice(0, b.sales.limit ?? 3);
+          if (!picks.length) return null;
+          return (
+            <div key={i} className="not-prose my-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {picks.map((x) => (
+                <SaleCard key={x.id} x={x} />
+              ))}
+            </div>
+          );
+        }
         const q = b.listings;
         const found = filterListings(listings, AREAS, {
           types: q.type ? [q.type] : undefined,

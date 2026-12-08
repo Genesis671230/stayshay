@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AREA_BY_SLUG, TYPE_LABEL, type ListingType } from "@stayshay/core/src/client.ts";
-import { SearchBar } from "./search-bar";
+import { AskBar, SearchBar } from "./search-bar";
 import { QuickAsk } from "./quick-ask";
 import { useMarketplace } from "./marketplace";
 import { aed } from "./ui";
@@ -84,7 +84,10 @@ export function Hero({ saleCount = 0 }: { saleCount?: number }) {
                 </div>
 
                 {mode === "rent" ? (
-                  <SearchBar />
+                  <>
+                    <SearchBar />
+                    <AskBar />
+                  </>
                 ) : mode === "buy" ? (
                   <form
                     onSubmit={(e) => {

@@ -8,6 +8,7 @@ import { JsonLd } from "@/components/json-ld";
 import { Blocks, Faq } from "@/components/seo-blocks";
 import { POSTS, POST_BY_SLUG } from "@/lib/blog";
 import { getAllListings } from "@/lib/store";
+import { listSales } from "@/lib/sales";
 import { SITE, absolute, breadcrumbLd, faqLd } from "@/lib/seo";
 import { coverFor } from "../cover";
 
@@ -30,6 +31,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   const p = POST_BY_SLUG.get((await params).slug);
   if (!p) notFound();
   const listings = await getAllListings();
+  const sales = p.blocks.some((b) => "sales" in b) ? await listSales().catch(() => []) : [];
   const cover = coverFor(p, listings);
   const related = POSTS.filter((x) => x.slug !== p.slug && x.category === p.category).concat(POSTS.filter((x) => x.slug !== p.slug && x.category !== p.category)).slice(0, 4);
   // Live-data posts are effectively updated whenever they're rendered; tell crawlers the content date honestly.
@@ -57,7 +59,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           )}
         </div>
       )}
-      <Blocks blocks={p.blocks} listings={listings} />
+      <Blocks blocks={p.blocks} listings={listings} sales={sales} />
       <Faq faq={p.faq} />
       <section className="not-prose mt-14 border-t border-line pt-10">
         <h2 className="font-display text-[24px]">Keep reading</h2>

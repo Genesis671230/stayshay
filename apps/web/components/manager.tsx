@@ -57,15 +57,19 @@ type Sheet =
   | { kind: "payment"; value: Partial<MPayment> }
   | null;
 
+/** Admin console runs the same app on Stayshay's own apartments ("hq"); the API checks the admin session. */
+let scopeHeaders: Record<string, string> = {};
+
 async function call(body: Record<string, unknown>): Promise<{ ok: boolean; error?: string } & Partial<Data>> {
-  const res = await fetch("/api/manager", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
+  const res = await fetch("/api/manager", { method: "POST", headers: { "content-type": "application/json", ...scopeHeaders }, body: JSON.stringify(body) }).catch(() => null);
   if (!res) return { ok: false, error: "No connection. Try again." };
   return res.json().catch(() => ({ ok: false, error: "Something went wrong" }));
 }
 
 /* ---------- app ---------- */
 
-export function ManagerApp({ initial, ownerName }: { initial: Data; ownerName: string }) {
+export function ManagerApp({ initial, ownerName, hq = false }: { initial: Data; ownerName: string; hq?: boolean }) {
+  scopeHeaders = hq ? { "x-manager-scope": "hq" } : {};
   const [data, setData] = useState<Data>(initial);
   const [period, setPeriod] = useState(today().slice(0, 7));
   const [tab, setTab] = useState<Tab>("overview");
@@ -109,8 +113,8 @@ export function ManagerApp({ initial, ownerName }: { initial: Data; ownerName: s
   const firstName = ownerName.split(" ")[0];
 
   return (
-    <div className="min-h-screen bg-surface pb-24">
-      <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
+    <div className={hq ? "bg-surface pb-24" : "min-h-screen bg-surface pb-24"}>
+      <header className={hq ? "border-b border-line bg-white" : "sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur"}>
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 px-4 md:px-8">
           <Link href="/" className="flex items-center gap-2">
             <Logo size={28} />
@@ -180,7 +184,7 @@ export function ManagerApp({ initial, ownerName }: { initial: Data; ownerName: s
               const fd = new FormData();
               fd.set("propertyId", open.property.id);
               fd.set("photo", f);
-              const res = await fetch("/api/manager/photo", { method: "POST", body: fd }).catch(() => null);
+              const res = await fetch("/api/manager/photo", { method: "POST", body: fd, headers: scopeHeaders }).catch(() => null);
               const j = await res?.json().catch(() => null);
               if (res?.ok && j) {
                 setData({ properties: j.properties, tenants: j.tenants, payments: j.payments });
