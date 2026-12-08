@@ -26,7 +26,10 @@ const FAQ: [string, string][] = [
   ["Does Stayshay charge buyers?", "No. Stayshay works with the developers and licensed brokers who list the homes; buyers pay no fee to Stayshay. One advisor gets you the price list, floor plans and payment plan and arranges viewings."],
 ];
 
-export default async function BuyPage() {
+export default async function BuyPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const sp = await searchParams;
+  const num = (v?: string) => (v && /^\d+$/.test(v) ? Number(v) : null);
+  const initial = { tab: sp.status, bed: num(sp.beds), max: num(sp.max) };
   const preview = await adminAllowed().catch(() => false);
   const items = await listSales({ preview });
   const hot = items.filter((x) => x.hot).slice(0, 3);
@@ -108,7 +111,7 @@ export default async function BuyPage() {
 
         <section className="mx-auto max-w-[1240px] px-4 py-10 md:px-8">
           {items.length ? (
-            <BuyBrowser items={items} />
+            <BuyBrowser items={items} initial={initial} />
           ) : (
             <p className="rounded-[20px] bg-white p-10 text-center text-ink-2 ring-1 ring-line">New listings are on the way. Tell us what you want to buy on WhatsApp and we’ll send matches today.</p>
           )}

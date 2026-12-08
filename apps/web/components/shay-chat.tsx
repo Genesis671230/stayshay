@@ -484,9 +484,13 @@ export function ShayChat() {
               setHello(false);
             }}
             aria-label="Chat with Shay, the Stayshay assistant"
-            className="flex h-[76px] w-[76px] items-center justify-center rounded-full bg-white/90 shadow-[0_12px_34px_rgb(20_92_70/0.3)] ring-1 ring-line backdrop-blur transition-transform hover:scale-105"
+            className="flex h-[60px] items-center gap-2.5 rounded-full bg-white/95 pl-2.5 pr-2.5 shadow-[0_12px_34px_rgb(20_92_70/0.3)] ring-1 ring-line backdrop-blur transition-transform hover:scale-[1.04] md:pr-5"
           >
-            <Shay size={48} mood={mood} />
+            <Shay size={40} mood={mood} glow={false} />
+            <span className="hidden text-left leading-tight md:block">
+              <span className="block text-[14px] font-bold text-ink">Ask Shay</span>
+              <span className="block text-[11.5px] text-ink-2">AI home search</span>
+            </span>
           </button>
         </div>
       )}

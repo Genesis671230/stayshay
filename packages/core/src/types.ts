@@ -120,6 +120,10 @@ export interface Listing {
   demand?: { interested: number; committed: number };
   /** Admin-only: the lister's WhatsApp. Stripped before anything reaches renters. */
   listerPhone?: string;
+  /** Admin-only: where the listing was found (e.g. a Facebook group post). Never public. */
+  sourceUrl?: string;
+  /** Admin-only: when the poster agreed on WhatsApp to be listed on Stayshay. */
+  consentAt?: string;
   /** Stayshay account that listed it through /list. Enquiries and reservations show up in their account. */
   ownerUserId?: string | null;
 }

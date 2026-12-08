@@ -130,10 +130,10 @@ export function SaleCard({ x }: { x: PublicSale }) {
 }
 
 type Tab = "all" | "offplan" | "projects" | "ready";
-export function BuyBrowser({ items }: { items: PublicSale[] }) {
-  const [tab, setTab] = useState<Tab>("all");
-  const [bed, setBed] = useState<number | null>(null);
-  const [max, setMax] = useState<number | null>(null);
+export function BuyBrowser({ items, initial = {} }: { items: PublicSale[]; initial?: { tab?: string; bed?: number | null; max?: number | null } }) {
+  const [tab, setTab] = useState<Tab>((["all", "offplan", "projects", "ready"] as Tab[]).includes(initial.tab as Tab) ? (initial.tab as Tab) : "all");
+  const [bed, setBed] = useState<number | null>(initial.bed ?? null);
+  const [max, setMax] = useState<number | null>(initial.max ?? null);
   const shown = useMemo(
     () =>
       items.filter((x) => {

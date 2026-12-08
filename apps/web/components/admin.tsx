@@ -95,6 +95,7 @@ export function ListingForm({ initial, onSaved, onCancel }: { initial: Draft; on
   const save = async () => {
     setError("");
     if (!d.title || !d.areaSlug || !(Number(d.priceAed) > 0)) return setError("Title, area and price are required.");
+    if (d.sourceUrl && !d.consentAt && (d.status ?? "live") === "live") return setError("This came from a post. Ask the poster on WhatsApp first, tick “Poster said YES”, then publish. Or save it as a Draft for now.");
     setBusy(true);
     const body = new FormData();
     const a = AREA_BY_SLUG.get(d.areaSlug);
@@ -142,6 +143,7 @@ export function ListingForm({ initial, onSaved, onCancel }: { initial: Draft; on
           </button>
           <p className="mt-2 text-[12px] text-brand/80">Price, area, type, gender, bills, deposit, metro and phone are picked up. Check every field before publishing.</p>
         </div>
+        <ConsentBox d={d} setD={setD} />
         <div className="rounded-[20px] border border-line p-5">
           <p className="text-[13px] font-bold">Photos</p>
           <div className="mt-3 grid grid-cols-4 gap-2">
@@ -260,3 +262,53 @@ export function ListingForm({ initial, onSaved, onCancel }: { initial: Draft; on
   );
 }
 
+
+
+/** Consent template: sent from the team's WhatsApp to the person who posted the room. */
+export const consentMessage = (d: Draft) => {
+  const area = AREA_BY_SLUG.get(d.areaSlug ?? "")?.name;
+  const what = [d.type ? TYPE_LABEL[d.type].toLowerCase() : "place", area && `in ${area}`].filter(Boolean).join(" ");
+  return `Hi${d.listerName && d.listerName !== "Owner" ? ` ${d.listerName}` : ""}, this is Stayshay (stayshay.com). We saw your post about the ${what}${d.priceAed ? ` for AED ${Number(d.priceAed).toLocaleString("en-US")}` : ""}. We'd like to list it on Stayshay for free: zero commission, and we send you serious tenants on WhatsApp. Reply YES and it goes live today. Any other rooms available? Send them too.`;
+};
+
+/**
+ * Posts found in Facebook groups or elsewhere only go live once the poster agrees. Paste the post link, message the
+ * poster with the template, then tick "Poster said YES". Until then the listing saves as a hidden draft.
+ */
+function ConsentBox({ d, setD }: { d: Draft; setD: React.Dispatch<React.SetStateAction<Draft>> }) {
+  const digits = (d.listerPhone ?? "").replace(/\D/g, "").replace(/^00/, "").replace(/^0(?=5)/, "971");
+  const wa = digits.length >= 9 ? `https://wa.me/${digits}?text=${encodeURIComponent(consentMessage(d))}` : null;
+  return (
+    <div className="rounded-[20px] border border-line p-5">
+      <p className="text-[13px] font-bold">Found it in a group or on another site?</p>
+      <input
+        className={`${field} mt-2`}
+        value={d.sourceUrl ?? ""}
+        onChange={(e) => {
+          const v = e.target.value.trim();
+          setD((x) => ({ ...x, sourceUrl: v || undefined, ...(v && !x.consentAt && !x.id && { status: "draft" }) }));
+        }}
+        placeholder="Paste the post link (Facebook group, Dubizzle…)"
+      />
+      {d.sourceUrl && (
+        <div className="mt-3 space-y-2">
+          {wa ? (
+            <a href={wa} target="_blank" rel="noopener noreferrer" className="flex h-10 w-full items-center justify-center gap-2 rounded-[12px] bg-[#25D366] text-[14px] font-semibold text-white">
+              <Icon name="whatsapp" size={16} /> Ask the poster for permission
+            </a>
+          ) : (
+            <p className="text-[12px] text-muted">Add the poster’s WhatsApp number below to message them.</p>
+          )}
+          <button
+            type="button"
+            onClick={() => setD((x) => (x.consentAt ? { ...x, consentAt: undefined, status: "draft" } : { ...x, consentAt: new Date().toISOString(), compliance: { landlordConsent: true, dmPermit: !!x.compliance?.dmPermit }, status: "live" }))}
+            className={`flex h-10 w-full items-center justify-center gap-1.5 rounded-[12px] border text-[13.5px] font-semibold ${d.consentAt ? "border-brand bg-brand text-white" : "border-line"}`}
+          >
+            {d.consentAt && <Icon name="check" size={14} />} {d.consentAt ? `Poster said YES · ${d.consentAt.slice(0, 10)}` : "Poster said YES on WhatsApp"}
+          </button>
+          <p className="text-[12px] text-muted">Saved as a hidden draft until the poster agrees. Their number stays private, renters contact Stayshay.</p>
+        </div>
+      )}
+    </div>
+  );
+}

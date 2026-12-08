@@ -1,7 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
-import { LISTINGS, normalizeRefCode, stripPhones, type Listing, type ListingStatus } from "@stayshay/core";
+import { AREA_BY_SLUG, LISTINGS, cleanTitle, normalizeRefCode, stripPhones, type Listing, type ListingStatus } from "@stayshay/core";
 
 /**
  * File-backed store for one server (pm2 on EC2): admin listings, leads, tenancies, availability
@@ -125,7 +125,8 @@ export async function getAllListings(): Promise<Listing[]> {
   const [all, interest] = await Promise.all([getListingsForAdmin(), interestCounts()]);
   return all
     .filter((l) => (l.status ?? "live") === "live")
-    .map(({ listerPhone: _private, ...l }) => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    .map(({ listerPhone: _private, sourceUrl: _src, consentAt: _c, ...l }) => {
       const interested = interest.get(l.id.toUpperCase()) ?? 0;
       const committed = l.demand?.committed ?? 0;
       return publicCopy(interested || committed ? { ...l, demand: { interested, committed } } : l);
@@ -136,7 +137,7 @@ export async function getAllListings(): Promise<Listing[]> {
 function publicCopy(l: Listing): Listing {
   return {
     ...l,
-    title: stripPhones(l.title),
+    title: stripPhones(cleanTitle(l, l.areaName ?? AREA_BY_SLUG.get(l.areaSlug)?.name)),
     description: stripPhones(l.description ?? ""),
     descriptionLines: l.descriptionLines?.map(stripPhones).filter(Boolean),
   };

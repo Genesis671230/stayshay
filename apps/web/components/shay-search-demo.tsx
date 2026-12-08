@@ -75,8 +75,8 @@ export function ShaySearchDemo({ className = "" }: { className?: string }) {
   const { scenes, liveCount } = useScenes(all);
   const tabs = TABS.filter((t) => scenes.some((s) => s.key === t.key));
   const [i, setI] = useState(0);
-  const [chars, setChars] = useState(0);
-  const [phase, setPhase] = useState<"typing" | "think" | "show">("typing");
+  const [chars, setChars] = useState(999); // first scene opens with its results showing, not empty boxes
+  const [phase, setPhase] = useState<"typing" | "think" | "show">("show");
   const [step, setStep] = useState(0); // steps completed while thinking
   const [own, setOwn] = useState<string | null>(null);
   const [still, setStill] = useState(false);
@@ -154,7 +154,7 @@ export function ShaySearchDemo({ className = "" }: { className?: string }) {
           className="relative px-3"
         >
           <label className="ai-input flex items-center gap-2 rounded-[18px] py-1.5 pl-3.5 pr-1.5 transition">
-            <Sparkles className="size-4 shrink-0 text-[#c4b5fd]" aria-hidden />
+            <Sparkles className="size-4 shrink-0 text-[#6ee7b7]" aria-hidden />
             <span className="relative min-w-0 flex-1">
               <input
                 value={own ?? ""}
@@ -168,7 +168,7 @@ export function ShaySearchDemo({ className = "" }: { className?: string }) {
               {own === null && (
                 <span className="pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-nowrap text-[14.5px]" aria-hidden>
                   <span className="truncate">{typed}</span>
-                  {phase === "typing" && <span className="ai-caret ml-0.5 inline-block h-[17px] w-[2px] shrink-0 rounded-full bg-[#67e8f9]" />}
+                  {phase === "typing" && <span className="ai-caret ml-0.5 inline-block h-[17px] w-[2px] shrink-0 rounded-full bg-[#6ee7b7]" />}
                 </span>
               )}
             </span>
@@ -224,10 +224,10 @@ export function ShaySearchDemo({ className = "" }: { className?: string }) {
                 })}
               </ol>
               <div className="flex min-h-0 flex-1 flex-col gap-2" aria-hidden>
-                <span className={`block flex-[1.3] rounded-[20px] ${phase === "think" ? "ai-skel" : "bg-white/[0.04]"}`} />
+                <span className={`block flex-[1.3] rounded-[20px] ai-skel`} />
                 <span className="grid flex-1 grid-cols-2 gap-2">
-                  <span className={`rounded-[20px] ${phase === "think" ? "ai-skel" : "bg-white/[0.04]"}`} />
-                  <span className={`rounded-[20px] ${phase === "think" ? "ai-skel" : "bg-white/[0.04]"}`} style={{ animationDelay: ".2s" }} />
+                  <span className={`rounded-[20px] ai-skel`} />
+                  <span className={`rounded-[20px] ai-skel`} style={{ animationDelay: ".2s" }} />
                 </span>
               </div>
             </div>
@@ -303,28 +303,9 @@ export function ShaySearchDemo({ className = "" }: { className?: string }) {
   );
 }
 
-/**
- * Shay's AI mark: Shay herself (glowing eyes that blink and look around) with a tilted orbit ring and a
- * light that circles her, passing behind and in front. Eyes look up and the light speeds up while thinking.
- */
+/** Shay's AI mark in the panel header: the S-mark avatar; its edge light runs while Shay is working. */
 export function AiOrb({ size = 36, busy = false }: { size?: number; busy?: boolean }) {
-  const box = Math.round(size * 1.5);
-  return (
-    <span
-      className={`ai-orbit relative grid shrink-0 place-items-center ${busy ? "ai-orbit-busy" : ""}`}
-      style={{ width: box, height: box, margin: -(box - size) / 2, ["--R" as string]: `${box / 2}px` }}
-      aria-hidden
-    >
-      <span className="ai-orbit-ring ai-orbit-back" />
-      <Shay size={size} mood={busy ? "thinking" : "idle"} glow={false} className="relative z-[1]" />
-      <span className="ai-orbit-ring ai-orbit-front" />
-      <span className="ai-orbit-path">
-        <span className="ai-orbit-x">
-          <span className="ai-orbit-dot" />
-        </span>
-      </span>
-    </span>
-  );
+  return <Shay size={size} mood={busy ? "thinking" : "idle"} glow={false} />;
 }
 
 const cardBase = "ai-card group relative block overflow-hidden rounded-[20px] ring-1 ring-white/10";

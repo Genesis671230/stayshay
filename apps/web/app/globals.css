@@ -267,68 +267,48 @@ body {
 .doc > ul > li + li, .doc > ol > li + li { margin-top: 0.35rem; }
 .doc > p a, .doc > ul a, .doc > ol a { color: var(--brand); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
-/* Shay: breathing blob with glowing capsule eyes */
-.shay2 { position: relative; display: inline-block; flex-shrink: 0; }
-.shay2-glow {
-  position: absolute; inset: -22%; border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(110 231 183 / 0.55), rgb(39 174 120 / 0.18) 60%, transparent 100%);
-  filter: blur(calc(var(--s) * 0.06)); animation: shay2-glow 3.2s ease-in-out infinite;
+/* Shay: the S-mark as the AI avatar (components/shay.tsx) */
+.shay3 { position: relative; display: inline-block; flex-shrink: 0; }
+.shay3-glow {
+  position: absolute; inset: -26%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(110 231 183 / 0.45), rgb(39 174 120 / 0.14) 60%, transparent 100%);
+  filter: blur(calc(var(--s) * 0.05)); animation: shay3-glow 3.6s ease-in-out infinite;
 }
-.shay2-body {
-  position: absolute; inset: 0; overflow: hidden; isolation: isolate;
-  background: radial-gradient(circle at 32% 24%, #c8fbe2 0%, #5fe3ad 20%, #22a372 52%, #0c4835 88%, #082f23 100%);
-  border-radius: 46% 54% 52% 48% / 50% 46% 54% 50%;
-  box-shadow: inset 0 calc(var(--s) * -0.08) calc(var(--s) * 0.16) rgb(4 36 26 / 0.55), inset 0 calc(var(--s) * 0.04) calc(var(--s) * 0.08) rgb(255 255 255 / 0.45), 0 calc(var(--s) * 0.1) calc(var(--s) * 0.24) rgb(12 72 53 / 0.4);
-  animation: shay2-morph 8s ease-in-out infinite, shay2-breathe 3.4s ease-in-out infinite;
+.shay3-tile {
+  position: absolute; inset: 0; overflow: hidden; border-radius: 23%;
+  background: radial-gradient(120% 120% at 20% 10%, #2a6a4c 0%, #1B3F2E 55%, #132e22 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 calc(var(--s) * 0.08) calc(var(--s) * 0.2) -0.06em rgb(10 40 28 / 0.5);
+  transition: transform .35s cubic-bezier(.2,.9,.3,1.3);
 }
-/* Slow iridescent shimmer inside the orb: the "thinking light". */
-.shay2-swirl {
-  position: absolute; inset: -35%; z-index: -1; mix-blend-mode: screen; opacity: 0.75;
-  background: conic-gradient(from 0deg, transparent 0deg, rgb(200 251 226 / 0.7) 50deg, transparent 110deg, rgb(217 249 157 / 0.45) 190deg, transparent 250deg, rgb(255 255 255 / 0.5) 310deg, transparent 360deg);
-  filter: blur(calc(var(--s) * 0.09)); animation: shay2-swirl 7s linear infinite;
+.shay3-mark { position: absolute; inset: 0; width: 100%; height: 100%; }
+.shay3-sheen {
+  position: absolute; inset: -20% auto -20% -60%; width: 40%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.22), transparent); transform: skewX(-20deg);
+  animation: shay3-sheen 6s ease-in-out infinite;
 }
-.shay2-shine { position: absolute; left: 16%; top: 8%; width: 40%; height: 22%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0)); transform: rotate(-18deg); }
-/* Face visor: dark glass band that holds the eyes. */
-.shay2-visor {
-  position: absolute; left: 17%; right: 17%; top: 37%; height: 36%; border-radius: 999px;
-  background: linear-gradient(180deg, #0a2c20 0%, #0f3a2b 100%);
-  box-shadow: inset 0 calc(var(--s) * 0.025) calc(var(--s) * 0.05) rgb(0 0 0 / 0.55), 0 calc(var(--s) * 0.012) 0 rgb(255 255 255 / 0.35);
+/* Edge light: a conic gradient masked to a thin rounded border. */
+.shay3-ring {
+  position: absolute; inset: calc(var(--s) * -0.05); border-radius: 26%; padding: max(1.5px, calc(var(--s) * 0.03));
+  background: conic-gradient(from var(--ai-a), rgb(110 231 183 / 0) 0deg, #6EE7B7 70deg, #D9F99D 100deg, rgb(110 231 183 / 0) 160deg, rgb(110 231 183 / 0) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0; transition: opacity .3s; animation: ai-turn 2.4s linear infinite;
 }
-.shay2-eyes { position: absolute; left: 50%; top: 50%; display: flex; gap: calc(var(--s) * 0.15); transform: translate(-50%, -50%); animation: shay2-look 8s ease-in-out infinite; }
-.shay2-eye {
-  display: block; width: calc(var(--s) * 0.095); height: calc(var(--s) * 0.17); border-radius: 999px;
-  background: linear-gradient(#ffffff, #b5f5d6);
-  box-shadow: 0 0 calc(var(--s) * 0.05) rgb(200 251 226 / 0.95), 0 0 calc(var(--s) * 0.12) rgb(110 231 183 / 0.8);
-  transform-origin: center; animation: shay2-blink 4.8s infinite;
+.shay3-spark {
+  position: absolute; right: -9%; top: -9%; width: max(9px, calc(var(--s) * 0.3)); height: max(9px, calc(var(--s) * 0.3));
+  filter: drop-shadow(0 0 calc(var(--s) * 0.05) rgb(110 231 183 / 0.9)); animation: shay3-twinkle 3.6s ease-in-out infinite;
 }
-.shay2-eye:nth-child(2) { animation-delay: 0.04s; }
-.shay2-talking .shay2-eye { animation: shay2-talk 0.42s ease-in-out infinite alternate; }
-.shay2-talking .shay2-eye:nth-child(2) { animation-delay: 0.12s; }
-.shay2-thinking .shay2-eyes { animation: shay2-ponder 2.4s ease-in-out infinite; }
-.shay2-thinking .shay2-body { animation: shay2-morph 2.6s ease-in-out infinite, shay2-breathe 1.6s ease-in-out infinite; }
-/* Happy: eyes become glowing arches (^ ^) that bob gently. */
-.shay2-happy .shay2-eye, .shay2:hover .shay2-eye {
-  height: calc(var(--s) * 0.1); width: calc(var(--s) * 0.14);
-  background: transparent; box-shadow: none;
-  border: calc(var(--s) * 0.04) solid #c8fbe2; border-bottom: 0;
-  border-radius: 999px 999px 0 0;
-  filter: drop-shadow(0 0 calc(var(--s) * 0.05) rgb(220 255 240 / 0.95)) drop-shadow(0 0 calc(var(--s) * 0.1) rgb(110 231 183 / 0.6));
-  animation: shay2-happy 2.2s ease-in-out infinite;
-}
-@keyframes shay2-morph {
-  0%, 100% { border-radius: 42% 58% 54% 46% / 48% 44% 56% 52%; }
-  33% { border-radius: 52% 48% 44% 56% / 56% 50% 50% 44%; }
-  66% { border-radius: 46% 54% 58% 42% / 44% 56% 46% 54%; }
-}
-@keyframes shay2-swirl { to { transform: rotate(360deg); } }
-@keyframes shay2-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035, 0.975); } }
-@keyframes shay2-glow { 0%, 100% { opacity: 0.65; transform: scale(0.94); } 50% { opacity: 1; transform: scale(1.06); } }
-@keyframes shay2-blink { 0%, 90%, 100% { transform: scaleY(1); } 93% { transform: scaleY(0.08); } 96% { transform: scaleY(1); } }
-@keyframes shay2-look { 0%, 30%, 100% { transform: translate(-50%, -50%); } 38%, 48% { transform: translate(-62%, -50%); } 56%, 66% { transform: translate(-38%, -54%); } 74% { transform: translate(-50%, -50%); } }
-@keyframes shay2-talk { from { transform: scaleY(1) translateY(0); } to { transform: scaleY(0.62) translateY(8%); } }
-@keyframes shay2-ponder { 0%, 100% { transform: translate(-40%, -62%); } 50% { transform: translate(-58%, -60%); } }
-@keyframes shay2-happy { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14%); } }
-@media (prefers-reduced-motion: reduce) { .shay2 *, .shay2 { animation: none !important; } }
+.shay3-thinking .shay3-ring, .shay3-talking .shay3-ring { opacity: 1; }
+.shay3-thinking .shay3-ring { animation-duration: 1.4s; }
+.shay3-thinking .shay3-spark { animation: shay3-turn 1.6s linear infinite; }
+.shay3-talking .shay3-glow { animation-duration: 0.9s; }
+.shay3-happy .shay3-tile, .shay3:hover .shay3-tile { transform: translateY(-4%) rotate(-3deg); }
+.shay3-happy .shay3-spark { animation-duration: 2.2s; }
+@keyframes shay3-glow { 0%, 100% { opacity: 0.55; transform: scale(0.94); } 50% { opacity: 1; transform: scale(1.05); } }
+@keyframes shay3-sheen { 0%, 70% { left: -60%; } 100% { left: 130%; } }
+@keyframes shay3-twinkle { 0%, 100% { transform: scale(0.85) rotate(0deg); opacity: 0.85; } 50% { transform: scale(1.1) rotate(45deg); opacity: 1; } }
+@keyframes shay3-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .shay3 *, .shay3 { animation: none !important; } .shay3-thinking .shay3-ring { opacity: 1; } }
 @keyframes shay-pop { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
 .shay-pop { animation: shay-pop .28s cubic-bezier(.2,.9,.3,1.2); }
 @keyframes shay-dot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
@@ -674,19 +654,6 @@ section.in .step-line, html:not(.reveal-on) .step-line { transform: none; }
 .ai-caret { box-shadow: 0 0 8px #a7f3d0; animation: ai-blink 1s steps(2, start) infinite; }
 @keyframes ai-blink { to { visibility: hidden; } }
 /* The orb: soft emerald sphere with a slow flowing light, quicker and breathing while Shay works. */
-/* Shay with an orbit: tilted ring split in two halves (behind / in front of her) and one light that circles,
-   moving behind her on the top half of the loop and in front on the bottom half. */
-.ai-orbit { --T: 4.8s; --r: calc(var(--R) * 0.34); }
-.ai-orbit-busy { --T: 1.8s; }
-.ai-orbit-ring { position: absolute; left: 0; right: 0; top: 50%; height: calc(var(--r) * 2); margin-top: calc(var(--r) * -1); border-radius: 50%; border: 1.5px solid rgb(167 243 208 / 0.55); box-shadow: 0 0 10px rgb(110 231 183 / 0.35); transform: rotate(-18deg); pointer-events: none; }
-.ai-orbit-back { clip-path: inset(0 0 50% 0); opacity: 0.55; }
-.ai-orbit-front { clip-path: inset(50% 0 0 0); z-index: 2; }
-.ai-orbit-path { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: rotate(-18deg); animation: ai-orbit-z var(--T) step-end infinite; }
-.ai-orbit-x { position: absolute; animation: ai-orbit-x calc(var(--T) / 2) ease-in-out infinite alternate; }
-.ai-orbit-dot { position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #ecfdf5; box-shadow: 0 0 6px 2px #6ee7b7, 0 0 14px 4px rgb(110 231 183 / 0.5); animation: ai-orbit-y calc(var(--T) / 2) ease-in-out calc(var(--T) / -4) infinite alternate; }
-@keyframes ai-orbit-x { from { transform: translateX(calc(var(--R) * -1)); } to { transform: translateX(var(--R)); } }
-@keyframes ai-orbit-y { from { transform: translateY(calc(var(--r) * -1)) scale(0.7); } to { transform: translateY(var(--r)) scale(1.15); } }
-@keyframes ai-orbit-z { 0% { z-index: 2; } 50% { z-index: 0; } }
 @keyframes ai-breathe { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18), 0 0 18px rgb(110 231 183 / 0.4); } 50% { transform: scale(1.06); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25), 0 0 30px rgb(110 231 183 / 0.7); } }
 .ai-spinner { border: 2px solid rgb(255 255 255 / 0.14); border-top-color: #6ee7b7; animation: ai-spin .8s linear infinite; }
 @keyframes ai-spin { to { transform: rotate(360deg); } }
@@ -698,7 +665,7 @@ section.in .step-line, html:not(.reveal-on) .step-line { transform: none; }
 @keyframes ai-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
 .ai-card { animation: ai-card .7s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes ai-card { from { opacity: 0; transform: translateY(12px) scale(.97); filter: blur(8px); } to { opacity: 1; transform: none; filter: blur(0); } }
-@media (prefers-reduced-motion: reduce) { .ai-frame, .ai-aurora, .ai-caret, .ai-orbit-path, .ai-orbit-x, .ai-orbit-dot, .ai-spinner, .ai-shimmer-text, .ai-skel, .ai-pop, .ai-card { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .ai-frame, .ai-aurora, .ai-caret, .ai-spinner, .ai-shimmer-text, .ai-skel, .ai-pop, .ai-card { animation: none !important; } }
 
 /* ---------- Neighbourhood cards (components/neighbourhood-showcase.tsx) ---------- */
 .nb-card { box-shadow: 0 24px 50px -28px rgb(6 25 15 / 0.55); transition: transform .4s cubic-bezier(.2,.8,.2,1), box-shadow .4s; }
@@ -713,37 +680,14 @@ section.in .step-line, html:not(.reveal-on) .step-line { transform: none; }
   .animate-\[hotSheen_3\.2s_ease-in-out_infinite\] { animation: none; }
 }
 
-/* ---------- Ask Shay panel: iridescent AI palette (violet · cyan · pink · lime) over the forest base ---------- */
-.ai-frame {
-  background: conic-gradient(from var(--ai-a), #8b5cf6, #22d3ee 22%, rgb(255 255 255 / 0.08) 38%, #f472b6 55%, #d9f99d 72%, rgb(255 255 255 / 0.08) 86%, #8b5cf6);
-  isolation: isolate;
-}
+/* ---------- Ask Shay panel: brand palette (forest · fresh green · mint · lime highlight) ---------- */
+.ai-frame { isolation: isolate; }
 .ai-frame::before {
-  content: ""; position: absolute; inset: -14px; z-index: -1; border-radius: 44px; filter: blur(28px); opacity: 0.55;
-  background: conic-gradient(from var(--ai-a), #7c3aed, #06b6d4, #ec4899, #84cc16, #7c3aed);
-  animation: ai-turn 8s linear infinite;
+  content: ""; position: absolute; inset: -12px; z-index: -1; border-radius: 42px; filter: blur(26px); opacity: 0.45;
+  background: conic-gradient(from var(--ai-a), #145C46, #27AE78, #6EE7B7, #D9F99D, #27AE78, #145C46);
+  animation: ai-turn 10s linear infinite;
 }
-.ai-aurora {
-  background:
-    radial-gradient(60% 45% at 0% 0%, rgb(139 92 246 / 0.28), transparent 70%),
-    radial-gradient(55% 40% at 100% 10%, rgb(34 211 238 / 0.18), transparent 70%),
-    radial-gradient(60% 45% at 85% 105%, rgb(236 72 153 / 0.2), transparent 70%),
-    radial-gradient(70% 50% at 10% 110%, rgb(16 185 129 / 0.22), transparent 70%);
-}
-.ai-input:focus-within { box-shadow: inset 0 0 0 1px rgb(196 181 253 / 0.7), 0 0 0 4px rgb(139 92 246 / 0.18), 0 0 24px -4px rgb(34 211 238 / 0.35); }
-.ai-send {
-  background: linear-gradient(120deg, #ffffff 0%, #e9d5ff 35%, #a5f3fc 70%, #d9f99d 100%);
-  background-size: 180% 100%; animation: ai-sheen 5s ease-in-out infinite alternate;
-  box-shadow: 0 8px 22px -6px rgb(139 92 246 / 0.6), inset 0 -1px 0 rgb(6 25 15 / 0.08);
-}
-.ai-send:hover { box-shadow: 0 12px 28px -8px rgb(34 211 238 / 0.7), inset 0 -1px 0 rgb(6 25 15 / 0.08); }
-@keyframes ai-sheen { to { background-position: 100% 0; } }
-.ai-caret { background: #67e8f9 !important; box-shadow: 0 0 10px #22d3ee, 0 0 18px rgb(139 92 246 / 0.6); }
-.ai-orbit-ring { border-color: rgb(196 181 253 / 0.7); box-shadow: 0 0 10px rgb(139 92 246 / 0.45), 0 0 18px rgb(34 211 238 / 0.25); }
-.ai-orbit-dot { background: #fff; box-shadow: 0 0 6px 2px #a78bfa, 0 0 14px 5px rgb(34 211 238 / 0.55); }
-.ai-spinner { border-color: rgb(255 255 255 / 0.12); border-top-color: #a78bfa; border-right-color: #22d3ee; }
-.ai-shimmer-text { background-image: linear-gradient(90deg, rgb(255 255 255 / 0.55) 0%, #ffffff 30%, #c4b5fd 42%, #67e8f9 52%, #f9a8d4 62%, #ffffff 75%, rgb(255 255 255 / 0.55) 100%); }
-.ai-skel { background-image: linear-gradient(100deg, rgb(255 255 255 / 0.035) 30%, rgb(167 139 250 / 0.14) 45%, rgb(34 211 238 / 0.12) 55%, rgb(255 255 255 / 0.035) 70%); }
-.ai-done { background: linear-gradient(135deg, #a78bfa, #22d3ee 60%, #bef264); color: #0b0b1a; }
-.ai-grad-text { background: linear-gradient(90deg, #c4b5fd, #67e8f9 50%, #d9f99d); -webkit-background-clip: text; background-clip: text; color: transparent; }
-@media (prefers-reduced-motion: reduce) { .ai-frame::before, .ai-send { animation: none !important; } }
+.ai-done { background: linear-gradient(135deg, #6EE7B7, #27AE78); color: #06190f; }
+.ai-grad-text { background: linear-gradient(90deg, #a7f3d0, #6EE7B7 50%, #D9F99D); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ai-spinner { border-top-color: #6EE7B7; border-right-color: #D9F99D; }
+@media (prefers-reduced-motion: reduce) { .ai-frame::before { animation: none !important; } }
