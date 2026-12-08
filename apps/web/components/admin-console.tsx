@@ -138,6 +138,14 @@ export function AdminConsole(props: {
     await api("/api/admin/leads", "PATCH", { id, ...patch }).catch((e) => flash(e.message));
   };
 
+  const setFeatured = async (l: Listing, days: number) => {
+    const r = await api("/api/admin/availability", "POST", { id: l.id, featureDays: days }).catch((e) => (flash(e.message), null));
+    if (!r) return;
+    const until = (r as { featuredUntil?: string | null }).featuredUntil ?? null;
+    setAll((cur) => cur.map((x) => (x.id === l.id ? { ...x, featuredUntil: until } : x)));
+    flash(days ? `${l.id} featured for ${days} days` : `${l.id} is no longer featured`);
+  };
+
   const setAvailability = async (l: Listing, status: ListingStatus) => {
     await api("/api/admin/availability", "POST", { id: l.id, status });
     setAll((cur) => cur.map((x) => (x.id === l.id ? { ...x, status } : x)));
@@ -205,6 +213,7 @@ export function AdminConsole(props: {
               }}
               onStatus={setAvailability}
               onAssign={setAssigning}
+              onFeature={setFeatured}
             />
           ) : tab === "tenancies" ? (
             <Tenancies
@@ -428,7 +437,7 @@ function Committed({ listing }: { listing: Listing }) {
   );
 }
 
-function Listings({ listings, adminIds, tenancies, onNew, onEdit, onDelete, onStatus, onAssign }: { listings: Listing[]; adminIds: Set<string>; tenancies: Tenancy[]; onNew: () => void; onEdit: (l: Listing) => void; onDelete: (l: Listing) => void; onStatus: (l: Listing, s: ListingStatus) => void; onAssign: (l: Listing) => void }) {
+function Listings({ listings, adminIds, tenancies, onNew, onEdit, onDelete, onStatus, onAssign, onFeature }: { listings: Listing[]; adminIds: Set<string>; tenancies: Tenancy[]; onNew: () => void; onEdit: (l: Listing) => void; onDelete: (l: Listing) => void; onStatus: (l: Listing, s: ListingStatus) => void; onAssign: (l: Listing) => void; onFeature: (l: Listing, days: number) => void }) {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState<"all" | ListingStatus>(listings.some((l) => l.status === "pending_review") ? "pending_review" : "all");
   const [shown, setShown] = useState(40);
@@ -506,6 +515,18 @@ function Listings({ listings, adminIds, tenancies, onNew, onEdit, onDelete, onSt
                   </button>
                 )}
                 <Committed listing={l} />
+                {l.featuredUntil && Date.parse(l.featuredUntil) > Date.now() ? (
+                  <button onClick={() => window.confirm(`Stop featuring ${l.id}?`) && onFeature(l, 0)} title="Click to stop featuring" className="h-9 rounded-full bg-[#fff4d6] px-3 text-[12.5px] font-bold text-[#8a5a00] ring-1 ring-[#f5d27a]">
+                    ★ Featured to {new Date(l.featuredUntil).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+                  </button>
+                ) : (
+                  <select value="" onChange={(e) => e.target.value && onFeature(l, Number(e.target.value))} className="h-9 rounded-full border border-[#f5d27a] bg-[#fffaf0] px-3 text-[13px] font-semibold text-[#8a5a00] outline-none" aria-label="Feature this listing">
+                    <option value="">★ Feature…</option>
+                    <option value="7">7 days (AED 99)</option>
+                    <option value="14">14 days</option>
+                    <option value="30">30 days</option>
+                  </select>
+                )}
                 <select value={st} onChange={(e) => onStatus(l, e.target.value as ListingStatus)} className="h-9 rounded-full border border-border bg-white px-3 text-[13px] outline-none focus:ring-[3px] focus:ring-ring/25" aria-label="Availability">
                   <option value="live">Available</option>
                   <option value="reserved">Reserved</option>

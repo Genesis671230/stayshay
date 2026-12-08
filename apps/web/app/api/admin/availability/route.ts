@@ -5,12 +5,13 @@ import { setOverride } from "@/lib/store";
 
 const STATUSES: ListingStatus[] = ["live", "reserved", "rented", "draft", "expired", "pending_review"];
 
-/** Mark any listing live / reserved / rented, set how many beds are left, or how many people have committed to move in. */
+/** Feature a listing for N days (0 removes it), mark any listing live / reserved / rented, set how many beds are left, or how many people have committed to move in. */
 export async function POST(req: Request) {
   const deny = await denyUnlessAdmin();
   if (deny) return deny;
-  const { id, status, bedsAvailable, committed } = (await req.json().catch(() => ({}))) as { id?: string; status?: ListingStatus; bedsAvailable?: number; committed?: number };
+  const { id, status, bedsAvailable, committed, featureDays } = (await req.json().catch(() => ({}))) as { id?: string; status?: ListingStatus; bedsAvailable?: number; committed?: number; featureDays?: number };
+  const featuredUntil = typeof featureDays === "number" && featureDays > 0 ? new Date(Date.now() + Math.min(90, Math.floor(featureDays)) * 86_400_000).toISOString() : null;
   if (!id || (status && !STATUSES.includes(status))) return NextResponse.json({ ok: false }, { status: 400 });
-  await setOverride(id, { ...(status && { status }), ...(bedsAvailable != null && { bedsAvailable: Math.max(0, Math.floor(bedsAvailable)) }), ...(typeof committed === "number" && { committed: Math.max(0, Math.min(50, Math.floor(committed))) }) });
-  return NextResponse.json({ ok: true });
+  await setOverride(id, { ...(status && { status }), ...(bedsAvailable != null && { bedsAvailable: Math.max(0, Math.floor(bedsAvailable)) }), ...(typeof committed === "number" && { committed: Math.max(0, Math.min(50, Math.floor(committed))) }), ...(typeof featureDays === "number" && { featuredUntil }) });
+  return NextResponse.json({ ok: true, featuredUntil });
 }

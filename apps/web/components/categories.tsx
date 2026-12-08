@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { AREAS, AREA_BY_SLUG, PHOTOS, coverFor, fromPriceByType, median, type Listing, type ListingType } from "@stayshay/core/src/client.ts";
+import { AREAS, AREA_BY_SLUG, PHOTOS, coverFor, fromPriceByType, isFeatured, median, type Listing, type ListingType } from "@stayshay/core/src/client.ts";
 import { Icon, aed } from "./ui";
 import { ListingCard } from "./listing-card";
 import { useMarketplace } from "./marketplace";
@@ -56,8 +56,8 @@ export function Categories() {
   );
 }
 
-function Rail({ title, sub, href, items }: { title: string; sub: string; href: string; items: Listing[] }) {
-  if (items.length < 2) return null;
+function Rail({ title, sub, href, items, min = 2 }: { title: string; sub: string; href: string; items: Listing[]; min?: number }) {
+  if (items.length < min) return null;
   return (
     <div className="mt-14 first:mt-0">
       <div className="flex items-end justify-between gap-4">
@@ -206,9 +206,11 @@ export function Rails() {
   const rich = LISTINGS.filter((l) => l.photos.length >= 3);
   const bed = rich.filter((l) => l.type === "bed_space").sort(newest);
   const allIn = rich.filter((l) => l.billsIncluded && !l.deposit).sort(newest);
+  const featured = LISTINGS.filter((l) => isFeatured(l));
 
   return (
     <section className="mx-auto max-w-[1240px] px-4 py-16 md:px-8 md:py-24">
+      {featured.length > 0 && <Rail title="★ Featured places" sub="Promoted by their listers. Same checks, same zero commission." href="/search" items={featured} min={1} />}
       <Rail title="Fresh bed spaces" sub={`Typically ${aed(median(LISTINGS.filter((l) => l.type === "bed_space").map((l) => l.priceAed)) ?? 0)} a month`} href="/search?type=bed_space&sort=newest" items={bed} />
       <Rail title="Bills included, no deposit" sub="Move in with just the first month" href="/search?bills=1&nodeposit=1" items={allIn} />
     </section>

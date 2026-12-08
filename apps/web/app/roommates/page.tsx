@@ -20,6 +20,7 @@ const FAQ = [
   ["Who can see my profile?", "Signed-in people on Stayshay looking for a roommate, as soon as you publish. You can hide your profile any time. Only your first name is shown, never your surname, number or email."],
   ["How does matching work?", "Shared flats here are ladies-only or men-only, so you see people of the same gender. They're ranked by budget, areas, move-in date and lifestyle, best fit first."],
   ["How do matches work?", "Swipe right (or tap the heart) on people you like. If they swipe right on you too, it's a match and you can message each other with the Stayshay Pass."],
+  ["How do we split the rent fairly?", "Use Stayshay's free split rent calculator at stayshay.com/tools/split-rent: shared space is split per person and the rest by room size, with a little extra for an own bathroom or balcony. Bills are split per person."],
   ["How do I stay safe?", "Meet in a public place first, view the room in person, and never pay a deposit before you've seen it and signed. Report anyone who asks for money up front."],
 ];
 

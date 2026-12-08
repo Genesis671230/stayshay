@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { AREA_BY_SLUG, TYPE_LABEL, isVerifiedCompliant, whatsappMessage, type Listing } from "@stayshay/core/src/client.ts";
+import { AREA_BY_SLUG, TYPE_LABEL, isFeatured, isVerifiedCompliant, whatsappMessage, type Listing } from "@stayshay/core/src/client.ts";
 import { Badge, Icon, aed, availability } from "./ui";
 import { useMarketplace } from "./marketplace";
 import { stayshayWhatsapp } from "@/lib/contact";
@@ -126,6 +126,9 @@ export function ListingCard({ listing, onHover }: { listing: Listing; onHover?: 
       <div className="relative">
         <Gallery listing={listing} sizes="(min-width:1280px) 24vw, (min-width:1024px) 30vw, (min-width:640px) 45vw, 92vw" />
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5 pr-12">
+          {isFeatured(listing) && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-[linear-gradient(90deg,#f5c542,#ffdf7e)] px-2.5 py-1 text-[11.5px] font-extrabold text-[#3d2c00] shadow-sm">★ Featured</span>
+          )}
           {badge && (
             <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-bold shadow-sm ${BADGE_TONE[badge.kind]}`}>
               {badge.kind === "deal" ? "🔥" : badge.kind === "limited" ? "⏳" : "✦"} {badge.text}

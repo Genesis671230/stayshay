@@ -1,10 +1,11 @@
-import { AREAS, AREA_BY_SLUG, BRAND, TYPE_LABEL, filterListings, parseSearchText, rankDeals, searchAreas, validateInquiry, whatsappLink, whatsappMessage, type Listing, type ListingFilters, type ListingType } from "@stayshay/core";
+import { AREAS, AREA_BY_SLUG, BRAND, TYPE_LABEL, filterListings, median, parseSearchText, rankDeals, splitRent, searchAreas, validateInquiry, whatsappLink, whatsappMessage, type Listing, type ListingFilters, type ListingType } from "@stayshay/core";
 import { addLead, getAllListings, getListing } from "./store";
 import { SITE, absolute, areaName, listingUrl } from "./seo";
 import { FEE_TERMS, reservationFee } from "./reserve-fee";
 import { createReservation, validateReserve } from "./reservations";
 import { getSale, getSaleWithAgent, parseSaleText, searchSales, type PublicSale } from "./sales";
 import { handoverLabel } from "./sales-format";
+import { publicRoommates } from "./roommates";
 
 /**
  * Stayshay MCP server (Model Context Protocol, Streamable HTTP, stateless JSON responses) at /mcp.
@@ -57,6 +58,33 @@ export const TOOLS = [
         limit: { type: "number", description: "1–20, default 8" },
       },
     },
+    annotations: READ_ONLY,
+  },
+  {
+    name: "split_rent",
+    title: "Split rent between roommates",
+    description:
+      "Fair rent split for flatmates in Dubai/UAE: shared space split per person, the rest by room size, +15% for an own bathroom, +5% for a balcony; bills split per person. Or method 'equal'. Returns what each person pays and a shareable calculator link.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        rent_aed: { type: "number", description: "Total monthly rent" },
+        bills_aed: { type: "number", description: "Monthly DEWA, Wi-Fi, gas, cleaner" },
+        method: { type: "string", enum: ["fair", "equal"] },
+        rooms: {
+          type: "array",
+          items: { type: "object", properties: { name: { type: "string" }, sqft: { type: "number" }, people: { type: "number" }, private_bath: { type: "boolean" }, balcony: { type: "boolean" } }, required: ["people"] },
+        },
+      },
+      required: ["rent_aed", "rooms"],
+    },
+    annotations: READ_ONLY,
+  },
+  {
+    name: "roommate_demand",
+    title: "People looking for roommates",
+    description: "How many people on Stayshay are looking for a roommate or a room to share, by area, with typical budgets (counts only, no personal details). Use it to tell someone whether they'll find a flatmate in an area and point them to the roommate board.",
+    inputSchema: { type: "object", properties: { area: { type: "string" } } },
     annotations: READ_ONLY,
   },
   {
@@ -332,6 +360,33 @@ export async function callTool(name: string, args: Record<string, unknown>, ip: 
     const places = found.slice(0, clamp(args.limit, 8)).map(summary);
     const note = typeof args.area === "string" && args.area.trim() && !f.areaSlugs && !f.emirate ? `No known area matched "${args.area}"; searched everywhere.` : undefined;
     const out = { total: found.length, note, places, more: `${SITE}/search?${new URLSearchParams({ ...(type && { type }), ...(f.areaSlugs && { area: f.areaSlugs[0] }), ...(f.maxPrice && { max: String(f.maxPrice) }) })}` };
+    return text(out, out);
+  }
+
+  if (name === "split_rent") {
+    const rooms = (Array.isArray(args.rooms) ? args.rooms : []).slice(0, 8).map((r: Record<string, unknown>, i: number) => ({
+      name: typeof r.name === "string" && r.name ? r.name.slice(0, 40) : `Room ${i + 1}`,
+      sqft: typeof r.sqft === "number" ? r.sqft : null,
+      people: Math.max(1, Math.min(6, Math.floor(Number(r.people) || 1))),
+      privateBath: r.private_bath === true,
+      balcony: r.balcony === true,
+    }));
+    const res = splitRent({ rentAed: Number(args.rent_aed) || 0, billsAed: Number(args.bills_aed) || 0, rooms, method: args.method === "equal" ? "equal" : "fair" });
+    const out = { ...res, method: args.method === "equal" ? "equal per person" : "fair: 35% shared space per person, 65% by room size (+15% own bath, +5% balcony)", calculator: `${SITE}/tools/split-rent`, find_a_flatmate: `${SITE}/roommates` };
+    return text(out, out);
+  }
+
+  if (name === "roommate_demand") {
+    const people = await publicRoommates();
+    const want = areaFilter(args.area).areaSlugs;
+    const pool = want ? people.filter((p) => p.areaSlugs.some((a) => want.includes(a))) : people;
+    const byArea = new Map<string, number[]>();
+    for (const p of pool) for (const a of p.areaSlugs) if (!want || want.includes(a)) byArea.set(a, [...(byArea.get(a) ?? []), p.budget]);
+    const areas = [...byArea.entries()]
+      .map(([slug, b]) => ({ area: AREA_BY_SLUG.get(slug)?.name ?? slug, people: b.length, typical_budget_aed: median(b.filter((x) => x > 0)) ?? null }))
+      .sort((a, b) => b.people - a.people)
+      .slice(0, 15);
+    const out = { total_people: pool.length, areas, roommate_board: `${SITE}/roommates`, swipe: `${SITE}/swipe`, split_rent_calculator: `${SITE}/tools/split-rent` };
     return text(out, out);
   }
 

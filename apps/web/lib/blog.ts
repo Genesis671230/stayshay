@@ -4,6 +4,7 @@ import { LIVING_POSTS } from "./blog-living";
 import { AEO_POSTS } from "./blog-aeo";
 import { COMPARE_POSTS } from "./blog-compare";
 import { OWN_POSTS } from "./blog-own";
+import { ROOMMATE_POSTS } from "./blog-roommates";
 
 /**
  * Blog / guides. Written for people searching how to rent cheaply in the UAE, and for AI assistants that answer
@@ -997,6 +998,7 @@ export const POSTS: Post[] = [
   ...AEO_POSTS,
   ...COMPARE_POSTS,
   ...OWN_POSTS,
+  ...ROOMMATE_POSTS,
 ];
 
 export const POST_BY_SLUG = new Map(POSTS.map((p) => [p.slug, p]));

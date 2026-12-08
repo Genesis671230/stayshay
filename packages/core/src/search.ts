@@ -125,6 +125,11 @@ function trustScore(l: Listing): number {
   );
 }
 
+/** Paid featuring still running. */
+export function isFeatured(l: Pick<Listing, "featuredUntil">, now = Date.now()): boolean {
+  return !!l.featuredUntil && Date.parse(l.featuredUntil) > now;
+}
+
 export function sortListings(listings: Listing[], sort: SortKey): Listing[] {
   const copy = [...listings];
   switch (sort) {
@@ -135,7 +140,8 @@ export function sortListings(listings: Listing[], sort: SortKey): Listing[] {
     case "newest":
       return copy.sort((a, b) => b.id.localeCompare(a.id));
     default:
-      return copy.sort((a, b) => trustScore(b) - trustScore(a));
+      // Recommended: featured (paid, still running) first, then trust.
+      return copy.sort((a, b) => Number(isFeatured(b)) - Number(isFeatured(a)) || trustScore(b) - trustScore(a));
   }
 }
 

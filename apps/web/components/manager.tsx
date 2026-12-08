@@ -80,11 +80,17 @@ export function ManagerApp({ initial, ownerName, hq = false }: { initial: Data; 
     history.replaceState(null, "", id ? `#p=${id}` : location.pathname);
     window.scrollTo({ top: 0 });
   };
+  const [sheet, setSheet] = useState<Sheet>(null);
   useEffect(() => {
     const m = location.hash.match(/^#p=([\w-]+)$/);
     if (m) setOpenIdState(m[1]);
+    // From the profile page: #new=2bhk opens "Add apartment" with that layout.
+    const n = location.hash.match(/^#new=(studio|1bhk|2bhk|3bhk|4bhk|villa)$/);
+    if (n) {
+      setSheet({ kind: "property", value: { ...starterProperty(), layout: n[1] as MProperty["layout"] } });
+      history.replaceState(null, "", location.pathname);
+    }
   }, []);
-  const [sheet, setSheet] = useState<Sheet>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   const report = useMemo(() => portfolioReport(data.properties, data.tenants, data.payments, period, today()), [data, period]);

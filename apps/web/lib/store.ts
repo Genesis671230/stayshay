@@ -64,6 +64,8 @@ export interface ListingOverride {
   bedsAvailable?: number;
   /** People who have paid a deposit / confirmed a move-in date, set by the admin. Shown as "N committed". */
   committed?: number;
+  /** Paid featuring end (ISO). */
+  featuredUntil?: string | null;
   updatedAt: string;
 }
 export const readOverrides = () => readJson<Record<string, ListingOverride>>("overrides.json", {});
@@ -81,7 +83,7 @@ export async function getListingsForAdmin(): Promise<Listing[]> {
   return [...admin, ...LISTINGS].map((l) => {
     const o = overrides[l.id];
     return o
-      ? { ...l, ...(o.status && { status: o.status }), ...(o.bedsAvailable != null && { bedsAvailable: o.bedsAvailable }), ...(o.committed && { demand: { interested: 0, committed: o.committed } }) }
+      ? { ...l, ...(o.status && { status: o.status }), ...(o.bedsAvailable != null && { bedsAvailable: o.bedsAvailable }), ...(o.committed && { demand: { interested: 0, committed: o.committed } }), ...(o.featuredUntil !== undefined && { featuredUntil: o.featuredUntil }) }
       : l;
   });
 }
@@ -129,7 +131,9 @@ export async function getAllListings(): Promise<Listing[]> {
     .map(({ listerPhone: _private, sourceUrl: _src, consentAt: _c, ...l }) => {
       const interested = interest.get(l.id.toUpperCase()) ?? 0;
       const committed = l.demand?.committed ?? 0;
-      return publicCopy(interested || committed ? { ...l, demand: { interested, committed } } : l);
+      const out = interested || committed ? { ...l, demand: { interested, committed } } : l;
+      // Only a running feature is public; expired ones drop off by themselves.
+      return publicCopy(out.featuredUntil && Date.parse(out.featuredUntil) > Date.now() ? out : { ...out, featuredUntil: null });
     });
 }
 

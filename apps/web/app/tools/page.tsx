@@ -12,6 +12,7 @@ export const metadata: Metadata = {
 
 const TOOLS = [
   { href: "/swipe", name: "Roommate Swipe", line: "Swipe through people looking for a flatmate. Like, match, message.", photo: "/photos/roommates.jpg" },
+  { href: "/tools/split-rent", name: "Split Rent", line: "Split rent and bills fairly between flatmates by room size and bathroom.", photo: "/photos/roommates.jpg" },
   { href: "/tools/fair-rent", name: "Fair Rent Check", line: "Paste any ad and see if the rent is a steal or a rip-off.", photo: "/photos/area-deira.jpg" },
   { href: "/tools/move-in-cost", name: "Move-in Cost", line: "Deposit, agency fee, Ejari, DEWA: your day-one total for a yearly lease.", photo: "/photos/living.jpg" },
   { href: "/tools/budget", name: "Salary to Rent", line: "Slide your salary, see what you can rent and where.", photo: "/photos/studio.jpg" },

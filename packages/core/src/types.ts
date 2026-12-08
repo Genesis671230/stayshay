@@ -118,6 +118,8 @@ export interface Listing {
   postedAt?: string;
   /** Real demand, last 30 days: distinct people who asked about it, and people the team has confirmed are moving in. */
   demand?: { interested: number; committed: number };
+  /** Paid featuring (set in admin): shown first and badged until this time. */
+  featuredUntil?: string | null;
   /** Admin-only: the lister's WhatsApp. Stripped before anything reaches renters. */
   listerPhone?: string;
   /** Admin-only: where the listing was found (e.g. a Facebook group post). Never public. */

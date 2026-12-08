@@ -75,7 +75,7 @@ export function ProfileCard({ user, complete, stats }: { user: U; complete: bool
             <ShieldCheck className="size-3.5" /> {user.provider === "google" ? "Verified with Google" : "Email account"}
           </span>
         </div>
-        <div className="mt-5 grid grid-cols-3 divide-x divide-line rounded-[18px] bg-surface">
+        <div className={`mt-5 grid ${stats.length > 3 ? "grid-cols-4" : "grid-cols-3"} divide-x divide-line rounded-[18px] bg-surface`}>
           {stats.map((s) => (
             <a key={s.label} href={s.href} className="px-2 py-3 text-center hover:bg-black/[0.03]">
               <span className="block font-figure text-[22px] font-bold text-ink">{s.value}</span>

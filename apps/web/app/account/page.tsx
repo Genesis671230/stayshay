@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRight, CalendarCheck, Gift, Home, Inbox, MessageCircle, Plus, Shield, Users, Wallet } from "lucide-react";
-import { AREA_BY_SLUG, TYPE_LABEL } from "@stayshay/core";
+import { AREA_BY_SLUG, LAYOUT_LABEL, SPACE_LABEL, TYPE_LABEL, portfolioReport, type SpaceKind } from "@stayshay/core";
 import { walletEnabled } from "@/lib/wallet";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/sections";
@@ -10,6 +10,7 @@ import { MarketplaceProvider } from "@/components/marketplace";
 import { ProfileCard, SignOut } from "@/components/account-profile";
 import { currentUser, toPublic } from "@/lib/auth";
 import { ownerData } from "@/lib/owner";
+import { ownerData as managerData } from "@/lib/manager";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Your profile", robots: { index: false, follow: false } };
@@ -44,7 +45,9 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   if (!u) redirect("/login?next=/account");
   const { complete } = await searchParams;
   const me = toPublic(u);
-  const { listings, requests, reservations, reservedOnMine } = await ownerData(u.id, u.email);
+  const [{ listings, requests, reservations, reservedOnMine }, mgr] = await Promise.all([ownerData(u.id, u.email), managerData(u.id)]);
+  const today = new Date().toISOString().slice(0, 10);
+  const apts = portfolioReport(mgr.properties, mgr.tenants, mgr.payments, today.slice(0, 7), today);
   const links = [
     { href: "/messages", label: "Messages", icon: MessageCircle },
     { href: "/swipe", label: "Roommate Swipe", icon: Users },
@@ -63,6 +66,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           complete={complete === "1"}
           stats={[
             { label: "My listings", value: listings.length, href: "#listings" },
+            { label: "Apartments", value: apts.properties.length, href: "#apartments" },
             { label: "Requests", value: requests.length + reservedOnMine.length, href: "#requests" },
             { label: "Reservations", value: reservations.length, href: "#reservations" },
           ]}
@@ -113,6 +117,50 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               <ArrowRight className="size-5 shrink-0" />
             </Link>
           )}
+        </Section>
+
+        <Section
+          id="apartments"
+          title="My apartments"
+          action={
+            <Link href="/manager" className="inline-flex h-10 items-center gap-1.5 rounded-full border border-line bg-white px-4 text-[13.5px] font-semibold">
+              Open manager <ArrowRight className="size-4" />
+            </Link>
+          }
+        >
+          <p className="-mt-1 mb-3 text-[13.5px] text-muted">Run a 1BHK, 2BHK or 3BHK as bed spaces, partitions or rooms? Track every space, tenant, rent payment, DEWA and the landlord’s cheques. Free and private.</p>
+          {apts.properties.length > 0 && (
+            <ul className="mb-3 grid gap-3 sm:grid-cols-2">
+              {apts.properties.map((r) => {
+                const kinds = r.property.spaces.reduce<Record<string, number>>((a, sp) => ((a[sp.kind] = (a[sp.kind] ?? 0) + 1), a), {});
+                return (
+                  <li key={r.property.id}>
+                    <Link href={`/manager#p=${r.property.id}`} className="block rounded-[20px] border border-line bg-white p-4 hover:border-ink/40">
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="truncate text-[15px] font-bold">{r.property.name || `${LAYOUT_LABEL[r.property.layout]} in ${area(r.property.areaSlug)}`}</span>
+                        <span className="shrink-0 rounded-full bg-mint px-2 py-0.5 text-[11px] font-bold text-brand">{LAYOUT_LABEL[r.property.layout]}</span>
+                      </span>
+                      <span className="mt-1 block text-[12.5px] text-muted">
+                        {Object.entries(kinds).map(([k, n]) => `${n} ${SPACE_LABEL[k as SpaceKind].toLowerCase()}${n > 1 ? "s" : ""}`).join(" · ") || "No spaces yet"}
+                      </span>
+                      <span className="mt-2 flex gap-4 text-[13px]">
+                        <span><b>{r.occupied}</b>/{r.spaces} filled</span>
+                        <span>AED <b>{Math.round(r.collected).toLocaleString("en-US")}</b> of {Math.round(r.expected).toLocaleString("en-US")} collected</span>
+                      </span>
+                      {r.vacant.length > 0 && <span className="mt-1 block text-[12.5px] font-semibold text-[#b4400b]">{r.vacant.length} empty — list it on Stayshay</span>}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <div className="flex flex-wrap gap-2">
+            {(["1bhk", "2bhk", "3bhk", "studio", "villa"] as const).map((k) => (
+              <Link key={k} href={`/manager#new=${k}`} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#158256] px-4 text-[13.5px] font-semibold text-white hover:brightness-110">
+                <Plus className="size-4" /> {LAYOUT_LABEL[k]}
+              </Link>
+            ))}
+          </div>
         </Section>
 
         {(listings.length > 0 || requests.length > 0) && (
