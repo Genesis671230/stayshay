@@ -21,7 +21,7 @@ const who = (l: LeadRecord) => `${esc(l.name)} · ${esc(l.kind)}${l.listingTitle
 
 /**
  * Called by the server's cron every 5 minutes.
- * 1. A lead still "new" 10 minutes after it came in (and less than 2 days old) gets its own urgent ping.
+ * 1. A lead still "new" 10 minutes after it came in (and less than an hour old; older ones wait in the admin queue) gets its own urgent ping.
  * 2. Contacted / matched leads whose follow-up just fell due go out as one digest (08:00–23:00 Dubai only).
  * Each lead is pinged once per due time. ?dry=1 reports without sending or saving.
  */
@@ -32,7 +32,7 @@ export async function POST(req: Request) {
   const leads = await readLeads();
 
   const unanswered = leads.filter(
-    (l) => l.status === "new" && !l.alertedAt && now - Date.parse(l.createdAt) >= FIRST_REPLY_MIN * 60_000 && now - Date.parse(l.createdAt) < 2 * 86400_000,
+    (l) => l.status === "new" && !l.alertedAt && now - Date.parse(l.createdAt) >= FIRST_REPLY_MIN * 60_000 && now - Date.parse(l.createdAt) < 60 * 60_000,
   );
   for (const l of unanswered.slice(0, 5)) {
     const wa = waUrl(l);
