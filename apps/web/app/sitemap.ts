@@ -20,6 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("", 1),
     page("/search", 0.9),
     page("/deals", 0.9),
+    page("/prices", 0.9, "daily"),
     page("/own-a-studio", 0.9),
     page("/buy", 0.95),
     ...sales.map((x) => ({ url: `${SITE}/buy/${x.id}`, lastModified: now, changeFrequency: "daily" as const, priority: x.hot ? 0.9 : 0.7, images: x.photos.slice(0, 3) })),

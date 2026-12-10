@@ -172,7 +172,7 @@ function guideAsk(g: Guide, all: Listing[]): Msg {
 }
 
 /** Pages where the first-visit concierge should not jump in (people are mid-task there). */
-const NO_AUTO = /^\/(admin|login|account|listing|list|find|swipe|community|manager|win|work|services|tools|messages|roommates)\b/;
+const NO_AUTO = /^\/(admin|login|account|listing|list|find|swipe|community|manager|win|work|services|tools|messages|roommates|search)\b/;
 const SEEN_KEY = "stayshay:concierge";
 
 /* ---------------- widget ---------------- */

@@ -9,6 +9,7 @@ import { AREA_BY_SLUG, TYPE_LABEL, TYPE_LABEL_PLURAL, type Listing, type Listing
 import { Icon, aed } from "./ui";
 import { ListingCard, listingHref } from "./listing-card";
 import { useMarketplace } from "./marketplace";
+import { ActiveChips, LeadNudge, SearchBox } from "./search-tools";
 
 const MapView = dynamic(() => import("./map-view"), {
   ssr: false,
@@ -31,6 +32,9 @@ const TOGGLES: Toggle[] = [
 ];
 
 const BUDGET_CHIPS = [1000, 1500, 3000, 4500, 6000];
+
+/** "Available now" = can move in within a week. Computed on click so the date is the visitor's today. */
+const weekAhead = () => new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
 
 function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
@@ -244,6 +248,9 @@ export function Explorer({ variant = "home" }: { variant?: "home" | "search" }) 
       <button onClick={() => setSheet(true)} className="flex h-9 shrink-0 items-center gap-2 rounded-[12px] border border-brand px-3.5 text-[13.5px] font-medium">
         <Icon name="sliders" size={15} /> Filters{activeCount ? ` (${activeCount})` : ""}
       </button>
+      <Chip active={!!filters.moveInBy} onClick={() => setFilters({ moveInBy: filters.moveInBy ? undefined : weekAhead() })}>
+        Available now
+      </Chip>
       {BUDGET_CHIPS.map((b) => (
         <Chip key={b} active={filters.maxPrice === b} onClick={() => setFilters({ maxPrice: filters.maxPrice === b ? undefined : b })}>
           Under AED {b.toLocaleString("en-US")}
@@ -320,9 +327,11 @@ export function Explorer({ variant = "home" }: { variant?: "home" | "search" }) 
     const split = showMap;
     return (
       <section id="listings" className="mx-auto max-w-[1440px] px-4 pb-16 md:px-8">
-        <div className="sticky top-[68px] z-30 -mx-4 space-y-3 bg-white px-4 pb-3 pt-2 md:-mx-8 md:px-8">
+        <div className="sticky top-[68px] z-30 -mx-4 space-y-3 bg-white px-4 pb-3 pt-3 md:-mx-8 md:px-8">
+          <SearchBox />
           {typeTabs}
           {chips}
+          <ActiveChips />
         </div>
         <div className={`mt-2 grid grid-cols-1 gap-8 ${split ? "lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]" : ""}`}>
           <div className={view === "map" ? "hidden lg:block" : ""}>
@@ -339,13 +348,19 @@ export function Explorer({ variant = "home" }: { variant?: "home" | "search" }) 
               </div>
             </div>
             {results.length === 0 ? (
-              empty
+              <>
+                {empty}
+                <div className="mx-auto mt-6 max-w-[420px]">
+                  <LeadNudge />
+                </div>
+              </>
             ) : (
               <>
                 <div className={`mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 ${split ? "" : "lg:grid-cols-3 xl:grid-cols-4"}`}>
-                  {results.slice(0, shown).map((l) => (
-                    <ListingCard key={l.id} listing={l} onHover={setHoverId} />
-                  ))}
+                  {results.slice(0, shown).flatMap((l, i) => {
+                    const card = <ListingCard key={l.id} listing={l} onHover={setHoverId} />;
+                    return i === Math.min(5, results.length - 1) ? [card, <LeadNudge key="nudge" />] : [card];
+                  })}
                 </div>
                 {more}
               </>

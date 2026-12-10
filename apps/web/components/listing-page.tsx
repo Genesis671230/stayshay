@@ -378,7 +378,7 @@ export function ViewingFunnel({ listing }: { listing: Listing }) {
       </>)}
 
       <p className="mt-4 flex items-start gap-2 text-[12px] leading-relaxed text-muted">
-        <Icon name="shield" size={14} className="mt-0.5 shrink-0" /> Free to ask. No booking fee. Your number goes only to this lister.
+        <Icon name="shield" size={14} className="mt-0.5 shrink-0" /> Free to ask and to view. Your number goes only to this lister.
       </p>
     </div>
   );

@@ -21,6 +21,9 @@ const nextConfig: NextConfig = {
       { source: "/rooms", destination: "/rent/rooms", permanent: true },
       { source: "/studios", destination: "/rent/studios", permanent: true },
       { source: "/guides", destination: "/blog", permanent: true },
+      // Old/guessed area slugs seen 404ing in the logs.
+      { source: "/areas/barsha-heights-tecom", destination: "/areas/al-barsha-heights", permanent: true },
+      { source: "/areas/tecom", destination: "/areas/al-barsha-heights", permanent: true },
     ];
   },
 };

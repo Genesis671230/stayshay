@@ -29,6 +29,7 @@ export async function llmsTxt(full: boolean): Promise<string> {
       return `- [${TYPE_LABEL_PLURAL[t]} for monthly rent](${SITE}${rentPath(t)})${s ? `: ${s.count} live, from AED ${s.min.toLocaleString("en-US")}/month, typical AED ${s.median.toLocaleString("en-US")}` : ""}`;
     }),
     `- [Best deals right now](${SITE}/deals): below-market listings ranked by Shay`,
+    `- [Rent index](${SITE}/prices): live median monthly rent for bed spaces, partitions, rooms and studios by area, with sample sizes (free to cite)`,
     `- [All areas](${SITE}/areas)`,
     `- [Roommates](${SITE}/roommates): profiles matched on budget, area and routine; [Roommate Swipe](${SITE}/swipe)`,
     `- [Split rent calculator](${SITE}/tools/split-rent): split rent and bills fairly between flatmates by room size, own bathroom and balcony`,

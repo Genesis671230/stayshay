@@ -15,7 +15,7 @@ export default function About() {
         <li><strong>Real monthly prices.</strong> Rent, deposit, upfront cost and bills on every listing.</li>
         <li><strong>Checked listings.</strong> We verify listers and ask for landlord consent and permits where shared housing needs them.</li>
         <li><strong>WhatsApp first.</strong> Every inquiry goes out with your move-in date and budget, so you get real answers faster.</li>
-        <li><strong>Free for renters.</strong> No booking fee and no commission from Stayshay.</li>
+        <li><strong>Free to search, ask and view.</strong> No commission from Stayshay. Reserving online is optional: free for bed spaces, AED 200 for a partition or room, 10% of one month for a studio, counted toward your first month and refunded if the place isn’t available.</li>
       </ul>
       <h2>For owners and landlords</h2>
       <p>Listing is free. Send us the details and photos on WhatsApp and our team builds the listing for you. <Link href="/list">List your place</Link>.</p>
