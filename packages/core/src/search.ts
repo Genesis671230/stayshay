@@ -121,8 +121,27 @@ function trustScore(l: Listing): number {
     (l.verifiedLister ? 2 : 0) +
     (l.billsIncluded ? 0.5 : 0) +
     (l.commission === 0 ? 0.5 : 0) +
-    l.rating * Math.min(1, l.reviews / 20)
+    l.rating * Math.min(1, l.reviews / 20) +
+    freshnessScore(l)
   );
+}
+
+/** Days since availability was last confirmed, or null when it never was. */
+export function confirmedDaysAgo(l: Pick<Listing, "confirmedAt">, now = Date.now()): number | null {
+  return l.confirmedAt ? Math.max(0, Math.floor((now - Date.parse(l.confirmedAt)) / 86400_000)) : null;
+}
+
+/** Recently reconfirmed places rank higher; stale ones lose that lift. */
+function freshnessScore(l: Listing): number {
+  const d = confirmedDaysAgo(l);
+  return d == null ? 0 : d <= 3 ? 2 : d <= 14 ? 1 : 0;
+}
+
+/** "Confirmed available today" / "… 3 days ago", or null when unknown or older than 30 days. */
+export function confirmedLabel(l: Pick<Listing, "confirmedAt">, now = Date.now()): string | null {
+  const d = confirmedDaysAgo(l, now);
+  if (d == null || d > 30) return null;
+  return `Confirmed available ${d === 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`}`;
 }
 
 /** Paid featuring still running. */

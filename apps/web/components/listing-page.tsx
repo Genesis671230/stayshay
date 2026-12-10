@@ -6,7 +6,7 @@ import { reservationFee } from "@/lib/reserve-fee";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { validateInquiry, whatsappMessage, type InquiryErrors, type Listing } from "@stayshay/core/src/client.ts";
+import { confirmedLabel, validateInquiry, whatsappMessage, type InquiryErrors, type Listing } from "@stayshay/core/src/client.ts";
 import { Icon, aed } from "./ui";
 import { stayshayWhatsapp } from "@/lib/contact";
 import { pingWa } from "./wa-button";
@@ -239,6 +239,7 @@ export function ViewingFunnel({ listing }: { listing: Listing }) {
         </p>
         {listing.billsIncluded && <span className="text-[12.5px] text-verified">Bills included</span>}
       </div>
+      {confirmedLabel(listing) && <p className="mt-1 text-[12.5px] font-medium text-verified">✓ {confirmedLabel(listing)}</p>}
       <div className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-[12px] border border-line bg-line text-[13px]">
         <div className="bg-white px-3 py-2">
           <span className="block text-muted">Deposit</span>
@@ -403,7 +404,7 @@ export function MobileBookingBar({ listing }: { listing: Listing }) {
         <p className="leading-tight">
           <span className="font-figure text-[18px] font-semibold">{aed(listing.priceAed)}</span>
           <span className="text-[13px] text-muted"> / month</span>
-          <span className="block text-[12px] text-muted">{listing.availability ?? "Monthly"}</span>
+          <span className="block text-[12px] text-muted">{confirmedLabel(listing) ?? listing.availability ?? "Monthly"}</span>
         </p>
         <span className="flex items-center gap-2">
           {reservationFee(listing) === null ? (

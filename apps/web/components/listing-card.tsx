@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { AREA_BY_SLUG, TYPE_LABEL, isFeatured, isVerifiedCompliant, whatsappMessage, type Listing } from "@stayshay/core/src/client.ts";
+import { AREA_BY_SLUG, TYPE_LABEL, confirmedDaysAgo, isFeatured, isVerifiedCompliant, whatsappMessage, type Listing } from "@stayshay/core/src/client.ts";
 import { Badge, Icon, aed, availability } from "./ui";
 import { useMarketplace } from "./marketplace";
 import { stayshayWhatsapp } from "@/lib/contact";
@@ -184,7 +184,13 @@ export function ListingCard({ listing, onHover }: { listing: Listing; onHover?: 
           </span>
         </div>
         <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-3">
-          <span className="text-[12.5px] text-muted">{availability(listing.availableFrom)}</span>
+          <span className="text-[12.5px] text-muted">
+            {availability(listing.availableFrom)}
+            {(() => {
+              const d = confirmedDaysAgo(listing);
+              return d != null && d <= 7 ? <span className="text-verified"> · ✓ checked {d === 0 ? "today" : `${d}d ago`}</span> : null;
+            })()}
+          </span>
           <span
             role="link"
             tabIndex={0}

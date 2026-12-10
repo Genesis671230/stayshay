@@ -2,6 +2,7 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import { AREA_BY_SLUG, LISTINGS, cleanTitle, normalizeRefCode, stripPhones, type Listing, type ListingStatus } from "@stayshay/core";
+import type { CloseReason } from "./followup";
 
 /**
  * File-backed store for one server (pm2 on EC2): admin listings, leads, tenancies, availability
@@ -66,6 +67,8 @@ export interface ListingOverride {
   committed?: number;
   /** Paid featuring end (ISO). */
   featuredUntil?: string | null;
+  /** Last time the lister or the team confirmed it is still available (ISO). */
+  confirmedAt?: string;
   updatedAt: string;
 }
 export const readOverrides = () => readJson<Record<string, ListingOverride>>("overrides.json", {});
@@ -83,7 +86,7 @@ export async function getListingsForAdmin(): Promise<Listing[]> {
   return [...admin, ...LISTINGS].map((l) => {
     const o = overrides[l.id];
     return o
-      ? { ...l, ...(o.status && { status: o.status }), ...(o.bedsAvailable != null && { bedsAvailable: o.bedsAvailable }), ...(o.committed && { demand: { interested: 0, committed: o.committed } }), ...(o.featuredUntil !== undefined && { featuredUntil: o.featuredUntil }) }
+      ? { ...l, ...(o.status && { status: o.status }), ...(o.bedsAvailable != null && { bedsAvailable: o.bedsAvailable }), ...(o.committed && { demand: { interested: 0, committed: o.committed } }), ...(o.featuredUntil !== undefined && { featuredUntil: o.featuredUntil }), ...(o.confirmedAt && { confirmedAt: o.confirmedAt }) }
       : l;
   });
 }
@@ -213,6 +216,15 @@ export interface LeadRecord {
   /** The validated request exactly as submitted. */
   data: Record<string, unknown>;
   note?: string;
+  /** Follow-up tracking (see lib/followup.ts). */
+  contacts?: number;
+  lastContactAt?: string | null;
+  nextFollowUpAt?: string | null;
+  closeReason?: CloseReason;
+  /** Telegram "no reply after 10 min" ping already sent. */
+  alertedAt?: string;
+  /** The nextFollowUpAt value the overdue digest already reported. */
+  dueAlertFor?: string;
 }
 
 export const readLeads = () => readJson<LeadRecord[]>("leads.json", []);
@@ -221,13 +233,13 @@ export async function addLead(kind: LeadKind, data: Record<string, unknown> & { 
   const now = new Date().toISOString();
   const refCode = extra.refCode ?? (await refCodeFromRequest());
   const src = extra.src ?? (await srcFromRequest());
-  const rec: LeadRecord = { id: randomUUID().slice(0, 8), kind, status: "new", createdAt: now, updatedAt: now, name: data.name, phone: data.phone, source: "web", data, ...extra, refCode, src };
+  const rec: LeadRecord = { id: randomUUID().slice(0, 8), kind, status: "new", createdAt: now, updatedAt: now, nextFollowUpAt: new Date(Date.now() + 10 * 60_000).toISOString(), name: data.name, phone: data.phone, source: "web", data, ...extra, refCode, src };
   await updateJson<LeadRecord[]>("leads.json", [], (all) => [rec, ...all].slice(0, 5000));
   void import("./lead-alert").then((m) => m.leadAlert(rec)).catch(() => {});
   return rec;
 }
 
-export async function updateLead(id: string, patch: Partial<Pick<LeadRecord, "status" | "note">>) {
+export async function updateLead(id: string, patch: Partial<Pick<LeadRecord, "status" | "note" | "contacts" | "lastContactAt" | "nextFollowUpAt" | "closeReason" | "alertedAt" | "dueAlertFor">>) {
   let found: LeadRecord | undefined;
   await updateJson<LeadRecord[]>("leads.json", [], (all) =>
     all.map((l) => (l.id === id ? (found = { ...l, ...patch, updatedAt: new Date().toISOString() }) : l)),

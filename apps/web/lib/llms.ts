@@ -35,6 +35,7 @@ export async function llmsTxt(full: boolean): Promise<string> {
     `- [Split rent calculator](${SITE}/tools/split-rent): split rent and bills fairly between flatmates by room size, own bathroom and balcony`,
     `- [Own a studio for about your rent](${SITE}/own-a-studio): for people paying AED 5,000+ a month`,
     `- [Feature a listing](${SITE}/advertise): list free; Featured from AED 99/week`,
+    `- [Landlords](${SITE}/landlords): owners of studios, apartments and rooms get a free proposal: tenant finding (fee only when a tenant signs), furnish-and-list, done-for-you photos and listing. Stayshay never collects rent or deposits`,
     `- [List a place for free](${SITE}/list)`,
     "",
     "## Buy property in Dubai (off-plan and ready)",

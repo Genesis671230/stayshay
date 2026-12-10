@@ -6,6 +6,7 @@ import { AREA_BY_SLUG, TYPE_LABEL, roommateMatch, type Listing, type ListingStat
 import type { Announcement, LeadRecord, LeadStatus, Tenancy } from "@/lib/store";
 import type { RoommateProfile } from "@/lib/roommates";
 import type { PublicUser } from "@/lib/auth";
+import { CLOSE_REASONS, dueAt, dueLabel, type CloseReason } from "@/lib/followup";
 import { broadcastText, fmtDate, renewalReminder, replyToLead, roommateIntro, tel, wa } from "@/lib/messages";
 import { EMPTY, ListingForm, type Draft } from "./admin";
 import { MarketplaceProvider } from "./marketplace";
@@ -16,6 +17,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
+type LeadPatch = { status?: LeadStatus; note?: string; closeReason?: CloseReason; action?: "contacted"; snoozeHours?: number };
 type AdminUser = PublicUser & { createdAt: string; lastLoginAt: string };
 
 const field = "w-full rounded-[12px] border border-border bg-white px-3.5 py-2.5 text-[14px] outline-none transition-shadow focus:border-fresh focus:ring-[3px] focus:ring-ring/25";
@@ -80,6 +82,7 @@ function leadSummary(l: LeadRecord): string {
   const d = l.data as Record<string, unknown>;
   if (l.kind === "chat") return `Talked to Shay${d.language ? ` (${d.language})` : ""}${d.looking_for ? ` · ${d.looking_for}` : ""}`;
   if (l.kind === "inquiry") return `${l.listingTitle ?? l.listingId ?? "A listing"} · move-in ${d.moveIn ?? "?"}${d.message ? ` · “${d.message}”` : ""}`;
+  if (l.kind === "owner" && d.service) return `${d.service} · ${d.property} in ${areaName(String(d.areaSlug ?? ""))} · ${aed(Number(d.rent) || 0)}/mo · ${d.spaces} unit(s)${d.furnished ? " · furnished" : ""}${d.vacantFrom ? ` · free from ${d.vacantFrom}` : ""}${d.note ? ` · “${d.note}”` : ""}`;
   if (l.kind === "owner") return `${TYPE_LABEL[d.type as Listing["type"]] ?? "Place"} in ${areaName(String(d.areaSlug ?? ""))} · ${aed(Number(d.rent) || 0)}/mo${d.billsIncluded ? ", bills incl." : ""} · ${d.spaces ?? 1} space(s) · for ${d.household}`;
   if (l.kind === "family") {
     const f = d as unknown as FamilyRequest;
@@ -105,6 +108,7 @@ export function AdminConsole(props: {
   announcements: Announcement[];
   users: AdminUser[];
   roommates: RoommateProfile[];
+  confirmLinks: Record<string, string>;
 }) {
   const [tab, setTab] = useConsoleTab();
   const reportCounts = useReportAdminCounts();
@@ -133,9 +137,16 @@ export function AdminConsole(props: {
   }, [newLeads, pendingListings, expiring, pendingProfiles, reportCounts]);
   useEffect(() => setEditing(null), [tab]);
 
-  const patchLead = async (id: string, patch: { status?: LeadStatus; note?: string }) => {
-    setLeads((cur) => cur.map((l) => (l.id === id ? { ...l, ...patch } : l)));
-    await api("/api/admin/leads", "PATCH", { id, ...patch }).catch((e) => flash(e.message));
+  const patchLead = async (id: string, patch: LeadPatch) => {
+    if (patch.status || patch.note != null) setLeads((cur) => cur.map((l) => (l.id === id ? { ...l, ...(patch.status && { status: patch.status }), ...(patch.note != null && { note: patch.note }) } : l)));
+    const r = (await api("/api/admin/leads", "PATCH", { id, ...patch }).catch((e) => (flash(e.message), null))) as { lead?: LeadRecord } | null;
+    if (r?.lead) setLeads((cur) => cur.map((l) => (l.id === id ? r.lead! : l)));
+    else if (patch.status) setLeads((cur) => cur.map((l) => (l.id === id ? props.leads.find((x) => x.id === id) ?? l : l)));
+  };
+
+  const confirmListing = async (l: Listing) => {
+    const r = (await api("/api/admin/availability", "POST", { id: l.id, confirm: true }).catch((e) => (flash(e.message), null))) as { confirmedAt?: string } | null;
+    if (r?.confirmedAt) setAll((cur) => cur.map((x) => (x.id === l.id ? { ...x, confirmedAt: r.confirmedAt } : x)));
   };
 
   const setFeatured = async (l: Listing, days: number) => {
@@ -214,6 +225,8 @@ export function AdminConsole(props: {
               onStatus={setAvailability}
               onAssign={setAssigning}
               onFeature={setFeatured}
+              onConfirm={confirmListing}
+              confirmLinks={props.confirmLinks}
             />
           ) : tab === "tenancies" ? (
             <Tenancies
@@ -260,26 +273,38 @@ export function AdminConsole(props: {
 
 /* ================================ Inbox ================================ */
 
-function Inbox({ leads, listings, onPatch, onCreateListing, onMatch }: { leads: LeadRecord[]; listings: Listing[]; onPatch: (id: string, p: { status?: LeadStatus; note?: string }) => void; onCreateListing: (l: LeadRecord) => void; onMatch: (id: string) => void }) {
+function Inbox({ leads, listings, onPatch, onCreateListing, onMatch }: { leads: LeadRecord[]; listings: Listing[]; onPatch: (id: string, p: LeadPatch) => void; onCreateListing: (l: LeadRecord) => void; onMatch: (id: string) => void }) {
   const [kind, setKind] = useState<"all" | LeadRecord["kind"]>("all");
-  const [view, setView] = useState<"open" | "all" | "closed">("open");
+  const [view, setView] = useState<"due" | "open" | "all" | "closed">("due");
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(t);
+  }, []);
+  const isDue = (l: LeadRecord) => {
+    const d = dueAt(l);
+    return d != null && d <= now;
+  };
+  const inView = (l: LeadRecord, v: typeof view) => (v === "all" ? true : v === "due" ? isDue(l) : v === "open" ? l.status !== "closed" : l.status === "closed");
   const [q, setQ] = useState("");
   const [notes, setNotes] = useState<Record<string, string>>({});
 
   const shown = leads.filter(
-    (l) =>
-      (kind === "all" || l.kind === kind) &&
-      (view === "all" || (view === "open" ? l.status !== "closed" : l.status === "closed")) &&
-      (!q || `${l.name} ${l.phone} ${leadSummary(l)}`.toLowerCase().includes(q.toLowerCase())),
+    (l) => (kind === "all" || l.kind === kind) && inView(l, view) && (!q || `${l.name} ${l.phone} ${leadSummary(l)}`.toLowerCase().includes(q.toLowerCase())),
   );
+  // Follow-up queue: newest leads first (fastest reply wins), then the most overdue follow-ups.
+  if (view === "due") shown.sort((a, b) => Number(b.status === "new" && now - Date.parse(b.createdAt) < 86400_000) - Number(a.status === "new" && now - Date.parse(a.createdAt) < 86400_000) || (dueAt(a) ?? 0) - (dueAt(b) ?? 0));
+  const dueCount = leads.filter(isDue).length;
+  const closed = leads.filter((l) => l.status === "closed");
+  const reasons = Object.entries(closed.reduce<Record<string, number>>((m, l) => ((m[l.closeReason ?? "unknown"] = (m[l.closeReason ?? "unknown"] ?? 0) + 1), m), {})).sort((a, b) => b[1] - a[1]);
   const today = leads.filter((l) => Date.now() - Date.parse(l.createdAt) < 86400000).length;
 
   return (
     <div>
-      <AdminPageHeader title="Inbox" description="Every request from the website, the app, Shay and ChatGPT / Claude. Reply on WhatsApp in one tap." />
+      <AdminPageHeader title="Inbox" description="Every request from the website, the app, Shay and ChatGPT / Claude. Reply within 10 minutes, then follow up at 2 h, 24 h and 48 h. Close with a reason." />
       <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-5">
         <StatCard tone="brand" label="New, waiting for you" value={leads.filter((l) => l.status === "new").length} icon={Sparkles} hint="Reply within the hour" />
-        <StatCard label="Last 24 h" value={today} icon={Clock3} />
+        <StatCard tone="warn" label="Follow-ups due" value={dueCount} icon={Clock3} hint={`${today} new in the last 24 h`} />
         <StatCard tone="fresh" label="Viewing requests" value={leads.filter((l) => l.kind === "inquiry").length} icon={CalendarClock} />
         <StatCard label="Owners" value={leads.filter((l) => l.kind === "owner").length} icon={BedDouble} />
         <div className="hidden xl:block">
@@ -291,10 +316,10 @@ function Inbox({ leads, listings, onPatch, onCreateListing, onMatch }: { leads: 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <Tabs value={view} onValueChange={(v) => setView(v as typeof view)}>
             <TabsList>
-              {(["open", "all", "closed"] as const).map((v) => (
+              {(["due", "open", "all", "closed"] as const).map((v) => (
                 <TabsTrigger key={v} value={v}>
-                  {v}
-                  <span className="rounded-full bg-black/10 px-1.5 text-[10.5px] font-bold leading-4">{leads.filter((l) => v === "all" || (v === "open" ? l.status !== "closed" : l.status === "closed")).length}</span>
+                  {v === "due" ? "Due now" : v}
+                  <span className="rounded-full bg-black/10 px-1.5 text-[10.5px] font-bold leading-4">{leads.filter((l) => inView(l, v)).length}</span>
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -321,8 +346,19 @@ function Inbox({ leads, listings, onPatch, onCreateListing, onMatch }: { leads: 
         </div>
       </div>
 
+      {view === "closed" && reasons.length > 0 && (
+        <p className="mt-3 text-[13px] text-muted">
+          Why leads closed: {reasons.map(([r, n]) => `${CLOSE_REASONS[r as CloseReason] ?? "no reason given"} ${n}`).join(" · ")}
+        </p>
+      )}
       <div className="mt-4 space-y-3">
-        {shown.length === 0 && (
+        {shown.length === 0 && view === "due" && (
+          <div className="rounded-[22px] border border-dashed border-line-strong bg-white px-6 py-14 text-center">
+            <p className="text-[17px] font-bold">All caught up</p>
+            <p className="mt-1 text-[14px] text-muted">No lead is waiting for a reply or a follow-up right now.</p>
+          </div>
+        )}
+        {shown.length === 0 && view !== "due" && (
           <div className="rounded-[22px] border border-dashed border-line-strong bg-white px-6 py-14 text-center">
             <InboxIcon className="mx-auto mb-3 size-8 text-fresh" />
             <p className="text-[17px] font-bold">Nothing here yet</p>
@@ -338,6 +374,14 @@ function Inbox({ leads, listings, onPatch, onCreateListing, onMatch }: { leads: 
               <div className="flex flex-wrap items-center gap-2">
                 <Pill tone={KIND[l.kind].tone}>{KIND[l.kind].label}</Pill>
                 <Pill tone={STATUS_TONE[l.status]}>{l.status}</Pill>
+                {l.status === "closed" ? (
+                  l.closeReason && <span className="text-[12px] font-semibold text-muted">{CLOSE_REASONS[l.closeReason]}</span>
+                ) : (
+                  <span className={`rounded-full px-2 py-0.5 text-[11.5px] font-bold ${isDue(l) ? "bg-[#fde8e6] text-[#a3261b]" : "bg-surface text-muted"}`}>
+                    {dueAt(l) == null ? "follow-ups done, close it" : dueLabel(dueAt(l), now)}
+                    {l.contacts ? ` · ${l.contacts} contact${l.contacts > 1 ? "s" : ""}` : ""}
+                  </span>
+                )}
                 <span className="text-[12.5px] text-muted">
                   {ago(l.createdAt)} · {l.source === "app" ? "App" : l.source === "ai" ? "ChatGPT / Claude" : "Website"}
                 </span>
@@ -361,9 +405,11 @@ function Inbox({ leads, listings, onPatch, onCreateListing, onMatch }: { leads: 
                 <div className="flex shrink-0 flex-wrap items-center gap-2 md:max-w-[52%] md:justify-end">
                   {l.phone ? (
                     <>
-                      <WaButton href={wa(l.phone, reply)} onClick={() => l.status === "new" && onPatch(l.id, { status: "contacted" })} label="Reply" />
+                      <WaButton href={wa(l.phone, reply)} onClick={() => onPatch(l.id, { action: "contacted" })} label={l.contacts ? "Follow up" : "Reply"} />
                       <Button asChild variant="outline">
-                        <a href={tel(l.phone)}>Call</a>
+                        <a href={tel(l.phone)} onClick={() => onPatch(l.id, { action: "contacted" })}>
+                          Call
+                        </a>
                       </Button>
                     </>
                   ) : null}
@@ -387,12 +433,31 @@ function Inbox({ leads, listings, onPatch, onCreateListing, onMatch }: { leads: 
                       Find matches
                     </button>
                   )}
-                  <select value={l.status} onChange={(e) => onPatch(l.id, { status: e.target.value as LeadStatus })} className="h-9 rounded-full border border-border bg-white px-3 text-[13px] outline-none focus:ring-[3px] focus:ring-ring/25">
-                    {["new", "contacted", "matched", "closed"].map((s) => (
-                      <option key={s} value={s}>
-                        {s}
-                      </option>
-                    ))}
+                  {l.status !== "closed" && isDue(l) && (
+                    <button onClick={() => onPatch(l.id, { snoozeHours: 24 })} className="h-9 rounded-full border border-border bg-white px-3 text-[13px] font-medium hover:bg-surface" title="Push the follow-up to tomorrow">
+                      Tomorrow
+                    </button>
+                  )}
+                  <select
+                    value={l.status === "closed" ? `closed:${l.closeReason ?? ""}` : l.status}
+                    onChange={(e) => {
+                      const [s, r] = e.target.value.split(":");
+                      onPatch(l.id, s === "closed" ? { status: "closed", closeReason: r as CloseReason } : { status: s as LeadStatus });
+                    }}
+                    className="h-9 max-w-[200px] rounded-full border border-border bg-white px-3 text-[13px] outline-none focus:ring-[3px] focus:ring-ring/25"
+                    aria-label="Lead status"
+                  >
+                    <option value="new">new</option>
+                    <option value="contacted">contacted</option>
+                    <option value="matched">viewing booked</option>
+                    {l.status === "closed" && !l.closeReason && <option value="closed:">closed</option>}
+                    <optgroup label="Close because…">
+                      {Object.entries(CLOSE_REASONS).map(([k, v]) => (
+                        <option key={k} value={`closed:${k}`}>
+                          {v}
+                        </option>
+                      ))}
+                    </optgroup>
                   </select>
                 </div>
               </div>
@@ -437,12 +502,13 @@ function Committed({ listing }: { listing: Listing }) {
   );
 }
 
-function Listings({ listings, adminIds, tenancies, onNew, onEdit, onDelete, onStatus, onAssign, onFeature }: { listings: Listing[]; adminIds: Set<string>; tenancies: Tenancy[]; onNew: () => void; onEdit: (l: Listing) => void; onDelete: (l: Listing) => void; onStatus: (l: Listing, s: ListingStatus) => void; onAssign: (l: Listing) => void; onFeature: (l: Listing, days: number) => void }) {
+function Listings({ listings, adminIds, tenancies, onNew, onEdit, onDelete, onStatus, onAssign, onFeature, onConfirm, confirmLinks }: { listings: Listing[]; adminIds: Set<string>; tenancies: Tenancy[]; onNew: () => void; onEdit: (l: Listing) => void; onDelete: (l: Listing) => void; onStatus: (l: Listing, s: ListingStatus) => void; onAssign: (l: Listing) => void; onFeature: (l: Listing, days: number) => void; onConfirm: (l: Listing) => void; confirmLinks: Record<string, string> }) {
   const [q, setQ] = useState("");
-  const [status, setStatus] = useState<"all" | ListingStatus>(listings.some((l) => l.status === "pending_review") ? "pending_review" : "all");
+  const stale = (l: Listing) => (l.status ?? "live") === "live" && (!l.confirmedAt || Date.now() - Date.parse(l.confirmedAt) > 72 * 3600_000);
+  const [status, setStatus] = useState<"all" | "stale" | ListingStatus>(listings.some((l) => l.status === "pending_review") ? "pending_review" : "all");
   const [shown, setShown] = useState(40);
   const filtered = listings.filter(
-    (l) => (status === "all" || (l.status ?? "live") === status) && (!q || `${l.id} ${l.title} ${areaName(l.areaSlug)} ${TYPE_LABEL[l.type]}`.toLowerCase().includes(q.toLowerCase())),
+    (l) => (status === "all" || (status === "stale" ? stale(l) : (l.status ?? "live") === status)) && (!q || `${l.id} ${l.title} ${areaName(l.areaSlug)} ${TYPE_LABEL[l.type]}`.toLowerCase().includes(q.toLowerCase())),
   );
   const counts = (s: ListingStatus) => listings.filter((l) => (l.status ?? "live") === s).length;
 
@@ -460,10 +526,10 @@ function Listings({ listings, adminIds, tenancies, onNew, onEdit, onDelete, onSt
       <div className="mt-5 flex flex-col gap-2 md:flex-row md:items-center">
         <Tabs value={status} onValueChange={(v) => setStatus(v as typeof status)} className="min-w-0">
           <TabsList className="w-full md:w-fit">
-            {(["pending_review", "all", "live", "reserved", "rented", "draft"] as const).map((s) => (
+            {(["pending_review", "stale", "all", "live", "reserved", "rented", "draft"] as const).map((s) => (
               <TabsTrigger key={s} value={s}>
-                {s === "pending_review" ? "Pending" : s === "draft" ? "Hidden" : s}
-                <span className="rounded-full bg-black/10 px-1.5 text-[10.5px] font-bold leading-4">{s === "all" ? listings.length : counts(s)}</span>
+                {s === "pending_review" ? "Pending" : s === "draft" ? "Hidden" : s === "stale" ? "Reconfirm" : s}
+                <span className="rounded-full bg-black/10 px-1.5 text-[10.5px] font-bold leading-4">{s === "all" ? listings.length : s === "stale" ? listings.filter(stale).length : counts(s)}</span>
               </TabsTrigger>
             ))}
           </TabsList>
@@ -495,6 +561,11 @@ function Listings({ listings, adminIds, tenancies, onNew, onEdit, onDelete, onSt
                     {active.length ? ` · ${active.map((t) => t.tenantName).join(", ")}` : ""}
                     {adminIds.has(l.id) ? " · yours" : ""}
                   </p>
+                  {st === "live" && (
+                    <p className={`text-[12px] font-semibold ${stale(l) ? "text-[#a3261b]" : "text-verified"}`}>
+                      {l.confirmedAt ? `Confirmed ${ago(l.confirmedAt)}` : "Never confirmed"}
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -513,6 +584,16 @@ function Listings({ listings, adminIds, tenancies, onNew, onEdit, onDelete, onSt
                   <button onClick={() => onAssign(l)} className="h-9 rounded-full bg-brand px-4 text-[13.5px] font-semibold text-white shadow-[0_6px_16px_-8px_rgb(18_61_46/0.6)] hover:bg-brand-deep">
                     Assign tenant
                   </button>
+                )}
+                {st === "live" && stale(l) && (
+                  <>
+                    {l.listerPhone && confirmLinks[l.id] && (
+                      <WaButton href={wa(l.listerPhone, `Hi ${l.listerName}, quick check from Stayshay: is "${l.title}" (${l.id}) still available? One tap to answer: ${confirmLinks[l.id]}`)} label="Ask lister" />
+                    )}
+                    <button onClick={() => onConfirm(l)} className="h-9 rounded-full border border-brand px-3 text-[13px] font-semibold text-brand hover:bg-mint" title="You checked with the lister and it's still free">
+                      ✓ Still available
+                    </button>
+                  </>
                 )}
                 <Committed listing={l} />
                 {l.featuredUntil && Date.parse(l.featuredUntil) > Date.now() ? (

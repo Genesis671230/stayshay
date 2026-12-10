@@ -45,6 +45,7 @@ export default function Advertise() {
             <p className="mt-4 max-w-[620px] text-[17px] text-white/75">Thousands of renters search Stayshay and ask ChatGPT for rooms in Dubai. Featured listings show first, with a gold badge, everywhere they look.</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/list" className="inline-flex h-12 items-center rounded-[14px] bg-white px-5 text-[15px] font-bold text-brand">List free</Link>
+              <Link href="/landlords" className="inline-flex h-12 items-center rounded-[14px] px-5 text-[15px] font-bold text-white ring-1 ring-white/30">Own a studio or apartment?</Link>
               <a href={stayshayWhatsapp("Hi Stayshay, I want to feature my listing. Link: ")} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center rounded-[14px] bg-[#25d366] px-5 text-[15px] font-bold text-[#06190f]">Feature on WhatsApp</a>
             </div>
           </div>
