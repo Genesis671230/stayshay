@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { Icon, Logo } from "./ui";
 import { GROUP_LABEL, SERVICES } from "@/lib/services";
 import { HotBadge } from "./sales";
+import { trackClick } from "./track";
 
 type Tile = { label: string; href: string; hint: string; photo: string };
 
@@ -440,6 +441,13 @@ export function Header() {
           >
             Landlords
           </Link>
+          <Link
+            href="/deals"
+            onClick={() => trackClick("header", "deals")}
+            className="ml-1 flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#ff5a36] px-3.5 text-[14px] font-bold text-white shadow-[0_8px_20px_-10px_rgb(255_90_54/0.9)] transition hover:-translate-y-0.5 hover:brightness-105"
+          >
+            <Icon name="tag" size={14} /> Deals
+          </Link>
         </nav>
 
         <div className="flex items-center gap-2">
@@ -476,6 +484,13 @@ export function Header() {
               <Icon name="users" size={15} /> Sign in
             </Link>
           )}
+          <Link
+            href="/deals"
+            onClick={() => trackClick("header_m", "deals")}
+            className="inline-flex h-9 items-center gap-1 rounded-full bg-[#ff5a36] px-3 text-[13px] font-bold text-white lg:hidden"
+          >
+            <Icon name="tag" size={13} /> Deals
+          </Link>
           <button
             className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand-deep text-white lg:hidden"
             onClick={() => setSheet(true)}

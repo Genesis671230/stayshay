@@ -73,6 +73,27 @@ export default function Advertise() {
             );
           })}
         </section>
+        <section className="mx-auto max-w-[1180px] px-4 pb-12 md:px-8">
+          <div className="grid gap-6 rounded-[26px] bg-white p-6 ring-1 ring-line md:grid-cols-[1.3fr_1fr] md:p-8">
+            <div>
+              <p className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-[#e0431f]">For brands</p>
+              <h2 className="font-display mt-2 text-[26px] leading-tight md:text-[32px]">Reach people the week they move in</h2>
+              <p className="mt-2 text-[15px] leading-relaxed text-ink-2">
+                Stayshay renters are new to a room, often new to Dubai. They need a SIM, a mover, a cleaner, furniture, a gym and a way to send money home. One labelled card in our search rail and the phone add-on strip, a fixed monthly fee, and a monthly report of views and clicks. One brand per category. No other rental sites.
+              </p>
+            </div>
+            <div className="flex flex-col justify-center gap-3">
+              <ul className="space-y-1.5 text-[14px] text-ink-2">
+                <li>• Search rail card on desktop</li>
+                <li>• Card in the phone add-on strip</li>
+                <li>• Monthly views and clicks report</li>
+              </ul>
+              <a href={stayshayWhatsapp("Hi Stayshay, I'd like to sponsor a card for new renters. Brand: ")} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 w-fit items-center gap-2 rounded-full bg-[#ff5a36] px-5 text-[14px] font-bold text-white hover:brightness-105">
+                Ask about a sponsor slot
+              </a>
+            </div>
+          </div>
+        </section>
         <section className="mx-auto max-w-[820px] px-4 pb-16 md:px-8">
           <h2 className="text-[24px] font-bold">Questions</h2>
           <div className="mt-4 space-y-3">

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { esc, notify } from "@/lib/telegram";
 import { recordInterest } from "@/lib/store";
 import { noteWhatsapp } from "@/lib/live";
+import { appendEvent } from "@/lib/events";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +32,7 @@ export async function POST(req: Request) {
   if (listingId && (kind === "listing" || kind === "ask")) void recordInterest(listingId, ip || ua).catch(() => {});
   const sid = typeof b?.sid === "string" ? b.sid.slice(0, 40) : "";
   if (sid) noteWhatsapp(sid, label);
+  void appendEvent({ t: now, ev: "wa", slot: kind, label, page, sid: sid || undefined }).catch(() => {});
   const icon = kind === "service" ? "🛠" : kind === "campaign" ? "🏆" : kind === "family" ? "👨‍👩‍👧" : "💬";
   notify(`${icon} <b>WhatsApp tap</b>: ${esc(label)}\n${esc(page)}\n<i>Their message should arrive on WhatsApp now.</i>`);
   return NextResponse.json({ ok: true });

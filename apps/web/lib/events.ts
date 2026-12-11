@@ -1,0 +1,110 @@
+import { appendFile, mkdir, readFile, readdir, unlink, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { DATA_DIR } from "./store";
+
+/**
+ * First-party revenue events: which offer, upsell, category, rail card or sponsor slot was seen and tapped.
+ * One JSON line per event in events/YYYY-MM-DD.jsonl (no names, phones or IPs). Kept 90 days.
+ * This is what tells us where indirect sales come from, and what we show partners when we bill a sponsorship.
+ */
+
+export type EventKind = "view" | "click" | "wa";
+export interface SiteEvent {
+  t: number;
+  ev: EventKind;
+  /** Where on the site: "home_offers", "home_types", "rail_offers", "rail_upsell", "sponsor", "strip_upsell", … */
+  slot: string;
+  /** What: an offer key, service slug, type, sponsor id or WhatsApp label. */
+  label: string;
+  page: string;
+  sid?: string;
+}
+
+const DIR = join(DATA_DIR, "events");
+const day = (t: number) => new Date(t).toISOString().slice(0, 10);
+
+export async function appendEvent(e: SiteEvent) {
+  await mkdir(DIR, { recursive: true });
+  await appendFile(join(DIR, `${day(e.t)}.jsonl`), JSON.stringify(e) + "\n");
+}
+
+let lastPrune = 0;
+async function prune() {
+  if (Date.now() - lastPrune < 86_400_000) return;
+  lastPrune = Date.now();
+  const cutoff = day(Date.now() - 90 * 86_400_000);
+  for (const f of await readdir(DIR).catch(() => [] as string[])) if (f.endsWith(".jsonl") && f.slice(0, 10) < cutoff) await unlink(join(DIR, f)).catch(() => {});
+}
+
+export async function readEvents(days: number): Promise<SiteEvent[]> {
+  void prune();
+  const out: SiteEvent[] = [];
+  for (let i = 0; i < days; i++) {
+    const raw = await readFile(join(DIR, `${day(Date.now() - i * 86_400_000)}.jsonl`), "utf8").catch(() => "");
+    for (const line of raw.split("\n")) {
+      if (!line) continue;
+      try {
+        out.push(JSON.parse(line) as SiteEvent);
+      } catch {}
+    }
+  }
+  return out;
+}
+
+export interface SlotRow {
+  slot: string;
+  label: string;
+  views: number;
+  clicks: number;
+  wa: number;
+}
+
+/** Views, clicks and WhatsApp taps per slot + label, most clicked first. */
+export function summarize(events: SiteEvent[]): SlotRow[] {
+  const m = new Map<string, SlotRow>();
+  for (const e of events) {
+    const k = `${e.slot}|${e.label}`;
+    const r = m.get(k) ?? { slot: e.slot, label: e.label, views: 0, clicks: 0, wa: 0 };
+    if (e.ev === "view") r.views++;
+    else if (e.ev === "click") r.clicks++;
+    else r.wa++;
+    m.set(k, r);
+  }
+  return [...m.values()].sort((a, b) => b.clicks + b.wa - (a.clicks + a.wa) || b.views - a.views);
+}
+
+/* ---------------- Sponsors (other brands' ads, sold as fixed monthly slots) ---------------- */
+
+export interface Sponsor {
+  id: string;
+  name: string;
+  title: string;
+  line: string;
+  /** Their landing page or WhatsApp link. */
+  href: string;
+  /** Image path or https URL. */
+  photo?: string;
+  /** Short offer tag, e.g. "10% off for Stayshay renters". */
+  tag?: string;
+  /** ISO date; the ad stops showing after it. */
+  until: string;
+  /** AED per month agreed, for the admin revenue view only (never public). */
+  priceAed?: number;
+}
+
+const SPONSORS = join(DATA_DIR, "sponsors.json");
+
+export async function readSponsors(): Promise<Sponsor[]> {
+  try {
+    return JSON.parse(await readFile(SPONSORS, "utf8")) as Sponsor[];
+  } catch {
+    return [];
+  }
+}
+
+export async function writeSponsors(list: Sponsor[]) {
+  await mkdir(DATA_DIR, { recursive: true });
+  await writeFile(SPONSORS, JSON.stringify(list, null, 2));
+}
+
+export const activeSponsors = (list: Sponsor[], now = new Date().toISOString().slice(0, 10)) => list.filter((s) => s.until >= now);

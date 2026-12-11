@@ -6,6 +6,9 @@ import { stayshayWhatsapp } from "@/lib/contact";
 import { pingWa } from "./wa-button";
 import { HELPER } from "./team-help";
 import { Icon } from "./ui";
+import { RailOffers } from "./offers";
+import { trackClick, useSeen } from "./track";
+import { useEffect, useState } from "react";
 
 /** Move-in add-ons: real Stayshay services, each one tap to its page (quote on WhatsApp). */
 export const UPSELLS = [
@@ -42,7 +45,10 @@ function HelpCard({ want, area }: { want: string; area?: string }) {
         href={stayshayWhatsapp(msg, area)}
         target="_blank"
         rel="noopener noreferrer"
-        onClick={() => pingWa("rail_help", want)}
+        onClick={() => {
+          pingWa("rail_help", want);
+          trackClick("rail_help", "patricia");
+        }}
         className="mt-4 flex h-11 items-center justify-center gap-2 rounded-full bg-[#25D366] text-[14.5px] font-bold text-white hover:brightness-105"
       >
         <Icon name="whatsapp" size={17} /> Ask {HELPER.name}
@@ -78,6 +84,66 @@ function Plans() {
   );
 }
 
+function UpsellRow({ u, slot, children }: { u: (typeof UPSELLS)[number]; slot: string; children: React.ReactNode }) {
+  const ref = useSeen<HTMLLIElement>(slot, u.slug);
+  return (
+    <li ref={ref}>
+      <Link href={`/services/${u.slug}`} onClick={() => trackClick(slot, u.slug)} className="group flex items-center gap-3 rounded-[14px] p-1.5 transition hover:bg-[#f2faf5]">
+        {children}
+      </Link>
+    </li>
+  );
+}
+
+/* ---------------- Sponsors: other brands, sold as fixed monthly slots, always labelled ---------------- */
+
+export interface PublicSponsor {
+  id: string;
+  name: string;
+  title: string;
+  line: string;
+  href: string;
+  photo?: string;
+  tag?: string;
+}
+
+let sponsorCache: Promise<PublicSponsor[]> | null = null;
+export function useSponsors(): PublicSponsor[] {
+  const [list, setList] = useState<PublicSponsor[]>([]);
+  useEffect(() => {
+    sponsorCache ??= fetch("/api/sponsors")
+      .then((r) => r.json())
+      .then((j: { sponsors?: PublicSponsor[] }) => j.sponsors ?? [])
+      .catch(() => []);
+    let on = true;
+    void sponsorCache.then((s) => on && setList(s));
+    return () => {
+      on = false;
+    };
+  }, []);
+  return list;
+}
+
+export function SponsorCard({ s, slot = "sponsor" }: { s: PublicSponsor; slot?: string }) {
+  const ref = useSeen<HTMLAnchorElement>(slot, s.id);
+  return (
+    <a ref={ref} href={s.href} target="_blank" rel="sponsored noopener noreferrer" onClick={() => trackClick(slot, s.id)} className="group block overflow-hidden rounded-[22px] bg-white ring-1 ring-line hover:ring-brand/30">
+      {s.photo && (
+        <span className="relative block h-[120px] bg-surface">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={s.photo} alt="" loading="lazy" className="size-full object-cover transition duration-700 group-hover:scale-[1.04]" />
+          {s.tag && <span className="absolute left-2.5 top-2.5 rounded-full bg-[#ff5a36] px-2.5 py-1 text-[10.5px] font-extrabold tracking-wide text-white">{s.tag}</span>}
+        </span>
+      )}
+      <span className="block p-4">
+        <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-muted">Sponsored · {s.name}</span>
+        <span className="mt-1 block text-[14.5px] font-bold leading-snug text-ink group-hover:text-brand">{s.title}</span>
+        {s.line && <span className="mt-0.5 block text-[12.5px] leading-snug text-ink-2">{s.line}</span>}
+      </span>
+    </a>
+  );
+}
+
 export function UpsellList({ compact = false }: { compact?: boolean }) {
   return (
     <div className="rounded-[22px] border border-line bg-white p-5">
@@ -89,8 +155,7 @@ export function UpsellList({ compact = false }: { compact?: boolean }) {
       </p>
       <ul className="mt-3 grid gap-2">
         {UPSELLS.slice(0, compact ? 3 : 4).map((u) => (
-          <li key={u.slug}>
-            <Link href={`/services/${u.slug}`} className="group flex items-center gap-3 rounded-[14px] p-1.5 transition hover:bg-[#f2faf5]">
+          <UpsellRow key={u.slug} u={u} slot={compact ? "listing_upsell" : "rail_upsell"}>
               <span className="relative size-12 shrink-0 overflow-hidden rounded-[12px] bg-surface">
                 <Image src={u.photo} alt="" fill sizes="48px" className="object-cover transition duration-500 group-hover:scale-110" />
               </span>
@@ -99,8 +164,7 @@ export function UpsellList({ compact = false }: { compact?: boolean }) {
                 <span className="block truncate text-[12px] text-muted">{u.line}</span>
               </span>
               <Icon name="arrow-right" size={14} className="shrink-0 text-muted group-hover:text-brand" />
-            </Link>
-          </li>
+          </UpsellRow>
         ))}
       </ul>
     </div>
@@ -109,11 +173,14 @@ export function UpsellList({ compact = false }: { compact?: boolean }) {
 
 /** Desktop right rail: a human, the honest fee table, move-in add-ons, three guides, owners. Sticky, never a popup. */
 export function SideRail({ want = "a place", area, className = "" }: { want?: string; area?: string; className?: string }) {
+  const sponsors = useSponsors();
   return (
     <aside className={`space-y-4 ${className}`} aria-label="Help, plans and offers">
       <HelpCard want={want} area={area} />
-      <Plans />
+      <RailOffers />
+      {sponsors[0] && <SponsorCard s={sponsors[0]} slot="rail_sponsor" />}
       <UpsellList />
+      <Plans />
       <div className="rounded-[22px] border border-line bg-white p-5">
         <p className="flex items-center gap-2 text-[14.5px] font-bold">
           <span className="grid size-8 place-items-center rounded-full bg-mint text-brand">
@@ -131,7 +198,7 @@ export function SideRail({ want = "a place", area, className = "" }: { want?: st
           ))}
         </ul>
       </div>
-      <Link href="/landlords" className="group flex items-center gap-3 rounded-[22px] bg-[#f4f2e9] p-4 ring-1 ring-brand/10 hover:ring-brand/30">
+      <Link href="/landlords" onClick={() => trackClick("rail_owner", "landlords")} className="group flex items-center gap-3 rounded-[22px] bg-[#f4f2e9] p-4 ring-1 ring-brand/10 hover:ring-brand/30">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-brand shadow-sm">
           <Icon name="key" size={18} />
         </span>
@@ -146,7 +213,25 @@ export function SideRail({ want = "a place", area, className = "" }: { want?: st
 }
 
 /** Phones: one swipeable row of move-in add-ons, dropped between results and on listing pages. */
+function StripCard({ u }: { u: (typeof UPSELLS)[number] }) {
+  const ref = useSeen<HTMLAnchorElement>("strip_upsell", u.slug);
+  return (
+    <Link ref={ref} href={`/services/${u.slug}`} onClick={() => trackClick("strip_upsell", u.slug)} className="relative h-[150px] w-[210px] shrink-0 overflow-hidden rounded-[18px] bg-surface">
+      <Image src={u.photo} alt="" fill sizes="210px" className="object-cover" />
+      <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent_30%,rgb(6_30_22/0.88))]" />
+      <span className="absolute left-2.5 top-2.5 grid size-8 place-items-center rounded-full bg-white/95 text-brand">
+        <Icon name={u.icon} size={16} />
+      </span>
+      <span className="absolute inset-x-3 bottom-3 text-white">
+        <span className="block text-[14px] font-bold leading-tight">{u.title}</span>
+        <span className="mt-0.5 block truncate text-[11.5px] text-white/80">{u.line}</span>
+      </span>
+    </Link>
+  );
+}
+
 export function UpsellStrip({ className = "" }: { className?: string }) {
+  const sponsors = useSponsors();
   return (
     <div className={className}>
       <p className="flex items-center gap-2 text-[15px] font-bold">
@@ -154,17 +239,12 @@ export function UpsellStrip({ className = "" }: { className?: string }) {
       </p>
       <div className="snap-x-strip -mx-4 mt-3 flex gap-3 overflow-x-auto px-4 pb-1">
         {UPSELLS.map((u) => (
-          <Link key={u.slug} href={`/services/${u.slug}`} className="relative h-[150px] w-[210px] shrink-0 overflow-hidden rounded-[18px] bg-surface">
-            <Image src={u.photo} alt="" fill sizes="210px" className="object-cover" />
-            <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent_30%,rgb(6_30_22/0.88))]" />
-            <span className="absolute left-2.5 top-2.5 grid size-8 place-items-center rounded-full bg-white/95 text-brand">
-              <Icon name={u.icon} size={16} />
-            </span>
-            <span className="absolute inset-x-3 bottom-3 text-white">
-              <span className="block text-[14px] font-bold leading-tight">{u.title}</span>
-              <span className="mt-0.5 block truncate text-[11.5px] text-white/80">{u.line}</span>
-            </span>
-          </Link>
+          <StripCard key={u.slug} u={u} />
+        ))}
+        {sponsors.slice(0, 2).map((sp) => (
+          <div key={sp.id} className="w-[230px] shrink-0">
+            <SponsorCard s={sp} slot="strip_sponsor" />
+          </div>
         ))}
       </div>
     </div>
