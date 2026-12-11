@@ -9,7 +9,8 @@ import { AREA_BY_SLUG, TYPE_LABEL, TYPE_LABEL_PLURAL, type Listing, type Listing
 import { Icon, aed } from "./ui";
 import { ListingCard, listingHref } from "./listing-card";
 import { useMarketplace } from "./marketplace";
-import { ActiveChips, LeadNudge, SearchBox } from "./search-tools";
+import { ActiveChips, SearchBox } from "./search-tools";
+import { SideRail, UpsellStrip } from "./side-rail";
 
 const MapView = dynamic(() => import("./map-view"), {
   ssr: false,
@@ -190,10 +191,11 @@ export function Explorer({ variant = "home" }: { variant?: "home" | "search" }) 
   const [sheet, setSheet] = useState(false);
   const [preview, setPreview] = useState<Listing | null>(null);
   // Desktop: listings + map side by side, or listings only. Remembered per browser.
-  const [showMap, setShowMapState] = useState(true);
+  // Default: list + the help/offers rail. The map is one toggle away (remembered).
+  const [showMap, setShowMapState] = useState(false);
   useEffect(() => {
     try {
-      if (localStorage.getItem("stayshay:map") === "off") setShowMapState(false);
+      if (localStorage.getItem("stayshay:map") === "on") setShowMapState(true);
     } catch {}
   }, []);
   const setShowMap = (fn: (v: boolean) => boolean) =>
@@ -245,6 +247,7 @@ export function Explorer({ variant = "home" }: { variant?: "home" | "search" }) 
 
   const chips = (
     <div className="snap-x-strip -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
+      {isSearch && <SearchBox />}
       <button onClick={() => setSheet(true)} className="flex h-9 shrink-0 items-center gap-2 rounded-[12px] border border-brand px-3.5 text-[13.5px] font-medium">
         <Icon name="sliders" size={15} /> Filters{activeCount ? ` (${activeCount})` : ""}
       </button>
@@ -328,12 +331,11 @@ export function Explorer({ variant = "home" }: { variant?: "home" | "search" }) 
     return (
       <section id="listings" className="mx-auto max-w-[1440px] px-4 pb-16 md:px-8">
         <div className="sticky top-[68px] z-30 -mx-4 space-y-3 bg-white px-4 pb-3 pt-3 md:-mx-8 md:px-8">
-          <SearchBox />
           {typeTabs}
           {chips}
           <ActiveChips />
         </div>
-        <div className={`mt-2 grid grid-cols-1 gap-8 ${split ? "lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]" : ""}`}>
+        <div className={`mt-2 grid grid-cols-1 gap-8 ${split ? "lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,1fr)_320px]"}`}>
           <div className={view === "map" ? "hidden lg:block" : ""}>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
@@ -348,18 +350,14 @@ export function Explorer({ variant = "home" }: { variant?: "home" | "search" }) 
               </div>
             </div>
             {results.length === 0 ? (
-              <>
-                {empty}
-                <div className="mx-auto mt-6 max-w-[420px]">
-                  <LeadNudge />
-                </div>
-              </>
+              empty
             ) : (
               <>
-                <div className={`mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 ${split ? "" : "lg:grid-cols-3 xl:grid-cols-4"}`}>
+                <div className={`mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 ${split ? "" : "xl:grid-cols-3"}`}>
                   {results.slice(0, shown).flatMap((l, i) => {
                     const card = <ListingCard key={l.id} listing={l} onHover={setHoverId} />;
-                    return i === Math.min(5, results.length - 1) ? [card, <LeadNudge key="nudge" />] : [card];
+                    // Phones/tablets: move-in add-ons after the 6th card (desktop has them in the rail).
+                    return i === Math.min(5, results.length - 1) ? [card, <UpsellStrip key="upsell" className="col-span-full my-2 lg:hidden" />] : [card];
                   })}
                 </div>
                 {more}
@@ -370,6 +368,13 @@ export function Explorer({ variant = "home" }: { variant?: "home" | "search" }) 
             {view === "map" && <div className="mb-3 flex justify-end lg:hidden">{toolbar}</div>}
             <div className="h-[calc(100vh-220px)] min-h-[420px] lg:sticky lg:top-[180px] lg:h-[calc(100vh-200px)]">{map}</div>
           </div>
+          {!split && view !== "map" && (
+            <SideRail
+              className="no-scrollbar hidden self-start lg:sticky lg:top-[170px] lg:block lg:max-h-[calc(100vh-185px)] lg:overflow-y-auto lg:pb-4"
+              want={(filters.types?.length === 1 ? TYPE_LABEL_PLURAL[filters.types[0]].toLowerCase() : "a place") + (areaNames.length ? ` in ${areaNames.join(", ")}` : "") + (filters.maxPrice ? ` under AED ${filters.maxPrice}` : "")}
+              area={filters.areaSlugs?.[0]}
+            />
+          )}
         </div>
         {sheet && <FilterSheet onClose={() => setSheet(false)} />}
       </section>

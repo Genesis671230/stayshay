@@ -177,7 +177,8 @@ const SEEN_KEY = "stayshay:concierge";
 
 /* ---------------- widget ---------------- */
 
-export function ShayChat() {
+/** `launcher={false}`: no floating button and no auto-open; the chat only opens from openShay() (hero panel). */
+export function ShayChat({ launcher = true }: { launcher?: boolean } = {}) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [hello, setHello] = useState(false);
@@ -415,7 +416,7 @@ export function ShayChat() {
 
   // First visit: Shay opens by itself and asks what they're looking for. Once per browser.
   useEffect(() => {
-    if (NO_AUTO.test(path ?? "")) return;
+    if (!launcher || NO_AUTO.test(path ?? "")) return;
     try {
       if (localStorage.getItem(SEEN_KEY) || localStorage.getItem(CHAT_KEY)) return;
     } catch {
@@ -450,7 +451,7 @@ export function ShayChat() {
   return (
     <>
       {/* Roommate Swipe and Messages need the bottom of the screen for their buttons. */}
-      {!open && !/^\/(swipe|messages|roommates)\b/.test(path ?? "") && (
+      {launcher && !open && !/^\/(swipe|messages|roommates)\b/.test(path ?? "") && (
         <div className={`fixed right-4 z-[60] flex items-end gap-2 md:bottom-6 md:right-6 ${lift}`}>
           {hello && (
             <button

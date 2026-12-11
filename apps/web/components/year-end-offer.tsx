@@ -43,7 +43,7 @@ export function YearEndOffer() {
         localStorage.setItem(KEY, String(Date.now()));
       } catch {}
       track("promo_shown", { kind: rent >= 5000 || path.startsWith("/buy") ? "own" : "rent", path });
-    }, /^\/(search|listing)\b/.test(path) ? 30000 : 8000); // high-intent pages: let them scan results first
+    }, 45000); // never interrupt the first look: only visitors still here after 45 s see it
     return () => clearTimeout(t);
   }, [path]);
 

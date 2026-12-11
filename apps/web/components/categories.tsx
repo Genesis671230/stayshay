@@ -217,7 +217,7 @@ export function Rails() {
   );
 }
 
-export function Areas({ tiles = true }: { tiles?: boolean } = {}) {
+export function Areas({ tiles = true, list = true }: { tiles?: boolean; list?: boolean } = {}) {
   const { all: LISTINGS } = useMarketplace();
   const counts = LISTINGS.reduce<Record<string, number>>((acc, l) => ((acc[l.areaSlug] = (acc[l.areaSlug] ?? 0) + 1), acc), {});
   const top = Object.entries(counts)
@@ -232,8 +232,15 @@ export function Areas({ tiles = true }: { tiles?: boolean } = {}) {
     <section className={`mx-auto max-w-[1240px] px-4 md:px-8 ${tiles ? "py-16 md:py-24" : "pb-16 pt-10 md:pb-24"}`}>
       {tiles && (
         <>
-      <p className="eyebrow">Neighbourhoods</p>
-      <h2 className="font-display mt-2 text-[34px] leading-[1.08] md:text-[44px]">Neighbourhoods</h2>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="eyebrow">Where people are moving</p>
+          <h2 className="font-display mt-2 text-[34px] leading-[1.08] md:text-[44px]">Popular areas right now</h2>
+        </div>
+        <Link href="/areas" className="inline-flex h-11 items-center gap-2 rounded-full border border-line px-5 text-[14px] font-semibold hover:border-brand hover:text-brand">
+          <Icon name="map" size={16} /> All areas
+        </Link>
+      </div>
       <div data-stagger className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
         {top.map((slug) => {
           const a = AREA_BY_SLUG.get(slug)!;
@@ -253,7 +260,7 @@ export function Areas({ tiles = true }: { tiles?: boolean } = {}) {
       </div>
         </>
       )}
-      <div className={`${tiles ? "mt-10 border-t border-line pt-8" : ""} grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4`}>
+      {list && <div className={`${tiles ? "mt-10 border-t border-line pt-8" : ""} grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4`}>
         {emirates.map((em) => (
           <div key={em}>
             <p className="text-[13px] font-semibold">{em}</p>
@@ -271,7 +278,7 @@ export function Areas({ tiles = true }: { tiles?: boolean } = {}) {
             </ul>
           </div>
         ))}
-      </div>
+      </div>}
     </section>
   );
 }

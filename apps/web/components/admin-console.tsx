@@ -78,6 +78,88 @@ function WaButton({ href, onClick, label = "WhatsApp" }: { href: string; onClick
   );
 }
 
+/** Lister numbers are typed in many ways (05…, 00971…, +971 …): one wa.me/tel-ready form. */
+const normPhone = (p?: string) => (p ?? "").replace(/\D/g, "").replace(/^00/, "").replace(/^0(?=5)/, "971");
+const REF_RE = /\bSS\d{3,6}\b/i;
+
+/** The lister of a listing, one tap to WhatsApp or call: no more opening the edit form to find a number. */
+function ListerContact({ listing, renter }: { listing: Listing; renter?: string }) {
+  const phone = normPhone(listing.listerPhone);
+  const [copied, setCopied] = useState(false);
+  const text = renter
+    ? `Hi ${listing.listerName}, Stayshay here. ${renter} wants to view "${listing.title}" (${listing.id}). Is it still free, and when can they come to see it?`
+    : `Hi ${listing.listerName}, Stayshay here about "${listing.title}" (${listing.id}). Is it still available for a viewing?`;
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-[14px] bg-[#f2faf5] px-3 py-2 ring-1 ring-brand/15">
+      <span className="rounded-full bg-brand px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-white">Lister</span>
+      <span className="text-[13.5px] font-semibold text-ink">{listing.listerName || "No name"}</span>
+      {phone ? (
+        <>
+          <a href={tel(phone)} className="font-figure text-[13.5px] font-semibold text-brand underline underline-offset-2">+{phone}</a>
+          <button
+            onClick={() => {
+              void navigator.clipboard?.writeText(`+${phone}`);
+              setCopied(true);
+              setTimeout(() => setCopied(false), 1500);
+            }}
+            className="h-7 rounded-full border border-border bg-white px-2.5 text-[12px] font-medium hover:bg-surface"
+          >
+            {copied ? "Copied" : "Copy"}
+          </button>
+          <Button asChild variant="whatsapp" size="sm">
+            <a href={wa(phone, text)} target="_blank" rel="noopener noreferrer">
+              <Icon name="whatsapp" size={14} /> {renter ? "Ask lister for viewing" : "WhatsApp lister"}
+            </a>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <a href={tel(phone)}>
+              <Icon name="phone" size={14} /> Call
+            </a>
+          </Button>
+        </>
+      ) : (
+        <span className="text-[12.5px] text-muted">No lister number saved. Add it in Edit.</span>
+      )}
+      <span className="text-[12px] text-muted">
+        {listing.id} · {(listing.status ?? "live").replace("_", " ")}
+      </span>
+    </div>
+  );
+}
+
+/** Patricia's quick lookup: paste a ref from a WhatsApp chat (SS1043) or part of a title, get the lister. */
+function ListerLookup({ listings }: { listings: Listing[] }) {
+  const [q, setQ] = useState("");
+  const needle = q.trim().toLowerCase();
+  const ref = q.match(REF_RE)?.[0].toUpperCase();
+  const hits = !needle
+    ? []
+    : ref
+      ? listings.filter((l) => l.id.toUpperCase() === ref)
+      : needle.length >= 3
+        ? listings.filter((l) => `${l.id} ${l.title} ${l.listerName ?? ""} ${l.listerPhone ?? ""}`.toLowerCase().includes(needle)).slice(0, 4)
+        : [];
+  return (
+    <Card className="mt-5 p-4">
+      <label className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <span className="flex items-center gap-2 text-[14px] font-bold">
+          <Icon name="key" size={16} /> Find the lister
+        </span>
+        <Input className="sm:max-w-[360px]" placeholder="Paste a ref from WhatsApp (SS1043) or a title" value={q} onChange={(e) => setQ(e.target.value)} />
+      </label>
+      {hits.map((l) => (
+        <div key={l.id} className="mt-2">
+          <p className="truncate text-[13px] text-ink-2">
+            <a href={`/listing/${l.id.toLowerCase()}`} target="_blank" className="font-semibold text-ink underline">{l.title}</a> · {areaName(l.areaSlug)} · {aed(l.priceAed)}/mo
+          </p>
+          <ListerContact listing={l} />
+        </div>
+      ))}
+      {needle && !hits.length && (ref || needle.length >= 3) && <p className="mt-2 text-[13px] text-muted">No listing matches “{q}”.</p>}
+    </Card>
+  );
+}
+
 function leadSummary(l: LeadRecord): string {
   const d = l.data as Record<string, unknown>;
   if (l.kind === "chat") return `Talked to Shay${d.language ? ` (${d.language})` : ""}${d.looking_for ? ` · ${d.looking_for}` : ""}`;
@@ -312,6 +394,8 @@ function Inbox({ leads, listings, onPatch, onCreateListing, onMatch }: { leads: 
         </div>
       </div>
 
+      <ListerLookup listings={listings} />
+
       <div className="mt-6 flex flex-col gap-3">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <Tabs value={view} onValueChange={(v) => setView(v as typeof view)}>
@@ -366,7 +450,8 @@ function Inbox({ leads, listings, onPatch, onCreateListing, onMatch }: { leads: 
           </div>
         )}
         {shown.map((l) => {
-          const listing = l.listingId ? listings.find((x) => x.id === l.listingId) : undefined;
+          const mentioned = l.listingId ?? JSON.stringify(l.data ?? {}).match(REF_RE)?.[0].toUpperCase();
+          const listing = mentioned ? listings.find((x) => x.id.toUpperCase() === mentioned.toUpperCase()) : undefined;
           const reply = replyToLead(l.kind, l.name, l.data, { listingTitle: l.listingTitle ?? listing?.title, listingId: l.listingId, areaName });
           return (
             <Card key={l.id} className={`relative overflow-hidden p-4 md:p-5 ${l.status === "new" ? "border-fresh/50" : ""}`}>
@@ -400,6 +485,7 @@ function Inbox({ leads, listings, onPatch, onCreateListing, onMatch }: { leads: 
                       Open listing {l.listingId}
                     </a>
                   )}
+                  {listing && l.kind !== "owner" && <ListerContact listing={listing} renter={l.name} />}
                   {l.kind === "roommate" && (l.data as Record<string, unknown>).about ? <p className="mt-1 text-[13.5px] italic text-muted">“{String((l.data as Record<string, unknown>).about)}”</p> : null}
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center gap-2 md:max-w-[52%] md:justify-end">
@@ -566,6 +652,21 @@ function Listings({ listings, adminIds, tenancies, onNew, onEdit, onDelete, onSt
                       {l.confirmedAt ? `Confirmed ${ago(l.confirmedAt)}` : "Never confirmed"}
                     </p>
                   )}
+                  {(l.listerPhone || l.listerName) && (
+                    <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12.5px]">
+                      <span className="font-semibold text-ink">{l.listerName || "Lister"}</span>
+                      {l.listerPhone && (
+                        <>
+                          <a href={tel(normPhone(l.listerPhone))} className="font-figure font-semibold text-brand underline underline-offset-2">
+                            +{normPhone(l.listerPhone)}
+                          </a>
+                          <a href={wa(normPhone(l.listerPhone), `Hi ${l.listerName}, Stayshay here about "${l.title}" (${l.id}).`)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-[#128c4a] hover:underline">
+                            <Icon name="whatsapp" size={13} /> WhatsApp
+                          </a>
+                        </>
+                      )}
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -578,21 +679,21 @@ function Listings({ listings, adminIds, tenancies, onNew, onEdit, onDelete, onSt
                     <button onClick={() => window.confirm(`Reject ${l.id}? It stays hidden; you can still edit and publish it later.`) && onStatus(l, "draft")} className="h-9 rounded-full border border-border bg-white px-4 text-[13.5px] font-medium hover:bg-surface">
                       Reject
                     </button>
-                    {l.listerPhone && <WaButton href={wa(l.listerPhone, `Hi ${l.listerName}, this is Stayshay about your listing "${l.title}" (${l.id}).`)} label="Ask lister" />}
+                    {l.listerPhone && <WaButton href={wa(normPhone(l.listerPhone), `Hi ${l.listerName}, this is Stayshay about your listing "${l.title}" (${l.id}).`)} label="Ask lister" />}
                   </>
                 ) : (
                   <button onClick={() => onAssign(l)} className="h-9 rounded-full bg-brand px-4 text-[13.5px] font-semibold text-white shadow-[0_6px_16px_-8px_rgb(18_61_46/0.6)] hover:bg-brand-deep">
                     Assign tenant
                   </button>
                 )}
-                {st === "live" && stale(l) && (
+                {st === "live" && (
                   <>
                     {l.listerPhone && confirmLinks[l.id] && (
-                      <WaButton href={wa(l.listerPhone, `Hi ${l.listerName}, quick check from Stayshay: is "${l.title}" (${l.id}) still available? One tap to answer: ${confirmLinks[l.id]}`)} label="Ask lister" />
+                      <WaButton href={wa(normPhone(l.listerPhone), `Hi ${l.listerName}, quick check from Stayshay: is "${l.title}" (${l.id}) still available? One tap to answer: ${confirmLinks[l.id]}`)} label="Ask lister" />
                     )}
-                    <button onClick={() => onConfirm(l)} className="h-9 rounded-full border border-brand px-3 text-[13px] font-semibold text-brand hover:bg-mint" title="You checked with the lister and it's still free">
+                    {stale(l) && <button onClick={() => onConfirm(l)} className="h-9 rounded-full border border-brand px-3 text-[13px] font-semibold text-brand hover:bg-mint" title="You checked with the lister and it's still free">
                       ✓ Still available
-                    </button>
+                    </button>}
                   </>
                 )}
                 <Committed listing={l} />

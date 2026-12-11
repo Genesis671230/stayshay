@@ -23,24 +23,10 @@ function useAreaCounts() {
   }, [all]);
 }
 
-/** Plain-words box ("bed space karama under 800") + Area button. The words replace what they name, nothing else. */
+/** Area picker pill (live counts per area). The plain-words box was removed: the type tabs and chips cover it. */
 export function SearchBox() {
   const { filters, setFilters } = useMarketplace();
-  const [text, setText] = useState("");
   const [areas, setAreas] = useState(false);
-
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const q = text.trim();
-    if (!q) return;
-    const parsed = parseSearchText(AREAS, q);
-    const patch: Partial<ListingFilters> = {};
-    for (const [k, v] of Object.entries(parsed)) if (v !== undefined) (patch as Record<string, unknown>)[k] = v;
-    track("search", { search_term: q });
-    setFilters(patch);
-    setText("");
-    (document.activeElement as HTMLElement | null)?.blur();
-  };
 
   const areaLabel = filters.areaSlugs?.length
     ? filters.areaSlugs.length === 1
@@ -50,29 +36,10 @@ export function SearchBox() {
 
   return (
     <>
-      <div className="flex gap-2">
-        <form onSubmit={submit} role="search" className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full border border-line-strong bg-white pl-4 pr-1 focus-within:border-brand">
-          <Icon name="search" size={17} className="shrink-0 text-muted" />
-          <label htmlFor="q" className="sr-only">
-            Search by area, budget or type
-          </label>
-          <input
-            id="q"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            enterKeyHint="search"
-            placeholder="Try: bed space Karama under 800"
-            className="min-w-0 flex-1 bg-transparent text-[15px] placeholder:text-muted focus:outline-none"
-          />
-          {text && (
-            <button type="submit" className="h-9 shrink-0 rounded-full bg-brand px-4 text-[13.5px] font-semibold text-white">
-              Search
-            </button>
-          )}
-        </form>
+      <div className="flex shrink-0 gap-2">
         <button
           onClick={() => setAreas(true)}
-          className={`flex h-11 max-w-[44%] shrink-0 items-center gap-1.5 rounded-full border px-4 text-[14px] font-semibold ${filters.areaSlugs?.length ? "border-brand bg-mint text-brand" : "border-line-strong bg-white text-ink"}`}
+          className={`flex h-9 shrink-0 items-center gap-1.5 rounded-[12px] border px-3.5 text-[13.5px] font-semibold ${filters.areaSlugs?.length ? "border-brand bg-mint text-brand" : "border-line-strong bg-white text-ink"}`}
         >
           <Icon name="pin" size={16} className="shrink-0" />
           <span className="truncate">{areaLabel}</span>

@@ -14,6 +14,7 @@ import { WalletApply } from "@/components/wallet-page";
 import { walletEnabled } from "@/lib/wallet";
 import { MarketplaceProvider } from "@/components/marketplace";
 import { OwnInstead } from "@/components/own-instead";
+import { UpsellList, UpsellStrip } from "@/components/side-rail";
 import { JsonLd } from "@/components/json-ld";
 import { breadcrumbLd, listingLd, rentPath } from "@/lib/seo";
 
@@ -75,7 +76,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
     <MarketplaceProvider listings={slim(all)}>
       {!preview && <JsonLd data={[listingLd(l), breadcrumbLd([["Home", "/"], [TYPE_LABEL_PLURAL[l.type], rentPath(l.type)], [areaName, rentPath(l.type, l.areaSlug)], [l.title, `/listing/${l.id.toLowerCase()}`]])]} />}
       <Header />
-      <main className="mx-auto max-w-[1240px] px-4 pb-28 pt-4 md:px-8 lg:pb-20">
+      <main data-listing-area={l.areaSlug} className="mx-auto max-w-[1240px] px-4 pb-28 pt-4 md:px-8 lg:pb-20">
         {preview && (
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[16px] bg-[#fbefdc] px-4 py-3 text-[14px] text-[#8a5a14]">
             <span>
@@ -200,13 +201,20 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
               </ul>
             </section>
             {walletEnabled() && <WalletApply listingId={l.id} rent={l.priceAed} />}
+            <UpsellStrip className="border-t border-line pt-8 lg:hidden" />
           </div>
 
           <aside className="hidden lg:block">
-            <div className="sticky top-[88px] rounded-[22px] border border-line p-6 shadow-[0_10px_32px_rgb(0_0_0/0.06)]">
-              <ViewingFunnel listing={l} />
+            <div className="sticky top-[88px] space-y-4">
+              <div className="rounded-[22px] border border-line p-6 shadow-[0_10px_32px_rgb(0_0_0/0.06)]">
+                <ViewingFunnel listing={l} />
+              </div>
+              <p className="px-1 text-[12px] text-muted">Listed by {l.listerName}{l.views ? ` · ${l.views.toLocaleString("en-US")} views` : ""}</p>
+              {/* Tall screens only, so the booking card never gets pushed off-screen. */}
+              <div className="hidden [@media(min-height:900px)]:block">
+                <UpsellList compact />
+              </div>
             </div>
-            <p className="mt-3 px-1 text-[12px] text-muted">Listed by {l.listerName}{l.views ? ` · ${l.views.toLocaleString("en-US")} views` : ""}</p>
           </aside>
         </div>
 

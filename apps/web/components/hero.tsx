@@ -1,16 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { AREA_BY_SLUG, TYPE_LABEL, type ListingType } from "@stayshay/core/src/client.ts";
-import { AskBar, SearchBar } from "./search-bar";
-import { QuickAsk } from "./quick-ask";
+import { TYPE_LABEL, type ListingType } from "@stayshay/core/src/client.ts";
+import { SearchBar } from "./search-bar";
 import { useMarketplace } from "./marketplace";
 import { aed } from "./ui";
 import { ShaySearchDemo } from "./shay-search-demo";
-import { WaButton } from "./wa-button";
 import { Icon } from "./ui";
 
 // Full-bleed hero. Set NEXT_PUBLIC_HERO_VIDEO to an mp4 URL to play a muted loop over the photo.
@@ -25,11 +22,6 @@ export function Hero({ saleCount = 0 }: { saleCount?: number }) {
   const [buy, setBuy] = useState({ status: "all", beds: "", max: "" });
   const [ownerType, setOwnerType] = useState<ListingType>("bed_space");
   const from = LISTINGS.length ? Math.min(...LISTINGS.map((l) => l.priceAed)) : 0;
-  const popular = [...new Set(LISTINGS.map((l) => l.areaSlug))]
-    .map((s) => ({ s, n: LISTINGS.filter((l) => l.areaSlug === s).length }))
-    .sort((a, b) => b.n - a.n)
-    .slice(0, 5)
-    .map((x) => x.s);
 
   return (
     <section className="px-2 pt-2 md:px-4 md:pt-3">
@@ -84,10 +76,7 @@ export function Hero({ saleCount = 0 }: { saleCount?: number }) {
                 </div>
 
                 {mode === "rent" ? (
-                  <>
-                    <SearchBar />
-                    <AskBar />
-                  </>
+                  <SearchBar />
                 ) : mode === "buy" ? (
                   <form
                     onSubmit={(e) => {
@@ -150,48 +139,12 @@ export function Hero({ saleCount = 0 }: { saleCount?: number }) {
                   </form>
                 )}
 
-                <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] font-semibold text-white/90">
-                  {[
-                    LISTINGS.length ? `${LISTINGS.length} live places` : null,
-                    saleCount ? `${saleCount} homes for sale` : null,
-                    "0% commission to renters",
-                    "Never pay before viewing",
-                  ]
-                    .filter(Boolean)
-                    .map((t) => (
-                      <span key={t} className="inline-flex items-center gap-1.5">
-                        <Icon name="check" size={14} className="text-[#6ee7b7]" /> {t}
-                      </span>
-                    ))}
-                  <WaButton
-                    text={mode === "buy" ? "Hi Stayshay, I want to buy in Dubai. Budget: … Bedrooms: … Off-plan or ready: …" : "Hi Stayshay, I'm looking for a place. Area: … Budget: … Move-in: …"}
-                    kind="hero"
-                    label={`Hero WhatsApp ${mode}`}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#25D366] px-3.5 text-[13px] font-bold text-white shadow-[0_6px_18px_-6px_rgb(37_211_102/0.7)] hover:brightness-105"
-                  >
-                    <Icon name="whatsapp" size={15} /> WhatsApp your budget
-                  </WaButton>
-                </div>
-                <div className="roomie-scroll -mx-5 mt-3 flex items-center gap-2 overflow-x-auto px-5 text-[13px] text-white/75 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
-                  <span className="mr-1 shrink-0">Popular:</span>
-                  {popular.map((slug) => {
-                    const a = AREA_BY_SLUG.get(slug);
-                    return a ? (
-                      <Link key={slug} href={`/search?area=${slug}`} className="shrink-0 rounded-full border border-white/25 px-3 py-1 text-white/90 hover:border-white hover:text-white">
-                        {a.name}
-                      </Link>
-                    ) : null;
-                  })}
-                </div>
               </div>
             </div>
 
             <ShaySearchDemo className="w-full" />
           </div>
 
-          <div className="mt-8 pb-2 md:mt-10">
-            <QuickAsk title="Or tell us what you need" />
-          </div>
 
         </div>
       </div>

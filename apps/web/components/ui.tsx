@@ -37,7 +37,16 @@ export type IconName =
   | "key"
   | "whatsapp"
   | "bed"
-  | "arrow-right";
+  | "arrow-right"
+  | "sparkle"
+  | "home"
+  | "phone"
+  | "car"
+  | "scissors"
+  | "gift"
+  | "plus"
+  | "book"
+  | "tag";
 
 const PATHS: Record<Exclude<IconName, "whatsapp">, string> = {
   search: "M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16Zm10 2-4.35-4.35",
@@ -63,6 +72,15 @@ const PATHS: Record<Exclude<IconName, "whatsapp">, string> = {
   bed: "M3 18V7m0 7h18v4m0-4v-2a3 3 0 0 0-3-3h-7v5M7 11.5a1.5 1.5 0 1 0 0-.01",
   "arrow-right": "M5 12h14m-6-6 6 6-6 6",
   lock: "M7 11V8a5 5 0 0 1 10 0v3M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1Zm6 4v2",
+  sparkle: "M12 3v4m0 10v4M3 12h4m10 0h4M6.3 6.3l2.5 2.5m6.4 6.4 2.5 2.5m0-11.4-2.5 2.5m-6.4 6.4-2.5 2.5",
+  home: "M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1v-7.5Z",
+  phone: "M6.6 3.5h2.6l1.4 4-2 1.3a11 11 0 0 0 6.6 6.6l1.3-2 4 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z",
+  car: "M5 16v2.5M19 16v2.5M4 16h16v-4l-2-5H6l-2 5v4Zm0-4h16M7.5 13.5h.01m9 0h.01",
+  scissors: "M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm0 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM8.1 7.9 20 18M8.1 16.1 20 6",
+  gift: "M4 11h16v9H4v-9Zm-1-4h18v4H3V7Zm9 0v13M12 7S10.5 3 8 3.8C6 4.5 7.5 7 12 7Zm0 0s1.5-4 4-3.2C18 4.5 16.5 7 12 7Z",
+  plus: "M12 5v14M5 12h14",
+  book: "M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Zm0 13a3 3 0 0 1 3-3h10",
+  tag: "M3 12V4h8l9 9-8 8-9-9Zm4.5-4.5h.01",
   chat: "M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1Zm4 5h8m-8 3h5",
 };
 

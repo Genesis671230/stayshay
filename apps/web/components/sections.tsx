@@ -114,8 +114,8 @@ export function ListerCta() {
             <Link href="/list" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#6ee7b7] px-6 text-[15px] font-bold text-brand-deep transition-transform hover:-translate-y-0.5">
               List for free <ArrowRight className="size-4" />
             </Link>
-            <Link href="/manager" className="inline-flex h-12 items-center justify-center rounded-full bg-white/10 px-6 text-[15px] font-bold ring-1 ring-white/20 hover:bg-white/15">
-              Manage tenants &amp; rent
+            <Link href="/manager" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white/10 px-6 text-[15px] font-bold ring-1 ring-white/20 hover:bg-white/15">
+              <KeyRound className="size-4" /> Manage tenants &amp; rent
             </Link>
           </div>
           <p className="mt-4 text-[11.5px] text-white/50">Partitions and bed spaces need landlord consent and a permit.</p>

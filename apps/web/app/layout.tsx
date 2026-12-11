@@ -4,7 +4,7 @@ import { BRAND } from "@stayshay/core";
 import "./globals.css";
 import { AnnouncementBar } from "@/components/announcement-bar";
 import { ShayChat } from "@/components/shay-chat";
-import { ActivityToasts } from "@/components/activity-toasts";
+import { TeamHelp } from "@/components/team-help";
 import { Analytics } from "@/components/analytics";
 import { JsonLd } from "@/components/json-ld";
 import { RefCapture } from "@/components/ref-capture";
@@ -73,8 +73,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {children}
         <MobileNav />
         <Reveal />
-        <ShayChat />
-        <ActivityToasts />
+        {/* Shay AI stays for the hero panel only; the floating help is a real person (Patricia) on WhatsApp. */}
+        <ShayChat launcher={false} />
+        <TeamHelp />
         <LiveBeacon />
         <DealAlerts />
         <YearEndOffer />

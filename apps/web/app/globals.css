@@ -707,3 +707,10 @@ section.in .step-line, html:not(.reveal-on) .step-line { transform: none; }
 .ss-snow { position: absolute; top: -10px; width: 6px; height: 6px; border-radius: 999px; background: rgb(255 255 255 / 0.75); animation: ss-snow linear infinite; }
 @keyframes ss-snow { to { transform: translateY(420px) translateX(20px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .ss-promo-in, .ss-snow { animation: none; } .ss-snow { display: none; } }
+
+/* Patricia team help: waving hand + soft pop. */
+@keyframes teamWave { 0%, 60%, 100% { transform: rotate(0deg); } 10%, 30% { transform: rotate(16deg); } 20%, 40% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
+.team-wave { transform-origin: 70% 80%; animation: teamWave 2.6s ease-in-out 0.6s infinite; }
+@keyframes teamPop { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: none; } }
+.team-pop { animation: teamPop 0.22s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .team-wave, .team-pop { animation: none; } }

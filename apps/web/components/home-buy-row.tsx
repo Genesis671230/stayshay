@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Flame } from "lucide-react";
+import { Building2, Flame } from "lucide-react";
 import { SaleCard } from "./sales";
 import type { PublicSale } from "@/lib/sales";
 
@@ -18,8 +18,8 @@ export function HomeBuyRow({ items }: { items: PublicSale[] }) {
           <h2 className="font-display mt-2 text-[32px] leading-[1.05] tracking-[-0.01em] text-ink md:text-[44px]">Own your place in Dubai.</h2>
           <p className="mt-2 max-w-[560px] text-[15.5px] text-ink-2">Off-plan launches and ready homes with payment plans and full upfront costs. No fee to Stayshay.</p>
         </div>
-        <Link href="/buy" className="inline-flex h-11 items-center rounded-full bg-brand-deep px-5 text-[14px] font-semibold text-white hover:brightness-110">
-          See all {items.length} homes →
+        <Link href="/buy" className="inline-flex h-11 items-center gap-2 rounded-full bg-brand-deep px-5 text-[14px] font-semibold text-white hover:brightness-110">
+          <Building2 className="size-4" /> See all {items.length} homes
         </Link>
       </div>
       <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

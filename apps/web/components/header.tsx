@@ -358,6 +358,12 @@ export function Header() {
             )}
           </div>
 
+          <Link
+            href="/buy"
+            className={`flex h-10 items-center whitespace-nowrap rounded-full px-4 text-[14.5px] font-semibold transition-colors ${active(["/buy"]) ? "bg-brand-deep text-white" : "text-ink-2 hover:bg-[#ecf8ee] hover:text-brand-deep"}`}
+          >
+            Buy
+          </Link>
           <div
             className="relative"
             onMouseEnter={() => enter("services")}
@@ -428,118 +434,20 @@ export function Header() {
             )}
           </div>
 
-          <div
-            className="relative"
-            onMouseEnter={() => enter("work")}
-            onMouseLeave={leave}
-          >
-            {trigger("work", "Our work", active(["/work"]))}
-            {menu === "work" && (
-              <Panel align="center">
-                <div className="grid grid-cols-2 gap-2">
-                  {FEATURED.map((p) => (
-                    <PhotoTile
-                      key={p.slug}
-                      t={{
-                        label: p.name,
-                        href: `/work/${p.slug}`,
-                        hint: `${p.category} · ${p.location}`,
-                        photo: p.cover,
-                      }}
-                      onClick={close}
-                    />
-                  ))}
-                </div>
-                <div className="mt-2 grid grid-cols-4 gap-2">
-                  {[
-                    ["Villas", "/work#projects"],
-                    ["Penthouses", "/work#projects"],
-                    ["Apartments", "/work#projects"],
-                    ["Commercial", "/work#projects"],
-                  ].map(([l, h]) => (
-                    <Link
-                      key={l}
-                      href={h}
-                      onClick={close}
-                      className="rounded-[12px] border border-line px-3 py-2 text-center text-[13px] font-semibold text-ink-2 transition hover:border-brand-deep hover:bg-brand-deep hover:text-white"
-                    >
-                      {l}
-                    </Link>
-                  ))}
-                </div>
-                <Link
-                  href="/work"
-                  onClick={close}
-                  className="mt-2 flex items-center justify-between rounded-[16px] bg-ink px-4 py-3 text-white transition hover:bg-brand-deep"
-                >
-                  <span className="text-[13.5px]">
-                    <b>15+ years</b> of villas, penthouses, offices and
-                    restaurants
-                  </span>
-                  <span className="text-[13px] font-bold text-lime">
-                    View all projects ↗
-                  </span>
-                </Link>
-              </Panel>
-            )}
-          </div>
-
-          <div
-            className="relative"
-            onMouseEnter={() => enter("community")}
-            onMouseLeave={leave}
-          >
-            {trigger(
-              "community",
-              "Community",
-              active([
-                "/community",
-                "/roommates",
-                "/tools",
-                "/blog",
-                "/manager",
-              ]),
-            )}
-            {menu === "community" && (
-              <Panel align="center">
-                <div className="grid grid-cols-3 gap-2">
-                  {COMMUNITY.map((t) => (
-                    <PhotoTile key={t.href} t={t} onClick={close} />
-                  ))}
-                </div>
-              </Panel>
-            )}
-          </div>
           <Link
-            href="/buy"
-            className={`flex h-10 items-center whitespace-nowrap rounded-full px-4 text-[14.5px] font-semibold transition-colors ${active(["/buy"]) ? "bg-brand-deep text-white" : "text-ink-2 hover:bg-[#ecf8ee] hover:text-brand-deep"}`}
+            href="/landlords"
+            className={`flex h-10 items-center whitespace-nowrap rounded-full px-4 text-[14.5px] font-semibold transition-colors ${active(["/landlords", "/advertise", "/manager"]) ? "bg-brand-deep text-white" : "text-ink-2 hover:bg-[#ecf8ee] hover:text-brand-deep"}`}
           >
-            Buy
+            Landlords
           </Link>
         </nav>
 
         <div className="flex items-center gap-2">
-          <HotBadge />
-          <Link
-            href="/win"
-            className="group relative hidden h-10 items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full bg-lime px-4 text-[13.5px] font-bold text-brand-deep shadow-[0_8px_24px_rgb(211_240_185/0.7)] transition hover:-translate-y-0.5 md:flex"
-          >
-            <span
-              aria-hidden
-              className="absolute inset-0 -translate-x-full bg-[linear-gradient(100deg,transparent,rgb(255_255_255/0.7),transparent)] transition-transform duration-700 group-hover:translate-x-full"
-            />
-            <Trophy /> <span className="relative">Win AED 5,000</span>
-          </Link>
-          <Link
-            href="/own-a-studio"
-            className="hidden h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0d1f17] px-4 text-[13.5px] font-bold text-[#b7f5d6] transition hover:-translate-y-0.5 2xl:inline-flex"
-          >
-            <span className="size-1.5 rounded-full bg-[#6ee7b7] shadow-[0_0_8px_#6ee7b7]" /> Own a studio · AED 4.5k/mo
-          </Link>
           <Link
             href="/list"
-            className="hidden h-10 items-center whitespace-nowrap rounded-full bg-brand px-4 text-[14px] font-semibold text-white transition hover:-translate-y-0.5 hover:bg-brand hover:shadow-[0_10px_24px_rgb(18_61_46/0.3)] sm:inline-flex"
+            className="hidden h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-brand pl-3 pr-4 text-[14px] font-semibold text-white transition hover:-translate-y-0.5 hover:bg-brand hover:shadow-[0_10px_24px_rgb(18_61_46/0.3)] sm:inline-flex"
           >
+            <span className="grid size-6 place-items-center rounded-full bg-white/20"><Icon name="plus" size={14} /></span>
             List your place
           </Link>
           {me ? (
@@ -563,9 +471,9 @@ export function Header() {
           ) : (
             <Link
               href="/login"
-              className="hidden h-10 items-center whitespace-nowrap rounded-full border border-line px-4 text-[14px] font-semibold transition hover:border-brand-deep hover:text-brand-deep lg:inline-flex"
+              className="hidden h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-line px-4 text-[14px] font-semibold transition hover:border-brand-deep hover:text-brand-deep lg:inline-flex"
             >
-              Sign in
+              <Icon name="users" size={15} /> Sign in
             </Link>
           )}
           <button
