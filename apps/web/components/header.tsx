@@ -407,10 +407,25 @@ export function Header() {
                       ))}
                     </div>
                   ))}
+                  <div className="flex flex-col gap-2">
+                  <Link href="/transfers" onClick={() => { close(); trackClick("header", "transfers"); }} className="group flex items-center gap-3 rounded-[16px] bg-[#fff0eb] p-3 ring-1 ring-[#ffd9cf] hover:ring-[#ff5a36]/50">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#ff5a36] text-white"><Icon name="car" size={16} /></span>
+                    <span className="min-w-0">
+                      <span className="block text-[13.5px] font-bold text-ink">Airport transfers</span>
+                      <span className="block text-[11.5px] text-muted">DXB · AUH · Dubai ↔ Abu Dhabi</span>
+                    </span>
+                  </Link>
+                  <Link href="/car-rental" onClick={() => { close(); trackClick("header", "car-rental"); }} className="group flex items-center gap-3 rounded-[16px] bg-white p-3 ring-1 ring-line hover:ring-brand/30">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-mint text-brand"><Icon name="key" size={16} /></span>
+                    <span className="min-w-0">
+                      <span className="block text-[13.5px] font-bold text-ink">Car rental</span>
+                      <span className="block text-[11.5px] text-muted">Daily, monthly, with driver</span>
+                    </span>
+                  </Link>
                   <Link
                     href="/services"
                     onClick={close}
-                    className="group relative flex flex-col justify-end overflow-hidden rounded-[18px] bg-brand-deep p-4 text-white"
+                    className="group relative flex flex-1 flex-col justify-end overflow-hidden rounded-[18px] bg-brand-deep p-4 text-white"
                   >
                     <Image
                       src="/work/villa-pinea/reception.jpg"
@@ -430,6 +445,7 @@ export function Header() {
                       See all ↗
                     </span>
                   </Link>
+                  </div>
                 </div>
               </Panel>
             )}
@@ -599,10 +615,18 @@ export function Header() {
                           </Link>
                         ))}
                     </div>
+                    <div className="mt-4 grid grid-cols-2 gap-2">
+                      <Link href="/transfers" onClick={() => setSheet(false)} className="flex items-center gap-2 rounded-[16px] bg-[#ff5a36] px-3 py-3 text-[13.5px] font-bold text-white">
+                        <Icon name="car" size={16} /> Airport transfers
+                      </Link>
+                      <Link href="/car-rental" onClick={() => setSheet(false)} className="flex items-center gap-2 rounded-[16px] bg-white px-3 py-3 text-[13.5px] font-bold text-ink ring-1 ring-line">
+                        <Icon name="key" size={16} /> Car rental
+                      </Link>
+                    </div>
                     <Link
                       href="/services"
                       onClick={() => setSheet(false)}
-                      className="mt-4 flex items-center justify-between rounded-[16px] bg-[#ecf8ee] px-4 py-3 text-[14px] font-semibold text-brand-deep"
+                      className="mt-2 flex items-center justify-between rounded-[16px] bg-[#ecf8ee] px-4 py-3 text-[14px] font-semibold text-brand-deep"
                     >
                       All {SERVICES.length} home services{" "}
                       <span aria-hidden>↗</span>

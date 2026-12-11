@@ -1,0 +1,175 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { stayshayWhatsapp } from "@/lib/contact";
+import { VEHICLES, fare, type Vehicle } from "@/lib/rides";
+import { pingWa } from "./wa-button";
+import { trackClick } from "./track";
+import { Icon } from "./ui";
+
+/**
+ * One booking card for transfers and car rental. Contact details only at the end (commitment), the estimate
+ * updates live, and the confirmation hands straight over to WhatsApp with the booking ref pre-typed.
+ */
+
+const today = () => new Date(Date.now() + 4 * 3_600_000).toISOString().slice(0, 10);
+const field = "h-12 w-full rounded-[14px] border border-line bg-white px-3.5 text-[15px] outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10";
+const label = "mb-1.5 block text-[12.5px] font-semibold text-ink-2";
+
+export function RideBooking(props: { mode: "transfer"; from?: string; to?: string; km?: number; airport?: boolean } | { mode: "rental"; what: string; city: string }) {
+  const [v, setV] = useState<Vehicle>("sedan");
+  const [f, setF] = useState({ from: props.mode === "transfer" ? props.from ?? "" : "", to: props.mode === "transfer" ? props.to ?? "" : "", date: today(), time: "", passengers: 1, bags: 1, flight: "", car: "Economy", duration: "1 month", driver: false, name: "", phone: "", note: "", website: "" });
+  const [state, setState] = useState<{ busy?: boolean; done?: string; errors?: Record<string, string>; error?: string }>({});
+  const km = props.mode === "transfer" ? props.km : undefined;
+  const est = useMemo(() => (km ? fare(km, v) : undefined), [km, v]);
+  const set = (k: keyof typeof f, val: string | number | boolean) => setF((x) => ({ ...x, [k]: val }));
+
+  const summary =
+    props.mode === "transfer"
+      ? `${f.from || "?"} → ${f.to || "?"} on ${f.date}${f.time ? ` at ${f.time}` : ""}, ${VEHICLES.find((x) => x.key === v)?.name}, ${f.passengers} passenger(s)${f.flight ? `, flight ${f.flight}` : ""}`
+      : `${props.what} in ${props.city}: ${f.car}${f.driver ? " with driver" : ""}, from ${f.date} for ${f.duration}`;
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setState({ busy: true });
+    trackClick("ride_form", props.mode === "transfer" ? `${f.from} → ${f.to}` : props.what);
+    const body = props.mode === "transfer" ? { ...f, mode: "transfer", vehicle: v, estimate: est, page: location.pathname } : { ...f, mode: "rental", what: props.what, page: location.pathname };
+    const r = await fetch("/api/ride", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
+    const j = (await r?.json().catch(() => null)) as { ok?: boolean; id?: string; errors?: Record<string, string>; error?: string } | null;
+    if (j?.ok) setState({ done: j.id });
+    else setState({ errors: j?.errors, error: j?.error ?? (j?.errors ? undefined : "Something went wrong. Book on WhatsApp instead.") });
+  };
+
+  if (state.done) {
+    const msg = `Hi Patricia, I just booked ${summary}. Ref ${state.done}. Please confirm the driver and price.`;
+    return (
+      <div className="ride-pop rounded-[24px] bg-white p-6 text-center shadow-[0_24px_60px_-30px_rgb(18_61_46/0.45)] ring-1 ring-line">
+        <span className="mx-auto grid size-14 place-items-center rounded-full bg-[#e8f8ee] text-brand">
+          <Icon name="check" size={28} />
+        </span>
+        <p className="font-display mt-4 text-[26px] leading-tight">Request received</p>
+        <p className="mt-1 text-[14.5px] text-ink-2">Ref {state.done}. We confirm the car and a fixed price within minutes.</p>
+        <p className="mt-3 rounded-[14px] bg-surface px-4 py-3 text-left text-[13.5px] text-ink-2">{summary}</p>
+        <a
+          href={stayshayWhatsapp(msg)}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => pingWa("ride", `${state.done} ${summary}`.slice(0, 80))}
+          className="mt-5 flex h-12 items-center justify-center gap-2 rounded-full bg-[#25D366] text-[15px] font-bold text-white hover:brightness-105"
+        >
+          <Icon name="whatsapp" size={18} /> Confirm faster on WhatsApp
+        </a>
+      </div>
+    );
+  }
+
+  const err = state.errors ?? {};
+  return (
+    <form onSubmit={submit} className="rounded-[24px] bg-white p-5 shadow-[0_24px_60px_-30px_rgb(18_61_46/0.45)] ring-1 ring-line md:p-6">
+      <input type="text" name="website" value={f.website} onChange={(e) => set("website", e.target.value)} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden />
+      {props.mode === "transfer" ? (
+        <>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label>
+              <span className={label}>Pick-up</span>
+              <input className={field} value={f.from} onChange={(e) => set("from", e.target.value)} placeholder="Airport, area or hotel" required />
+            </label>
+            <label>
+              <span className={label}>Drop-off</span>
+              <input className={field} value={f.to} onChange={(e) => set("to", e.target.value)} placeholder="Area, building or hotel" required />
+            </label>
+          </div>
+          <div className="mt-4">
+            <span className={label}>Car</span>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {VEHICLES.map((x) => (
+                <button
+                  type="button"
+                  key={x.key}
+                  onClick={() => setV(x.key)}
+                  className={`rounded-[14px] border p-2.5 text-left transition active:scale-[.97] ${v === x.key ? "border-brand bg-[#f0faf4] ring-2 ring-brand/20" : "border-line hover:border-line-strong"}`}
+                >
+                  <span className="block text-[13.5px] font-bold">{x.name}</span>
+                  <span className="block text-[11.5px] text-muted">{x.seats} · {x.bags}</span>
+                  {km ? <span className="font-figure mt-1 block text-[13px] font-bold text-brand">~AED {fare(km, x.key)}</span> : null}
+                </button>
+              ))}
+            </div>
+          </div>
+        </>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label>
+            <span className={label}>Car type</span>
+            <select className={field} value={f.car} onChange={(e) => set("car", e.target.value)}>
+              {["Economy", "Sedan", "SUV", "7-seater / van", "Luxury"].map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            <span className={label}>How long</span>
+            <select className={field} value={f.duration} onChange={(e) => set("duration", e.target.value)}>
+              {["1 day", "2–3 days", "1 week", "2 weeks", "1 month", "3 months", "6 months+"].map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-2 text-[14px] sm:col-span-2">
+            <input type="checkbox" checked={f.driver} onChange={(e) => set("driver", e.target.checked)} className="size-4 accent-[#1f7a57]" /> I want a driver too
+          </label>
+        </div>
+      )}
+
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        <label>
+          <span className={label}>{props.mode === "rental" ? "Start date" : "Date"}</span>
+          <input type="date" className={field} value={f.date} min={today()} onChange={(e) => set("date", e.target.value)} required />
+        </label>
+        <label>
+          <span className={label}>Time</span>
+          <input type="time" className={field} value={f.time} onChange={(e) => set("time", e.target.value)} />
+        </label>
+        {props.mode === "transfer" && (
+          <>
+            <label>
+              <span className={label}>Passengers</span>
+              <input type="number" min={1} max={20} className={field} value={f.passengers} onChange={(e) => set("passengers", Number(e.target.value))} />
+            </label>
+            <label>
+              <span className={label}>{props.airport ? "Flight no." : "Bags"}</span>
+              {props.airport ? <input className={field} value={f.flight} onChange={(e) => set("flight", e.target.value)} placeholder="EK 501" /> : <input type="number" min={0} max={20} className={field} value={f.bags} onChange={(e) => set("bags", Number(e.target.value))} />}
+            </label>
+          </>
+        )}
+      </div>
+
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <label>
+          <span className={label}>Your name</span>
+          <input className={field} value={f.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" required />
+          {err.name && <span className="mt-1 block text-[12px] text-[#c2410c]">{err.name}</span>}
+        </label>
+        <label>
+          <span className={label}>WhatsApp number</span>
+          <input className={field} value={f.phone} onChange={(e) => set("phone", e.target.value)} inputMode="tel" autoComplete="tel" placeholder="05x xxx xxxx" required />
+          {err.phone && <span className="mt-1 block text-[12px] text-[#c2410c]">{err.phone}</span>}
+        </label>
+      </div>
+      <label className="mt-3 block">
+        <span className={label}>Note (optional)</span>
+        <input className={field} value={f.note} onChange={(e) => set("note", e.target.value)} placeholder="Child seat, extra stop, building name…" />
+      </label>
+
+      {state.error && <p className="mt-3 text-[13px] text-[#c2410c]">{state.error}</p>}
+      <button
+        disabled={state.busy}
+        className="mt-5 flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#ff5a36] text-[16px] font-bold text-white shadow-[0_14px_30px_-14px_rgb(255_90_54/0.9)] transition hover:brightness-105 active:scale-[.98] disabled:opacity-60"
+      >
+        <Icon name="car" size={18} />
+        {state.busy ? "Sending…" : props.mode === "transfer" ? (est ? `Book · about AED ${est}` : "Request a fixed price") : "Get rental quotes"}
+      </button>
+      <p className="mt-2.5 text-center text-[12px] text-muted">No payment now. We confirm a fixed price on WhatsApp first. Free cancellation up to 6 hours before.</p>
+    </form>
+  );
+}

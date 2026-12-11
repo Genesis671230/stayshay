@@ -12,7 +12,7 @@ import { useEffect, useState } from "react";
 
 /** Move-in add-ons: real Stayshay services, each one tap to its page (quote on WhatsApp). */
 export const UPSELLS = [
-  { slug: "pick-and-drop", title: "Airport pick-up & drop", line: "DXB to your new room, rides to viewings", photo: "/visuals/pickdrop.webp", icon: "car" as const },
+  { slug: "pick-and-drop", href: "/transfers", title: "Airport pick-up & drop", line: "Fixed price from AED 90, DXB & AUH", photo: "/visuals/pickdrop.webp", icon: "car" as const },
   { slug: "deep-cleaning", title: "Move-in deep clean", line: "Room or flat, same or next day", photo: "/photos/living.jpg", icon: "sparkle" as const },
   { slug: "salon-at-home", title: "Manicure & pedicure at home", line: "Salon services at your door", photo: "/photos/salon-at-home.jpg", icon: "scissors" as const },
   { slug: "movers", title: "Movers & van", line: "Move a room or a flat with helpers", photo: "/photos/studio.jpg", icon: "home" as const },
@@ -88,7 +88,7 @@ function UpsellRow({ u, slot, children }: { u: (typeof UPSELLS)[number]; slot: s
   const ref = useSeen<HTMLLIElement>(slot, u.slug);
   return (
     <li ref={ref}>
-      <Link href={`/services/${u.slug}`} onClick={() => trackClick(slot, u.slug)} className="group flex items-center gap-3 rounded-[14px] p-1.5 transition hover:bg-[#f2faf5]">
+      <Link href={"href" in u && u.href ? u.href : `/services/${u.slug}`} onClick={() => trackClick(slot, u.slug)} className="group flex items-center gap-3 rounded-[14px] p-1.5 transition hover:bg-[#f2faf5]">
         {children}
       </Link>
     </li>
@@ -216,7 +216,7 @@ export function SideRail({ want = "a place", area, className = "" }: { want?: st
 function StripCard({ u }: { u: (typeof UPSELLS)[number] }) {
   const ref = useSeen<HTMLAnchorElement>("strip_upsell", u.slug);
   return (
-    <Link ref={ref} href={`/services/${u.slug}`} onClick={() => trackClick("strip_upsell", u.slug)} className="relative h-[150px] w-[210px] shrink-0 overflow-hidden rounded-[18px] bg-surface">
+    <Link ref={ref} href={"href" in u && u.href ? u.href : `/services/${u.slug}`} onClick={() => trackClick("strip_upsell", u.slug)} className="relative h-[150px] w-[210px] shrink-0 overflow-hidden rounded-[18px] bg-surface">
       <Image src={u.photo} alt="" fill sizes="210px" className="object-cover" />
       <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent_30%,rgb(6_30_22/0.88))]" />
       <span className="absolute left-2.5 top-2.5 grid size-8 place-items-center rounded-full bg-white/95 text-brand">

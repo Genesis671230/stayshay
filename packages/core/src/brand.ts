@@ -7,8 +7,8 @@ export const BRAND = {
   tagline: "Monthly rooms, bed spaces and studios across the UAE.",
   supportEmail: "hello@stayshay.com",
   /** WhatsApp for every inquiry, roommate profile and new listing (E.164 digits). */
-  whatsapp: "971502598096",
-  whatsappDisplay: "+971 50 259 8096",
+  whatsapp: "971562649262",
+  whatsappDisplay: "+971 56 264 9262",
   /** Social profiles. Empty ones are hidden; fill them in when the accounts exist. */
   social: {
     facebook: "https://www.facebook.com/profile.php?id=61595901250428",

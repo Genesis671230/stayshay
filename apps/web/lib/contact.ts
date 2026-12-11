@@ -15,16 +15,8 @@ type Line = { number: string; display: string; label: string; areas: string[]; m
 const SOUTH_OF_CREEK =
   /bur-dubai|mankhool|raffa|fahidi|karama|oud-metha|umm-hurair|jaddaf|satwa|jumeirah|jafiliya|hudaiba|al-wasl|al-safa|zabeel|trade-cent|difc|downtown|business-bay|al-quoz|barsha|tecom|internet-city|media-city|knowledge|sufouh|greens|palm|umm-suqeim|al-manara|dubai-hills|meydan|marina|jlt|jbr|jvc|jvt|sports-city|motor-city|arjan|discovery-gardens|furjan|jebel-ali|dubai-south|dubailand|production-city|impz|damac-hills|al-khail|city-walk/;
 
-export const WHATSAPP_LINES: Line[] = [
-  {
-    number: "971562649262",
-    display: "+971 56 264 9262",
-    label: "Bur Dubai, Downtown, Al Barsha, Internet City, Marina & south",
-    areas: ["bur-dubai", "al-mankhool", "al-raffa", "al-fahidi", "al-karama", "oud-metha", "umm-hurair-1", "al-jaddaf", "al-satwa", "jumeirah-1", "downtown-dubai", "business-bay", "al-quoz", "al-quoz-4", "al-barsha-1", "al-barsha-heights", "al-barsha-south-arjan", "dubai-marina", "jlt", "jumeirah-lakes-towers-jlt", "jvc", "jumeirah-village-circle", "dubai-sports-city", "motor-city", "discovery-gardens", "al-furjan", "dubai-south"],
-    match: SOUTH_OF_CREEK,
-  },
-  { number: STAYSHAY_WHATSAPP, display: BRAND.whatsappDisplay, label: "All other areas", areas: [] },
-];
+/** One line for every area since 2026-12-12: Patricia, +971 56 264 9262. Keep the table so area teams can return. */
+export const WHATSAPP_LINES: Line[] = [{ number: STAYSHAY_WHATSAPP, display: BRAND.whatsappDisplay, label: "All areas", areas: [], match: SOUTH_OF_CREEK }];
 
 /** The WhatsApp number that handles an area (main line when the area has no team line). */
 export function whatsappFor(areaSlug?: string | null): string {

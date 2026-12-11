@@ -42,7 +42,7 @@ export function ServiceBanners() {
           {
             href: "/services/pick-and-drop",
             art: "/visuals/pickdrop.webp",
-            eyebrow: "New · Pick & drop",
+            eyebrow: "Monthly pick & drop",
             title: "Landing in Dubai? We’ll pick you up.",
             line: "Airport pick-up straight to your room, rides to viewings, and monthly office pick and drop.",
             cta: "Book a pick-up",

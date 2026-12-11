@@ -50,7 +50,8 @@ export function Gallery({ listing, sizes, rounded = true }: { listing: Listing; 
               alt={`${listing.title}, photo ${i + 1}`}
               fill
               sizes={sizes}
-              className="object-cover"
+              className="fade-img object-cover transition-transform duration-700 group-hover/card:scale-[1.03]"
+              onLoad={(e) => e.currentTarget.classList.add("loaded")}
               loading={i === 0 ? undefined : "lazy"}
             />
           </div>
@@ -118,7 +119,7 @@ export function ListingCard({ listing, onHover }: { listing: Listing; onHover?: 
   return (
     <Link
       href={listingHref(listing)}
-      className="group/card flex h-full flex-col rounded-[24px] border border-line bg-white p-2 transition-[box-shadow,border-color] hover:border-line-strong hover:shadow-[0_14px_40px_rgb(20_92_70/0.10)]"
+      className="group/card press flex h-full flex-col rounded-[24px] border border-line bg-white p-2 transition-[box-shadow,border-color,transform] hover:border-line-strong hover:shadow-[0_14px_40px_rgb(20_92_70/0.10)]"
       onMouseEnter={() => onHover?.(listing.id)}
       onMouseLeave={() => onHover?.(null)}
       aria-label={`${listing.title}, ${aed(listing.priceAed)} per month`}
@@ -153,9 +154,9 @@ export function ListingCard({ listing, onHover }: { listing: Listing; onHover?: 
             e.stopPropagation();
             toggleSaved(listing.id);
           }}
-          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 shadow-sm"
+          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 shadow-sm transition active:scale-90"
         >
-          <Icon name="heart" size={17} className={isSaved ? "fill-brand text-brand" : "text-ink"} />
+          <Icon key={isSaved ? "on" : "off"} name="heart" size={17} className={isSaved ? "heart-pop fill-[#ff385c] text-[#ff385c]" : "text-ink"} />
         </button>
         <span className="absolute bottom-3 left-3 rounded-full bg-white px-3 py-1.5 text-[14px] shadow-md">{price}</span>
       </div>

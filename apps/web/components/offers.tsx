@@ -45,7 +45,7 @@ export function useOffers(): Offer[] {
       { key: "below-market", tag: "BELOW MARKET", title: "Cheaper than the area", line: "Ranked against live prices nearby", href: "/deals", icon: "tag", photo: "/photos/partition.jpg", count: deals.length },
       { key: "bills-in", tag: "BILLS IN", title: "Bills & Wi-Fi included", line: "DEWA, Wi-Fi and gas in one rent", href: "/search?bills=1", icon: "sparkle", photo: "/photos/furnished-studio.jpg", count: bills.length },
       { key: "ladies", tag: "LADIES ONLY", title: "Ladies partitions & rooms", line: "Female-only flats, safe areas", href: `/rent/${TYPE_SLUG.partition}/ladies`, icon: "heart", photo: "/photos/ladies.jpg", count: lady.length },
-      { key: "pickup", tag: "NEW MOVERS", title: "Airport pick-up to your room", line: "DXB to your door, rides to viewings", href: "/services/pick-and-drop", icon: "car", photo: "/visuals/pickdrop.webp" },
+      { key: "pickup", tag: "FIXED PRICE", title: "Airport pick-up from AED 90", line: "DXB, AUH, DWC, SHJ to your door", href: "/transfers", icon: "car", photo: "/visuals/pickdrop.webp" },
     ];
     return list.filter((o) => o.count === undefined || o.count > 0);
   }, [all]);

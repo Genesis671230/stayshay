@@ -244,7 +244,7 @@ export const POSTS: Post[] = [
         "Agree rent, deposit, bills and notice in writing (WhatsApp is fine).",
         "Pay by bank transfer to a named person and get a receipt.",
       ] },
-      { p: "Stayshay shows every cost before you message, reviews listings before they go live, and never asks you to pay through the site. [Tell us on WhatsApp](https://wa.me/971502598096) if anything looks wrong." },
+      { p: "Stayshay shows every cost before you message, reviews listings before they go live, and never asks you to pay through the site. [Tell us on WhatsApp](https://wa.me/971562649262) if anything looks wrong." },
       { cta: "find" },
     ],
     faq: [

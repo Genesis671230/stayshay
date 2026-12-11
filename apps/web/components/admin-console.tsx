@@ -34,6 +34,7 @@ const KIND: Record<LeadRecord["kind"], { label: string; tone: string }> = {
   reservation: { label: "Reservation", tone: "bg-[#dff6ea] text-[#0f6b3c]" },
   buyer: { label: "Buyer", tone: "bg-[#ede7fb] text-[#4c2f8f]" },
   sale: { label: "Sale inquiry", tone: "bg-[#ffe9d6] text-[#9a4a0b]" },
+  ride: { label: "Ride / car", tone: "bg-[#ffe4dc] text-[#b3361a]" },
 };
 const STATUS_TONE: Record<string, string> = {
   new: "bg-fresh text-white",
@@ -170,6 +171,7 @@ function leadSummary(l: LeadRecord): string {
     const f = d as unknown as FamilyRequest;
     return `${FAMILY_HOME_LABEL[f.home] ?? f.home}${f.furnished ? ", furnished" : ""}${f.metro ? ", near metro" : ""} · ${f.areaSlugs.map(areaName).join(", ") || "any area"} · up to ${aed(f.budget)}/mo · ${f.adults}A+${f.kids}K · move-in ${f.moveIn}${f.from ? ` · from ${f.from}` : ""}${f.note ? ` · “${f.note}”` : ""}`;
   }
+  if (l.kind === "ride") return d.mode === "rental" ? `🚗 Car rental · ${d.what ?? ""} · ${d.car ?? ""} · from ${d.date ?? "?"} · ${d.duration ?? ""}${d.note ? ` · “${d.note}”` : ""}` : `🚗 ${d.from ?? "?"} → ${d.to ?? "?"} · ${d.date ?? "?"} ${d.time ?? ""} · ${d.vehicle ?? "sedan"} · ${d.passengers ?? 1} pax${d.flight ? ` · flight ${d.flight}` : ""}${d.estimate ? ` · est. AED ${d.estimate}` : ""}${d.note ? ` · “${d.note}”` : ""}`;
   if (l.kind === "campaign") return `${String(d.track ?? "")} · ${String(d.role ?? "")}${d.reach ? ` · can bring ${d.reach}` : ""}${d.note ? ` · “${d.note}”` : ""}`;
   if (l.kind === "roommate") {
     const r = d as unknown as RoommateLead;
