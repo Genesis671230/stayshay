@@ -27,7 +27,7 @@ One codebase (Expo / React Native) gives you the iPhone and Android apps. Listin
       (`rm packages/core/src/data/homebook.json && rm -rf apps/web/public/hb`, then rebuild the site).
 - [ ] **Put the website online** at a public HTTPS address (Step 2). The app cannot reach `192.168.x.x` from outside your Wi-Fi.
 - [ ] Set a strong `ADMIN_PASSWORD` on the server.
-- [ ] Check the WhatsApp number in `packages/core/src/brand.ts` (now **+971 55 312 0046**).
+- [ ] Check the WhatsApp number in `packages/core/src/brand.ts` (now **+971 50 259 8096**).
 
 ---
 
