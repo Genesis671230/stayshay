@@ -39,7 +39,7 @@ export function RideHero({ eyebrow, h1, answer, photo, children }: { eyebrow: st
 
 export function RouteCard({ r }: { r: Route }) {
   return (
-    <Link href={`/transfers/${r.slug}`} className="group flex items-center gap-3 rounded-[16px] bg-white p-3.5 ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-18px_rgb(18_61_46/0.4)] hover:ring-brand/30 active:scale-[.98]">
+    <Link href={`/transfers/${r.slug}`} className="group flex min-w-0 items-center gap-3 rounded-[16px] bg-white p-3.5 ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-18px_rgb(18_61_46/0.4)] hover:ring-brand/30 active:scale-[.98]">
       <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#fff0eb] text-[#e0431f]">
         <Icon name="car" size={17} />
       </span>
@@ -79,7 +79,7 @@ export function RentalLinks({ except }: { except?: string }) {
   return (
     <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
       {RENTALS.filter((r) => r.slug !== except).map((r) => (
-        <Link key={r.slug} href={`/car-rental/${r.slug}`} className="group flex items-center justify-between gap-3 rounded-[16px] bg-white p-4 ring-1 ring-line transition hover:ring-brand/30 active:scale-[.98]">
+        <Link key={r.slug} href={`/car-rental/${r.slug}`} className="group flex min-w-0 items-center justify-between gap-3 rounded-[16px] bg-white p-4 ring-1 ring-line transition hover:ring-brand/30 active:scale-[.98]">
           <span>
             <span className="block text-[14px] font-semibold text-ink group-hover:text-brand">{r.name}</span>
             <span className="block text-[12px] text-muted">{r.priceLine}</span>

@@ -346,3 +346,30 @@ export async function todayText(leads: { createdAt: string; kind: string }[]): P
     `Devices: ${fmt(tally(v.map((r) => r.device.split(" · ")[0])))}`,
   ].join("\n");
 }
+
+export interface VisitRow {
+  sid: string;
+  path: string;
+  ref?: string;
+  device?: string;
+  place?: string;
+  admin?: boolean;
+  end?: 1;
+}
+
+/** Page views from the last `days` Dubai days (admin excluded, session-end rows dropped), oldest first. */
+export async function readVisits(days: number): Promise<(VisitRow & { day: string })[]> {
+  const out: (VisitRow & { day: string })[] = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const d = day(Date.now() - i * 86_400_000);
+    const raw = await readFile(join(VISIT_DIR, `${d}.jsonl`), "utf8").catch(() => "");
+    for (const line of raw.split("\n")) {
+      if (!line) continue;
+      try {
+        const r = JSON.parse(line) as VisitRow;
+        if (!r.admin && !r.end && r.path) out.push({ ...r, day: d });
+      } catch {}
+    }
+  }
+  return out;
+}

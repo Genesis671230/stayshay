@@ -15,6 +15,11 @@ export function track(event: string, params: Record<string, unknown> = {}) {
   window.gtag?.("event", event, params);
 }
 
+/** A form lead went through: GA4 "generate_lead" (mark it as a key event in GA4) with what it was for. */
+export function trackLead(kind: string, extra: Record<string, unknown> = {}) {
+  track("generate_lead", { method: "form", lead_type: kind, page: location.pathname, ...extra });
+}
+
 function PageViews({ id }: { id: string }) {
   const path = usePathname();
   const search = useSearchParams();

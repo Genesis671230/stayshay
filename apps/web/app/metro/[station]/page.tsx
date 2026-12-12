@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ station: 
   if (!s) return {};
   const l = (await getAllListings()).filter((x) => nearStation(s, x));
   const st = priceStats(l);
-  const title = `Bed space & rooms near ${s.name} metro${st ? ` from AED ${st.min.toLocaleString("en-US")}` : ""}`;
+  const title = st ? `${st.count >= 3 ? `${st.count} rooms & bed spaces` : "Rooms & bed space"} near ${s.name} metro from AED ${st.min.toLocaleString("en-US")}` : `Bed space & rooms near ${s.name} metro`;
   return {
     title,
     description: `${st ? `${st.count} ` : ""}bed spaces, partitions, rooms and studios near ${s.name} metro station (${s.line} Line), Dubai. Monthly rent, bills and deposit shown. Free viewings, no broker fee.`,

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { trackLead } from "./analytics";
 import { AREAS, AREA_BY_SLUG, FAMILY_HOMES, FAMILY_HOME_LABEL, leadMessage, validateLead, type FamilyHome } from "@stayshay/core/src/client.ts";
 import { stayshayWhatsapp } from "@/lib/contact";
 import { track } from "./analytics";
@@ -51,6 +52,7 @@ export function FamilyForm({ home: initialHome = "2bhk", area, metro: initialMet
     setBusy(true);
     track("generate_lead", { method: "family_home", home, budget });
     await fetch("/api/lead", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...check.value, page: location.pathname }) }).catch(() => null);
+    trackLead("family");
     setBusy(false);
     setSent(leadMessage(check.value, areaName));
   };

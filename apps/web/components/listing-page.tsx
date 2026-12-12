@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { trackLead } from "./analytics";
 import { ReserveButton } from "./reserve";
 import { reservationFee } from "@/lib/reserve-fee";
 import dynamic from "next/dynamic";
@@ -220,6 +221,7 @@ export function ViewingFunnel({ listing }: { listing: Listing }) {
     setBusy(true);
     track("generate_lead", { method: "viewing_request", listing_id: listing.id, value: listing.priceAed, currency: "AED" });
     await fetch("/api/inquiry", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...check.value, via: "whatsapp", refCode: ref || undefined }) }).catch(() => null);
+    trackLead("inquiry", { place_type: listing.type, area: listing.areaSlug });
     setBusy(false);
     setStep(3);
     const url = stayshayWhatsapp(whatsappMessage(listing, { ...check.value, message: [check.value.message, ref && `Referral code: ${ref}`].filter(Boolean).join(". ") }), listing.areaSlug);

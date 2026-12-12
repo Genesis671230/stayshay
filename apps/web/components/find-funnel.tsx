@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { trackLead } from "./analytics";
 import { useMemo, useState } from "react";
 import { AREAS, AREA_BY_SLUG, PHOTOS, TYPE_LABEL, coverFor, filterListings, leadMessage, validateLead, type Area, type TenantRequest, type Gender, type ListingType } from "@stayshay/core/src/client.ts";
 import { AsideStat, FunnelShell, OptionCard, fieldCls } from "@/components/funnel";
@@ -66,6 +67,7 @@ export function FindFunnel() {
     setBusy(true);
     track("generate_lead", { method: "find_me_a_room" });
     await fetch("/api/lead", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(check.value) }).catch(() => null);
+    trackLead(check.value.kind, { place_type: "types" in check.value ? check.value.types[0] ?? "any" : "any", area: "areaSlugs" in check.value ? check.value.areaSlugs[0] ?? "" : "" });
     setBusy(false);
     setStep(6);
   };

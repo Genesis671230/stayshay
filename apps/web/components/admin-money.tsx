@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CalendarCheck, Megaphone, MousePointerClick, MessageCircle } from "lucide-react";
+import { CalendarCheck, Megaphone, MousePointerClick, MessageCircle, Users, Target } from "lucide-react";
 import type { SlotRow, Sponsor } from "@/lib/events";
+import type { ConvRow, ConversionReport } from "@/lib/conversions";
 import { AdminPageHeader, StatCard } from "./admin-shell";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -31,13 +32,58 @@ const SLOT: Record<string, string> = {
 const slotName = (s: string) => SLOT[s] ?? s.replace(/_/g, " ");
 const pct = (a: number, b: number) => (b ? `${((a / b) * 100).toFixed(1)}%` : "—");
 
-export function AdminMoney(props: { rows7: SlotRow[]; rows30: SlotRow[]; daily: { d: string; clicks: number; wa: number }[]; sponsors: Sponsor[]; reservations: { count: number; feesAed: number } }) {
+const TYPE_NAME: Record<string, string> = { studio: "Studios", room: "Private rooms", bed_space: "Bed spaces", partition: "Partitions", roommate: "Roommates", ride: "Rides & car rental", buy: "Buying", owner: "Owners / landlords", service: "Home services", any: "Any type (area/metro pages)", home: "Homepage", guide: "Guides / blog", listing: "Listing (unknown)", family: "Family homes", move: "Moving guides" };
+const tname = (k: string) => TYPE_NAME[k] ?? k;
+
+function ConvTable({ title, hint, rows, name = (k: string) => k, first = "Intent" }: { title: string; hint?: string; rows: ConvRow[]; name?: (k: string) => string; first?: string }) {
+  return (
+    <Card className="overflow-hidden p-0">
+      <div className="px-5 pt-5">
+        <p className="text-[14px] font-bold">{title}</p>
+        {hint && <p className="mt-0.5 text-[12.5px] text-muted-foreground">{hint}</p>}
+      </div>
+      <div className="mt-3 overflow-x-auto">
+        <table className="w-full text-[13.5px]">
+          <thead className="bg-muted/50 text-left text-[12px] uppercase tracking-wide text-muted-foreground">
+            <tr>
+              <th className="px-5 py-2.5">{first}</th>
+              <th className="px-3 py-2.5 text-right">Visitors</th>
+              <th className="px-3 py-2.5 text-right">WhatsApp</th>
+              <th className="px-3 py-2.5 text-right">Form leads</th>
+              <th className="px-5 py-2.5 text-right">Conversion</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.key} className="border-t">
+                <td className="max-w-[360px] truncate px-5 py-2.5 font-medium">{name(r.key)}</td>
+                <td className="px-3 py-2.5 text-right tabular-nums">{r.sessions || "—"}</td>
+                <td className="px-3 py-2.5 text-right tabular-nums">{r.wa || "—"}</td>
+                <td className="px-3 py-2.5 text-right font-semibold tabular-nums">{r.leads || "—"}</td>
+                <td className="px-5 py-2.5 text-right tabular-nums">{r.sessions ? pct(r.wa + r.leads, r.sessions) : "—"}</td>
+              </tr>
+            ))}
+            {!rows.length && (
+              <tr>
+                <td colSpan={5} className="px-5 py-6 text-center text-muted-foreground">No data yet for this range.</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </Card>
+  );
+}
+
+export function AdminMoney(props: { rows7: SlotRow[]; rows30: SlotRow[]; conv7: ConversionReport; conv30: ConversionReport; sponsors: Sponsor[]; reservations: { count: number; paid: number; feesAed: number } }) {
   const [range, setRange] = useState<7 | 30>(7);
   const [sponsors, setSponsors] = useState(props.sponsors);
   const [msg, setMsg] = useState("");
   const rows = range === 7 ? props.rows7 : props.rows30;
+  const conv = range === 7 ? props.conv7 : props.conv30;
+  const ct = conv.totals;
   const tot = useMemo(() => rows.reduce((a, r) => ({ views: a.views + r.views, clicks: a.clicks + r.clicks, wa: a.wa + r.wa }), { views: 0, clicks: 0, wa: 0 }), [rows]);
-  const max = Math.max(1, ...props.daily.map((d) => d.clicks + d.wa));
+  const max = Math.max(1, ...conv.daily.map((d) => d.sessions));
   const today = new Date().toISOString().slice(0, 10);
   const booked = sponsors.filter((s) => s.until >= today).reduce((n, s) => n + (s.priceAed ?? 0), 0);
 
@@ -57,8 +103,8 @@ export function AdminMoney(props: { rows7: SlotRow[]; rows30: SlotRow[]; daily: 
   return (
     <main className="admin-in mx-auto max-w-[1240px] space-y-6 px-4 py-5 md:px-8 md:py-8">
       <AdminPageHeader
-        title="Money"
-        description="What people see and tap: offers, add-on services, sponsor cards and WhatsApp. Use it to price sponsorships and to move what works higher."
+        title="Conversions & money"
+        description="Real visitors (you excluded) → WhatsApp taps and form leads, by what they wanted, where they landed and where they came from. Plus offers, add-ons and sponsors."
         actions={
           <div className="flex gap-1 rounded-full bg-muted p-1">
             {([7, 30] as const).map((n) => (
@@ -71,30 +117,39 @@ export function AdminMoney(props: { rows7: SlotRow[]; rows30: SlotRow[]; daily: 
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label={`WhatsApp taps · ${range}d`} value={tot.wa} icon={MessageCircle} tone="brand" />
-        <StatCard label={`Offer & add-on taps · ${range}d`} value={tot.clicks} icon={MousePointerClick} hint={`${pct(tot.clicks, tot.views)} of ${tot.views} views`} />
-        <StatCard label="Reservations · 30d" value={props.reservations.count} icon={CalendarCheck} hint={`AED ${props.reservations.feesAed.toLocaleString()} fees paid`} tone="fresh" />
-        <StatCard label="Sponsors booked / month" value={`AED ${booked.toLocaleString()}`} icon={Megaphone} hint={`${sponsors.filter((s) => s.until >= today).length} live`} tone="warn" />
+        <StatCard label={`Visitors · ${range}d`} value={ct.sessions} icon={Users} hint={`${ct.views} page views`} />
+        <StatCard label={`Converted · ${range}d`} value={pct(ct.waSessions + ct.leads, ct.sessions)} icon={Target} tone="brand" hint={`${ct.waSessions} WhatsApp visitors + ${ct.leads} form leads`} />
+        <StatCard label={`WhatsApp taps · ${range}d`} value={ct.wa} icon={MessageCircle} hint={`${tot.clicks} offer/add-on taps`} />
+        <StatCard label="Holds · 30d" value={props.reservations.count} icon={CalendarCheck} hint={`${props.reservations.paid} paid · AED ${props.reservations.feesAed.toLocaleString()}`} tone="fresh" />
       </div>
 
       <Card className="p-5">
-        <p className="text-[14px] font-bold">Last 14 days</p>
-        <div className="mt-4 flex h-[120px] items-end gap-1.5">
-          {props.daily.map((d) => (
-            <div key={d.d} className="flex flex-1 flex-col items-center gap-1" title={`${d.d}: ${d.clicks} taps, ${d.wa} WhatsApp`}>
-              <div className="flex w-full flex-col justify-end" style={{ height: 100 }}>
-                <div className="w-full rounded-t bg-[#25D366]" style={{ height: `${(d.wa / max) * 100}%` }} />
-                <div className="w-full bg-[#ff5a36]" style={{ height: `${(d.clicks / max) * 100}%` }} />
+        <p className="text-[14px] font-bold">Visitors and conversions per day</p>
+        <div className="mt-4 flex h-[140px] items-end gap-1">
+          {conv.daily.map((d) => (
+            <div key={d.d} className="flex flex-1 flex-col items-center gap-1" title={`${d.d}: ${d.sessions} visitors, ${d.wa} WhatsApp, ${d.leads} leads`}>
+              <div className="relative flex w-full items-end" style={{ height: 120 }}>
+                <div className="w-full rounded-t bg-[#d9efe3]" style={{ height: `${(d.sessions / max) * 100}%` }} />
+                <div className="absolute bottom-0 w-full rounded-t bg-[#ff5a36]" style={{ height: `${(Math.min(d.sessions, d.wa + d.leads) / max) * 100}%` }} />
               </div>
-              <span className="text-[10px] text-muted-foreground">{d.d.slice(8)}</span>
+              <span className="text-[9.5px] text-muted-foreground">{d.d.slice(8)}</span>
             </div>
           ))}
         </div>
         <p className="mt-3 flex gap-4 text-[12px] text-muted-foreground">
-          <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-[#ff5a36]" /> Offer / add-on taps</span>
-          <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-[#25D366]" /> WhatsApp taps</span>
+          <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-[#d9efe3]" /> Visitors</span>
+          <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-[#ff5a36]" /> WhatsApp taps + form leads</span>
         </p>
       </Card>
+
+      <ConvTable title="By what they want" hint="Visitors who looked at that kind of place, and the taps and leads it produced. This is where supply should go." rows={conv.byType} name={tname} />
+      <ConvTable title="By type and area" hint="Studio · al-quoz means a studio page or listing in Al Quoz. metro:… are station pages." rows={conv.byPlace} first="Type · area" />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <ConvTable title="Landing pages" rows={conv.byLanding} first="First page" />
+        <ConvTable title="Traffic sources" rows={conv.bySource} first="Source" />
+      </div>
+      <ConvTable title="Form leads by kind" rows={conv.leadKinds} first="Kind" />
+      <p className="text-[13px] font-bold uppercase tracking-wide text-muted-foreground">Offers, add-ons and sponsors</p>
 
       <Card className="overflow-hidden p-0">
         <p className="px-5 pt-5 text-[14px] font-bold">Where taps come from</p>

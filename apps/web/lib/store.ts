@@ -180,6 +180,19 @@ export async function refCodeFromRequest(): Promise<string | null> {
 }
 
 /** First-touch source set by the browser (components/deal-alerts.tsx), e.g. "chatgpt" or "google". */
+/** Path of the page that sent the request (from the Referer header), or "" when unknown. */
+export async function pageFromRequest(): Promise<string> {
+  try {
+    const { headers } = await import("next/headers");
+    const ref = (await headers()).get("referer");
+    if (!ref) return "";
+    const u = new URL(ref);
+    return (u.pathname + u.search).slice(0, 160);
+  } catch {
+    return "";
+  }
+}
+
 export async function srcFromRequest(): Promise<string | null> {
   try {
     const { cookies } = await import("next/headers");
@@ -236,6 +249,11 @@ export async function addLead(kind: LeadKind, data: Record<string, unknown> & { 
   const rec: LeadRecord = { id: randomUUID().slice(0, 8), kind, status: "new", createdAt: now, updatedAt: now, nextFollowUpAt: new Date(Date.now() + 10 * 60_000).toISOString(), name: data.name, phone: data.phone, source: "web", data, ...extra, refCode, src };
   await updateJson<LeadRecord[]>("leads.json", [], (all) => [rec, ...all].slice(0, 5000));
   void import("./lead-alert").then((m) => m.leadAlert(rec)).catch(() => {});
+  // Conversion log: every form lead with what it was for and the page it came from.
+  const page = typeof data.page === "string" && data.page.startsWith("/") ? data.page : await pageFromRequest();
+  void Promise.all([import("./events"), import("./intent")])
+    .then(([ev, it]) => ev.appendEvent({ t: Date.now(), ev: "lead", slot: kind, label: it.intentLabel(it.leadIntent(kind, data, page)), page }))
+    .catch(() => {});
   return rec;
 }
 

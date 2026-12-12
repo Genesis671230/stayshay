@@ -4,7 +4,7 @@ import { AREA_BY_SLUG, TYPE_LABEL_PLURAL } from "@stayshay/core";
 import { SeoLanding } from "@/components/seo-landing";
 import { getAllListings } from "@/lib/store";
 import { COLLECTION_BY_SLUG, type Collection } from "@/lib/collections";
-import { TYPE_BY_SLUG, TYPE_KEYWORDS, landingFaq, priceStats, rentPath, typeTitle } from "@/lib/seo";
+import { DEMAND_AREAS, DEMAND_TYPES, TYPE_BY_SLUG, TYPE_KEYWORDS, ctrDescription, ctrTitle, landingFaq, placeName, priceStats, rentPath, typeTitle } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +36,8 @@ export async function generateMetadata({ params }: { params: Promise<{ type: str
     const listings = await collectionListings(col.type, col.c);
     const s = priceStats(listings);
     const label = TYPE_LABEL_PLURAL[col.type].toLowerCase();
-    const title = `${named(col.c, col.type)}${s ? ` from AED ${s.min.toLocaleString("en-US")}` : ""}`;
+    const base = named(col.c, col.type);
+    const title = s ? `${s.count >= 3 ? `${s.count} ${base[0].toLowerCase()}${base.slice(1)}` : base} from AED ${s.min.toLocaleString("en-US")}` : base;
     const path = `${rentPath(col.type)}/${col.c.slug}`;
     return {
       title,
@@ -51,18 +52,19 @@ export async function generateMetadata({ params }: { params: Promise<{ type: str
   if (!r) return {};
   const listings = (await getAllListings()).filter((l) => l.type === r.type && l.areaSlug === r.area.slug);
   const s = priceStats(listings);
-  const title = `${typeTitle(r.type, r.area)}${s ? ` from AED ${s.min.toLocaleString("en-US")}` : ""}`;
-  const description = s
-    ? `${s.count} ${TYPE_LABEL_PLURAL[r.type].toLowerCase()} in ${r.area.name} from AED ${s.min.toLocaleString("en-US")}/month${r.area.nearMetro ? `, near ${r.area.nearMetro} metro` : ""}. Bills, deposit and rules shown up front. Book a viewing on WhatsApp.`
-    : `${TYPE_LABEL_PLURAL[r.type]} for monthly rent in ${r.area.name}, ${r.area.emirate}. Get matched on WhatsApp when one becomes available.`;
+  const place = placeName(r.area);
+  const title = ctrTitle(place, s, r.type);
+  const description = ctrDescription(place, s, r.type) + (r.area.nearMetro ? ` Near ${r.area.nearMetro} metro.` : "");
+  // Proven-demand pages (studios and rooms in the busiest areas) stay indexed with the 24h match promise.
+  const demand = DEMAND_TYPES.has(r.type) && DEMAND_AREAS.has(r.area.slug);
   return {
     title,
     description,
     keywords: TYPE_KEYWORDS[r.type].map((k) => `${k} ${r.area.name}`),
     alternates: { canonical: rentPath(r.type, r.area.slug) },
     openGraph: { title, description, url: rentPath(r.type, r.area.slug), images: listings[0]?.photos[0] ? [listings[0].photos[0]] : undefined },
-    // Empty combinations stay reachable for visitors but out of the index until they have listings.
-    robots: s ? undefined : { index: false, follow: true },
+    // Other empty combinations stay reachable for visitors but out of the index until they have listings.
+    robots: s || demand ? undefined : { index: false, follow: true },
   };
 }
 

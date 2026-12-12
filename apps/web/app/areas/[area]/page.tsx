@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { AREA_BY_SLUG } from "@stayshay/core";
 import { SeoLanding } from "@/components/seo-landing";
 import { getAllListings } from "@/lib/store";
-import { landingFaq, priceStats } from "@/lib/seo";
+import { ctrDescription, ctrTitle, landingFaq, placeName, priceStats } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -12,8 +12,8 @@ export async function generateMetadata({ params }: { params: Promise<{ area: str
   if (!area) return {};
   const listings = (await getAllListings()).filter((l) => l.areaSlug === area.slug);
   const s = priceStats(listings);
-  const title = `Rooms, bed spaces & studios for rent in ${area.name}, ${area.emirate}${s ? ` from AED ${s.min.toLocaleString("en-US")}` : ""}`;
-  const description = `Monthly bed spaces, partitions, private rooms and studios in ${area.name}${area.nearMetro ? ` near ${area.nearMetro} metro` : ""}. Real prices, bills and deposit shown up front.`;
+  const title = ctrTitle(placeName(area), s);
+  const description = ctrDescription(placeName(area), s) + (area.nearMetro ? ` Near ${area.nearMetro} metro.` : "");
   return {
     title,
     description,

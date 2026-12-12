@@ -8,7 +8,7 @@ import { DATA_DIR } from "./store";
  * This is what tells us where indirect sales come from, and what we show partners when we bill a sponsorship.
  */
 
-export type EventKind = "view" | "click" | "wa";
+export type EventKind = "view" | "click" | "wa" | "lead";
 export interface SiteEvent {
   t: number;
   ev: EventKind;
@@ -57,6 +57,7 @@ export interface SlotRow {
   views: number;
   clicks: number;
   wa: number;
+  leads: number;
 }
 
 /** Views, clicks and WhatsApp taps per slot + label, most clicked first. */
@@ -64,13 +65,14 @@ export function summarize(events: SiteEvent[]): SlotRow[] {
   const m = new Map<string, SlotRow>();
   for (const e of events) {
     const k = `${e.slot}|${e.label}`;
-    const r = m.get(k) ?? { slot: e.slot, label: e.label, views: 0, clicks: 0, wa: 0 };
+    const r = m.get(k) ?? { slot: e.slot, label: e.label, views: 0, clicks: 0, wa: 0, leads: 0 };
     if (e.ev === "view") r.views++;
     else if (e.ev === "click") r.clicks++;
+    else if (e.ev === "lead") r.leads++;
     else r.wa++;
     m.set(k, r);
   }
-  return [...m.values()].sort((a, b) => b.clicks + b.wa - (a.clicks + a.wa) || b.views - a.views);
+  return [...m.values()].sort((a, b) => b.leads + b.clicks + b.wa - (a.leads + a.clicks + a.wa) || b.views - a.views);
 }
 
 /* ---------------- Sponsors (other brands' ads, sold as fixed monthly slots) ---------------- */

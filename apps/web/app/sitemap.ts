@@ -8,7 +8,7 @@ import { getAllListings } from "@/lib/store";
 import { listSales } from "@/lib/sales";
 import { publicPartners } from "@/lib/referrals";
 import { COLLECTIONS, STATIONS, nearStation } from "@/lib/collections";
-import { RENT_TYPES, SITE, absolute, liveAreas, listingUrl, rentPath } from "@/lib/seo";
+import { DEMAND_AREAS, DEMAND_TYPES, RENT_TYPES, SITE, absolute, liveAreas, listingUrl, rentPath } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -60,6 +60,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...RENT_TYPES.map((t) => page(rentPath(t), 0.9)),
     ...areas.map(({ area }) => page(`/areas/${area.slug}`, 0.8)),
     ...areas.flatMap(({ area, types }) => RENT_TYPES.filter((t) => types[t]).map((t) => page(rentPath(t, area.slug), 0.8))),
+    // Proven-demand studio and room pages, indexed even while empty (24h match).
+    ...[...DEMAND_AREAS].flatMap((slug) => [...DEMAND_TYPES].filter((t) => !areas.some(({ area, types }) => area.slug === slug && types[t])).map((t) => page(rentPath(t, slug), 0.7))),
     ...POSTS.map((p) => ({ url: `${SITE}/blog/${p.slug}`, lastModified: new Date(p.updated), changeFrequency: "weekly" as const, priority: 0.7 })),
     ...all.map((l) => ({ url: listingUrl(l), lastModified: l.postedAt ? new Date(l.postedAt) : now, changeFrequency: "daily" as const, priority: 0.6, images: l.photos.slice(0, 3).map(absolute) })),
   ];

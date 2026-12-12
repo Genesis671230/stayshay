@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { TYPE_LABEL_PLURAL } from "@stayshay/core";
 import { SeoLanding } from "@/components/seo-landing";
 import { getAllListings } from "@/lib/store";
-import { TYPE_BY_SLUG, TYPE_KEYWORDS, landingFaq, priceStats, rentPath, typeTitle } from "@/lib/seo";
+import { TYPE_BY_SLUG, TYPE_KEYWORDS, ctrTitle, landingFaq, priceStats, rentPath, typeTitle } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ type: str
   const type = TYPE_BY_SLUG.get((await params).type);
   if (!type) return {};
   const s = priceStats((await getAllListings()).filter((l) => l.type === type));
-  const title = `${typeTitle(type)}${s ? ` from AED ${s.min.toLocaleString("en-US")}` : ""}`;
+  const title = s && s.count >= 3 ? ctrTitle("Dubai & UAE", s, type) : `${typeTitle(type)}${s ? ` from AED ${s.min.toLocaleString("en-US")}` : ""}`;
   const description = `${s ? `${s.count} ` : ""}verified ${TYPE_LABEL_PLURAL[type].toLowerCase()} for monthly rent in Dubai, Sharjah and across the UAE. Real prices, bills and deposit shown up front. Free for renters.`;
   return { title, description, keywords: TYPE_KEYWORDS[type], alternates: { canonical: rentPath(type) }, openGraph: { title, description, url: rentPath(type) } };
 }

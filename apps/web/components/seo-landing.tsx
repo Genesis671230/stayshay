@@ -9,6 +9,7 @@ import { slim } from "@/lib/store";
 import { JsonLd } from "./json-ld";
 import { Faq, ListingGrid, PriceTable } from "./seo-blocks";
 import { Icon, aed } from "./ui";
+import { MatchRequest } from "./match-request";
 import { RENT_TYPES, breadcrumbLd, faqLd, itemListLd, liveAreas, priceStats, rentPath } from "@/lib/seo";
 
 function km(a: Area, b: Area) {
@@ -61,6 +62,9 @@ export function SeoLanding({
   const lead = intro.split(/(?<=[.!?])\s+/)[0];
   const waText = `Hi Stayshay, I'm looking for ${type ? `a ${TYPE_LABEL[type].toLowerCase()}` : "a place"}${area ? ` in ${area.name}` : ""}. Budget: … Move-in: …`;
   const searchHref = `/search?${new URLSearchParams({ ...(type && { type }), ...(area && { area: area.slug }) })}`;
+  // Few or no places: the 24h request leads, browsing follows.
+  const thin = listings.length < 4;
+  const matchProps = { type: type && type !== "roommate" ? type : undefined, area: area?.slug, areaName: area?.name };
   const pill = "inline-flex h-9 shrink-0 items-center rounded-full bg-surface px-3.5 text-[13.5px] text-ink-2";
   return (
     <MarketplaceProvider listings={slim(all)}>
@@ -109,6 +113,11 @@ export function SeoLanding({
                 </div>
               )}
               <div className="mt-6 grid grid-cols-2 gap-2.5 sm:flex">
+                {thin && (
+                  <a href="#match" className="col-span-2 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#ff5a36] px-6 text-[15px] font-bold text-white shadow-[0_14px_30px_-14px_rgb(255_90_54/0.9)] active:scale-[.98] sm:col-span-1">
+                    Get matched in 24h <Icon name="arrow-right" size={16} />
+                  </a>
+                )}
                 <WaButton text={waText} kind="ask" label={eyebrow} areaSlug={area?.slug} className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-whatsapp px-5 text-[15px] font-semibold text-white">
                   <Icon name="whatsapp" size={18} /> WhatsApp
                 </WaButton>
@@ -131,6 +140,11 @@ export function SeoLanding({
         </section>
 
         <div className="mx-auto max-w-[1240px] px-4 pb-12 pt-4 md:px-8">
+          {thin && (
+            <div className="mt-6">
+              <MatchRequest {...matchProps} />
+            </div>
+          )}
           {listings.length ? (
             <ListingGrid listings={listings.slice(0, 48)} />
           ) : (
@@ -138,6 +152,12 @@ export function SeoLanding({
               <p className="text-[17px] font-semibold">Nothing live here right now</p>
               <p className="mt-1 text-[15px] text-ink-2">New places come in every day. Here’s what’s close by:</p>
               <ListingGrid listings={fallback} />
+            </div>
+          )}
+
+          {!thin && (
+            <div className="mt-8">
+              <MatchRequest {...matchProps} compact />
             </div>
           )}
 

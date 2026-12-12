@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { stayshayWhatsapp } from "@/lib/contact";
 import { VEHICLES, fare, type Vehicle } from "@/lib/rides";
 import { pingWa } from "./wa-button";
+import { trackLead } from "./analytics";
 import { trackClick } from "./track";
 import { Icon } from "./ui";
 
@@ -36,7 +37,10 @@ export function RideBooking(props: { mode: "transfer"; from?: string; to?: strin
     const body = props.mode === "transfer" ? { ...f, mode: "transfer", vehicle: v, estimate: est, page: location.pathname } : { ...f, mode: "rental", what: props.what, page: location.pathname };
     const r = await fetch("/api/ride", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
     const j = (await r?.json().catch(() => null)) as { ok?: boolean; id?: string; errors?: Record<string, string>; error?: string } | null;
-    if (j?.ok) setState({ done: j.id });
+    if (j?.ok) {
+      trackLead("ride", { ride_mode: props.mode });
+      setState({ done: j.id });
+    }
     else setState({ errors: j?.errors, error: j?.error ?? (j?.errors ? undefined : "Something went wrong. Book on WhatsApp instead.") });
   };
 

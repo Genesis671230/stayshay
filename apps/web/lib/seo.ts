@@ -163,3 +163,41 @@ export function landingFaq(listings: Listing[], type?: ListingType, area?: Area)
   if (type === "partition") faq.push([`Are partitions allowed?`, `Partitions need landlord consent and a permit, and flats must not be overcrowded. Look for the Verified badge, which shows the lister provided both.`]);
   return faq;
 }
+
+/* ---------- Click-through titles: real counts and prices, or the 24h match promise ---------- */
+
+const NOUN: Record<ListingType, [string, string]> = {
+  studio: ["Monthly studio", "monthly studios"],
+  room: ["Private room", "private rooms"],
+  bed_space: ["Bed space", "bed spaces"],
+  partition: ["Partition", "partitions"],
+  roommate: ["Roommate", "roommates"],
+};
+
+/**
+ * Areas where search demand for studios and rooms is proven (Search Console, Dec 2026). Their studio and room
+ * pages stay indexed even with no live listing, promising a 24h match instead of listings they don't have.
+ */
+export const DEMAND_AREAS = new Set(["deira", "al-qusais", "al-karama", "al-quoz", "al-quoz-4", "international-city", "dubai-silicon-oasis-dso", "business-bay", "jvc", "jumeirah-village-circle", "dubai-south", "al-barsha-1", "al-nahda-dubai"]);
+export const DEMAND_TYPES = new Set<ListingType>(["studio", "room"]);
+
+const short = (n: number) => n.toLocaleString("en-US");
+
+/**
+ * "12 monthly studios in Al Quoz from AED 1,800" when there is supply (count only from 3 up),
+ * "Monthly studio in Al Quoz from AED 1,800/month" for 1–2, and "Monthly studios in Al Quoz: matched in 24h" for none.
+ */
+export function ctrTitle(place: string, s: PriceStats | null, type?: ListingType, plural = "rooms, bed spaces & studios"): string {
+  const [one, many] = type ? NOUN[type] : ["Room", plural];
+  if (!s) return `${many[0].toUpperCase()}${many.slice(1)} in ${place}: matched in 24h, 0% commission`;
+  if (s.count >= 3) return `${s.count} ${many} in ${place} from AED ${short(s.min)}`;
+  return `${type ? one : many[0].toUpperCase() + many.slice(1)} for rent in ${place} from AED ${short(s.min)}/month`;
+}
+
+export function ctrDescription(place: string, s: PriceStats | null, type?: ListingType): string {
+  const what = type ? NOUN[type][1] : "rooms, bed spaces and studios";
+  if (!s) return `Looking for ${what} in ${place}? Tell us your budget and move-in date and we WhatsApp you verified options within 24 hours. No commission, real photos, viewings this week.`;
+  return `${s.count} verified ${what} in ${place} from AED ${short(s.min)}/month (typical AED ${short(s.median)}). Real photos, bills and deposit shown, 0% commission. Not the one? Get matched in 24h.`;
+}
+
+export const placeName = (a: Area) => (a.emirate === "Dubai" ? a.name : `${a.name}, ${a.emirate}`);

@@ -14,7 +14,8 @@ import { track } from "./analytics";
  * Never shown to people who already signed up, and it stays away for 3 days after a close.
  * Also remembers where the visitor first came from (ss_src cookie) so every lead in admin/Telegram says it.
  */
-const SKIP = /^\/(admin|login|account|manager|list|wallet|messages|win|stayfit)/;
+// Never over a decision (listing, reserve, booking) or where a request form is already on the page.
+const SKIP = /^\/(admin|login|account|manager|list|listing|reserve|transfers|car-rental|wallet|messages|win|stayfit|find|still-available)/;
 const AI = /chatgpt|openai|perplexity|gemini|claude|copilot|bing/;
 const WANTS = ["Bed space", "Partition", "Room", "Studio", "1BHK+"] as const;
 const FROM_PATH: [RegExp, (typeof WANTS)[number]][] = [
@@ -79,6 +80,7 @@ export function DealAlerts() {
     const fromAi = AI.test(src.current);
     setWant((w) => w || FROM_PATH.find(([re]) => re.test(path))?.[1] || "");
     const show = (why: string) => {
+      if (document.querySelector("#match, form[data-lead]")) return;
       try {
         if (Date.now() - Number(localStorage.getItem("ss_promo_at") || 0) < 10 * 60_000) return;
       } catch {}
@@ -88,10 +90,10 @@ export function DealAlerts() {
       });
     };
     if (views.current >= (fromAi ? 2 : 3)) {
-      const t = setTimeout(() => show("pages"), 2500);
+      const t = setTimeout(() => show("pages"), 9000);
       return () => clearTimeout(t);
     }
-    const t = setTimeout(() => show("time"), fromAi ? 12_000 : 35_000);
+    const t = setTimeout(() => show("time"), fromAi ? 20_000 : 45_000);
     const exit = (e: MouseEvent) => {
       if (e.clientY <= 0) show("exit");
     };
