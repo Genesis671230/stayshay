@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { makeRefCode, normalizePhone, normalizeRefCode } from "@stayshay/core";
-import { DATA_DIR, refCodeFromRequest } from "./store";
+import { DATA_DIR, refCodeFromRequest, srcFromRequest } from "./store";
 
 const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, len: number) => Promise<Buffer>;
 
@@ -24,6 +24,11 @@ export interface User {
   refCode?: string | null;
   /** Code of whoever referred them, captured at sign-up from the ss_ref cookie. */
   referredBy?: string | null;
+  /** Said yes to new-room and deal emails (the sign-in prompt says so). Campaign exports use only these. */
+  marketingOptIn?: boolean;
+  /** Page they signed up on and where they first came from (chatgpt, google…). */
+  signupPage?: string | null;
+  signupSrc?: string | null;
 }
 
 /** What the browser may see about the signed-in user. */
@@ -108,17 +113,19 @@ export async function signIn(emailIn: string, password: string): Promise<User | 
 }
 
 /** Google sign-in: link by Google id, else by verified email, else create. */
-export async function upsertGoogleUser(p: { sub: string; email: string; name: string; picture: string | null }): Promise<User> {
+export async function upsertGoogleUser(p: { sub: string; email: string; name: string; picture: string | null }, o: { marketing?: boolean; page?: string | null } = {}): Promise<User> {
   const email = normEmail(p.email);
   const referredBy = await refCodeFromRequest();
+  const signupSrc = await srcFromRequest().catch(() => null);
+  const mk = o.marketing ? { marketingOptIn: true } : {};
   return updateUsers((users) => {
     const now = new Date().toISOString();
     const i = users.findIndex((u) => u.googleSub === p.sub || u.email === email);
     if (i >= 0) {
-      users[i] = { ...users[i], googleSub: p.sub, picture: users[i].picture ?? p.picture, name: users[i].name || p.name, lastLoginAt: now };
+      users[i] = { ...users[i], ...mk, googleSub: p.sub, picture: users[i].picture ?? p.picture, name: users[i].name || p.name, lastLoginAt: now };
       return { users, result: users[i] };
     }
-    const user: User = { id: randomUUID(), email, name: p.name || email.split("@")[0], phone: null, picture: p.picture, passwordHash: null, googleSub: p.sub, createdAt: now, lastLoginAt: now, referredBy };
+    const user: User = { id: randomUUID(), email, name: p.name || email.split("@")[0], phone: null, picture: p.picture, passwordHash: null, googleSub: p.sub, createdAt: now, lastLoginAt: now, referredBy, ...mk, signupPage: o.page ?? null, signupSrc };
     return { users: [...users, user], result: user };
   });
 }

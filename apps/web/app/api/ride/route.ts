@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { normalizePhone } from "@stayshay/core";
-import { addLead } from "@/lib/store";
+import { createRideBooking, createRidePayLink } from "@/lib/ride-bookings";
+import { stripeEnabled } from "@/lib/stripe";
+import { SITE } from "@/lib/seo";
 import { currentUser } from "@/lib/auth";
 import { appendEvent } from "@/lib/events";
 
@@ -8,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 const recent = new Map<string, number[]>();
 
-/** Airport transfer, city-to-city ride or car-rental request: lands in the admin inbox (kind "ride") + Telegram. */
+/** Airport transfer, city-to-city ride or car-rental request: is stored as a ride booking (/admin/rides) + Telegram; optional card payment right away. */
 export async function POST(req: Request) {
   const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || "";
   const now = Date.now();
@@ -31,10 +33,15 @@ export async function POST(req: Request) {
   if (mode === "transfer" && (!s("from") || !s("to"))) errors.from = "Pick-up and drop-off";
   if (Object.keys(errors).length) return NextResponse.json({ ok: false, errors }, { status: 422 });
 
-  const data: Record<string, unknown> & { name: string; phone: string } = {
+  const u = await currentUser().catch(() => null);
+  const email = s("email", 200).toLowerCase();
+  const estimate = Number(b.estimate) > 0 ? Math.round(Number(b.estimate)) : undefined;
+  const rec = await createRideBooking({
+    mode: mode === "rental" ? (/month|transport|pick/i.test(s("what")) && !/rental/i.test(s("what")) ? "monthly" : "rental") : "transfer",
     name,
     phone,
-    mode,
+    email: /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email) ? email : (u?.email ?? null),
+    userId: u?.id ?? null,
     date,
     time: s("time", 5),
     from: s("from"),
@@ -43,16 +50,22 @@ export async function POST(req: Request) {
     passengers: Math.min(20, Math.max(1, Number(b.passengers) || 1)),
     bags: Math.min(20, Math.max(0, Number(b.bags) || 0)),
     flight: s("flight", 12).toUpperCase(),
-    estimate: Number(b.estimate) > 0 ? Math.round(Number(b.estimate)) : undefined,
+    estimateAed: estimate,
     what: s("what"),
     car: s("car", 40),
     duration: s("duration", 40),
     driver: b.driver === true,
     note: s("note", 400),
     page: s("page", 160),
-  };
-  const u = await currentUser().catch(() => null);
-  const rec = await addLead("ride", data, { source: "web", ...(u ? { userId: u.id, email: u.email } : {}) });
-  void appendEvent({ t: now, ev: "click", slot: "ride_booked", label: mode === "rental" ? `rental:${data.what}` : `${data.from} → ${data.to}`, page: String(data.page) }).catch(() => {});
-  return NextResponse.json({ ok: true, id: rec.id.toUpperCase() });
+    channel: b.channel === "api" ? "api" : "web",
+  });
+  void appendEvent({ t: now, ev: "click", slot: "ride_booked", label: mode === "rental" ? `rental:${rec.what}` : `${rec.from} → ${rec.to}`, page: String(rec.page) }).catch(() => {});
+
+  // Pay now: a fixed-fare transfer can be paid by card right away (the cash-flow path).
+  let payUrl: string | null = null;
+  if (b.pay === true && rec.mode === "transfer" && estimate && stripeEnabled()) {
+    const origin = new URL(req.url).origin.includes("localhost") ? new URL(req.url).origin : SITE;
+    payUrl = (await createRidePayLink(rec.id, origin).catch((e) => (console.error("[ride] pay link", e), null)))?.checkoutUrl ?? null;
+  }
+  return NextResponse.json({ ok: true, id: rec.id, payUrl });
 }

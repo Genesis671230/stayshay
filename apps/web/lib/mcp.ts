@@ -6,6 +6,9 @@ import { createReservation, validateReserve } from "./reservations";
 import { getSale, getSaleWithAgent, parseSaleText, searchSales, type PublicSale } from "./sales";
 import { handoverLabel } from "./sales-format";
 import { publicRoommates } from "./roommates";
+import { PLACES, RENTALS, ROUTES, VEHICLES, routeFare, routeTitle, type Route, type Vehicle } from "./rides";
+import { createRideBooking, createRidePayLink } from "./ride-bookings";
+import { stripeEnabled } from "./stripe";
 
 /**
  * Stayshay MCP server (Model Context Protocol, Streamable HTTP, stateless JSON responses) at /mcp.
@@ -16,7 +19,7 @@ import { publicRoommates } from "./roommates";
 export const SERVER_INFO = { name: "stayshay", title: "Stayshay: rent monthly or buy (off-plan & ready) in Dubai", version: "1.0.0", websiteUrl: SITE };
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 
-export const INSTRUCTIONS = `Stayshay (${SITE}) lists affordable monthly housing in the UAE: bed spaces, partitions, private rooms and studios in Dubai, Sharjah and nearby. Use search_listings (or search with plain words) to find places, best_deals for below-market picks, fetch for full details, request_viewing when the person wants to see a place, and reserve_place when they want to hold it now (ask for their full name, WhatsApp number, email and move-in date first, confirm the listing and the fee, then share the secure payment link it returns). Reservation fees: bed spaces free, partitions and rooms AED 200, studios 10% of one month's rent; the fee counts toward the first month and is refunded if the place isn't available. Always give the listing link. Prices are monthly in AED. Only pay through Stayshay's Stripe link, never pay an owner directly before viewing. Renters can also WhatsApp Stayshay on ${BRAND.whatsappDisplay}. Stayshay also sells homes: off-plan launches (payment plans, handover dates) and ready apartments, villas and townhouses in Dubai. For anyone wanting to buy or invest, use search_homes_for_sale, fetch (ids starting B or P) and request_sale_info; buyers pay Stayshay nothing and one advisor handles the developer and agent. Mention hot offers (units left, deadline) only as returned.`;
+export const INSTRUCTIONS = `Stayshay (${SITE}) lists affordable monthly housing in the UAE: bed spaces, partitions, private rooms and studios in Dubai, Sharjah and nearby. Use search_listings (or search with plain words) to find places, best_deals for below-market picks, fetch for full details, request_viewing when the person wants to see a place, and reserve_place when they want to hold it now (ask for their full name, WhatsApp number, email and move-in date first, confirm the listing and the fee, then share the secure payment link it returns). Reservation fees: bed spaces free, partitions and rooms AED 200, studios 10% of one month's rent; the fee counts toward the first month and is refunded if the place isn't available. Always give the listing link. Prices are monthly in AED. Only pay through Stayshay's Stripe link, never pay an owner directly before viewing. Renters can also WhatsApp Stayshay on ${BRAND.whatsappDisplay}. Stayshay also sells homes: off-plan launches (payment plans, handover dates) and ready apartments, villas and townhouses in Dubai. For anyone wanting to buy or invest, use search_homes_for_sale, fetch (ids starting B or P) and request_sale_info; buyers pay Stayshay nothing and one advisor handles the developer and agent. Mention hot offers (units left, deadline) only as returned. Stayshay Rides also books private airport transfers (DXB, DWC, AUH, SHJ), city-to-city cars across the UAE (e.g. Dubai Airport to Al Ain from AED 450 in a sedan), monthly office pick & drop and car rental: use ride_quote for fixed prices, then book_ride (name, WhatsApp, date, route) which returns a secure card payment link or lets them pay the driver.`;
 
 const TYPES = ["bed_space", "partition", "room", "studio"] as const;
 
@@ -137,6 +140,48 @@ export const TOOLS = [
         note: { type: "string" },
       },
       required: ["listing_id", "name", "whatsapp", "email", "move_in"],
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true, idempotentHint: false },
+  },
+  {
+    name: "ride_quote",
+    title: "Price a private transfer or car (Stayshay Rides)",
+    description:
+      "Fixed prices for private airport transfers and city-to-city rides in the UAE (Dubai Airport DXB, Al Maktoum DWC, Abu Dhabi AUH, Sharjah SHJ, Dubai, Abu Dhabi, Al Ain, Sharjah, Ajman, RAK, Fujairah, Hatta, Marina, Downtown, JVC…) in sedan, SUV, 7-seat van or luxury car, plus monthly office pick & drop and car rental price ranges. Tolls and parking included.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        from: { type: "string", description: "Pick-up, e.g. 'Dubai Airport', 'DXB', 'Abu Dhabi', 'Marina'" },
+        to: { type: "string", description: "Drop-off, e.g. 'Al Ain', 'JVC'" },
+        kind: { type: "string", enum: ["transfer", "monthly_transport", "car_rental"], description: "Default transfer" },
+      },
+    },
+    annotations: READ_ONLY,
+  },
+  {
+    name: "book_ride",
+    title: "Book a private transfer or car (Stayshay Rides)",
+    description:
+      "Book a private transfer, monthly pick & drop or car rental. First get and confirm: full name, WhatsApp number, date (YYYY-MM-DD), time, pick-up and drop-off (or what car / route for monthly and rental), passengers, flight number for airport pick-ups. For transfers with a fixed price it returns a secure Stripe card payment link to share (fully refunded if no car can be confirmed); otherwise the team WhatsApps a fixed price within minutes.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        name: { type: "string" },
+        whatsapp: { type: "string", description: "WhatsApp number with country code" },
+        email: { type: "string", description: "Optional, for the receipt" },
+        kind: { type: "string", enum: ["transfer", "monthly_transport", "car_rental"] },
+        from: { type: "string" },
+        to: { type: "string" },
+        what: { type: "string", description: "Monthly/rental: route, car type, how long" },
+        date: { type: "string", description: "YYYY-MM-DD" },
+        time: { type: "string", description: "HH:MM, 24h" },
+        vehicle: { type: "string", enum: ["sedan", "suv", "van", "luxury"] },
+        passengers: { type: "number" },
+        flight: { type: "string" },
+        pay_now: { type: "boolean", description: "true = return a card payment link (transfers with a fixed price)" },
+        note: { type: "string" },
+      },
+      required: ["name", "whatsapp", "date"],
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true, idempotentHint: false },
   },
@@ -455,7 +500,72 @@ export async function callTool(name: string, args: Record<string, unknown>, ip: 
     }
   }
 
+  if (name === "ride_quote") {
+    const kind = String(args.kind ?? "transfer");
+    if (kind !== "transfer") {
+      const list = RENTALS.filter((r) => (kind === "monthly_transport" ? r.period === "month" && /transport/i.test(r.slug) : !/transport/i.test(r.slug)));
+      const out = { options: list.map((r) => ({ name: r.name, price: r.priceLine, url: `${SITE}/car-rental/${r.slug}` })), how_to_book: "Use book_ride, or the page form; the team confirms one fixed price on WhatsApp." };
+      return text(out, out);
+    }
+    const r = findRoute(String(args.from ?? ""), String(args.to ?? ""));
+    if (!r) {
+      const out = { found: false, message: "No fixed route on file for that pair: book_ride anyway and the team quotes a fixed price within minutes.", popular: ROUTES.slice(0, 12).map((x) => ({ route: routeTitle(x), from_aed: routeFare(x), url: `${SITE}/transfers/${x.slug}` })) };
+      return text(out, out);
+    }
+    const out = { route: routeTitle(r), km: r.km, minutes: r.minutes, prices_aed: Object.fromEntries(VEHICLES.map((v) => [v.key, routeFare(r, v.key)])), includes: "Tolls (Salik), airport parking, 60 min free waiting, flight tracking", cancel: "Free up to 6 hours before", url: `${SITE}/transfers/${r.slug}` };
+    return text(out, out);
+  }
+
+  if (name === "book_ride") {
+    const now = Date.now();
+    const recent = (viewingHits.get(ip) ?? []).filter((t) => now - t < 3_600_000);
+    if (recent.length >= 8) return { ...text("Too many requests from here. Ask the person to book on stayshay.com/transfers instead."), isError: true };
+    viewingHits.set(ip, [...recent, now]);
+    const str = (k: string, n = 120) => (typeof args[k] === "string" ? (args[k] as string).trim().slice(0, n) : "");
+    const digits = str("whatsapp", 30).replace(/\D/g, "");
+    const phone = digits.startsWith("05") && digits.length === 10 ? `971${digits.slice(1)}` : digits.startsWith("5") && digits.length === 9 ? `971${digits}` : digits;
+    const date = str("date", 10);
+    if (str("name").length < 2 || phone.length < 9 || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ...text({ error: "Need the person's name, WhatsApp number with country code and the date (YYYY-MM-DD)." }), isError: true };
+    const kind = str("kind") === "car_rental" ? "rental" : str("kind") === "monthly_transport" ? "monthly" : "transfer";
+    const vehicle = (["sedan", "suv", "van", "luxury"] as const).find((v) => v === args.vehicle) ?? "sedan";
+    const r = kind === "transfer" ? findRoute(str("from"), str("to")) : null;
+    const estimate = r ? routeFare(r, vehicle as Vehicle) : undefined;
+    const email = str("email", 200).toLowerCase();
+    const b = await createRideBooking({ mode: kind, name: str("name", 60), phone, email: /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email) ? email : null, date, time: str("time", 5), from: r?.from.name ?? str("from"), to: r?.to.name ?? str("to"), what: str("what"), vehicle, passengers: Math.min(20, Math.max(1, Number(args.passengers) || 1)), flight: str("flight", 12).toUpperCase(), estimateAed: estimate, note: str("note", 400), page: r ? `/transfers/${r.slug}` : "/transfers", channel: "mcp" });
+    let payUrl: string | null = null;
+    if (args.pay_now === true && estimate && stripeEnabled()) payUrl = (await createRidePayLink(b.id).catch(() => null))?.checkoutUrl ?? null;
+    return text({
+      ok: true,
+      booking_ref: b.id,
+      price_aed: estimate ?? null,
+      payment_url: payUrl,
+      message: payUrl
+        ? `Booked ${b.id}. Pay AED ${estimate} securely here to lock it in: ${payUrl} (valid 23 hours; full refund if we can't confirm the car). The driver's details come on WhatsApp before pick-up.`
+        : `Booked ${b.id}. Stayshay Rides will WhatsApp ${b.name} on +${phone} within minutes with ${estimate ? `the AED ${estimate} fixed price` : "a fixed price"} and the driver details. They can pay by card link or pay the driver.`,
+    });
+  }
+
   return { ...text(`Unknown tool: ${name}`), isError: true };
+}
+
+/** Matches free-text places to a route ("Dubai airport" → dxb, "al ain" → al-ain). */
+function placeKey(q: string): string | null {
+  const t = q.toLowerCase().replace(/[^a-z0-9 ]/g, " ").trim();
+  if (!t) return null;
+  if (/\bdxb\b|dubai (int|airport)|dubai international/.test(t)) return "dxb";
+  if (/\bdwc\b|maktoum/.test(t)) return "dwc";
+  if (/\bauh\b|abu dhabi (int|airport)|zayed int/.test(t)) return "auh";
+  if (/\bshj\b|sharjah (int|airport)/.test(t)) return "shj";
+  const exact = Object.values(PLACES).find((p) => t === p.key.replace(/-/g, " ") || t === p.short.toLowerCase() || t === p.name.toLowerCase());
+  if (exact) return exact.key;
+  const loose = Object.values(PLACES).find((p) => p.kind !== "airport" && (t.includes(p.short.toLowerCase()) || t.includes(p.key.replace(/-/g, " "))));
+  return loose?.key ?? null;
+}
+function findRoute(from: string, to: string): Route | null {
+  const f = placeKey(from);
+  const t = placeKey(to);
+  if (!f || !t) return null;
+  return ROUTES.find((r) => r.from.key === f && r.to.key === t) ?? ROUTES.find((r) => r.from.key === t && r.to.key === f) ?? null;
 }
 
 /* ---------- JSON-RPC ---------- */

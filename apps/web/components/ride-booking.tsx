@@ -17,12 +17,14 @@ const today = () => new Date(Date.now() + 4 * 3_600_000).toISOString().slice(0, 
 const field = "h-12 w-full rounded-[14px] border border-line bg-white px-3.5 text-[15px] outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10";
 const label = "mb-1.5 block text-[12.5px] font-semibold text-ink-2";
 
-export function RideBooking(props: { mode: "transfer"; from?: string; to?: string; km?: number; airport?: boolean } | { mode: "rental"; what: string; city: string }) {
+export function RideBooking(props: { mode: "transfer"; from?: string; to?: string; km?: number; fareKey?: string; airport?: boolean } | { mode: "rental"; what: string; city: string }) {
   const [v, setV] = useState<Vehicle>("sedan");
-  const [f, setF] = useState({ from: props.mode === "transfer" ? props.from ?? "" : "", to: props.mode === "transfer" ? props.to ?? "" : "", date: today(), time: "", passengers: 1, bags: 1, flight: "", car: "Economy", duration: "1 month", driver: false, name: "", phone: "", note: "", website: "" });
+  const [f, setF] = useState({ from: props.mode === "transfer" ? props.from ?? "" : "", to: props.mode === "transfer" ? props.to ?? "" : "", date: today(), time: "", passengers: 1, bags: 1, flight: "", car: "Economy", duration: "1 month", driver: false, name: "", phone: "", email: "", note: "", website: "" });
+  const [pay, setPay] = useState(false);
   const [state, setState] = useState<{ busy?: boolean; done?: string; errors?: Record<string, string>; error?: string }>({});
   const km = props.mode === "transfer" ? props.km : undefined;
-  const est = useMemo(() => (km ? fare(km, v) : undefined), [km, v]);
+  const fk = props.mode === "transfer" ? props.fareKey : undefined;
+  const est = useMemo(() => (km ? fare(km, v, fk) : undefined), [km, v, fk]);
   const set = (k: keyof typeof f, val: string | number | boolean) => setF((x) => ({ ...x, [k]: val }));
 
   const summary =
@@ -34,11 +36,16 @@ export function RideBooking(props: { mode: "transfer"; from?: string; to?: strin
     e.preventDefault();
     setState({ busy: true });
     trackClick("ride_form", props.mode === "transfer" ? `${f.from} → ${f.to}` : props.what);
-    const body = props.mode === "transfer" ? { ...f, mode: "transfer", vehicle: v, estimate: est, page: location.pathname } : { ...f, mode: "rental", what: props.what, page: location.pathname };
+    const body = props.mode === "transfer" ? { ...f, mode: "transfer", vehicle: v, estimate: est, pay: pay && !!est, page: location.pathname } : { ...f, mode: "rental", what: props.what, page: location.pathname };
     const r = await fetch("/api/ride", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
-    const j = (await r?.json().catch(() => null)) as { ok?: boolean; id?: string; errors?: Record<string, string>; error?: string } | null;
+    const j = (await r?.json().catch(() => null)) as { ok?: boolean; id?: string; payUrl?: string | null; errors?: Record<string, string>; error?: string } | null;
     if (j?.ok) {
       trackLead("ride", { ride_mode: props.mode });
+      if (j.payUrl) {
+        trackClick("ride_pay", `${j.id} AED ${est}`);
+        location.href = j.payUrl;
+        return;
+      }
       setState({ done: j.id });
     }
     else setState({ errors: j?.errors, error: j?.error ?? (j?.errors ? undefined : "Something went wrong. Book on WhatsApp instead.") });
@@ -95,7 +102,7 @@ export function RideBooking(props: { mode: "transfer"; from?: string; to?: strin
                 >
                   <span className="block text-[13.5px] font-bold">{x.name}</span>
                   <span className="block text-[11.5px] text-muted">{x.seats} · {x.bags}</span>
-                  {km ? <span className="font-figure mt-1 block text-[13px] font-bold text-brand">~AED {fare(km, x.key)}</span> : null}
+                  {km ? <span className="font-figure mt-1 block text-[13px] font-bold text-brand">~AED {fare(km, x.key, fk)}</span> : null}
                 </button>
               ))}
             </div>
@@ -161,19 +168,46 @@ export function RideBooking(props: { mode: "transfer"; from?: string; to?: strin
         </label>
       </div>
       <label className="mt-3 block">
+        <span className={label}>Email for your receipt (optional)</span>
+        <input type="email" className={field} value={f.email} onChange={(e) => set("email", e.target.value)} autoComplete="email" placeholder="you@email.com" />
+      </label>
+      <label className="mt-3 block">
         <span className={label}>Note (optional)</span>
         <input className={field} value={f.note} onChange={(e) => set("note", e.target.value)} placeholder="Child seat, extra stop, building name…" />
       </label>
 
       {state.error && <p className="mt-3 text-[13px] text-[#c2410c]">{state.error}</p>}
-      <button
-        disabled={state.busy}
-        className="mt-5 flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#ff5a36] text-[16px] font-bold text-white shadow-[0_14px_30px_-14px_rgb(255_90_54/0.9)] transition hover:brightness-105 active:scale-[.98] disabled:opacity-60"
-      >
-        <Icon name="car" size={18} />
-        {state.busy ? "Sending…" : props.mode === "transfer" ? (est ? `Book · about AED ${est}` : "Request a fixed price") : "Get rental quotes"}
-      </button>
-      <p className="mt-2.5 text-center text-[12px] text-muted">No payment now. We confirm a fixed price on WhatsApp first. Free cancellation up to 6 hours before.</p>
+      {props.mode === "transfer" && est ? (
+        <>
+          <button
+            disabled={state.busy}
+            onClick={() => setPay(true)}
+            className="mt-5 flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#ff5a36] text-[16px] font-bold text-white shadow-[0_14px_30px_-14px_rgb(255_90_54/0.9)] transition hover:brightness-105 active:scale-[.98] disabled:opacity-60"
+          >
+            <Icon name="car" size={18} />
+            {state.busy && pay ? "Opening secure payment…" : `Book & pay AED ${est} by card`}
+          </button>
+          <button
+            disabled={state.busy}
+            onClick={() => setPay(false)}
+            className="mt-2.5 flex h-12 w-full items-center justify-center rounded-full border border-line-strong bg-white text-[15px] font-semibold text-ink transition hover:border-ink disabled:opacity-60"
+          >
+            {state.busy && !pay ? "Sending…" : "Book now, pay the driver"}
+          </button>
+          <p className="mt-2.5 text-center text-[12px] text-muted">Fixed price, tolls and parking included. Full refund if we can’t confirm your car; free cancellation up to 6 hours before.</p>
+        </>
+      ) : (
+        <>
+          <button
+            disabled={state.busy}
+            className="mt-5 flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#ff5a36] text-[16px] font-bold text-white shadow-[0_14px_30px_-14px_rgb(255_90_54/0.9)] transition hover:brightness-105 active:scale-[.98] disabled:opacity-60"
+          >
+            <Icon name="car" size={18} />
+            {state.busy ? "Sending…" : props.mode === "transfer" ? "Request a fixed price" : "Get rental quotes"}
+          </button>
+          <p className="mt-2.5 text-center text-[12px] text-muted">No payment now. We send a fixed price and a secure card link on WhatsApp. Free cancellation up to 6 hours before.</p>
+        </>
+      )}
     </form>
   );
 }

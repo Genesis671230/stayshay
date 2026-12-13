@@ -58,13 +58,21 @@ export const VEHICLES: { key: Vehicle; name: string; seats: string; bags: string
   { key: "luxury", name: "Luxury", seats: "Up to 3", bags: "2 large bags", examples: "Mercedes E or S class or similar", mult: 2.6 },
 ];
 
-/** Estimated sedan fare from road distance, rounded to AED 5. Minimum AED 90 (airport pick-up includes waiting). */
-const RATE = { base: 55, perKm: 1.9, min: 90 };
-export function fare(km: number, v: Vehicle = "sedan"): number {
-  const sedan = Math.max(RATE.min, RATE.base + RATE.perKm * km);
+/**
+ * Sedan fare from road distance, rounded to AED 5. Minimum AED 120 (airport pick-up includes 60 min waiting,
+ * Salik and parking). Set 14 Dec 2026 by the founder: Dubai Airport to Al Ain is AED 450 in a sedan, and every
+ * other route is scaled from the same per-km rate.
+ */
+const RATE = { base: 80, perKm: 2.65, min: 120 };
+/** Fixed sedan prices that override the formula, keyed "from>to" (place keys). */
+const FIXED: Record<string, number> = { "dxb>al-ain": 450, "dubai>al-ain": 450 };
+export function fare(km: number, v: Vehicle = "sedan", key?: string): number {
+  const sedan = (key && FIXED[key]) || Math.max(RATE.min, RATE.base + RATE.perKm * km);
   const m = VEHICLES.find((x) => x.key === v)?.mult ?? 1;
   return Math.round((sedan * m) / 5) * 5;
 }
+/** The fare of a route (uses the fixed price when the founder set one). */
+export const routeFare = (r: { from: { key: string }; to: { key: string }; km: number }, v: Vehicle = "sedan") => fare(r.km, v, `${r.from.key}>${r.to.key}`);
 
 export interface Route {
   slug: string;
@@ -117,7 +125,7 @@ export function routeH1(r: Route): string {
 }
 
 export function routeAnswer(r: Route): string {
-  const p = fare(r.km);
+  const p = routeFare(r);
   const air = r.from.kind === "airport";
   return `A private ${air ? "airport pick-up" : "car"} from ${r.from.name} to ${r.to.name} takes about ${r.minutes} minutes (${r.km} km). Fares start around AED ${p} for a sedan, and the exact fixed price is confirmed on WhatsApp before you travel: no meter, no surge.${air ? " Your driver tracks the flight and waits at arrivals with a name sign." : ""}`;
 }

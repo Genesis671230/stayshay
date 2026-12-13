@@ -11,7 +11,7 @@ export const stripeLive = () => key().startsWith("sk_live_");
 export const PASS_AED = () => Math.max(1, Number(process.env.STAYSHAY_PASS_AED) || 25);
 
 type Scalar = string | number | boolean | null | undefined;
-interface Params {
+export interface Params {
   [k: string]: Scalar | Params | (Params | Scalar)[];
 }
 
@@ -26,6 +26,9 @@ function encode(obj: Params, prefix = "", out = new URLSearchParams()): URLSearc
   }
   return out;
 }
+
+/** Raw Stripe REST call, for one-off checkouts built elsewhere (lib/ride-bookings.ts). */
+export const stripeCall = <T,>(method: "GET" | "POST", path: string, params?: Params) => call<T>(method, path, params);
 
 async function call<T>(method: "GET" | "POST", path: string, params?: Params): Promise<T> {
   const qs = params ? encode(params).toString() : "";

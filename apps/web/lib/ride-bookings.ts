@@ -1,0 +1,104 @@
+import { randomUUID } from "node:crypto";
+import { readJson, refCodeFromRequest, srcFromRequest, updateJson } from "./store";
+import { esc, notify } from "./telegram";
+import { SITE } from "./seo";
+import { rideSummary } from "./ride-format";
+import { getCheckoutSession, stripeEnabled, stripeCall, type CheckoutSession } from "./stripe";
+
+/**
+ * Ride and car bookings: airport transfers, city-to-city rides, monthly pick & drop and car rental.
+ * Kept apart from the room leads (ride-bookings.json) because a ride has its own life:
+ *   new → quoted (price set, pay link sent) → confirmed (driver assigned) → paid → done, or cancelled.
+ * Money: the customer pays the fixed fare by card through Stripe Checkout (at booking, or from a link the team
+ * sends on WhatsApp), or pays the driver. Paid is only ever set from Stripe (webhook or the return page).
+ */
+import type { RideBooking } from "./ride-format";
+export type { RideBooking, RideMode, RideStatus } from "./ride-format";
+
+const FILE = "ride-bookings.json";
+export const readRideBookings = () => readJson<RideBooking[]>(FILE, []);
+
+export type RideInput = Omit<RideBooking, "id" | "status" | "createdAt" | "updatedAt" | "src" | "refCode" | "checkoutId" | "checkoutUrl" | "paidAt" | "paidAed">;
+
+export async function createRideBooking(i: RideInput): Promise<RideBooking> {
+  const now = new Date().toISOString();
+  const [src, refCode] = await Promise.all([srcFromRequest().catch(() => null), refCodeFromRequest().catch(() => null)]);
+  const b: RideBooking = { ...i, id: `T${randomUUID().replace(/-/g, "").slice(0, 7).toUpperCase()}`, status: "new", createdAt: now, updatedAt: now, src, refCode };
+  await updateJson<RideBooking[]>(FILE, [], (all) => [b, ...all].slice(0, 10000));
+  const digits = b.phone.replace(/\D/g, "");
+  notify(
+    [
+      `🚗 <b>RIDE BOOKING ${b.id}</b>${b.src ? ` · from ${esc(b.src)}` : ""} · via ${b.channel}`,
+      `${esc(b.name)} · +${esc(digits)}${b.email ? ` · ${esc(b.email)}` : ""}`,
+      esc(rideSummary(b)),
+      b.estimateAed ? `Site fare: AED ${b.estimateAed}` : "No fixed fare: quote it",
+      b.note ? `Note: ${esc(b.note)}` : "",
+      "Find a driver, set the price in admin, send the pay link.",
+    ].filter(Boolean).join("\n"),
+    { urgent: true, buttons: [[...(digits.length >= 9 ? [{ text: "WhatsApp them", url: `https://wa.me/${digits}` }] : []), { text: "Open rides", url: `${SITE}/admin/rides` }]] },
+  );
+  void import("./events").then((ev) => ev.appendEvent({ t: Date.now(), ev: "lead", slot: "ride", label: b.mode === "transfer" ? "ride · transfer" : `ride · ${b.mode}`, page: b.page || "/transfers" })).catch(() => {});
+  return b;
+}
+
+export async function updateRideBooking(id: string, patch: Partial<Pick<RideBooking, "status" | "priceAed" | "driverName" | "driverPhone" | "costAed" | "adminNote" | "checkoutId" | "checkoutUrl" | "email">>) {
+  let found: RideBooking | undefined;
+  await updateJson<RideBooking[]>(FILE, [], (all) => all.map((b) => (b.id === id ? (found = { ...b, ...patch, updatedAt: new Date().toISOString() }) : b)));
+  return found;
+}
+
+/** A Stripe Checkout page for the booking's fixed price (good for 23 hours). */
+export async function createRidePayLink(id: string, origin = SITE): Promise<RideBooking> {
+  if (!stripeEnabled()) throw new Error("stripe_off");
+  const b = (await readRideBookings()).find((x) => x.id === id);
+  if (!b) throw new Error("not_found");
+  const amount = Math.round(b.priceAed ?? b.estimateAed ?? 0);
+  if (amount < 20) throw new Error("no_price");
+  const title = b.mode === "transfer" ? `Private transfer · ${b.from} → ${b.to}` : `${b.what || "Car rental"}${b.car ? ` · ${b.car}` : ""}`;
+  const s = await stripeCall<CheckoutSession>("POST", "checkout/sessions", {
+    mode: "payment",
+    line_items: [{ quantity: 1, price_data: { currency: "aed", unit_amount: amount * 100, product_data: { name: `Stayshay Rides · ${title}`.slice(0, 250), description: `${rideSummary(b)} · ref ${b.id}. Fixed price incl. tolls and parking. Full refund if we cannot confirm your car, free cancellation up to 6 hours before.`.slice(0, 500) } } }],
+    ...(b.email ? { customer_email: b.email } : {}),
+    client_reference_id: b.id,
+    metadata: { product: "stayshay_ride", rideId: b.id },
+    payment_intent_data: { statement_descriptor_suffix: "STAYSHAY", description: `Stayshay ride ${b.id}`, metadata: { rideId: b.id } },
+    phone_number_collection: { enabled: !b.phone },
+    success_url: `${origin}/transfers/paid?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${origin}/transfers?pay=cancelled&ref=${b.id}`,
+    expires_at: Math.floor(Date.now() / 1000) + 23 * 3600,
+  });
+  const next = await updateRideBooking(id, { checkoutId: s.id, checkoutUrl: s.url, priceAed: amount, status: b.status === "new" ? "quoted" : b.status });
+  return next!;
+}
+
+/** Marks the booking paid from a Stripe session (webhook or return page). Idempotent. */
+export async function confirmRidePaid(s: CheckoutSession): Promise<RideBooking | null> {
+  if (s.payment_status !== "paid" || s.metadata?.product !== "stayshay_ride") return null;
+  const id = s.metadata.rideId;
+  let changed: RideBooking | null = null;
+  let found: RideBooking | null = null;
+  await updateJson<RideBooking[]>(FILE, [], (all) =>
+    all.map((b) => {
+      if (b.id !== id) return b;
+      found = b;
+      if (b.paidAt) return b;
+      changed = { ...b, status: b.status === "done" ? "done" : "paid", paidAt: new Date().toISOString(), paidAed: Math.round((s.amount_total ?? 0) / 100), checkoutId: s.id, updatedAt: new Date().toISOString() };
+      return changed;
+    }),
+  );
+  if (changed) {
+    const b = changed as RideBooking;
+    notify([`💰 <b>PAID ride · AED ${b.paidAed}</b> · ${b.id}`, `${esc(b.name)} · +${esc(b.phone)}`, esc(rideSummary(b)), b.driverName ? `Driver: ${esc(b.driverName)}` : "⚠️ No driver assigned yet: assign one now."].join("\n"), {
+      urgent: true,
+      buttons: [[{ text: "WhatsApp customer", url: `https://wa.me/${b.phone.replace(/\D/g, "")}` }, { text: "Open rides", url: `${SITE}/admin/rides` }]],
+    });
+  }
+  return changed ?? found;
+}
+
+export async function confirmRideFromSessionId(sessionId: string) {
+  if (!/^cs_[A-Za-z0-9_]+$/.test(sessionId)) return null;
+  return confirmRidePaid(await getCheckoutSession(sessionId));
+}
+
+export { rideSummary, rideQuoteMessage, rideStatusLabel } from "./ride-format";

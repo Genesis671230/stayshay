@@ -12,6 +12,7 @@ import { MobileNav } from "@/components/mobile-nav";
 import { Reveal } from "@/components/reveal";
 import { LiveBeacon } from "@/components/live-beacon";
 import { DealAlerts } from "@/components/deal-alerts";
+import { SignInNudge } from "@/components/signin-nudge";
 import { OfferNudge } from "@/components/offer-nudge";
 import { TopMarquee } from "@/components/top-marquee";
 import { YearEndOffer } from "@/components/year-end-offer";
@@ -79,6 +80,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <TeamHelp />
         <LiveBeacon />
         <DealAlerts />
+        <SignInNudge />
         <OfferNudge />
         <YearEndOffer />
       </body>

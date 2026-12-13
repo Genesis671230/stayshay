@@ -1237,7 +1237,11 @@ function People({ users, leads }: { users: AdminUser[]; leads: LeadRecord[] }) {
             {users.length} accounts · {users.filter((u) => u.provider === "google").length} with Google · {users.filter((u) => !u.phone).length} without a phone yet
           </p>
         </div>
-        <input className={`${field} max-w-[280px]`} placeholder="Search name, email, phone…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <div className="flex flex-wrap items-center gap-2">
+          <a href="/api/admin/contacts?optin=1" className="inline-flex h-10 items-center rounded-full bg-brand px-4 text-[13px] font-semibold text-white" title="Accounts and deal-alert signups who said yes to emails">Export opted-in (campaigns)</a>
+          <a href="/api/admin/contacts" className="inline-flex h-10 items-center rounded-full border border-line px-4 text-[13px] font-semibold" title="Everyone who left an email or number: accounts, leads, rides, reservations">Export all contacts</a>
+          <input className={`${field} max-w-[280px]`} placeholder="Search name, email, phone…" value={q} onChange={(e) => setQ(e.target.value)} />
+        </div>
       </div>
       <div className="mt-4 overflow-hidden rounded-[20px] border border-border bg-white shadow-[0_8px_24px_-20px_rgb(18_61_46/0.35)]">
         {shown.length === 0 && <p className="p-8 text-center text-[14px] text-muted">No accounts yet. People sign up at /login.</p>}

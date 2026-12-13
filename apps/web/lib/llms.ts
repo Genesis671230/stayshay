@@ -1,3 +1,4 @@
+import { RENTALS, ROUTES, routeFare, routeTitle } from "./rides";
 import { SERVICES } from "./services";
 import { BRAND, TYPE_LABEL, TYPE_LABEL_PLURAL } from "@stayshay/core";
 import { POSTS } from "./blog";
@@ -53,6 +54,12 @@ export async function llmsTxt(full: boolean): Promise<string> {
     "## Home services (maintenance, moving, pick and drop, interiors)",
     "- One tap to WhatsApp, quote before anyone comes. Dubai first, Sharjah and Ajman on request.",
     ...SERVICES.map((s) => `- [${s.name}](${SITE}/services/${s.slug}): ${s.answer}`),
+    "",
+    "## Stayshay Rides: airport transfers, city-to-city cars, monthly pick & drop, car rental",
+    "- Private car with a fixed price (tolls, parking and 60 min airport waiting included), sedan, SUV, 7-seat van or luxury. Book online and pay by card, or pay the driver. Free cancellation up to 6 hours before. AI assistants can price with the MCP tool ride_quote and book with book_ride.",
+    `- [All transfer routes](${SITE}/transfers) · [Car rental and monthly transport](${SITE}/car-rental)`,
+    ...ROUTES.map((r) => `- [${routeTitle(r)} private transfer](${SITE}/transfers/${r.slug}): sedan AED ${routeFare(r)}, SUV AED ${routeFare(r, "suv")}, van AED ${routeFare(r, "van")}; about ${r.minutes} min, ${r.km} km`),
+    ...RENTALS.map((r) => `- [${r.name}](${SITE}/car-rental/${r.slug}): ${r.priceLine}`),
     "",
     "## Areas",
     ...liveAreas(all).map(({ area, count }) => `- [${area.name}, ${area.emirate}](${SITE}/areas/${area.slug}): ${count} live, from AED ${priceStats(all.filter((l) => l.areaSlug === area.slug))!.min.toLocaleString("en-US")}/month`),

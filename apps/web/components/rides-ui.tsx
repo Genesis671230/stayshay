@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ROUTES, ROUTE_GROUPS, RENTALS, fare, routeTitle, type Route } from "@/lib/rides";
+import { ROUTES, ROUTE_GROUPS, RENTALS, routeFare, routeTitle, type Route } from "@/lib/rides";
 import { Icon } from "./ui";
 
 /** Server-rendered pieces shared by /transfers and /car-rental pages. */
@@ -48,7 +48,7 @@ export function RouteCard({ r }: { r: Route }) {
         <span className="block text-[12px] text-muted">{r.minutes} min · {r.km} km</span>
       </span>
       <span className="font-figure shrink-0 text-right text-[13.5px] font-bold text-brand">
-        <span className="block text-[10.5px] font-semibold text-muted">from</span>AED {fare(r.km)}
+        <span className="block text-[10.5px] font-semibold text-muted">from</span>AED {routeFare(r)}
       </span>
     </Link>
   );

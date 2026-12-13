@@ -9,7 +9,7 @@ import { Faq } from "@/components/seo-blocks";
 import { RideBooking } from "@/components/ride-booking";
 import { RIDE_HERO, RentalLinks, RideHero, RideSteps, RouteCard } from "@/components/rides-ui";
 import { Icon } from "@/components/ui";
-import { RIDE_FAQ, ROUTES, ROUTE_BY_SLUG, VEHICLES, fare, isAirport, relatedRoutes, routeAnswer, routeH1, routeTitle } from "@/lib/rides";
+import { RIDE_FAQ, ROUTES, ROUTE_BY_SLUG, VEHICLES, routeFare, isAirport, relatedRoutes, routeAnswer, routeH1, routeTitle } from "@/lib/rides";
 import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
 
 export function generateStaticParams() {
@@ -19,7 +19,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const r = ROUTE_BY_SLUG.get((await params).slug);
   if (!r) return {};
-  const title = `${routeTitle(r)} taxi & private transfer from AED ${fare(r.km)}`;
+  const title = `${routeTitle(r)} taxi & private transfer from AED ${routeFare(r)}`;
   return {
     title,
     description: routeAnswer(r).slice(0, 158),
@@ -33,7 +33,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const r = ROUTE_BY_SLUG.get((await params).slug);
   if (!r) notFound();
   const faq: [string, string][] = [
-    [`How much is a taxi from ${r.from.short} to ${r.to.short}?`, `A private sedan from ${r.from.name} to ${r.to.name} is about AED ${fare(r.km)}, an SUV about AED ${fare(r.km, "suv")} and a 7-seat van about AED ${fare(r.km, "van")}. You get one fixed price on WhatsApp before you travel.`],
+    [`How much is a taxi from ${r.from.short} to ${r.to.short}?`, `A private sedan from ${r.from.name} to ${r.to.name} is about AED ${routeFare(r)}, an SUV about AED ${routeFare(r, "suv")} and a 7-seat van about AED ${routeFare(r, "van")}. You get one fixed price on WhatsApp before you travel.`],
     [`How long does it take from ${r.from.short} to ${r.to.short}?`, `About ${r.minutes} minutes for ${r.km} km, longer at rush hour (7–9am and 5–8pm).`],
     ...RIDE_FAQ,
   ];
@@ -51,14 +51,14 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             url: `${SITE}/transfers/${r.slug}`,
             areaServed: [r.from.emirate, r.to.emirate],
             provider: { "@type": "Organization", name: "Stayshay", url: SITE },
-            offers: VEHICLES.map((v) => ({ "@type": "Offer", name: v.name, price: fare(r.km, v.key), priceCurrency: "AED" })),
+            offers: VEHICLES.map((v) => ({ "@type": "Offer", name: v.name, price: routeFare(r, v.key), priceCurrency: "AED" })),
           },
         ]}
       />
       <Header />
       <main className="bg-[#f7faf8]">
         <RideHero eyebrow={isAirport(r) ? "Airport transfer" : "City to city"} h1={routeH1(r)} answer={routeAnswer(r)} photo={RIDE_HERO}>
-          <RideBooking mode="transfer" from={r.from.name} to={r.to.name} km={r.km} airport={r.from.kind === "airport"} />
+          <RideBooking mode="transfer" from={r.from.name} to={r.to.name} km={r.km} fareKey={`${r.from.key}>${r.to.key}`} airport={r.from.kind === "airport"} />
         </RideHero>
 
         <section className="mx-auto max-w-[1180px] px-4 py-12 md:px-8">
@@ -70,7 +70,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                   <span className="block text-[15px] font-bold">{v.name}</span>
                   <span className="block text-[13px] text-muted">{v.seats} · {v.bags} · {v.examples}</span>
                 </span>
-                <span className="font-figure text-[18px] font-bold text-brand">~AED {fare(r.km, v.key)}</span>
+                <span className="font-figure text-[18px] font-bold text-brand">~AED {routeFare(r, v.key)}</span>
               </div>
             ))}
           </div>
