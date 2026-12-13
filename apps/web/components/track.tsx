@@ -42,6 +42,11 @@ export function trackClick(slot: string, label: string) {
   push({ ev: "click", slot, label, page: location.pathname }, true);
 }
 
+/** A card was shown without needing a scroll observer (pop-ins). */
+export function trackView(slot: string, label: string) {
+  push({ ev: "view", slot, label, page: location.pathname });
+}
+
 const seen = new Set<string>();
 
 /** Report a card as seen when half of it is on screen, once per page load. */

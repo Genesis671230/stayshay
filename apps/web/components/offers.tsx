@@ -6,7 +6,7 @@ import { useMemo } from "react";
 import { PHOTOS, TYPE_SLUG, rankDeals, type Listing } from "@stayshay/core/src/client.ts";
 import { COLLECTION_BY_SLUG } from "@/lib/collections";
 import { useMarketplace } from "./marketplace";
-import { aed, Icon, type IconName } from "./ui";
+import { aed, Icon, Mark, type IconName } from "./ui";
 import { trackClick, useSeen } from "./track";
 
 /**
@@ -45,10 +45,21 @@ export function useOffers(): Offer[] {
       { key: "below-market", tag: "BELOW MARKET", title: "Cheaper than the area", line: "Ranked against live prices nearby", href: "/deals", icon: "tag", photo: "/photos/partition.jpg", count: deals.length },
       { key: "bills-in", tag: "BILLS IN", title: "Bills & Wi-Fi included", line: "DEWA, Wi-Fi and gas in one rent", href: "/search?bills=1", icon: "sparkle", photo: "/photos/furnished-studio.jpg", count: bills.length },
       { key: "ladies", tag: "LADIES ONLY", title: "Ladies partitions & rooms", line: "Female-only flats, safe areas", href: `/rent/${TYPE_SLUG.partition}/ladies`, icon: "heart", photo: "/photos/ladies.jpg", count: lady.length },
+      { key: "monthly-transport", tag: "MONTHLY", title: "Transport to work, monthly", line: "Daily pick & drop from about AED 450/month", href: "/car-rental/monthly-transport-dubai", icon: "car", photo: "/visuals/ride-car.webp" },
       { key: "pickup", tag: "FIXED PRICE", title: "Airport pick-up from AED 90", line: "DXB, AUH, DWC, SHJ to your door", href: "/transfers", icon: "car", photo: "/visuals/pickdrop.webp" },
     ];
     return list.filter((o) => o.count === undefined || o.count > 0);
   }, [all]);
+}
+
+/** The red offer tag, signed with the Stayshay mark so every deal reads as ours. */
+export function OfferTag({ tag, small = false, className = "" }: { tag: string; small?: boolean; className?: string }) {
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-full ${RED} font-extrabold tracking-wide text-white shadow-[0_6px_16px_-6px_rgb(255_90_54/0.9)] ${small ? "py-px pl-0.5 pr-1.5 text-[9.5px]" : "py-[3px] pl-[3px] pr-2.5 text-[10.5px]"} ${className}`}>
+      <Mark size={small ? 12 : 16} light />
+      {tag}
+    </span>
+  );
 }
 
 function OfferCard({ o, slot }: { o: Offer; slot: string }) {
@@ -62,7 +73,7 @@ function OfferCard({ o, slot }: { o: Offer; slot: string }) {
     >
       <span className="relative h-[112px] bg-surface">
         <Image src={o.photo} alt="" fill sizes="(min-width:1024px) 17vw, 236px" className="no-reveal object-cover transition-transform duration-700 group-hover:scale-[1.06]" />
-        <span className={`absolute left-2.5 top-2.5 rounded-full ${RED} px-2.5 py-1 text-[10.5px] font-extrabold tracking-wide text-white shadow-[0_6px_16px_-6px_rgb(255_90_54/0.9)]`}>{o.tag}</span>
+        <OfferTag tag={o.tag} className="absolute left-2.5 top-2.5" />
         {o.count ? <span className="font-figure absolute bottom-2 right-2.5 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-bold text-ink">{o.count} places</span> : null}
       </span>
       <span className="flex flex-1 flex-col p-3.5">
@@ -97,7 +108,7 @@ export function OffersStrip() {
           <Icon name="tag" size={15} /> All deals
         </Link>
       </div>
-      <div className="snap-x-strip -mx-4 mt-6 flex gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0 lg:grid-cols-6">
+      <div className="snap-x-strip -mx-4 mt-6 flex gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0 lg:grid-cols-6 md:[&>*:nth-child(n+7)]:hidden">
         {offers.map((o) => (
           <OfferCard key={o.key} o={o} slot="home_offers" />
         ))}
@@ -142,7 +153,7 @@ function RailOffer({ o }: { o: Offer }) {
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">
-            <span className={`rounded ${RED} px-1.5 py-px text-[9.5px] font-extrabold tracking-wide text-white`}>{o.tag}</span>
+            <OfferTag tag={o.tag} small />
             {o.count ? <span className="font-figure text-[11.5px] font-semibold text-muted">{o.count}</span> : null}
           </span>
           <span className="mt-0.5 block truncate text-[13.5px] font-semibold text-ink group-hover:text-[#e0431f]">{o.title}</span>
