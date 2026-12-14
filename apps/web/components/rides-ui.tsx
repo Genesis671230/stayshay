@@ -5,7 +5,7 @@ import { Icon } from "./ui";
 
 /** Server-rendered pieces shared by /transfers and /car-rental pages. */
 
-export const RIDE_HERO = "/visuals/rides/arrivals.webp";
+export const RIDE_HERO = "/visuals/gen/chauffeur-arrivals.webp";
 export const RENT_HERO = "/visuals/rides/sedan.webp";
 
 export function RideHero({ eyebrow, h1, answer, photo, children, points, premium = false }: { eyebrow: string; h1: string; answer: string; photo: string; children: React.ReactNode; points?: string[]; premium?: boolean }) {

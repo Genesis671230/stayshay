@@ -12,6 +12,7 @@ import { listSales } from "@/lib/sales";
 import { HomeBuyRow } from "@/components/home-buy-row";
 import { RoommateFan } from "@/components/roommate-fan";
 import { HomeRides } from "@/components/rides-ui";
+import { QuickStart } from "@/components/quick-start";
 import { publicRoommates } from "@/lib/roommates";
 
 // Admin listings appear as soon as they are saved.
@@ -32,6 +33,7 @@ export default async function Home() {
       <main>
         <Hero saleCount={sales.length} />
         <OffersStrip />
+        <QuickStart />
         <FeaturedTypes />
         <Rails />
         <RoommateFan people={people} />

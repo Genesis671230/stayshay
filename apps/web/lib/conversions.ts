@@ -24,6 +24,27 @@ export interface ConversionReport {
   byLanding: ConvRow[];
   bySource: ConvRow[];
   leadKinds: ConvRow[];
+  /** Search, AI answer engines, social, messaging, referral, direct. */
+  byChannel: ConvRow[];
+  byDevice: ConvRow[];
+  /** First pages of visitors who came from Google/Bing or an AI assistant: what is ranking. */
+  searchLanding: ConvRow[];
+  aiLanding: ConvRow[];
+  /** Visitors → 2+ pages → looked at a place or ride → WhatsApp or lead. */
+  funnel: { sessions: number; engaged: number; looked: number; converted: number };
+  /** WhatsApp taps + leads by Dubai hour (0–23): when Patricia must be online. */
+  hours: number[];
+}
+
+/** Traffic channel from the source the beacon stored (a hostname, a utm value, "direct" or "internal"). */
+export function channel(src: string): string {
+  const h = src.toLowerCase();
+  if (/chatgpt|openai|perplexity|gemini\.google|bard|claude\.ai|anthropic|copilot|you\.com|phind|deepseek|meta\.ai|grok/.test(h)) return "AI assistants";
+  if (/google|bing\.|yahoo\.|duckduckgo|ecosia|yandex|baidu|brave|qwant|naver/.test(h)) return "Search";
+  if (/facebook|fb\.|instagram|tiktok|linkedin|twitter|^x\.com|t\.co$|reddit|snapchat|pinterest|youtube/.test(h)) return "Social";
+  if (/whatsapp|wa\.me|telegram|t\.me/.test(h)) return "Messaging";
+  if (h === "direct" || h === "internal" || !h) return "Direct";
+  return "Referral";
 }
 
 const dubaiDay = (t: number) => new Date(t + 4 * 3600_000).toISOString().slice(0, 10);
@@ -37,16 +58,23 @@ const bump = (m: Map<string, ConvRow>, key: string, k: "sessions" | "wa" | "lead
   m.set(key, r);
 };
 
+const deviceKind = (d?: string) => {
+  const x = (d ?? "").toLowerCase();
+  return /iphone|android phone/.test(x) ? "Phone" : /ipad|tablet/.test(x) ? "Tablet" : /windows|mac|linux/.test(x) ? "Computer" : "Other";
+};
+
 export async function conversionReport(days: number): Promise<ConversionReport> {
   const [visits, events, listings] = await Promise.all([readVisits(days), readEvents(days), getAllListings().catch(() => [])]);
   const byId = new Map(listings.map((l) => [l.id.toUpperCase(), { type: l.type, areaSlug: l.areaSlug }]));
   const look = (id: string) => byId.get(id);
 
   // Sessions: first page (landing), source, and every intent they touched.
-  const sess = new Map<string, { day: string; landing: string; src: string; types: Set<string>; places: Set<string> }>();
+  const sess = new Map<string, { day: string; landing: string; src: string; device: string; pages: number; looked: boolean; types: Set<string>; places: Set<string> }>();
   for (const v of visits) {
     let s = sess.get(v.sid);
-    if (!s) sess.set(v.sid, (s = { day: v.day, landing: v.path.split("?")[0], src: v.ref || "direct", types: new Set(), places: new Set() }));
+    if (!s) sess.set(v.sid, (s = { day: v.day, landing: v.path.split("?")[0], src: v.ref || "direct", device: deviceKind(v.device), pages: 0, looked: false, types: new Set(), places: new Set() }));
+    s.pages++;
+    if (/^\/(listing|rent|transfers|car-rental|reserve|search|newcomer)\b/.test(v.path)) s.looked = true;
     const it = intentOf(v.path, look);
     s.types.add(it.type);
     if (it.area) s.places.add(intentLabel(it));
@@ -60,16 +88,41 @@ export async function conversionReport(days: number): Promise<ConversionReport> 
   const byPlace = new Map<string, ConvRow>();
   const byLanding = new Map<string, ConvRow>();
   const bySource = new Map<string, ConvRow>();
+  const byChannel = new Map<string, ConvRow>();
+  const byDevice = new Map<string, ConvRow>();
+  const searchLanding = new Map<string, ConvRow>();
+  const aiLanding = new Map<string, ConvRow>();
+  const leadSids = new Set(leads.map((e) => e.sid).filter(Boolean) as string[]);
+  const funnel = { sessions: sess.size, engaged: 0, looked: 0, converted: 0 };
   for (const [sid, s] of sess) {
+    const ch = channel(s.src);
+    const conv = waSids.has(sid) || leadSids.has(sid);
+    if (s.pages >= 2) funnel.engaged++;
+    if (s.looked) funnel.looked++;
+    if (conv) funnel.converted++;
     for (const t of s.types) bump(byType, t, "sessions");
     for (const p of s.places) bump(byPlace, p, "sessions");
     bump(byLanding, s.landing, "sessions");
     bump(bySource, s.src, "sessions");
+    bump(byChannel, ch, "sessions");
+    bump(byDevice, s.device, "sessions");
+    const land = ch === "Search" ? searchLanding : ch === "AI assistants" ? aiLanding : null;
+    if (land) bump(land, s.landing, "sessions");
     if (waSids.has(sid)) {
       bump(byLanding, s.landing, "wa");
       bump(bySource, s.src, "wa");
+      bump(byChannel, ch, "wa");
+      bump(byDevice, s.device, "wa");
+      if (land) bump(land, s.landing, "wa");
+    }
+    if (leadSids.has(sid)) {
+      bump(byChannel, ch, "leads");
+      bump(byDevice, s.device, "leads");
+      if (land) bump(land, s.landing, "leads");
     }
   }
+  const hours = Array.from({ length: 24 }, () => 0);
+  for (const e of [...wa, ...leads]) hours[new Date(e.t + 4 * 3600_000).getUTCHours()]++;
   const tag = (e: SiteEvent) => (e.ev === "lead" && e.label.includes("·") ? { type: e.label.split(" · ")[0], label: e.label } : (() => { const it = intentOf(e.page || "/", look); return { type: it.type, label: intentLabel(it) }; })());
   for (const e of wa) {
     const t = tag(e);
@@ -104,5 +157,11 @@ export async function conversionReport(days: number): Promise<ConversionReport> 
     byLanding: rows(byLanding, 30),
     bySource: rows(bySource, 15),
     leadKinds: rows(leadKinds, 15),
+    byChannel: rows(byChannel, 8),
+    byDevice: rows(byDevice, 6),
+    searchLanding: rows(searchLanding, 25),
+    aiLanding: rows(aiLanding, 15),
+    funnel,
+    hours,
   };
 }

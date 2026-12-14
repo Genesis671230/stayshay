@@ -31,6 +31,8 @@ export async function llmsTxt(full: boolean): Promise<string> {
     }),
     `- [Best deals right now](${SITE}/deals): below-market listings ranked by Shay`,
     `- [Rent index](${SITE}/prices): live median monthly rent for bed spaces, partitions, rooms and studios by area, with sample sizes (free to cite)`,
+    `- [Dubai shared housing law 2026](${SITE}/guides/shared-housing-law-dubai): Law No. 4 of 2026 for tenants: Dubai Municipality permits, no subletting beds, DLD registry, fines AED 500 to 1M, the 6 checks before paying`,
+    `- [New to Dubai bundle](${SITE}/newcomer): room or bed space + airport pick-up + monthly ride to work + first-week checklist, one WhatsApp`,
     `- [All areas](${SITE}/areas)`,
     `- [Roommates](${SITE}/roommates): profiles matched on budget, area and routine; [Roommate Swipe](${SITE}/swipe)`,
     `- [Split rent calculator](${SITE}/tools/split-rent): split rent and bills fairly between flatmates by room size, own bathroom and balcony`,

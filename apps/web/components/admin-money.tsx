@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CalendarCheck, Megaphone, MousePointerClick, MessageCircle, Users, Target } from "lucide-react";
+import { Bot, CalendarCheck, Car, MessageCircle, Search, Users, Target } from "lucide-react";
 import type { SlotRow, Sponsor } from "@/lib/events";
 import type { ConvRow, ConversionReport } from "@/lib/conversions";
 import { AdminPageHeader, StatCard } from "./admin-shell";
@@ -75,17 +75,72 @@ function ConvTable({ title, hint, rows, name = (k: string) => k, first = "Intent
   );
 }
 
-export function AdminMoney(props: { rows7: SlotRow[]; rows30: SlotRow[]; conv7: ConversionReport; conv30: ConversionReport; sponsors: Sponsor[]; reservations: { count: number; paid: number; feesAed: number } }) {
-  const [range, setRange] = useState<7 | 30>(7);
+function Funnel({ f }: { f: ConversionReport["funnel"] }) {
+  const steps: [string, number][] = [["Visitors", f.sessions], ["Viewed 2+ pages", f.engaged], ["Looked at a place or ride", f.looked], ["WhatsApp or form lead", f.converted]];
+  return (
+    <Card className="p-5">
+      <p className="text-[14px] font-bold">Funnel</p>
+      <p className="mt-0.5 text-[12.5px] text-muted-foreground">Where visitors drop off. The biggest drop is the page to fix first.</p>
+      <div className="mt-4 space-y-2.5">
+        {steps.map(([k, n], i) => (
+          <div key={k}>
+            <div className="flex justify-between text-[13px]">
+              <span className="font-medium">{k}</span>
+              <span className="tabular-nums text-muted-foreground">
+                <b className="text-foreground">{n}</b> {i > 0 && `· ${pct(n, steps[i - 1][1])} of previous`}
+              </span>
+            </div>
+            <div className="mt-1 h-2.5 rounded-full bg-muted">
+              <div className="h-2.5 rounded-full bg-[#123d2e]" style={{ width: `${f.sessions ? Math.max(2, (n / f.sessions) * 100) : 0}%` }} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+function Hours({ h }: { h: number[] }) {
+  const max = Math.max(1, ...h);
+  const best = h.map((n, i) => [n, i] as const).sort((a, b) => b[0] - a[0]).slice(0, 3).filter(([n]) => n > 0).map(([, i]) => `${i}:00`);
+  return (
+    <Card className="p-5">
+      <p className="text-[14px] font-bold">When people reach out (Dubai time)</p>
+      <p className="mt-0.5 text-[12.5px] text-muted-foreground">WhatsApp taps and form leads by hour. {best.length ? `Busiest: ${best.join(", ")}. Be online then.` : "No taps yet in this range."}</p>
+      <div className="mt-4 flex h-[90px] items-end gap-[3px]">
+        {h.map((n, i) => (
+          <div key={i} className="flex flex-1 flex-col items-center gap-1" title={`${i}:00 · ${n}`}>
+            <div className="w-full rounded-t bg-[#ff5a36]" style={{ height: `${(n / max) * 72}px`, minHeight: n ? 3 : 1, opacity: n ? 1 : 0.2 }} />
+            <span className="text-[9px] text-muted-foreground">{i % 3 === 0 ? i : ""}</span>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+export function AdminMoney(props: { rows7: SlotRow[]; rows30: SlotRow[]; conv1: ConversionReport; conv7: ConversionReport; conv30: ConversionReport; sponsors: Sponsor[]; reservations: { count: number; paid: number; feesAed: number }; rides: { count: number; paid: number; paidAed: number } }) {
+  const [range, setRange] = useState<1 | 7 | 30>(7);
   const [sponsors, setSponsors] = useState(props.sponsors);
   const [msg, setMsg] = useState("");
-  const rows = range === 7 ? props.rows7 : props.rows30;
-  const conv = range === 7 ? props.conv7 : props.conv30;
+  const rows = range === 30 ? props.rows30 : props.rows7;
+  const conv = range === 1 ? props.conv1 : range === 7 ? props.conv7 : props.conv30;
+  const chan = (k: string) => conv.byChannel.find((r) => r.key === k) ?? { key: k, sessions: 0, wa: 0, leads: 0 };
+  const ai = chan("AI assistants");
+  const se = chan("Search");
   const ct = conv.totals;
   const tot = useMemo(() => rows.reduce((a, r) => ({ views: a.views + r.views, clicks: a.clicks + r.clicks, wa: a.wa + r.wa }), { views: 0, clicks: 0, wa: 0 }), [rows]);
   const max = Math.max(1, ...conv.daily.map((d) => d.sessions));
   const today = new Date().toISOString().slice(0, 10);
   const booked = sponsors.filter((s) => s.until >= today).reduce((n, s) => n + (s.priceAed ?? 0), 0);
+
+  const [ping, setPing] = useState("");
+  const submitAll = async () => {
+    setPing("Sending…");
+    const r = await fetch("/api/admin/indexnow", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+    const j = (await r.json().catch(() => ({}))) as { sent?: number; result?: string; error?: string };
+    setPing(r.ok ? `Sent ${j.sent} pages to Bing/IndexNow (${j.result})` : j.error ?? "Failed");
+  };
 
   const save = async (body: unknown) => {
     const r = await fetch("/api/admin/sponsors", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -106,12 +161,18 @@ export function AdminMoney(props: { rows7: SlotRow[]; rows30: SlotRow[]; conv7: 
         title="Conversions & money"
         description="Real visitors (you excluded) → WhatsApp taps and form leads, by what they wanted, where they landed and where they came from. Plus offers, add-ons and sponsors."
         actions={
+          <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => void submitAll()} title="Tell Bing (and through it Copilot and ChatGPT search) about every page now. Also runs on every deploy.">
+            <Search className="size-4" /> Submit all pages to search
+          </Button>
+          {ping && <span className="text-[12.5px] text-muted-foreground">{ping}</span>}
           <div className="flex gap-1 rounded-full bg-muted p-1">
-            {([7, 30] as const).map((n) => (
+            {([1, 7, 30] as const).map((n) => (
               <button key={n} onClick={() => setRange(n)} className={`rounded-full px-3 py-1.5 text-[13px] font-semibold ${range === n ? "bg-white shadow-sm" : "text-muted-foreground"}`}>
-                {n} days
+                {n === 1 ? "Today" : `${n} days`}
               </button>
             ))}
+          </div>
           </div>
         }
       />
@@ -121,6 +182,23 @@ export function AdminMoney(props: { rows7: SlotRow[]; rows30: SlotRow[]; conv7: 
         <StatCard label={`Converted · ${range}d`} value={pct(ct.waSessions + ct.leads, ct.sessions)} icon={Target} tone="brand" hint={`${ct.waSessions} WhatsApp visitors + ${ct.leads} form leads`} />
         <StatCard label={`WhatsApp taps · ${range}d`} value={ct.wa} icon={MessageCircle} hint={`${tot.clicks} offer/add-on taps`} />
         <StatCard label="Holds · 30d" value={props.reservations.count} icon={CalendarCheck} hint={`${props.reservations.paid} paid · AED ${props.reservations.feesAed.toLocaleString()}`} tone="fresh" />
+        <StatCard label={`From Google & Bing · ${range === 1 ? "today" : `${range}d`}`} value={se.sessions} icon={Search} hint={`${se.wa} WhatsApp · ${se.leads} leads`} />
+        <StatCard label={`From ChatGPT & AI · ${range === 1 ? "today" : `${range}d`}`} value={ai.sessions} icon={Bot} tone="brand" hint={`${ai.wa} WhatsApp · ${ai.leads} leads`} />
+        <StatCard label="Ride bookings · 30d" value={props.rides.count} icon={Car} hint={`${props.rides.paid} paid · AED ${props.rides.paidAed.toLocaleString()}`} />
+        <StatCard label={`Phone share · ${range === 1 ? "today" : `${range}d`}`} value={pct(conv.byDevice.find((r) => r.key === "Phone")?.sessions ?? 0, ct.sessions)} icon={Users} hint="Design for phones first" />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Funnel f={conv.funnel} />
+        <Hours h={conv.hours} />
+      </div>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <ConvTable title="Channels" hint="AI assistants = ChatGPT, Perplexity, Gemini, Claude, Copilot. Search = Google, Bing and others." rows={conv.byChannel} first="Channel" />
+        <ConvTable title="Devices" rows={conv.byDevice} first="Device" />
+      </div>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <ConvTable title="Pages Google & Bing send people to" hint="These are ranking. Make them better and build more like them." rows={conv.searchLanding} first="Page" />
+        <ConvTable title="Pages AI assistants send people to" hint="These are being cited by ChatGPT and others." rows={conv.aiLanding} first="Page" />
       </div>
 
       <Card className="p-5">
