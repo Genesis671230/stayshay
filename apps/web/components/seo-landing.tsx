@@ -10,6 +10,7 @@ import { JsonLd } from "./json-ld";
 import { Faq, ListingGrid, PriceTable } from "./seo-blocks";
 import { Icon, aed } from "./ui";
 import { MatchRequest } from "./match-request";
+import { RoomFunnel } from "./room-funnel";
 import { RENT_TYPES, breadcrumbLd, faqLd, itemListLd, liveAreas, priceStats, rentPath } from "@/lib/seo";
 
 function km(a: Area, b: Area) {
@@ -186,6 +187,8 @@ export function SeoLanding({
                 ))}
             </div>
           </section>
+
+          <RoomFunnel all={all} listings={listings} type={type} area={area} />
 
           <div className="max-w-[820px]">
             <Faq faq={faq} />

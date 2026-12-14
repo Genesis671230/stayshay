@@ -8,6 +8,10 @@ import { JsonLd } from "@/components/json-ld";
 import { Faq } from "@/components/seo-blocks";
 import { RideBooking } from "@/components/ride-booking";
 import { RIDE_HERO, RentalLinks, RideHero, RideSteps, RouteCard } from "@/components/rides-ui";
+import { CompareTable, FinalCta, GuideSections, Guarantee, MoveBundle, OfferStack, TrustStrip, VehicleShowcase } from "@/components/ride-funnel";
+import { StickyRideBar } from "@/components/ride-funnel-client";
+import { routeGuide } from "@/lib/ride-content";
+import { RP } from "@/lib/ride-photos";
 import { Icon } from "@/components/ui";
 import { RIDE_FAQ, ROUTES, ROUTE_BY_SLUG, VEHICLES, routeFare, isAirport, relatedRoutes, routeAnswer, routeH1, routeTitle } from "@/lib/rides";
 import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
@@ -35,6 +39,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const faq: [string, string][] = [
     [`How much is a taxi from ${r.from.short} to ${r.to.short}?`, `A private sedan from ${r.from.name} to ${r.to.name} is about AED ${routeFare(r)}, an SUV about AED ${routeFare(r, "suv")} and a 7-seat van about AED ${routeFare(r, "van")}. You get one fixed price on WhatsApp before you travel.`],
     [`How long does it take from ${r.from.short} to ${r.to.short}?`, `About ${r.minutes} minutes for ${r.km} km, longer at rush hour (7–9am and 5–8pm).`],
+    ...routeGuide(r).filter((b) => /cost|meet|leave|stop/i.test(b.h)).slice(1).map((b): [string, string] => [b.h, b.p.join(" ")]),
     ...RIDE_FAQ,
   ];
   const area = r.to.area;
@@ -57,44 +62,22 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       />
       <Header />
       <main className="bg-[#f7faf8]">
-        <RideHero eyebrow={isAirport(r) ? "Airport transfer" : "City to city"} h1={routeH1(r)} answer={routeAnswer(r)} photo={RIDE_HERO}>
+        <RideHero eyebrow={isAirport(r) ? "Airport transfer" : "City to city"} h1={routeH1(r)} answer={routeAnswer(r)} photo={r.to.emirate === "Abu Dhabi" || r.from.emirate === "Abu Dhabi" ? RP.abudhabi : r.from.kind === "airport" ? RP.arrivals : RP.night}>
           <RideBooking mode="transfer" from={r.from.name} to={r.to.name} km={r.km} fareKey={`${r.from.key}>${r.to.key}`} airport={r.from.kind === "airport"} />
         </RideHero>
-
-        <section className="mx-auto max-w-[1180px] px-4 py-12 md:px-8">
-          <h2 className="font-display text-[24px] md:text-[30px]">{routeTitle(r)} prices</h2>
-          <div className="mt-4 overflow-hidden rounded-[20px] bg-white ring-1 ring-line">
-            {VEHICLES.map((v) => (
-              <div key={v.key} className="flex items-center justify-between gap-4 border-b border-line px-5 py-4 last:border-0">
-                <span>
-                  <span className="block text-[15px] font-bold">{v.name}</span>
-                  <span className="block text-[13px] text-muted">{v.seats} · {v.bags} · {v.examples}</span>
-                </span>
-                <span className="font-figure text-[18px] font-bold text-brand">~AED {routeFare(r, v.key)}</span>
-              </div>
-            ))}
+        <TrustStrip />
+        <VehicleShowcase r={r} />
+        <CompareTable airport={isAirport(r)} />
+        <OfferStack price={routeFare(r)} airport={r.from.kind === "airport"} />
+        <section className="mx-auto max-w-[1180px] px-4 pt-14 md:px-8">
+          <h2 className="font-display text-[26px] md:text-[36px]">Booked in 30 seconds</h2>
+          <div className="mt-6">
+            <RideSteps />
           </div>
-          <p className="mt-2 text-[12.5px] text-muted">Estimated one-way fares including Salik tolls. The exact fixed price is confirmed before you book.</p>
         </section>
-
-        <section className="mx-auto max-w-[1180px] px-4 pb-12 md:px-8">
-          <RideSteps />
-        </section>
-
-        {area && (
-          <section className="mx-auto max-w-[1180px] px-4 pb-12 md:px-8">
-            <Link href={`/areas/${area}`} className="group flex items-center gap-4 rounded-[22px] bg-brand-deep p-5 text-white md:p-6">
-              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white/10">
-                <Icon name="bed" size={22} />
-              </span>
-              <span className="flex-1">
-                <span className="block text-[17px] font-bold">Moving to {r.to.short}? See rooms there</span>
-                <span className="block text-[13.5px] text-white/75">Bed spaces, partitions, rooms and studios, monthly, 0% commission.</span>
-              </span>
-              <Icon name="arrow-right" size={18} className="transition group-hover:translate-x-1" />
-            </Link>
-          </section>
-        )}
+        <Guarantee />
+        <GuideSections title={`${routeTitle(r)}: the complete guide`} blocks={routeGuide(r)} />
+        <MoveBundle areaSlug={area} areaName={area ? r.to.short : undefined} />
 
         <section className="mx-auto max-w-[1180px] px-4 pb-12 md:px-8">
           <h2 className="font-display text-[24px] md:text-[30px]">Other routes</h2>
@@ -115,6 +98,8 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         <section className="mx-auto max-w-[860px] px-4 pb-16 md:px-8">
           <Faq faq={faq} />
         </section>
+        <FinalCta title={`${routeTitle(r)}, sorted.`} sub={`One fixed price from AED ${routeFare(r)}, a driver who ${r.from.kind === "airport" ? "is waiting when you land" : "is on time"}, and a real person on WhatsApp.`} wa={`Hi Patricia, I need a car ${routeTitle(r)}. Date: `} photo={r.from.kind === "airport" ? RP.arrivals : RP.night} />
+        <StickyRideBar label={routeTitle(r)} price={`from AED ${routeFare(r)}`} wa={`Hi Patricia, I need a car ${routeTitle(r)}. Date: `} />
       </main>
       <Footer />
     </MarketplaceProvider>

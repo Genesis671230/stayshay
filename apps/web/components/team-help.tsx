@@ -75,7 +75,7 @@ export function TeamHelp() {
     dismissHello();
   };
   // Above the phone tab bar / the listing page's action bar.
-  const lift = /^\/(listing|find|buy\/)/.test(path) || !hidesMobileNav(path) ? "bottom-[88px] md:bottom-6" : "bottom-4 md:bottom-6";
+  const lift = /^\/(listing|find|buy\/|transfers|car-rental)/.test(path) || !hidesMobileNav(path) ? "bottom-[88px] md:bottom-6" : "bottom-4 md:bottom-6";
 
   const ACTIONS: { intent: Parameters<typeof helpText>[0]; icon: React.ReactNode; title: string; hint: string }[] = [
     { intent: "view", icon: <Icon name="key" size={17} />, title: ref ? `View ${ref}` : "Book a viewing", hint: "Pick a time today or tomorrow" },

@@ -12,7 +12,7 @@ const ITEMS = [
 ];
 
 /** Pages with their own bottom action bar (or no public chrome) don't show the tab bar. */
-export const hidesMobileNav = (p: string) => /^\/(listing|find|list|admin|login|manager)\b/.test(p) || /^\/buy\/./.test(p);
+export const hidesMobileNav = (p: string) => /^\/(listing|find|list|admin|login|manager|transfers|car-rental)\b/.test(p) || /^\/buy\/./.test(p);
 
 /** App-style floating tab bar on phones: dark forest pill, the current page in pale lime, Buy in hot red. */
 export function MobileNav() {

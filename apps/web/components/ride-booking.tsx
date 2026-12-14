@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { stayshayWhatsapp } from "@/lib/contact";
 import { VEHICLES, fare, type Vehicle } from "@/lib/rides";
 import { pingWa } from "./wa-button";
@@ -17,14 +17,22 @@ const today = () => new Date(Date.now() + 4 * 3_600_000).toISOString().slice(0, 
 const field = "h-12 w-full rounded-[14px] border border-line bg-white px-3.5 text-[15px] outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10";
 const label = "mb-1.5 block text-[12.5px] font-semibold text-ink-2";
 
-export function RideBooking(props: { mode: "transfer"; from?: string; to?: string; km?: number; fareKey?: string; airport?: boolean } | { mode: "rental"; what: string; city: string }) {
+export function RideBooking(props: { mode: "transfer"; from?: string; to?: string; km?: number; fareKey?: string; airport?: boolean } | { mode: "rental"; what: string; city: string; car?: string; driver?: boolean }) {
   const [v, setV] = useState<Vehicle>("sedan");
-  const [f, setF] = useState({ from: props.mode === "transfer" ? props.from ?? "" : "", to: props.mode === "transfer" ? props.to ?? "" : "", date: today(), time: "", passengers: 1, bags: 1, flight: "", car: "Economy", duration: "1 month", driver: false, name: "", phone: "", email: "", note: "", website: "" });
+  const [f, setF] = useState({ from: props.mode === "transfer" ? props.from ?? "" : "", to: props.mode === "transfer" ? props.to ?? "" : "", date: today(), time: "", passengers: 1, bags: 1, flight: "", car: (props.mode === "rental" && props.car) || "Economy", duration: "1 month", driver: props.mode === "rental" ? !!props.driver : false, name: "", phone: "", email: "", note: "", website: "" });
   const [pay, setPay] = useState(false);
   const [state, setState] = useState<{ busy?: boolean; done?: string; errors?: Record<string, string>; error?: string }>({});
   const km = props.mode === "transfer" ? props.km : undefined;
   const fk = props.mode === "transfer" ? props.fareKey : undefined;
   const est = useMemo(() => (km ? fare(km, v, fk) : undefined), [km, v, fk]);
+  useEffect(() => {
+    const on = (e: Event) => {
+      const k = (e as CustomEvent<string>).detail;
+      if (VEHICLES.some((x) => x.key === k)) setV(k as Vehicle);
+    };
+    window.addEventListener("ride:pick", on);
+    return () => window.removeEventListener("ride:pick", on);
+  }, []);
   const set = (k: keyof typeof f, val: string | number | boolean) => setF((x) => ({ ...x, [k]: val }));
 
   const summary =
@@ -54,7 +62,7 @@ export function RideBooking(props: { mode: "transfer"; from?: string; to?: strin
   if (state.done) {
     const msg = `Hi Patricia, I just booked ${summary}. Ref ${state.done}. Please confirm the driver and price.`;
     return (
-      <div className="ride-pop rounded-[24px] bg-white p-6 text-center shadow-[0_24px_60px_-30px_rgb(18_61_46/0.45)] ring-1 ring-line">
+      <div id="book" className="ride-pop scroll-mt-24 rounded-[24px] bg-white p-6 text-center shadow-[0_24px_60px_-30px_rgb(18_61_46/0.45)] ring-1 ring-line">
         <span className="mx-auto grid size-14 place-items-center rounded-full bg-[#e8f8ee] text-brand">
           <Icon name="check" size={28} />
         </span>
@@ -76,7 +84,7 @@ export function RideBooking(props: { mode: "transfer"; from?: string; to?: strin
 
   const err = state.errors ?? {};
   return (
-    <form onSubmit={submit} className="rounded-[24px] bg-white p-5 shadow-[0_24px_60px_-30px_rgb(18_61_46/0.45)] ring-1 ring-line md:p-6">
+    <form id="book" onSubmit={submit} className="scroll-mt-24 rounded-[24px] bg-white p-5 shadow-[0_24px_60px_-30px_rgb(18_61_46/0.45)] ring-1 ring-line md:p-6">
       <input type="text" name="website" value={f.website} onChange={(e) => set("website", e.target.value)} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden />
       {props.mode === "transfer" ? (
         <>

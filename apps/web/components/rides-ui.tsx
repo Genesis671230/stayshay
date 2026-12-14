@@ -5,25 +5,26 @@ import { Icon } from "./ui";
 
 /** Server-rendered pieces shared by /transfers and /car-rental pages. */
 
-export const RIDE_HERO = "/visuals/ride-airport.webp";
-export const RENT_HERO = "/visuals/ride-car.webp";
+export const RIDE_HERO = "/visuals/rides/arrivals.webp";
+export const RENT_HERO = "/visuals/rides/sedan.webp";
 
-export function RideHero({ eyebrow, h1, answer, photo, children }: { eyebrow: string; h1: string; answer: string; photo: string; children: React.ReactNode }) {
+export function RideHero({ eyebrow, h1, answer, photo, children, points, premium = false }: { eyebrow: string; h1: string; answer: string; photo: string; children: React.ReactNode; points?: string[]; premium?: boolean }) {
+  const bg = premium ? "#0b0b0c" : "#06190f";
   return (
-    <section className="relative overflow-hidden bg-[#06190f] text-white">
-      <Image src={photo} alt="" fill priority sizes="100vw" className="no-reveal object-cover opacity-45" />
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,#06190f_35%,rgb(6_25_15/0.55)_70%,rgb(6_25_15/0.3))]" />
+    <section className="relative overflow-hidden text-white" style={{ background: bg }}>
+      <Image src={photo} alt="" fill priority sizes="100vw" className="no-reveal object-cover opacity-50" />
+      <div className="absolute inset-0" style={{ background: premium ? "linear-gradient(90deg,#0b0b0c 35%,rgb(11 11 12/0.55) 70%,rgb(11 11 12/0.25))" : "linear-gradient(90deg,#06190f 35%,rgb(6 25 15/0.55) 70%,rgb(6 25 15/0.3))" }} />
       <div className="relative mx-auto grid max-w-[1180px] gap-8 px-4 pb-12 pt-10 md:px-8 md:pb-16 md:pt-14 lg:grid-cols-[1fr_520px] lg:items-start">
         <div className="lg:pt-6">
-          <p className="inline-flex items-center gap-2 rounded-full bg-[#ff5a36] px-3 py-1 text-[11.5px] font-extrabold uppercase tracking-[0.12em]">
+          <p className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11.5px] font-extrabold uppercase tracking-[0.12em] ${premium ? "bg-[#e9cf98] text-[#0b0b0c]" : "bg-[#ff5a36]"}`}>
             <Icon name="car" size={13} /> {eyebrow}
           </p>
           <h1 className="font-display mt-4 text-[34px] leading-[1.05] md:text-[52px]">{h1}</h1>
           <p className="mt-4 max-w-[560px] text-[16px] leading-relaxed text-white/85">{answer}</p>
           <ul className="mt-6 grid max-w-[520px] grid-cols-2 gap-2.5 text-[14px] text-white/90">
-            {["Fixed price, no meter", "Flight tracking", "60 min free waiting", "Pay cash or card"].map((t) => (
+            {(points ?? ["Fixed price, no meter", "Flight tracking", "60 min free waiting", "Pay cash or card"]).map((t) => (
               <li key={t} className="flex items-center gap-2">
-                <span className="grid size-5 place-items-center rounded-full bg-[#6ee7b7] text-[#06190f]">
+                <span className={`grid size-5 shrink-0 place-items-center rounded-full ${premium ? "bg-[#e9cf98]" : "bg-[#6ee7b7]"} text-[#06190f]`}>
                   <Icon name="check" size={12} />
                 </span>
                 {t}
