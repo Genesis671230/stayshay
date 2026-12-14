@@ -10,3 +10,19 @@ They are illustrations for marketing sections only. Never use them as a listing'
 | shared-room.webp | Clean three-bed shared room (bed space illustration) |
 | studio-marina.webp | Furnished studio with a marina view (premium studio illustration) |
 | ../icons/*.webp | 3D service icons in the brand green and champagne |
+
+Added 2026-12-15 (Higgsfield, GPT Image 2.6), for the airport pick-up, car lift and car-with-driver pages:
+
+| File | What |
+| --- | --- |
+| terminal-arrivals.webp | Chauffeur with a blank board in a calm arrivals hall |
+| departures-curb.webp | Driver loading a suitcase at a departures curb at dusk |
+| door-pickup.webp | Chauffeur holding an SUV door at a residential building |
+| family-van.webp | Family loading bags into a 7-seat van outside a villa |
+| auh-arrivals.webp | Sedan at a sweeping white airport terminal (Abu Dhabi style) |
+| night-arrival.webp | Newcomer in the back seat looking at the city at night |
+| metro-pickup.webp | Sedan waiting below an elevated metro station at golden hour |
+| highway-night.webp | Driver's view of a city highway at blue hour |
+| sharjah-commute.webp | Corniche at sunrise with a commuter van |
+| move-in-hallway.webp | Bright apartment hallway with a suitcase and keys (move-in day) |
+| creek-pickup.webp | Sedan waiting by the creek in the old town |

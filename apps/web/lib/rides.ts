@@ -7,6 +7,8 @@
  * before the ride. Change the rates in RATE to change every page at once.
  */
 
+import areasJson from "@stayshay/core/src/data/areas.json";
+
 export type PlaceKind = "airport" | "area" | "city";
 export interface Place {
   key: string;
@@ -17,6 +19,13 @@ export interface Place {
   emirate: "Dubai" | "Abu Dhabi" | "Sharjah" | "Ajman" | "Ras Al Khaimah" | "Fujairah" | "Umm Al Quwain";
   /** Stayshay area slug, for rooms nearby. */
   area?: string;
+  /** URL part when it is not the key ("dxb-terminal-3"). */
+  slug?: string;
+  /** Nearest metro station, for the area guide. */
+  metro?: string | null;
+  /** Coordinates, for distances on generated routes. */
+  lat?: number;
+  lng?: number;
 }
 
 export const PLACES: Record<string, Place> = {
@@ -35,7 +44,7 @@ export const PLACES: Record<string, Place> = {
   hatta: { key: "hatta", name: "Hatta", short: "Hatta", kind: "city", emirate: "Dubai" },
   "yas-island": { key: "yas-island", name: "Yas Island", short: "Yas Island", kind: "area", emirate: "Abu Dhabi" },
   saadiyat: { key: "saadiyat", name: "Saadiyat Island", short: "Saadiyat", kind: "area", emirate: "Abu Dhabi" },
-  "al-reem": { key: "al-reem", name: "Al Reem Island", short: "Al Reem Island", kind: "area", emirate: "Abu Dhabi" },
+  "al-reem": { key: "al-reem", name: "Al Reem Island", short: "Al Reem Island", kind: "area", emirate: "Abu Dhabi", area: "al-reem-island" },
   deira: { key: "deira", name: "Deira", short: "Deira", kind: "area", emirate: "Dubai", area: "deira" },
   "al-nahda": { key: "al-nahda", name: "Al Nahda, Dubai", short: "Al Nahda", kind: "area", emirate: "Dubai", area: "al-nahda-dubai" },
   "bur-dubai": { key: "bur-dubai", name: "Bur Dubai", short: "Bur Dubai", kind: "area", emirate: "Dubai", area: "bur-dubai" },
@@ -47,8 +56,49 @@ export const PLACES: Record<string, Place> = {
   jvc: { key: "jvc", name: "Jumeirah Village Circle (JVC)", short: "JVC", kind: "area", emirate: "Dubai", area: "jvc" },
   jlt: { key: "jlt", name: "Jumeirah Lakes Towers (JLT)", short: "JLT", kind: "area", emirate: "Dubai", area: "jlt" },
   marina: { key: "marina", name: "Dubai Marina", short: "Dubai Marina", kind: "area", emirate: "Dubai", area: "dubai-marina" },
-  palm: { key: "palm", name: "Palm Jumeirah", short: "Palm Jumeirah", kind: "area", emirate: "Dubai" },
+  palm: { key: "palm", name: "Palm Jumeirah", short: "Palm Jumeirah", kind: "area", emirate: "Dubai", area: "palm-jumeirah" },
+  // DXB terminals: people search "terminal 3 to marina", and each terminal has its own meeting point and airlines.
+  "dxb-t1": { key: "dxb-t1", slug: "dxb-terminal-1", name: "Dubai Airport Terminal 1 (DXB T1)", short: "DXB Terminal 1", kind: "airport", emirate: "Dubai", lat: 25.2486, lng: 55.3523 },
+  "dxb-t2": { key: "dxb-t2", slug: "dxb-terminal-2", name: "Dubai Airport Terminal 2 (DXB T2)", short: "DXB Terminal 2", kind: "airport", emirate: "Dubai", lat: 25.264, lng: 55.375 },
+  "dxb-t3": { key: "dxb-t3", slug: "dxb-terminal-3", name: "Dubai Airport Terminal 3 (DXB T3, Emirates)", short: "DXB Terminal 3", kind: "airport", emirate: "Dubai", lat: 25.2441, lng: 55.364 },
 };
+
+/** Airport coordinates for generated routes. */
+const AIRPORT_AT: Record<string, [number, number]> = { dxb: [25.2532, 55.3657], dwc: [24.8963, 55.1614], auh: [24.433, 54.6511], shj: [25.3286, 55.5172] };
+for (const [k, [lat, lng]] of Object.entries(AIRPORT_AT)) Object.assign(PLACES[k]!, { lat, lng });
+
+/* ---------- Every Stayshay area becomes a pick-up / drop-off point ---------- */
+
+type CoreArea = { slug: string; name: string; emirate: string; lat: number; lng: number; nearMetro: string | null };
+const CORE_AREAS = areasJson as CoreArea[];
+/** Areas that already have a hand-made place (keep their URLs). */
+const PLACE_OF_AREA = new Map(Object.values(PLACES).filter((p) => p.area).map((p) => [p.area!, p]));
+const shortName = (n: string) => n.replace(/\s*\(.*?\)\s*/g, " ").trim();
+for (const a of CORE_AREAS) {
+  const known = PLACE_OF_AREA.get(a.slug);
+  if (known) {
+    Object.assign(known, { lat: a.lat, lng: a.lng, metro: a.nearMetro });
+    continue;
+  }
+  if (PLACES[a.slug]) continue;
+  // "Al Nahda" exists in Dubai and Sharjah: keep the emirate when the short name is already taken.
+  const short = Object.values(PLACES).some((x) => x.short === shortName(a.name)) ? `${shortName(a.name)} (${a.emirate})` : shortName(a.name);
+  PLACES[a.slug] = { key: a.slug, name: a.emirate === "Dubai" || a.name.includes(a.emirate) ? a.name : `${a.name}, ${a.emirate}`, short, kind: "area", emirate: a.emirate as Place["emirate"], area: a.slug, metro: a.nearMetro, lat: a.lat, lng: a.lng };
+}
+/** Every area place (hand-made and generated) with coordinates. */
+export const AREA_PLACES: Place[] = Object.values(PLACES).filter((p) => p.kind === "area" && p.area && p.lat != null);
+export const PLACE_BY_AREA = new Map(AREA_PLACES.map((p) => [p.area!, p]));
+
+/** Road distance estimate: straight line × 1.3, and drive time from it. */
+export function roadKm(a: Place, b: Place): number {
+  const R = 6371;
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const dLat = toRad(b.lat! - a.lat!);
+  const dLng = toRad(b.lng! - a.lng!);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat!)) * Math.cos(toRad(b.lat!)) * Math.sin(dLng / 2) ** 2;
+  return Math.max(5, Math.round(2 * R * Math.asin(Math.sqrt(h)) * 1.3));
+}
+export const driveMinutes = (km: number) => Math.max(10, Math.round((km <= 60 ? 10 + km * 0.8 : 15 + km * 0.6) / 5) * 5);
 
 export type Vehicle = "sedan" | "suv" | "van" | "luxury";
 export const VEHICLES: { key: Vehicle; name: string; seats: string; bags: string; examples: string; mult: number }[] = [
@@ -106,15 +156,38 @@ const RAW: [string, string, number, number][] = [
   ["abu-dhabi", "al-ain", 160, 100], ["abu-dhabi", "sharjah", 170, 115], ["sharjah", "abu-dhabi", 170, 115], ["dubai", "yas-island", 120, 80],
 ];
 
-const slugOf = (p: Place) => (p.kind === "airport" ? `${p.key}-airport` : p.key);
+/** Busiest areas for terminal pages (where newcomers move first). */
+const TERMINAL_AREAS = ["deira", "al-rigga", "al-nahda-dubai", "al-qusais", "bur-dubai", "al-karama", "al-satwa", "international-city", "dso", "downtown-dubai", "business-bay", "al-barsha-1", "al-barsha-heights", "al-quoz", "jvc", "jlt", "dubai-marina", "discovery-gardens", "al-nahda-sharjah", "mirdif"];
+const serves: Record<string, (p: Place) => boolean> = {
+  dxb: () => true,
+  dwc: (p) => p.emirate === "Dubai" || p.emirate === "Abu Dhabi",
+  shj: (p) => p.emirate === "Sharjah" || p.emirate === "Ajman" || (p.emirate === "Dubai" && p.lng! > 55.3),
+  auh: (p) => p.emirate === "Abu Dhabi" || (p.emirate === "Dubai" && p.lng! < 55.22),
+};
+const rawSeen = new Set(RAW.map(([f, t]) => `${f}>${t}`));
+const GEN: [string, string, number, number][] = [];
+const addPair = (air: Place, p: Place, back: boolean) => {
+  const km = roadKm(air, p);
+  const m = driveMinutes(km);
+  for (const [f, t] of back ? [[air.key, p.key], [p.key, air.key]] : [[air.key, p.key]]) {
+    if (rawSeen.has(`${f}>${t}`)) continue;
+    rawSeen.add(`${f}>${t}`);
+    GEN.push([f, t, km, m]);
+  }
+};
+for (const air of ["dxb", "dwc", "shj", "auh"]) for (const p of AREA_PLACES) if (serves[air]!(p)) addPair(PLACES[air]!, p, true);
+for (const t of ["dxb-t1", "dxb-t2", "dxb-t3"]) for (const a of TERMINAL_AREAS) { const p = PLACE_BY_AREA.get(a); if (p) addPair(PLACES[t]!, p, true); }
 
-const FORWARD: Route[] = RAW.map(([f, t, km, minutes]) => {
+const slugOf = (p: Place) => p.slug ?? (p.kind === "airport" ? `${p.key}-airport` : p.key);
+
+const FORWARD: Route[] = [...RAW, ...GEN].map(([f, t, km, minutes]) => {
   const from = PLACES[f]!;
   const to = PLACES[t]!;
   return { slug: `${slugOf(from)}-to-${slugOf(to)}`, from, to, km, minutes };
 });
 /** Every airport pick-up also exists as a drop-off ("Dubai Marina to DXB"), the other half of the searches. */
-const seen = new Set(FORWARD.map((r) => r.slug));
+const seen = new Set<string>();
+for (const r of FORWARD.splice(0)) if (!seen.has(r.slug)) (seen.add(r.slug), FORWARD.push(r));
 const RETURNS: Route[] = FORWARD.filter((r) => r.from.kind === "airport")
   .map((r) => ({ slug: `${slugOf(r.to)}-to-${slugOf(r.from)}`, from: r.to, to: r.from, km: r.km, minutes: r.minutes }))
   .filter((r) => !seen.has(r.slug));
@@ -138,10 +211,12 @@ export function routeAnswer(r: Route): string {
 
 export const ROUTE_GROUPS: { title: string; pick: (r: Route) => boolean }[] = [
   { title: "Dubai Airport (DXB) transfers", pick: (r) => r.from.key === "dxb" },
+  { title: "DXB by terminal (T1, T2, T3)", pick: (r) => r.from.key.startsWith("dxb-t") },
   { title: "Abu Dhabi Airport (AUH) transfers", pick: (r) => r.from.key === "auh" },
   { title: "Al Maktoum Airport (DWC) transfers", pick: (r) => r.from.key === "dwc" },
   { title: "Sharjah Airport (SHJ) transfers", pick: (r) => r.from.key === "shj" },
-  { title: "To the airport (drop-off)", pick: (r) => r.to.kind === "airport" },
+  { title: "To the airport (drop-off)", pick: (r) => r.to.kind === "airport" && !r.to.key.startsWith("dxb-t") },
+  { title: "To DXB Terminal 1, 2 or 3", pick: (r) => r.to.key.startsWith("dxb-t") },
   { title: "City to city", pick: (r) => r.from.kind !== "airport" && r.to.kind !== "airport" },
 ];
 

@@ -4,6 +4,7 @@ import { BRAND, PHOTOS } from "@stayshay/core/src/client.ts";
 import { ArrowRight, BadgeCheck, BadgePercent, CalendarCheck, Flag, Home, KeyRound, Search, ShieldCheck, Sparkles, Users, Wallet, type LucideIcon } from "lucide-react";
 import { Icon, Logo } from "./ui";
 import { WHATSAPP_LINES, stayshayWhatsapp } from "@/lib/contact";
+import { PickupBand } from "./area-rides";
 
 const H2 = "font-display mt-2 text-[36px] leading-[1.02] md:text-[52px]";
 
@@ -199,6 +200,8 @@ export function Faq() {
 
 export function Footer() {
   return (
+    <>
+    <PickupBand />
     <footer className="border-t border-line">
       <div className="mx-auto grid max-w-[1240px] grid-cols-2 gap-10 px-4 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr_1fr] md:px-8">
         <div className="col-span-2 md:col-span-1">
@@ -260,6 +263,7 @@ export function Footer() {
         </div>
       </div>
     </footer>
+    </>
   );
 }
 

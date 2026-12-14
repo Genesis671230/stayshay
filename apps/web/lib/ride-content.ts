@@ -27,6 +27,21 @@ export const AIRPORT_MEET: Record<string, { terminals: string; meet: string; tip
     meet: "Your driver waits in the Terminal A arrivals hall with your name sign.",
     tip: "Abu Dhabi to Dubai is a long ride, so book an SUV or van if you have more than two big bags.",
   },
+  "dxb-t1": {
+    terminals: "Terminal 1 for most international airlines that are not Emirates or flydubai, with Concourse D linked to it by an automated train",
+    meet: "Your driver waits in the Terminal 1 arrivals hall, just after customs, holding a sign with your name, then walks you to the short-stay car park opposite the exit.",
+    tip: "If your gate is in Concourse D, add about 15 minutes for the train and the walk to immigration. Your 60 free waiting minutes start at landing, not at the gate.",
+  },
+  "dxb-t2": {
+    terminals: "Terminal 2, a smaller terminal on the north-east side of the airport, mainly used by flydubai and regional airlines",
+    meet: "Your driver waits right outside the Terminal 2 arrivals exit with your name sign. Terminal 2 is a separate building, about a 15-minute drive from Terminals 1 and 3, so tell us the terminal when you book.",
+    tip: "Some flydubai flights use Terminal 3 instead. Check the terminal on your booking and send it with your flight number so the driver goes to the right building.",
+  },
+  "dxb-t3": {
+    terminals: "Terminal 3, the Emirates terminal, with Concourses A, B and C",
+    meet: "Your driver waits in the Terminal 3 arrivals hall after baggage and customs with your name sign, then takes you to the car park on the arrivals level.",
+    tip: "Terminal 3 is one of the busiest terminals in the world. Immigration plus bags can take 30 to 60 minutes at night peaks; eligible passports can use the smart gates. The driver tracks your Emirates flight number.",
+  },
   shj: {
     terminals: "one passenger terminal at Sharjah International",
     meet: "Your driver waits outside arrivals with your name sign.",
@@ -92,6 +107,17 @@ export function routeGuide(r: Route): GuideBlock[] {
       "Free cancellation up to 6 hours before",
     ],
   });
+
+  const local = r.to.kind === "area" ? r.to : r.from.kind === "area" ? r.from : undefined;
+  if (local?.metro) {
+    blocks.push({
+      h: `Getting around ${local.short}`,
+      p: [
+        `The nearest metro station to ${local.short} is ${local.metro}. The metro is the cheapest way to move around day to day, but it does not suit an arrival with luggage: big suitcases are awkward at rush hour and some stations are a long walk from the buildings.`,
+        `For the airport run, book the car door to door. For daily trips${local.emirate === "Dubai" ? ", a Nol card and the metro or a monthly car lift" : ", a monthly car lift"} usually costs far less than taxis.`,
+      ],
+    });
+  }
 
   if (r.to.area) {
     blocks.push({

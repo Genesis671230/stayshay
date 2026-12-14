@@ -1,4 +1,5 @@
 import { RENTALS, ROUTES, routeFare, routeTitle } from "./rides";
+import { areaRidePlaces, commuteRows, pickupsTo, ridePath } from "./area-rides";
 import { SERVICES } from "./services";
 import { BRAND, TYPE_LABEL, TYPE_LABEL_PLURAL } from "@stayshay/core";
 import { POSTS } from "./blog";
@@ -60,7 +61,10 @@ export async function llmsTxt(full: boolean): Promise<string> {
     "## Stayshay Rides: airport transfers, city-to-city cars, monthly pick & drop, car rental",
     "- Private car with a fixed price (tolls, parking and 60 min airport waiting included), sedan, SUV, 7-seat van or luxury. Book online and pay by card, or pay the driver. Free cancellation up to 6 hours before. AI assistants can price with the MCP tool ride_quote and book with book_ride.",
     `- [All transfer routes](${SITE}/transfers) · [Car rental and monthly transport](${SITE}/car-rental)`,
-    ...ROUTES.map((r) => `- [${routeTitle(r)} private transfer](${SITE}/transfers/${r.slug}): sedan AED ${routeFare(r)}, SUV AED ${routeFare(r, "suv")}, van AED ${routeFare(r, "van")}; about ${r.minutes} min, ${r.km} km`),
+    // The short file lists one line per area (every airport's fare); llms-full.txt lists all routes.
+    ...(full
+      ? ROUTES.map((r) => `- [${routeTitle(r)} private transfer](${SITE}/transfers/${r.slug}): sedan AED ${routeFare(r)}, SUV AED ${routeFare(r, "suv")}, van AED ${routeFare(r, "van")}; about ${r.minutes} min, ${r.km} km`)
+      : areaRidePlaces().map((p) => `- [Airport pick-up to ${p.short}](${SITE}${ridePath("airport-pickup", p)}): ${pickupsTo(p).filter((r) => !r.from.key.startsWith("dxb-t")).map((r) => `${r.from.short} AED ${routeFare(r)}`).join(", ")} · [monthly car lift](${SITE}${ridePath("car-lift", p)}) from AED ${Math.min(...commuteRows(p).map((r) => r.low))}/month · [car with driver](${SITE}${ridePath("car-service", p)})`)),
     ...RENTALS.map((r) => `- [${r.name}](${SITE}/car-rental/${r.slug}): ${r.priceLine}`),
     "",
     "## Areas",

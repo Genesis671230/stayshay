@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { areaRidePlaces, ridePath } from "@/lib/area-rides";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/sections";
 import { MarketplaceProvider } from "@/components/marketplace";
@@ -38,6 +40,25 @@ export default function Page() {
         <VehicleShowcase />
         <section className="mx-auto max-w-[1180px] px-4 pb-14 md:px-8">
           <RouteDirectory />
+        </section>
+        <section className="mx-auto max-w-[1180px] px-4 pb-14 md:px-8">
+          <h2 className="font-display text-[24px] md:text-[30px]">Airport pick-up, car lift and driver by area</h2>
+          <p className="mt-2 text-[15px] text-muted">Every airport&apos;s fare to your area on one page, plus monthly transport to work and a car with driver.</p>
+          <ul className="mt-5 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+            {areaRidePlaces()
+              .sort((a, b) => a.short.localeCompare(b.short))
+              .map((p) => (
+                <li key={p.key} className="flex items-center justify-between gap-2 border-t border-line/70 py-2.5 text-[14px]">
+                  <Link href={ridePath("airport-pickup", p)} className="font-semibold text-ink hover:text-brand">
+                    {p.short}
+                  </Link>
+                  <span className="flex shrink-0 gap-3 text-[12.5px] text-muted">
+                    <Link href={ridePath("car-lift", p)} className="hover:text-brand">Car lift</Link>
+                    <Link href={ridePath("car-service", p)} className="hover:text-brand">Driver</Link>
+                  </span>
+                </li>
+              ))}
+          </ul>
         </section>
         <OfferStack airport />
         <CompareTable airport />

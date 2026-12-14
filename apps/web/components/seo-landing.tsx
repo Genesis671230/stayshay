@@ -1,3 +1,4 @@
+import { AreaRides } from "@/components/area-rides";
 import Image from "next/image";
 import { WaButton } from "./wa-button";
 import Link from "next/link";
@@ -196,6 +197,7 @@ export function SeoLanding({
           </div>
         </div>
       </main>
+      <AreaRides areaSlug={area?.slug} areaName={area?.name} />
       <Footer />
     </MarketplaceProvider>
   );

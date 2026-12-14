@@ -1,0 +1,21 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { AreaRidePage, areaRideMetadata } from "@/components/area-ride-page";
+import { areaRidePlaces, placeForSlug } from "@/lib/area-rides";
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return areaRidePlaces().map((p) => ({ area: p.area! }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ area: string }> }): Promise<Metadata> {
+  const p = placeForSlug((await params).area);
+  return p ? areaRideMetadata("car-lift", p) : {};
+}
+
+export default async function Page({ params }: { params: Promise<{ area: string }> }) {
+  const p = placeForSlug((await params).area);
+  if (!p) notFound();
+  return <AreaRidePage f="car-lift" p={p} />;
+}

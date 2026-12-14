@@ -19,6 +19,17 @@ export const RP = {
   studio: p("studio"),
   luxuryApartment: g("studio-marina"),
   sharedRoom: g("shared-room"),
+  terminal: g("terminal-arrivals"),
+  departures: g("departures-curb"),
+  doorPickup: g("door-pickup"),
+  familyVan: g("family-van"),
+  auhArrivals: g("auh-arrivals"),
+  nightArrival: g("night-arrival"),
+  metroPickup: g("metro-pickup"),
+  highway: g("highway-night"),
+  sharjahCommute: g("sharjah-commute"),
+  hallway: g("move-in-hallway"),
+  creek: g("creek-pickup"),
 } as const;
 
 export const VEHICLE_PHOTO: Record<string, string> = { sedan: RP.sedan, suv: RP.suv, van: RP.van, luxury: RP.luxury };

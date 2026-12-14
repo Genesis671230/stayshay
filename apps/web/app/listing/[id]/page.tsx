@@ -1,3 +1,4 @@
+import { AreaRides } from "@/components/area-rides";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -233,6 +234,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
             </div>
           </section>
         )}
+        {!preview && <AreaRides areaSlug={l.areaSlug} areaName={areaName} />}
       </main>
       <MobileBookingBar listing={l} />
       <Footer />

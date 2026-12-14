@@ -1,0 +1,35 @@
+import { NextResponse, type NextRequest } from "next/server";
+
+/**
+ * The domain had an earlier life as a fashion shop. Its old URLs (products, collections, WordPress paths) still
+ * get crawled and show up as 404s in Search Console. They will never come back, so answer 410 Gone: Google drops
+ * a 410 faster than a 404. The matcher below is narrow, so no Stayshay page ever runs through this.
+ */
+export function proxy(_req: NextRequest) {
+  return new NextResponse("Gone. This page no longer exists. Stayshay: monthly rooms, bed spaces and airport pick-ups in the UAE, https://stayshay.com", {
+    status: 410,
+    headers: { "content-type": "text/plain; charset=utf-8", "x-robots-tag": "noindex", "cache-control": "public, max-age=86400" },
+  });
+}
+
+export const config = {
+  matcher: [
+    "/product/:path*",
+    "/products/:path*",
+    "/collections/:path*",
+    "/shop/:path*",
+    "/cart/:path*",
+    "/category/:path*",
+    "/product-category/:path*",
+    "/product-tag/:path*",
+    "/tag/:path*",
+    "/author/:path*",
+    "/feed/:path*",
+    "/my-account/:path*",
+    "/wp-content/:path*",
+    "/wp-admin/:path*",
+    "/wp-includes/:path*",
+    "/wp-login.php",
+    "/xmlrpc.php",
+  ],
+};

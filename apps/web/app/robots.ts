@@ -13,7 +13,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow,
       })),
     ],
-    sitemap: `${SITE}/sitemap.xml`,
+    sitemap: [`${SITE}/sitemap.xml`, ...["rooms", "rides", "areas", "guides", "buy"].map((s) => `${SITE}/sitemaps/${s}.xml`)],
     host: SITE,
   };
 }

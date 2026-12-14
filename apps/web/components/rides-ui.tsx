@@ -65,10 +65,28 @@ export function RouteDirectory({ only }: { only?: (r: Route) => boolean }) {
           <div key={g.title}>
             <h2 className="font-display text-[24px] md:text-[30px]">{g.title}</h2>
             <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-              {rs.map((r) => (
+              {rs.slice(0, 9).map((r) => (
                 <RouteCard key={r.slug} r={r} />
               ))}
             </div>
+            {rs.length > 9 && (
+              // The rest as a compact ruled list, closed by default but in the HTML so crawlers follow every route.
+              <details className="group mt-3 rounded-[16px] bg-white ring-1 ring-line">
+                <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-[14px] font-semibold text-brand">
+                  All {rs.length} routes <Icon name="chevron-down" size={16} className="transition group-open:rotate-180" />
+                </summary>
+                <ul className="grid gap-x-6 px-4 pb-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {rs.slice(9).map((r) => (
+                    <li key={r.slug} className="border-t border-line/70">
+                      <Link href={`/transfers/${r.slug}`} className="flex items-center justify-between gap-3 py-2 text-[13.5px] text-ink-2 hover:text-brand">
+                        <span className="truncate">{routeTitle(r)}</span>
+                        <span className="font-figure shrink-0 tabular-nums">AED {routeFare(r)}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </div>
         );
       })}
