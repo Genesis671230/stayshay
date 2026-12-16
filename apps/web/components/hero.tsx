@@ -8,14 +8,14 @@ import { SearchBar } from "./search-bar";
 import { useMarketplace } from "./marketplace";
 import { aed } from "./ui";
 import { ShaySearchDemo } from "./shay-search-demo";
-import { Icon } from "./ui";
+import { HeroFilm, HeroQuickRow } from "./hero-extras";
 
 // Full-bleed hero. Set NEXT_PUBLIC_HERO_VIDEO to an mp4 URL to play a muted loop over the photo.
 const HERO_IMAGE = "/photos/living.jpg";
 const HERO_VIDEO = process.env.NEXT_PUBLIC_HERO_VIDEO;
 const OWNER_TYPES: ListingType[] = ["bed_space", "partition", "room", "studio"];
 
-export function Hero({ saleCount = 0 }: { saleCount?: number }) {
+export function Hero({ saleCount = 0, film }: { saleCount?: number; film?: { src: string; poster: string; length?: string } }) {
   const router = useRouter();
   const { all: LISTINGS } = useMarketplace();
   const [mode, setMode] = useState<"rent" | "buy" | "list">("rent");
@@ -138,14 +138,13 @@ export function Hero({ saleCount = 0 }: { saleCount?: number }) {
                     </button>
                   </form>
                 )}
-
+                {film && <HeroFilm {...film} />}
               </div>
             </div>
 
             <ShaySearchDemo className="w-full" />
           </div>
-
-
+          <HeroQuickRow />
         </div>
       </div>
     </section>

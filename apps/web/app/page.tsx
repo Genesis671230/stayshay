@@ -12,16 +12,22 @@ import { listSales } from "@/lib/sales";
 import { HomeBuyRow } from "@/components/home-buy-row";
 import { RoommateFan } from "@/components/roommate-fan";
 import { HomeRides } from "@/components/rides-ui";
-import { QuickStart } from "@/components/quick-start";
+import { ThreeWays } from "@/components/three-ways";
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { publicRoommates } from "@/lib/roommates";
 
 // Admin listings appear as soon as they are saved.
 export const dynamic = "force-dynamic";
 
+// The Stayshay film plays in the hero once the file is in public/visuals/film/.
+const FILM_SRC = "/visuals/film/stayshay-film.mp4";
+const FILM = ["public", "apps/web/public"].some((d) => existsSync(path.join(process.cwd(), d, FILM_SRC))) ? { src: FILM_SRC, poster: "/visuals/film/stayshay-film.jpg", length: "0:30" } : undefined;
+
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 /**
- * One path, no repeats: search → offers → pick a type → real places → where → buy → services → owners → proof → FAQ.
+ * One path, no repeats: hero (search + quick icons + film) → rent / ride / wellness → real places → roommates → where → buy → offers → rides → types → services → owners → proof → FAQ.
  * Every other section (spotlights, roommates fan, tools, family, work, campaign, final CTA) lives on its own page.
  */
 export default async function Home() {
@@ -31,15 +37,15 @@ export default async function Home() {
     <MarketplaceProvider listings={slim(listings)}>
       <Header />
       <main>
-        <Hero saleCount={sales.length} />
-        <OffersStrip />
-        <QuickStart />
-        <FeaturedTypes />
+        <Hero saleCount={sales.length} film={FILM} />
+        <ThreeWays />
         <Rails />
         <RoommateFan people={people} />
         <Areas list={false} />
         <HomeBuyRow items={sales} />
+        <OffersStrip />
         <HomeRides />
+        <FeaturedTypes />
         <ServiceBanners />
         <ListerCta />
         <Testimonials />
