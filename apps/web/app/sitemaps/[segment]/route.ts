@@ -11,7 +11,7 @@ const SEGMENTS: Record<string, (path: string) => boolean> = {
   "rooms.xml": (p) => /^\/(listing|rent|roommates|deals|search|find|family|swipe)(\/|$)/.test(p),
   "rides.xml": (p) => /^\/(transfers|car-rental|airport-pickup|car-lift|car-service)(\/|$)/.test(p),
   "areas.xml": (p) => /^\/(areas|metro|neighbourhoods|prices)(\/|$)/.test(p),
-  "guides.xml": (p) => /^\/(blog|guides|move|newcomer|tools|services|work)(\/|$)/.test(p),
+  "guides.xml": (p) => /^\/(blog|guides|move|move-in|newcomer|tools|services|work)(\/|$)/.test(p),
   "buy.xml": (p) => /^\/(buy|own-a-studio)(\/|$)/.test(p),
 };
 

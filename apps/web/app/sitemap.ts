@@ -25,6 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/prices", 0.9, "daily"),
     page("/guides/shared-housing-law-dubai", 0.9, "weekly"),
     page("/newcomer", 0.9, "weekly"),
+    page("/move-in", 0.9, "weekly"),
     page("/own-a-studio", 0.9),
     page("/buy", 0.95),
     ...sales.map((x) => ({ url: `${SITE}/buy/${x.id}`, lastModified: now, changeFrequency: "daily" as const, priority: x.hot ? 0.9 : 0.7, images: x.photos.slice(0, 3) })),

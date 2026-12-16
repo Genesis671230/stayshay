@@ -15,7 +15,7 @@ type Line = { number: string; display: string; label: string; areas: string[]; m
 const SOUTH_OF_CREEK =
   /bur-dubai|mankhool|raffa|fahidi|karama|oud-metha|umm-hurair|jaddaf|satwa|jumeirah|jafiliya|hudaiba|al-wasl|al-safa|zabeel|trade-cent|difc|downtown|business-bay|al-quoz|barsha|tecom|internet-city|media-city|knowledge|sufouh|greens|palm|umm-suqeim|al-manara|dubai-hills|meydan|marina|jlt|jbr|jvc|jvt|sports-city|motor-city|arjan|discovery-gardens|furjan|jebel-ali|dubai-south|dubailand|production-city|impz|damac-hills|al-khail|city-walk/;
 
-/** One line for every area since 2026-12-12: Patricia, +971 56 264 9262. Keep the table so area teams can return. */
+/** One line for every area since 2026-12-16: +971 50 259 8096. Keep the table so area teams can return. */
 export const WHATSAPP_LINES: Line[] = [{ number: STAYSHAY_WHATSAPP, display: BRAND.whatsappDisplay, label: "All areas", areas: [], match: SOUTH_OF_CREEK }];
 
 /** The WhatsApp number that handles an area (main line when the area has no team line). */

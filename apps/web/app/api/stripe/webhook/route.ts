@@ -4,6 +4,7 @@ import { grantFromSession, syncSubscription } from "@/lib/community";
 import { creditTopup } from "@/lib/wallet";
 import { confirmPaid } from "@/lib/reservations";
 import { confirmRidePaid } from "@/lib/ride-bookings";
+import { confirmPresalePaid } from "@/lib/presales";
 import { getCheckoutSession, verifyWebhook, type CheckoutSession, type StripeSubscription } from "@/lib/stripe";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +29,8 @@ export async function POST(req: Request) {
         await confirmPaid(await getCheckoutSession(obj.id));
       } else if (obj.metadata?.product === "stayshay_ride") {
         await confirmRidePaid(await getCheckoutSession(obj.id));
+      } else if (obj.metadata?.product === "stayshay_presale") {
+        await confirmPresalePaid(await getCheckoutSession(obj.id));
       } else if (obj.metadata?.product === "stayshay_wallet") {
         const s = await getCheckoutSession(obj.id);
         if (s.client_reference_id) await creditTopup(s, s.client_reference_id);

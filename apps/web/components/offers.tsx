@@ -41,6 +41,7 @@ export function useOffers(): Offer[] {
     const lady = L.filter(ladies);
     const list: Offer[] = [
       { key: "free-reserve", tag: "FREE", title: "Reserve a bed space free", line: bed.length ? `${bed.length} bed spaces from ${aed(minP(bed)!)}` : "Hold it online, pay at move-in", href: `/rent/${TYPE_SLUG.bed_space}`, icon: "bed", photo: PHOTOS.categories.bed_space, count: bed.length },
+      { key: "move-in-match", tag: "24H MATCH", title: "We find your room in 24h", line: "No place, no fee · from AED 99", href: "/move-in", icon: "sparkle", photo: "/photos/executive.jpg" },
       { key: "no-deposit", tag: "0 DEPOSIT", title: "Move in with no deposit", line: "Just the first month, nothing held back", href: "/search?nodeposit=1", icon: "wallet", photo: "/photos/room.jpg", count: noDep.length },
       { key: "below-market", tag: "BELOW MARKET", title: "Cheaper than the area", line: "Ranked against live prices nearby", href: "/deals", icon: "tag", photo: "/photos/partition.jpg", count: deals.length },
       { key: "bills-in", tag: "BILLS IN", title: "Bills & Wi-Fi included", line: "DEWA, Wi-Fi and gas in one rent", href: "/search?bills=1", icon: "sparkle", photo: "/photos/furnished-studio.jpg", count: bills.length },

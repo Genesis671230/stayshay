@@ -30,6 +30,7 @@ const MORE_ITEMS: Item[] = [
   { key: "referrals", label: "Referrals & partners", icon: Handshake, href: "/admin/referrals" },
   { key: "manager", label: "Owners overview", icon: Users, href: "/admin/manager" },
   { key: "community", label: "Community & passes", icon: MessagesSquare, href: "/admin/community" },
+  { key: "presales", label: "Move-in presales", icon: Banknote, href: "/admin/presales" },
   { key: "rides", label: "Rides & cars", icon: Car, href: "/admin/rides" },
   { key: "sales", label: "Homes for sale", icon: Flame, href: "/admin/sales" },
   { key: "projects", label: "Partner projects", icon: Gift, href: "/admin/projects" },

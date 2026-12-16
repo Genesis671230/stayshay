@@ -113,6 +113,9 @@ export default async function Page() {
                 <WaButton text="Hi Patricia, I'm moving to Dubai. Arrival date, budget and office area: " kind="help" label="newcomer_hero" className="inline-flex h-13 items-center rounded-full bg-[#25d366] px-7 py-3.5 text-[16px] font-bold text-white shadow-lg">
                   Plan my move on WhatsApp
                 </WaButton>
+                <Link href="/move-in" className="inline-flex items-center rounded-full bg-[#ff5a36] px-6 py-3.5 text-[15px] font-bold text-white hover:brightness-105">
+                  Have us find it in 24h
+                </Link>
                 <a href="#bundles" className="inline-flex items-center rounded-full bg-white/10 px-6 py-3.5 text-[15px] font-semibold ring-1 ring-white/30 hover:bg-white/20">
                   See the 3 bundles
                 </a>
@@ -166,6 +169,10 @@ export default async function Page() {
                 </WaButton>
               </div>
             ))}
+          </div>
+          <div className="mt-5 flex flex-col gap-3 rounded-[22px] bg-[#fff1ec] p-5 ring-1 ring-[#ffd9cf] md:flex-row md:items-center">
+            <p className="flex-1 text-[15px] text-ink-2"><b className="text-ink">Don&apos;t want to search at all?</b> Move-in Match: a person shortlists checked places in 24 hours, books viewings and checks the contract. No place, no fee.</p>
+            <Link href="/move-in" className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-[#ff5a36] px-5 text-[14.5px] font-bold text-white">Start my search</Link>
           </div>
           <p className="mt-4 text-[13px] text-muted">Rents are live &quot;from&quot; prices on Stayshay today. Rides are fixed per route and car; see <Link href="/transfers" className="underline">all routes</Link>.</p>
         </section>
