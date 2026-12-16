@@ -12,7 +12,7 @@ export const BRAND = {
   /** Social profiles. Empty ones are hidden; fill them in when the accounts exist. */
   social: {
     facebook: "https://www.facebook.com/profile.php?id=61595901250428",
-    instagram: "",
+    instagram: "https://www.instagram.com/stayshay_ai/",
     tiktok: "",
   },
   /**
