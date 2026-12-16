@@ -26,3 +26,10 @@ Added 2026-12-15 (Higgsfield, GPT Image 2.6), for the airport pick-up, car lift 
 | sharjah-commute.webp | Corniche at sunrise with a commuter van |
 | move-in-hallway.webp | Bright apartment hallway with a suitcase and keys (move-in day) |
 | creek-pickup.webp | Sedan waiting by the creek in the old town |
+
+Added 2026-12-16 (Higgsfield, MAGI-2 with native voice-over), the homepage hero film:
+
+| File | What |
+| --- | --- |
+| ../film/stayshay-film.mp4 | 20s film: airport pick-up, car along the skyline, marina studio move-in, wellness at home; narrated "New to Dubai? Stayshay has it covered…" |
+| ../film/stayshay-film.jpg | Poster frame from the film |

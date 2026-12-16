@@ -22,7 +22,7 @@ export const dynamic = "force-dynamic";
 
 // The Stayshay film plays in the hero once the file is in public/visuals/film/.
 const FILM_SRC = "/visuals/film/stayshay-film.mp4";
-const FILM = ["public", "apps/web/public"].some((d) => existsSync(path.join(process.cwd(), d, FILM_SRC))) ? { src: FILM_SRC, poster: "/visuals/film/stayshay-film.jpg", length: "0:30" } : undefined;
+const FILM = ["public", "apps/web/public"].some((d) => existsSync(path.join(process.cwd(), d, FILM_SRC))) ? { src: FILM_SRC, poster: "/visuals/film/stayshay-film.jpg", length: "0:20" } : undefined;
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
