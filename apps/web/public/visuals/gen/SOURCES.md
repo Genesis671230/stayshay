@@ -33,3 +33,9 @@ Added 2026-12-16 (Higgsfield, MAGI-2 with native voice-over), the homepage hero 
 | --- | --- |
 | ../film/stayshay-film.mp4 | 20s film: airport pick-up, car along the skyline, marina studio move-in, wellness at home; narrated "New to Dubai? Stayshay has it covered…" |
 | ../film/stayshay-film.jpg | Poster frame from the film |
+
+Replaced 2026-12-16 with the trailer "One tap" (script #1 in docs/film-scripts.md): MAGI-2, 18 s rendered, a repeated line cut out in edit, 15.7 s final. Sofa scroll → phone tap → chauffeur at the airport → pedicure at home.
+
+| File | What |
+| --- | --- |
+| ../icons/care.webp | 3D care icon: green spa stones, gold lotus and nail polish (Nano Banana 3) |

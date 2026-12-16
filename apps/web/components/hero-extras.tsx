@@ -3,27 +3,39 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { QUICK } from "./quick-start";
 import { WaButton } from "./wa-button";
 import { track } from "./analytics";
 
 const ic = (k: string) => `/visuals/icons/${k}.webp`;
 
-/** The "everything for your move" icons, inside the hero so people can pick a path in one tap. */
+/** Four clear paths inside the hero: a home, a ride, care at home, or a real person. One tap each. */
+const PATHS = [
+  { icon: "key", title: "Homes", line: "Studios, rooms, beds", href: "/rent/studios" },
+  { icon: "airport", title: "Rides", line: "Airport & monthly", href: "/transfers" },
+  { icon: "care", title: "Care", line: "Mani-pedi, massage", href: "/services/wellness-at-home" },
+];
+
 export function HeroQuickRow() {
   const tile =
-    "group flex w-[104px] shrink-0 flex-col items-center gap-1 rounded-[18px] border border-white/15 bg-white/10 px-2 pb-2.5 pt-2 text-center backdrop-blur-md transition hover:-translate-y-0.5 hover:border-white/35 hover:bg-white/18 md:w-auto";
+    "group flex items-center gap-3 rounded-[20px] border border-white/15 bg-white/10 p-2.5 pr-4 text-left backdrop-blur-md transition hover:-translate-y-0.5 hover:border-white/35 hover:bg-white/18";
+  const img = "size-12 shrink-0 rounded-[14px] bg-white object-contain p-1 transition duration-500 group-hover:scale-105 md:size-14";
   return (
-    <nav aria-label="Everything for your move" className="roomie-scroll -mx-5 mt-7 flex gap-2 overflow-x-auto px-5 pb-1 md:mx-0 md:mt-9 md:grid md:grid-cols-8 md:gap-2.5 md:overflow-visible md:px-0">
-      {QUICK.map((q) => (
+    <nav aria-label="What do you need?" className="mt-7 grid grid-cols-2 gap-2 md:mt-9 md:grid-cols-4 md:gap-3">
+      {PATHS.map((q) => (
         <Link key={q.href} href={q.href} className={tile} onClick={() => track("hero_quick", { label: q.title })}>
-          <Image src={ic(q.icon)} alt="" width={96} height={96} className="size-[56px] object-contain transition duration-500 group-hover:scale-110 md:size-[64px]" />
-          <span className="text-[12.5px] font-semibold leading-tight text-white">{q.title}</span>
+          <Image src={ic(q.icon)} alt="" width={112} height={112} className={img} />
+          <span className="min-w-0 leading-tight">
+            <span className="block text-[15px] font-bold text-white">{q.title}</span>
+            <span className="block truncate text-[12px] text-white/70">{q.line}</span>
+          </span>
         </Link>
       ))}
       <WaButton text="Hi Patricia, I'm moving to Dubai and need help with " kind="help" label="hero_quick" className={tile}>
-        <Image src={ic("chat")} alt="" width={96} height={96} className="size-[56px] object-contain transition duration-500 group-hover:scale-110 md:size-[64px]" />
-        <span className="text-[12.5px] font-semibold leading-tight text-white">Ask Patricia</span>
+        <Image src={ic("chat")} alt="" width={112} height={112} className={img} />
+        <span className="min-w-0 leading-tight">
+          <span className="block text-[15px] font-bold text-white">Ask Patricia</span>
+          <span className="block truncate text-[12px] text-white/70">A real person</span>
+        </span>
       </WaButton>
     </nav>
   );
