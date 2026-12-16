@@ -186,6 +186,29 @@ export const TOOLS = [
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true, idempotentHint: false },
   },
   {
+    name: "find_me_a_place",
+    title: "Have Stayshay find the place (Move-in Match)",
+    description:
+      "When the person would rather not search themselves, or nothing in search_listings fits: a real person at Stayshay shortlists checked bed spaces, partitions, rooms or studios in 24 hours, books the viewings and checks the contract and permit. Free option: 3 options on WhatsApp. Paid: Priority Bed AED 99, Move-in Match AED 299, Relocation Concierge AED 1,499, refunded in full if no place they accept is found in 14 days (7 for Priority Bed). First collect and confirm the name, WhatsApp number, what they need, area or office, budget and move-in date. Ask which option they want; with a paid package it returns a secure Stripe card link to share.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        name: { type: "string" },
+        whatsapp: { type: "string", description: "WhatsApp number with country code" },
+        email: { type: "string", description: "Optional, for the receipt" },
+        need: { type: "string", enum: ["Bed space", "Partition", "Private room", "Studio", "Apartment / 1BR"] },
+        area: { type: "string", description: "Area or office location" },
+        budget: { type: "number", description: "Max monthly rent in AED" },
+        move_in: { type: "string", description: "YYYY-MM-DD" },
+        situation: { type: "string", enum: ["Already in the UAE", "Arriving in the next 30 days", "Relocating with family or company"] },
+        package: { type: "string", enum: ["free", "hold", "match", "concierge"], description: "free = 3 options on WhatsApp; hold = Priority Bed AED 99; match = Move-in Match AED 299; concierge = AED 1,499" },
+        note: { type: "string" },
+      },
+      required: ["name", "whatsapp", "need"],
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true, idempotentHint: false },
+  },
+  {
     name: "search_homes_for_sale",
     title: "Search homes for sale (off-plan and ready)",
     description:
@@ -542,6 +565,31 @@ export async function callTool(name: string, args: Record<string, unknown>, ip: 
       message: payUrl
         ? `Booked ${b.id}. Pay AED ${estimate} securely here to lock it in: ${payUrl} (valid 23 hours; full refund if we can't confirm the car). The driver's details come on WhatsApp before pick-up.`
         : `Booked ${b.id}. Stayshay Rides will WhatsApp ${b.name} on +${phone} within minutes with ${estimate ? `the AED ${estimate} fixed price` : "a fixed price"} and the driver details. They can pay by card link or pay the driver.`,
+    });
+  }
+
+  if (name === "find_me_a_place") {
+    const now = Date.now();
+    const recent = (viewingHits.get(ip) ?? []).filter((t) => now - t < 3_600_000);
+    if (recent.length >= 8) return { ...text("Too many requests from here. Ask the person to use stayshay.com/move-in instead."), isError: true };
+    viewingHits.set(ip, [...recent, now]);
+    const str = (k: string, n = 120) => (typeof args[k] === "string" ? (args[k] as string).trim().slice(0, n) : "");
+    const digits = str("whatsapp", 30).replace(/\D/g, "");
+    const phone = digits.startsWith("05") && digits.length === 10 ? `971${digits.slice(1)}` : digits.startsWith("5") && digits.length === 9 ? `971${digits}` : digits;
+    if (str("name").length < 2 || phone.length < 9 || !str("need")) return { ...text({ error: "Need the person's name, WhatsApp number with country code and what they need." }), isError: true };
+    const pkgId = (["hold", "match", "concierge"] as const).find((x) => x === args.package);
+    const email = str("email", 200).toLowerCase();
+    const { createPresale, createPresaleCheckout, PRESALE_PACKAGES } = await import("./presales");
+    const p = await createPresale({ packageId: pkgId ?? "free", name: str("name", 60), phone, email: /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email) ? email : null, situation: str("situation", 60), need: str("need", 40), area: str("area", 80), budget: Number(args.budget) > 0 ? Math.round(Number(args.budget)) : null, moveIn: /^\d{4}-\d{2}-\d{2}$/.test(str("move_in", 10)) ? str("move_in", 10) : "", tried: ["ChatGPT / AI assistant"], worry: "", note: str("note", 400), page: "/move-in (AI assistant)", userId: null });
+    const pkg = PRESALE_PACKAGES.find((x) => x.id === pkgId);
+    const payUrl = pkg && stripeEnabled() ? ((await createPresaleCheckout(p.id).catch(() => null))?.checkoutUrl ?? null) : null;
+    return text({
+      ok: true,
+      ref: p.id,
+      payment_url: payUrl,
+      message: payUrl && pkg
+        ? `Request ${p.id} saved. Pay AED ${pkg.priceAed} for ${pkg.name} here: ${payUrl} (valid 23 hours). ${pkg.guarantee} A real person WhatsApps ${p.name} on +${phone} within the hour after payment.`
+        : `Request ${p.id} saved. A real person from Stayshay WhatsApps ${p.name} on +${phone} today with 3 checked options. To have the full search done for them, see ${SITE}/move-in.`,
     });
   }
 

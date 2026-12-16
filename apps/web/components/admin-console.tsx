@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { BedDouble, CalendarClock, Clock3, Home, Inbox as InboxIcon, Plus, Search, Sparkles } from "lucide-react";
 import { AREA_BY_SLUG, TYPE_LABEL, roommateMatch, type Listing, type ListingStatus, type RoommateLead, type FamilyRequest, FAMILY_HOME_LABEL } from "@stayshay/core/src/client.ts";
 import type { Announcement, LeadRecord, LeadStatus, Tenancy } from "@/lib/store";
@@ -56,6 +56,174 @@ function ago(iso: string) {
   if (m < 1440) return `${Math.round(m / 60)} h ago`;
   return `${Math.round(m / 1440)} d ago`;
 }
+/** Dubai time, always with the date, so rows can be compared at a glance. */
+function fmtDateTime(iso: string) {
+  return new Date(iso).toLocaleString("en-GB", { timeZone: "Asia/Dubai", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false });
+}
+function sourceLabel(l: LeadRecord) {
+  const where = l.source === "app" ? "App" : l.source === "ai" ? "ChatGPT / Claude (MCP)" : "Website";
+  return l.src && l.source !== "ai" ? `${where} · via ${l.src}` : where;
+}
+type LeadSort = "auto" | "newest" | "oldest" | "due" | "updated" | "name";
+const ts = (iso?: string | null) => (iso ? Date.parse(iso) || 0 : 0);
+/** One stable order for every view; ties always fall back to newest first so rows never jump. */
+function sortLeads(list: LeadRecord[], sort: Exclude<LeadSort, "auto">, now: number): LeadRecord[] {
+  const newest = (a: LeadRecord, b: LeadRecord) => ts(b.createdAt) - ts(a.createdAt) || a.id.localeCompare(b.id);
+  const fresh = (l: LeadRecord) => (l.status === "new" && now - ts(l.createdAt) < 86400_000 ? 1 : 0);
+  const cmp: Record<typeof sort, (a: LeadRecord, b: LeadRecord) => number> = {
+    newest,
+    oldest: (a, b) => -newest(a, b),
+    updated: (a, b) => ts(b.updatedAt) - ts(a.updatedAt) || newest(a, b),
+    name: (a, b) => a.name.localeCompare(b.name) || newest(a, b),
+    // Unanswered leads from the last 24 h first (newest on top), then the most overdue follow-up, closed last.
+    due: (a, b) => fresh(b) - fresh(a) || (fresh(a) ? newest(a, b) : 0) || (dueAt(a) ?? Infinity) - (dueAt(b) ?? Infinity) || newest(a, b),
+  };
+  return [...list].sort(cmp[sort]);
+}
+
+function LeadTable({ leads, now, isDue }: { leads: LeadRecord[]; now: number; isDue: (l: LeadRecord) => boolean }) {
+  const [limit, setLimit] = useState(100);
+  return (
+    <div className="overflow-x-auto rounded-[18px] border border-border bg-white">
+      <table className="w-full min-w-[860px] text-left text-[13.5px]">
+        <thead className="bg-surface text-[11.5px] font-bold uppercase tracking-[0.06em] text-muted">
+          <tr>
+            <th className="px-3 py-2.5">Received (Dubai)</th>
+            <th className="px-3 py-2.5">Type</th>
+            <th className="px-3 py-2.5">Who</th>
+            <th className="px-3 py-2.5">Request</th>
+            <th className="px-3 py-2.5">From</th>
+            <th className="px-3 py-2.5">Status</th>
+            <th className="px-3 py-2.5">Next follow-up</th>
+          </tr>
+        </thead>
+        <tbody>
+          {leads.slice(0, limit).map((l) => (
+            <tr key={l.id} onClick={() => (location.href = `/admin/leads/${l.id}`)} className={`cursor-pointer border-t border-border align-top hover:bg-mint/30 ${l.status === "new" ? "bg-[#f3fbf6]" : ""}`}>
+              <td className="whitespace-nowrap px-3 py-2.5">
+                <a href={`/admin/leads/${l.id}`} className="font-semibold text-ink">{fmtDateTime(l.createdAt)}</a>
+                <p className="text-[11.5px] text-muted">{ago(l.createdAt)}</p>
+              </td>
+              <td className="px-3 py-2.5"><Pill tone={KIND[l.kind]?.tone ?? "bg-surface"}>{KIND[l.kind]?.label ?? l.kind}</Pill></td>
+              <td className="px-3 py-2.5">
+                <p className="font-semibold">{l.name}</p>
+                <p className="text-[12px] text-muted">{l.phone ? `+${l.phone}` : l.email ?? ""}</p>
+              </td>
+              <td className="max-w-[360px] px-3 py-2.5 text-ink-2"><p className="line-clamp-2">{leadSummary(l)}</p></td>
+              <td className="px-3 py-2.5 text-[12.5px] text-muted">{sourceLabel(l)}</td>
+              <td className="px-3 py-2.5"><Pill tone={STATUS_TONE[l.status]}>{l.status}</Pill></td>
+              <td className={`whitespace-nowrap px-3 py-2.5 text-[12.5px] ${isDue(l) ? "font-bold text-[#a3261b]" : "text-muted"}`}>
+                {l.status === "closed" ? "—" : dueAt(l) == null ? "done" : dueLabel(dueAt(l), now)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {leads.length > limit && (
+        <button onClick={() => setLimit(limit + 200)} className="w-full border-t border-border py-3 text-[13px] font-semibold text-brand">
+          Show more ({leads.length - limit} left)
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Full page for one request: every field as submitted, the listing and its lister, reply buttons, status and note. */
+export function LeadDetail({ lead: initial, listing }: { lead: LeadRecord; listing: Listing | null }) {
+  const [l, setL] = useState(initial);
+  const [note, setNote] = useState(initial.note ?? "");
+  const [msg, setMsg] = useState("");
+  const patch = async (p: LeadPatch) => {
+    const r = (await api("/api/admin/leads", "PATCH", { id: l.id, ...p }).catch((e) => (setMsg(e.message), null))) as { lead?: LeadRecord } | null;
+    if (r?.lead) (setL(r.lead), setMsg("Saved"), setTimeout(() => setMsg(""), 1500));
+  };
+  const reply = replyToLead(l.kind, l.name, l.data, { listingTitle: l.listingTitle ?? listing?.title, listingId: l.listingId, areaName });
+  const rows: [string, string][] = Object.entries(l.data ?? {})
+    .filter(([, v]) => v !== "" && v != null && !(Array.isArray(v) && !v.length))
+    .map(([k, v]) => [k, Array.isArray(v) ? v.join(", ") : typeof v === "object" ? JSON.stringify(v) : String(v)]);
+  return (
+    <div className="mx-auto max-w-[920px]">
+      <a href="/admin?tab=inbox" className="text-[13px] font-semibold text-brand">← Inbox</a>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <Pill tone={KIND[l.kind]?.tone ?? "bg-surface"}>{KIND[l.kind]?.label ?? l.kind}</Pill>
+        <Pill tone={STATUS_TONE[l.status]}>{l.status}</Pill>
+        <span className="text-[13px] text-muted">Ref {l.id}</span>
+      </div>
+      <h1 className="mt-2 text-[28px] font-bold tracking-[-0.02em]">{l.name}</h1>
+      <p className="mt-1 text-[15px] text-ink-2">{leadSummary(l)}</p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {l.phone && (
+          <>
+            <WaButton href={wa(l.phone, reply)} onClick={() => patch({ action: "contacted" })} label={l.contacts ? "Follow up on WhatsApp" : "Reply on WhatsApp"} />
+            <Button asChild variant="outline"><a href={tel(l.phone)} onClick={() => patch({ action: "contacted" })}>Call +{l.phone}</a></Button>
+          </>
+        )}
+        {l.email && <Button asChild variant="outline"><a href={`mailto:${l.email}?subject=Stayshay&body=${encodeURIComponent(reply)}`}>Email</a></Button>}
+        <select
+          value={l.status === "closed" ? `closed:${l.closeReason ?? ""}` : l.status}
+          onChange={(e) => {
+            const [st, r] = e.target.value.split(":");
+            void patch(st === "closed" ? { status: "closed", closeReason: r as CloseReason } : { status: st as LeadStatus });
+          }}
+          className="h-9 rounded-full border border-border bg-white px-3 text-[13px]"
+          aria-label="Lead status"
+        >
+          <option value="new">new</option>
+          <option value="contacted">contacted</option>
+          <option value="matched">viewing booked</option>
+          {l.status === "closed" && !l.closeReason && <option value="closed:">closed</option>}
+          <optgroup label="Close because…">
+            {Object.entries(CLOSE_REASONS).map(([k, v]) => <option key={k} value={`closed:${k}`}>{v}</option>)}
+          </optgroup>
+        </select>
+        {msg && <span className="self-center text-[13px] text-brand">{msg}</span>}
+      </div>
+
+      <div className="mt-6 grid gap-4 md:grid-cols-2">
+        <Card className="p-5">
+          <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-muted">Contact & timeline</p>
+          <dl className="mt-3 grid grid-cols-[130px_1fr] gap-y-2 text-[14px]">
+            <dt className="text-muted">Phone</dt><dd>{l.phone ? `+${l.phone}` : "—"}</dd>
+            <dt className="text-muted">Email</dt><dd>{l.email ?? "—"}</dd>
+            <dt className="text-muted">Account</dt><dd>{l.userId ? "Signed in" : "Guest"}</dd>
+            <dt className="text-muted">Received</dt><dd>{fmtDateTime(l.createdAt)} ({ago(l.createdAt)})</dd>
+            <dt className="text-muted">Last update</dt><dd>{fmtDateTime(l.updatedAt)}</dd>
+            <dt className="text-muted">Came from</dt><dd>{sourceLabel(l)}{l.refCode ? ` · ref ${l.refCode}` : ""}</dd>
+            <dt className="text-muted">Contacted</dt><dd>{l.contacts ?? 0}×{l.lastContactAt ? `, last ${fmtDateTime(l.lastContactAt)}` : ""}</dd>
+            <dt className="text-muted">Next follow-up</dt><dd>{l.status === "closed" ? (l.closeReason ? CLOSE_REASONS[l.closeReason] : "closed") : l.nextFollowUpAt ? fmtDateTime(l.nextFollowUpAt) : "none"}</dd>
+          </dl>
+        </Card>
+        <Card className="p-5">
+          <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-muted">What they sent</p>
+          <dl className="mt-3 grid grid-cols-[130px_1fr] gap-y-2 text-[14px]">
+            {rows.map(([k, v]) => (
+              <Fragment key={k}>
+                <dt className="text-muted">{k}</dt>
+                <dd className="break-words">{v}</dd>
+              </Fragment>
+            ))}
+          </dl>
+        </Card>
+      </div>
+
+      {listing && (
+        <Card className="mt-4 p-5">
+          <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-muted">Listing</p>
+          <a href={`/listing/${listing.id.toLowerCase()}`} target="_blank" className="mt-2 block text-[16px] font-bold text-brand underline">{listing.id} · {listing.title}</a>
+          <p className="text-[14px] text-ink-2">{TYPE_LABEL[listing.type]} · {areaName(listing.areaSlug)} · {aed(listing.priceAed)}/mo · {listing.status ?? "live"}</p>
+          {l.kind !== "owner" && <ListerContact listing={listing} renter={l.name} />}
+        </Card>
+      )}
+
+      <Card className="mt-4 p-5">
+        <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-muted">Notes</p>
+        <textarea className={`${field} mt-2 h-28`} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. viewing booked Thu 6pm, wants ladies-only" />
+        <Button className="mt-2" onClick={() => patch({ note })} disabled={note === (l.note ?? "")}>Save note</Button>
+      </Card>
+    </div>
+  );
+}
+
 const daysUntil = (iso: string) => Math.ceil((Date.parse(`${iso}T00:00:00`) - Date.now()) / 86400000);
 
 async function api(path: string, method: string, body?: unknown) {
@@ -373,11 +541,19 @@ function Inbox({ leads, listings, onPatch, onCreateListing, onMatch }: { leads: 
   const [q, setQ] = useState("");
   const [notes, setNotes] = useState<Record<string, string>>({});
 
-  const shown = leads.filter(
-    (l) => (kind === "all" || l.kind === kind) && inView(l, view) && (!q || `${l.name} ${l.phone} ${leadSummary(l)}`.toLowerCase().includes(q.toLowerCase())),
+  const [sort, setSort] = useState<LeadSort>("auto");
+  const [layout, setLayout] = useState<"table" | "cards">("table");
+  useEffect(() => {
+    const v = localStorage.getItem("ss_admin_inbox_layout");
+    if (v === "cards" || v === "table") setLayout(v);
+  }, []);
+  const pickLayout = (v: "table" | "cards") => (setLayout(v), localStorage.setItem("ss_admin_inbox_layout", v));
+
+  const shown = sortLeads(
+    leads.filter((l) => (kind === "all" || l.kind === kind) && inView(l, view) && (!q || `${l.id} ${l.name} ${l.phone} ${l.email ?? ""} ${leadSummary(l)}`.toLowerCase().includes(q.toLowerCase()))),
+    sort === "auto" ? (view === "due" ? "due" : "newest") : sort,
+    now,
   );
-  // Follow-up queue: newest leads first (fastest reply wins), then the most overdue follow-ups.
-  if (view === "due") shown.sort((a, b) => Number(b.status === "new" && now - Date.parse(b.createdAt) < 86400_000) - Number(a.status === "new" && now - Date.parse(a.createdAt) < 86400_000) || (dueAt(a) ?? 0) - (dueAt(b) ?? 0));
   const dueCount = leads.filter(isDue).length;
   const closed = leads.filter((l) => l.status === "closed");
   const reasons = Object.entries(closed.reduce<Record<string, number>>((m, l) => ((m[l.closeReason ?? "unknown"] = (m[l.closeReason ?? "unknown"] ?? 0) + 1), m), {})).sort((a, b) => b[1] - a[1]);
@@ -413,6 +589,21 @@ function Inbox({ leads, listings, onPatch, onCreateListing, onMatch }: { leads: 
           <div className="relative sm:ml-auto sm:w-[280px]">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input className="pl-9" placeholder="Search name, phone, area…" value={q} onChange={(e) => setQ(e.target.value)} />
+          </div>
+          <select value={sort} onChange={(e) => setSort(e.target.value as LeadSort)} className="h-9 rounded-full border border-border bg-white px-3 text-[13px] outline-none" aria-label="Sort">
+            <option value="auto">Sort: {view === "due" ? "most urgent" : "newest first"}</option>
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="due">Most urgent first</option>
+            <option value="updated">Recently updated</option>
+            <option value="name">Name A–Z</option>
+          </select>
+          <div className="flex rounded-full border border-border bg-white p-0.5 text-[12.5px] font-semibold">
+            {(["table", "cards"] as const).map((v) => (
+              <button key={v} onClick={() => pickLayout(v)} className={`h-8 rounded-full px-3 capitalize ${layout === v ? "bg-brand text-white" : "text-ink-2"}`}>
+                {v}
+              </button>
+            ))}
           </div>
         </div>
         <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
@@ -451,7 +642,8 @@ function Inbox({ leads, listings, onPatch, onCreateListing, onMatch }: { leads: 
             <p className="mt-1 text-[14px] text-muted">Viewing requests, room requests, owner listings and roommate profiles from the website and app land here.</p>
           </div>
         )}
-        {shown.map((l) => {
+        {layout === "table" && shown.length > 0 && <LeadTable leads={shown} now={now} isDue={isDue} />}
+        {layout === "cards" && shown.map((l) => {
           const mentioned = l.listingId ?? JSON.stringify(l.data ?? {}).match(REF_RE)?.[0].toUpperCase();
           const listing = mentioned ? listings.find((x) => x.id.toUpperCase() === mentioned.toUpperCase()) : undefined;
           const reply = replyToLead(l.kind, l.name, l.data, { listingTitle: l.listingTitle ?? listing?.title, listingId: l.listingId, areaName });
@@ -469,9 +661,10 @@ function Inbox({ leads, listings, onPatch, onCreateListing, onMatch }: { leads: 
                     {l.contacts ? ` · ${l.contacts} contact${l.contacts > 1 ? "s" : ""}` : ""}
                   </span>
                 )}
-                <span className="text-[12.5px] text-muted">
-                  {ago(l.createdAt)} · {l.source === "app" ? "App" : l.source === "ai" ? "ChatGPT / Claude" : "Website"}
+                <span className="text-[12.5px] text-muted" title={fmtDateTime(l.createdAt)}>
+                  {fmtDateTime(l.createdAt)} ({ago(l.createdAt)}) · {sourceLabel(l)}
                 </span>
+                <a href={`/admin/leads/${l.id}`} className="ml-auto text-[12.5px] font-semibold text-brand underline">Details</a>
               </div>
               <div className="mt-3 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                 <div className="min-w-0">
