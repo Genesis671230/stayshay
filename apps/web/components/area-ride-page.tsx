@@ -232,8 +232,8 @@ export function AreaRidePage({ f, p }: { f: RideFamily; p: Place }) {
         <section className="mx-auto max-w-[860px] px-4 pb-16 md:px-8">
           <Faq faq={faq} />
         </section>
-        <FinalCta title={`${m.h1(p)}, sorted.`} sub={`One fixed price from ${aed(from)}, a real driver and a real person on WhatsApp.`} wa={wa} photo={photoFor(f, p)} />
-        <StickyRideBar label={m.h1(p)} price={`from ${aed(from)}`} wa={wa} />
+        <FinalCta title={`${m.h1(p)}, sorted.`} sub="One fixed price agreed up front, a professional driver and a real person on WhatsApp." wa={wa} photo={photoFor(f, p)} />
+        <StickyRideBar label={m.h1(p)} price="Fixed price" wa={wa} />
       </main>
       <Footer />
     </MarketplaceProvider>

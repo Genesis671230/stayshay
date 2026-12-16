@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { stayshayWhatsapp } from "@/lib/contact";
 import { VEHICLES, fare, type Vehicle } from "@/lib/rides";
@@ -16,6 +17,9 @@ import { Icon } from "./ui";
 const today = () => new Date(Date.now() + 4 * 3_600_000).toISOString().slice(0, 10);
 const field = "h-12 w-full rounded-[14px] border border-line bg-white px-3.5 text-[15px] outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10";
 const label = "mb-1.5 block text-[12.5px] font-semibold text-ink-2";
+/** The car photo that sits on top of the form and changes with the choice (representative, model or similar). */
+const CAR_PHOTO: Record<string, string> = { sedan: "/visuals/rides/luxury.webp", suv: "/visuals/rides/suv.webp", van: "/visuals/rides/fleet-vclass.webp", luxury: "/visuals/rides/arrivals.webp", Economy: "/visuals/rides/luxury.webp", Sedan: "/visuals/rides/luxury.webp", SUV: "/visuals/rides/suv.webp", "7-seater / van": "/visuals/rides/fleet-vclass.webp", Luxury: "/visuals/rides/arrivals.webp" };
+const chip = (on: boolean) => `rounded-[12px] border px-3 py-2 text-[13.5px] font-semibold transition active:scale-[.97] ${on ? "border-brand bg-brand text-white shadow-[0_8px_18px_-10px_rgb(18_61_46/0.8)]" : "border-line bg-white text-ink-2 hover:border-brand/40"}`;
 
 export function RideBooking(props: { mode: "transfer"; from?: string; to?: string; km?: number; fareKey?: string; airport?: boolean } | { mode: "rental"; what: string; city: string; car?: string; driver?: boolean }) {
   const [v, setV] = useState<Vehicle>("sedan");
@@ -113,7 +117,20 @@ export function RideBooking(props: { mode: "transfer"; from?: string; to?: strin
     </a>
   );
   return (
-    <form id="book" onSubmit={submit} className="scroll-mt-24 rounded-[24px] bg-white p-5 shadow-[0_24px_60px_-30px_rgb(18_61_46/0.45)] ring-1 ring-line md:p-6">
+    <form id="book" onSubmit={submit} className="scroll-mt-24 overflow-hidden rounded-[24px] bg-white shadow-[0_24px_60px_-30px_rgb(18_61_46/0.45)] ring-1 ring-line">
+      <div className="relative h-[150px] overflow-hidden bg-brand-deep md:h-[170px]">
+        {Object.entries(CAR_PHOTO)
+          .filter(([k]) => (props.mode === "transfer" ? k === k.toLowerCase() : k !== k.toLowerCase()))
+          .map(([k, src]) => (
+            <Image key={k} src={src} alt="" fill sizes="520px" className={`object-cover transition-opacity duration-700 ${(props.mode === "transfer" ? v : f.car) === k ? "opacity-100" : "opacity-0"}`} />
+          ))}
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(6_25_15/0)_30%,rgb(6_25_15/0.88)_100%)]" aria-hidden />
+        <p className="absolute bottom-3 left-5 right-5 flex items-end justify-between gap-3 text-white">
+          <span className="font-display text-[22px] leading-tight">{props.mode === "transfer" ? VEHICLES.find((x) => x.key === v)?.name : f.car}</span>
+          <span className="text-[11.5px] text-white/70">{props.mode === "transfer" ? VEHICLES.find((x) => x.key === v)?.examples : "Representative photo"}</span>
+        </p>
+      </div>
+      <div className="p-5 md:p-6">
       {urgent}
       <p className="my-4 flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.12em] text-muted">
         <span className="h-px flex-1 bg-line" /> or book with the form <span className="h-px flex-1 bg-line" />
@@ -151,22 +168,26 @@ export function RideBooking(props: { mode: "transfer"; from?: string; to?: strin
         </>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
-          <label>
+          <div className="sm:col-span-2">
             <span className={label}>Car type</span>
-            <select className={field} value={f.car} onChange={(e) => set("car", e.target.value)}>
+            <div className="flex flex-wrap gap-2">
               {["Economy", "Sedan", "SUV", "7-seater / van", "Luxury"].map((c) => (
-                <option key={c}>{c}</option>
+                <button type="button" key={c} aria-pressed={f.car === c} onClick={() => set("car", c)} className={chip(f.car === c)}>
+                  {c}
+                </button>
               ))}
-            </select>
-          </label>
-          <label>
+            </div>
+          </div>
+          <div className="sm:col-span-2">
             <span className={label}>How long</span>
-            <select className={field} value={f.duration} onChange={(e) => set("duration", e.target.value)}>
+            <div className="flex flex-wrap gap-2">
               {["1 day", "2–3 days", "1 week", "2 weeks", "1 month", "3 months", "6 months+"].map((c) => (
-                <option key={c}>{c}</option>
+                <button type="button" key={c} aria-pressed={f.duration === c} onClick={() => set("duration", c)} className={chip(f.duration === c)}>
+                  {c}
+                </button>
               ))}
-            </select>
-          </label>
+            </div>
+          </div>
           <label className="flex items-center gap-2 text-[14px] sm:col-span-2">
             <input type="checkbox" checked={f.driver} onChange={(e) => set("driver", e.target.checked)} className="size-4 accent-[#1f7a57]" /> I want a driver too
           </label>
@@ -249,6 +270,7 @@ export function RideBooking(props: { mode: "transfer"; from?: string; to?: strin
           <p className="mt-2.5 text-center text-[12px] text-muted">No payment now. We send a fixed price and a secure card link on WhatsApp. Free cancellation up to 6 hours before.</p>
         </>
       )}
+      </div>
     </form>
   );
 }

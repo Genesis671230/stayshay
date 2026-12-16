@@ -10,7 +10,7 @@ export const QUICK: { icon: string; title: string; line: string; href: string }[
   { icon: "bed", title: "Bed spaces", line: "From the cheapest beds", href: "/rent/bed-space" },
   { icon: "sofa", title: "Rooms & partitions", line: "Your own door", href: "/rent/rooms" },
   { icon: "key", title: "Studios", line: "A place that's all yours", href: "/rent/studios" },
-  { icon: "airport", title: "Airport pick-up", line: "Fixed price from AED 120", href: "/transfers" },
+  { icon: "airport", title: "Airport pick-up", line: "Fixed price, driver in arrivals", href: "/transfers" },
   { icon: "monthly", title: "Monthly pick & drop", line: "Same driver every day", href: "/car-rental/monthly-transport-dubai" },
   { icon: "chauffeur", title: "Chauffeur & luxury", line: "S-Class, G63, Rolls-Royce", href: "/car-rental/chauffeur-service-dubai" },
   { icon: "verified", title: "Shared housing law", line: "What's legal in 2026", href: "/guides/shared-housing-law-dubai" },

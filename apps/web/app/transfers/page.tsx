@@ -15,7 +15,7 @@ import { RIDE_FAQ, ROUTES } from "@/lib/rides";
 import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Dubai airport transfer from AED 120, fixed price | DXB, AUH, Dubai to Abu Dhabi",
+  title: "Dubai airport transfer at a fixed price | DXB, AUH, Dubai to Abu Dhabi",
   description: "Book a private airport pick-up or city-to-city car in Dubai, Abu Dhabi and Sharjah. Fixed price, flight tracking, 60 min free waiting. DXB, AUH, DWC and SHJ.",
   alternates: { canonical: "/transfers" },
   keywords: ["dubai airport transfer", "abu dhabi airport to dubai taxi", "dubai to abu dhabi car service", "dxb airport pick up", "private driver dubai"],
@@ -77,7 +77,7 @@ export default function Page() {
           <Faq faq={RIDE_FAQ} />
         </section>
         <FinalCta title="Book the ride before you board." sub="One fixed price, tolls and parking included, a driver at arrivals and a real person on WhatsApp." wa="Hi Patricia, I need an airport pick-up. Flight and date: " />
-        <StickyRideBar label="Airport & city transfers" price="from AED 120" wa="Hi Patricia, I need an airport pick-up. Flight and date: " />
+        <StickyRideBar label="Airport & city transfers" price="Fixed price" wa="Hi Patricia, I need an airport pick-up. Flight and date: " />
       </main>
       <Footer />
     </MarketplaceProvider>

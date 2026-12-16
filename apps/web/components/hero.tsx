@@ -5,8 +5,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { TYPE_LABEL, type ListingType } from "@stayshay/core/src/client.ts";
 import { SearchBar } from "./search-bar";
-import { useMarketplace } from "./marketplace";
-import { aed } from "./ui";
 import { ShaySearchDemo } from "./shay-search-demo";
 import { HeroFilm, HeroQuickRow } from "./hero-extras";
 
@@ -24,11 +22,9 @@ const OWNER_TYPES: ListingType[] = ["bed_space", "partition", "room", "studio"];
 
 export function Hero({ saleCount = 0, film }: { saleCount?: number; film?: { src: string; poster: string; length?: string } }) {
   const router = useRouter();
-  const { all: LISTINGS } = useMarketplace();
   const [mode, setMode] = useState<"rent" | "buy" | "list">("rent");
   const [buy, setBuy] = useState({ status: "all", beds: "", max: "" });
   const [ownerType, setOwnerType] = useState<ListingType>("bed_space");
-  const from = LISTINGS.length ? Math.min(...LISTINGS.map((l) => l.priceAed)) : 0;
   const [slide, setSlide] = useState(0);
   useEffect(() => {
     if (HERO_VIDEO || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -65,7 +61,7 @@ export function Hero({ saleCount = 0, film }: { saleCount?: number; film?: { src
                   <>New launches, payment plans and ready apartments. One message and we get the latest price and availability from the developer for you.</>
                 ) : (
                   <>
-                    Furnished bed spaces, partitions, rooms and studios from <span className="font-semibold text-white">{aed(from)}</span> a month, bills often included.<span className="hidden sm:inline"> Tell Shay what you need and see real places in seconds.</span>
+                    Furnished studios, rooms, partitions and bed spaces by the month, with real photos and bills often included.<span className="hidden sm:inline"> Tell Shay what you need and see real places in seconds.</span>
                   </>
                 )}
               </p>

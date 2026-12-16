@@ -16,7 +16,7 @@ const WAYS: Way[] = [
     kicker: "Homes",
     title: "Rent a furnished home by the month",
     line: "Studios, rooms, partitions and bed spaces. Real photos, bills often included, no agent commission.",
-    price: "from AED 350/mo",
+    price: "Real photos · no commission",
     photo: "/visuals/gen/studio-marina.webp",
     href: "/rent/studios",
     chips: [
@@ -31,7 +31,7 @@ const WAYS: Way[] = [
     kicker: "Rides",
     title: "Book your ride",
     line: "Airport pick-up at a fixed price, or a monthly pick & drop to work.",
-    price: "from AED 120",
+    price: "Fixed price · chauffeur-driven",
     photo: "/visuals/gen/terminal-arrivals.webp",
     href: "/transfers",
     chips: [
@@ -44,7 +44,7 @@ const WAYS: Way[] = [
     kicker: "Care",
     title: "Wellness at home",
     line: "Manicure, pedicure, massage and physio in your own room.",
-    price: "quote in minutes",
+    price: "Women professionals on request",
     photo: "/photos/salon-at-home.jpg",
     href: "/services/wellness-at-home",
     chips: [

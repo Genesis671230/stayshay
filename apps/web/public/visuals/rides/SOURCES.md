@@ -20,3 +20,7 @@ Free-licence photos (Pexels License / Unsplash License), downloaded 2026-12-14, 
 | studio.webp | Bright white studio, bed, open kitchen, wooden slat divider | https://www.pexels.com/photo/apartment-studio-interior-8142976/ | artbovich | Pexels License |
 | luxury-apartment.webp | Bedroom window onto the Dubai Marina towers at night | https://www.pexels.com/photo/stunning-night-view-of-dubai-marina-from-hotel-room-30047554/ | aj-ahamad | Pexels License |
 | shared-room.webp | Clean minimal room with a wooden bunk bed and a low double bed | https://www.pexels.com/photo/modern-bedroom-interior-11062931/ | 30nudos-adicora | Pexels License |
+
+## Generated fleet photos (representative, not a specific car we own)
+
+Made with Higgsfield (nano_banana_3) on 2026-12-17 for the fleet cards: fleet-ghost.webp (white Rolls-Royce Ghost, wedding ribbons), fleet-landcruiser.webp (white Land Cruiser on red dunes), fleet-stretch.webp (black Escalade stretch limousine at night), fleet-vclass.webp (black V-Class, door open, airport curb). Shown with "Representative photo · model or similar".

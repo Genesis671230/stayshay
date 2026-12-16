@@ -21,7 +21,7 @@ export function PickupBand() {
         <div>
           <p className="text-[11.5px] font-bold uppercase tracking-[0.14em] text-muted">Airport pick-up · car service</p>
           <p className="font-display mt-2 text-[24px] leading-tight md:text-[30px]">Land in the UAE. Your driver is already waiting.</p>
-          <p className="mt-2 text-[14.5px] text-muted">Fixed price from AED 120, tolls and parking included, flight tracking, 60 minutes free waiting. {ROUTES.length} routes across DXB, DWC, AUH and SHJ.</p>
+          <p className="mt-2 text-[14.5px] text-muted">Fixed price agreed before you fly, tolls and parking included, flight tracking, 60 minutes free waiting. {ROUTES.length} routes across DXB, DWC, AUH and SHJ.</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link href="/transfers" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-brand px-4 text-[14px] font-semibold text-white">
               <Icon name="car" size={15} /> Book a pick-up
@@ -56,7 +56,6 @@ export function AreaRides({ areaSlug, areaName }: { areaSlug?: string; areaName?
   const ups = pickupsTo(p).filter((r) => !r.from.key.startsWith("dxb-t"));
   if (!ups.length) return null;
   const name = areaName ?? p.short;
-  const from = Math.min(...ups.map((r) => routeFare(r)));
   return (
     <section className="mx-auto max-w-[1180px] px-4 py-12 md:px-8">
       <JsonLd
@@ -76,7 +75,7 @@ export function AreaRides({ areaSlug, areaName }: { areaSlug?: string; areaName?
         </div>
         <div className="p-6 md:p-8">
           <p className="text-[11.5px] font-bold uppercase tracking-[0.14em] text-muted">Moving to {name}?</p>
-          <h2 className="font-display mt-2 text-[24px] leading-tight md:text-[30px]">Airport pick-up to {name} from AED {from}</h2>
+          <h2 className="font-display mt-2 text-[24px] leading-tight md:text-[30px]">Airport pick-up to {name}, fixed price</h2>
           <p className="mt-2 text-[14.5px] text-muted">Book the car before you fly. The driver meets you at arrivals and drops you at your room or your first viewing.</p>
           <ul className="mt-4">
             {ups.map((r) => (

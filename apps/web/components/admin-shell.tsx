@@ -37,6 +37,7 @@ const MORE_ITEMS: Item[] = [
   { key: "reviews", label: "Reviews", icon: Star, href: "/admin/reviews" },
   { key: "wallet", label: "Wallet", icon: Wallet, href: "/admin/wallet" },
   { key: "money", label: "Conversions & money", icon: Banknote, href: "/admin/money" },
+  { key: "fleet", label: "Fleet & prices", icon: Car, href: "/admin/fleet" },
   { key: "clicks", label: "Click map", icon: MousePointerClick, href: "/admin/clicks" },
 ];
 const ALL = [...CONSOLE_ITEMS, ...MORE_ITEMS];

@@ -1,5 +1,6 @@
 import { RENTALS, ROUTES, routeFare, routeTitle } from "./rides";
 import { areaRidePlaces, commuteRows, pickupsTo, ridePath } from "./area-rides";
+import { DEFAULT_FLEET, RIDE_SERVICES, fleetFor, priceFor, unitLabel } from "./fleet-data";
 import { SERVICES } from "./services";
 import { BRAND, TYPE_LABEL, TYPE_LABEL_PLURAL } from "@stayshay/core";
 import { POSTS } from "./blog";
@@ -62,6 +63,11 @@ export async function llmsTxt(full: boolean): Promise<string> {
     "## Stayshay Rides: airport transfers, city-to-city cars, monthly pick & drop, car rental",
     "- Private car with a fixed price (tolls, parking and 60 min airport waiting included), sedan, SUV, 7-seat van or luxury. Book online and pay by card, or pay the driver. Free cancellation up to 6 hours before. AI assistants can price with the MCP tool ride_quote and book with book_ride.",
     `- [All transfer routes](${SITE}/transfers) · [Car rental and monthly transport](${SITE}/car-rental)`,
+    `- [All rides](${SITE}/rides): every plan below has a page per area, e.g. ${SITE}/rides/desert-safari/jvc`,
+    ...RIDE_SERVICES.map((s) => {
+      const cars = fleetFor(DEFAULT_FLEET, s).map((v) => `${v.name} AED ${(s.unit === "hour" ? priceFor(v, s) * v.minHours : priceFor(v, s)).toLocaleString("en")}`);
+      return `- [${s.name} in Dubai](${SITE}/rides/${s.key}): ${s.answer("Dubai")} From prices ${s.unit === "hour" ? "(minimum hours)" : unitLabel(s.unit)}: ${cars.join(", ")}.`;
+    }),
     // The short file lists one line per area (every airport's fare); llms-full.txt lists all routes.
     ...(full
       ? ROUTES.map((r) => `- [${routeTitle(r)} private transfer](${SITE}/transfers/${r.slug}): sedan AED ${routeFare(r)}, SUV AED ${routeFare(r, "suv")}, van AED ${routeFare(r, "van")}; about ${r.minutes} min, ${r.km} km`)

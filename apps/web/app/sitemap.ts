@@ -4,6 +4,7 @@ import { ALL_GUIDES } from "@/lib/guides";
 import { SERVICES } from "@/lib/services";
 import { RENTALS, ROUTES } from "@/lib/rides";
 import { RIDE_FAMILIES, areaRidePlaces, ridePath } from "@/lib/area-rides";
+import { allRidePagePaths } from "@/lib/ride-pages";
 import { PROJECTS } from "@/lib/portfolio";
 import { getAllListings } from "@/lib/store";
 import { listSales } from "@/lib/sales";
@@ -52,6 +53,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/transfers", 0.8, "weekly"),
     ...ROUTES.map((r) => page(`/transfers/${r.slug}`, 0.7, "monthly")),
     ...RIDE_FAMILIES.flatMap((f) => areaRidePlaces().map((p) => page(ridePath(f, p), f === "airport-pickup" ? 0.8 : 0.7, "monthly"))),
+    ...allRidePagePaths().map((u) => page(u, u.split("/").length <= 3 ? 0.8 : 0.6, "weekly")),
     page("/car-rental", 0.8, "weekly"),
     ...RENTALS.map((r) => page(`/car-rental/${r.slug}`, 0.7, "monthly")),
     page("/win", 0.7, "weekly"),

@@ -38,7 +38,7 @@ const WEEK: [string, string][] = [
 const FAQ: [string, string][] = [
   ["What is the cheapest way to arrive and live in Dubai?", "Book a bed space before you land (reservation is free on Stayshay), take a fixed-price airport pick-up straight to it, and use the metro or a shared monthly ride to work. Bed spaces are the cheapest monthly option in Dubai."],
   ["Can I book a room in Dubai before I arrive?", "Yes. Reserve on Stayshay before you fly: bed spaces are free to reserve, partitions and rooms cost AED 200 and studios 10% of one month's rent, all refunded if the place isn't as described. Do a video viewing on WhatsApp first."],
-  ["How much is an airport pick-up from DXB to my room?", "Fixed prices start from AED 120 in a sedan, with flight tracking and the driver waiting in arrivals. The price depends on the area; see the exact fare on each route page."],
+  ["How much is an airport pick-up from DXB to my room?", "You get one fixed price before you fly, set by area and car, with flight tracking and the driver waiting in arrivals. The price depends on the area; see the exact fare on each route page."],
   ["Do you charge commission?", "No. Stayshay charges renters AED 0 commission. The only payment before moving in is the small reservation fee where it applies, which counts toward your stay."],
   ["Is shared housing legal in Dubai?", "Yes, with a Dubai Municipality permit, under Law No. 4 of 2026. Read our guide to the six things to check before paying for a bed space or shared room."],
 ];

@@ -14,8 +14,8 @@ export function TopMarquee({ live, sales }: { live: number; sales: number }) {
   if (SKIP.test(path)) return null;
   const items: [string, string, string?][] = [
     ["🎄", "Year-end move-in season: 0% commission on every bed space, partition, room and studio", "/search"],
-    ["🚐", "New: monthly transport to work, daily pick & drop from about AED 450/month", "/car-rental/monthly-transport-dubai"],
-    ["✈️", "Airport pick-up from DXB and AUH at a fixed price from AED 90", "/transfers"],
+    ["🚐", "New: monthly transport to work, same driver and same time every day", "/car-rental/monthly-transport-dubai"],
+    ["✈️", "Airport pick-up from DXB and AUH: fixed price, flight tracking, your driver in arrivals", "/transfers"],
     ["🔑", "Paying AED 5,000+ rent? Own a studio for about the same monthly", "/own-a-studio"],
     ["🔥", `New: ${sales || "120+"} homes for sale in Dubai, off-plan and ready`, "/buy"],
     ["✅", `${live} live places, updated daily`, "/search"],

@@ -15,7 +15,7 @@ import { trackClick, trackView } from "./track";
  */
 const NUDGES = [
   { key: "monthly-transport", tag: "MONTHLY", title: "Transport to work, paid monthly", line: "Daily pick & drop from about AED 450", href: "/car-rental/monthly-transport-dubai", photo: "/visuals/ride-car.webp" },
-  { key: "pickup", tag: "FIXED PRICE", title: "Airport pick-up from AED 90", line: "DXB and AUH to your new room", href: "/transfers", photo: "/visuals/ride-airport.webp" },
+  { key: "pickup", tag: "FIXED PRICE", title: "Airport pick-up, fixed price", line: "DXB and AUH to your new room", href: "/transfers", photo: "/visuals/ride-airport.webp" },
   { key: "free-reserve", tag: "FREE", title: "Reserve a bed space free", line: "Hold it online, pay at move-in", href: "/rent/bed-space", photo: "/photos/partition.jpg" },
   { key: "below-market", tag: "BELOW MARKET", title: "Places cheaper than the area", line: "Ranked against live prices nearby", href: "/deals", photo: "/photos/room.jpg" },
   { key: "sharjah-commute", tag: "MONTHLY", title: "Sharjah to Dubai, every day", line: "Shared seat from about AED 550/month", href: "/car-rental/sharjah-to-dubai-monthly-transport", photo: "/visuals/ride-car.webp" },

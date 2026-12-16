@@ -46,8 +46,8 @@ export function useOffers(): Offer[] {
       { key: "below-market", tag: "BELOW MARKET", title: "Cheaper than the area", line: "Ranked against live prices nearby", href: "/deals", icon: "tag", photo: "/photos/partition.jpg", count: deals.length },
       { key: "bills-in", tag: "BILLS IN", title: "Bills & Wi-Fi included", line: "DEWA, Wi-Fi and gas in one rent", href: "/search?bills=1", icon: "sparkle", photo: "/photos/furnished-studio.jpg", count: bills.length },
       { key: "ladies", tag: "LADIES ONLY", title: "Ladies partitions & rooms", line: "Female-only flats, safe areas", href: `/rent/${TYPE_SLUG.partition}/ladies`, icon: "heart", photo: "/photos/ladies.jpg", count: lady.length },
-      { key: "monthly-transport", tag: "MONTHLY", title: "Transport to work, monthly", line: "Daily pick & drop from about AED 450/month", href: "/car-rental/monthly-transport-dubai", icon: "car", photo: "/visuals/ride-car.webp" },
-      { key: "pickup", tag: "FIXED PRICE", title: "Airport pick-up from AED 90", line: "DXB, AUH, DWC, SHJ to your door", href: "/transfers", icon: "car", photo: "/visuals/pickdrop.webp" },
+      { key: "monthly-transport", tag: "MONTHLY", title: "Transport to work, monthly", line: "Same driver, same time, every working day", href: "/car-rental/monthly-transport-dubai", icon: "car", photo: "/visuals/ride-car.webp" },
+      { key: "pickup", tag: "FIXED PRICE", title: "Airport pick-up, fixed price", line: "DXB, AUH, DWC, SHJ to your door", href: "/transfers", icon: "car", photo: "/visuals/pickdrop.webp" },
     ];
     return list.filter((o) => o.count === undefined || o.count > 0);
   }, [all]);

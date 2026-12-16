@@ -415,6 +415,13 @@ export function Header() {
                       <span className="block text-[11.5px] text-muted">DXB · AUH · Dubai ↔ Abu Dhabi</span>
                     </span>
                   </Link>
+                  <Link href="/rides" onClick={() => { close(); trackClick("header", "rides"); }} className="group flex items-center gap-3 rounded-[16px] bg-white p-3 ring-1 ring-line hover:ring-brand/30">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-white"><Icon name="car" size={16} /></span>
+                    <span className="min-w-0">
+                      <span className="block text-[13.5px] font-bold text-ink">All rides</span>
+                      <span className="block text-[11.5px] text-muted">Safari, tours, students, weddings, fleets</span>
+                    </span>
+                  </Link>
                   <Link href="/car-rental" onClick={() => { close(); trackClick("header", "car-rental"); }} className="group flex items-center gap-3 rounded-[16px] bg-white p-3 ring-1 ring-line hover:ring-brand/30">
                     <span className="grid size-9 shrink-0 place-items-center rounded-full bg-mint text-brand"><Icon name="key" size={16} /></span>
                     <span className="min-w-0">
