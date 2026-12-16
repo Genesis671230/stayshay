@@ -11,6 +11,7 @@ import { RefCapture } from "@/components/ref-capture";
 import { MobileNav } from "@/components/mobile-nav";
 import { Reveal } from "@/components/reveal";
 import { LiveBeacon } from "@/components/live-beacon";
+import { ClickMap } from "@/components/click-map";
 import { DealAlerts } from "@/components/deal-alerts";
 import { SignInNudge } from "@/components/signin-nudge";
 import { OfferNudge } from "@/components/offer-nudge";
@@ -79,6 +80,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <ShayChat launcher={false} />
         <TeamHelp />
         <LiveBeacon />
+        <ClickMap />
         <DealAlerts />
         <SignInNudge />
         <OfferNudge />

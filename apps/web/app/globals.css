@@ -678,47 +678,38 @@ section.in .step-line, html:not(.reveal-on) .step-line { transform: none; }
   .animate-\[hotSheen_3\.2s_ease-in-out_infinite\] { animation: none; }
 }
 
-/* ---------- Ask Shay panel: brand palette (forest · fresh green · mint · lime highlight) ---------- */
-.ai-frame { isolation: isolate; }
-.ai-frame::before {
-  content: ""; position: absolute; inset: -12px; z-index: -1; border-radius: 42px; filter: blur(26px); opacity: 0.45;
-  background: conic-gradient(from var(--ai-a), #145C46, #27AE78, #6EE7B7, #D9F99D, #27AE78, #145C46);
-  animation: ai-turn 10s linear infinite;
-}
-.ai-done { background: linear-gradient(135deg, #6EE7B7, #27AE78); color: #06190f; }
-.ai-grad-text { background: linear-gradient(90deg, #a7f3d0, #6EE7B7 50%, #D9F99D); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.ai-spinner { border-top-color: #6EE7B7; border-right-color: #D9F99D; }
-@media (prefers-reduced-motion: reduce) { .ai-frame::before { animation: none !important; } }
+/* ---------- Ask Shay panel: calm, no glow. A still white hairline frame on deep forest glass. ---------- */
+.ai-frame { isolation: isolate; background: linear-gradient(160deg, rgb(255 255 255 / 0.34), rgb(255 255 255 / 0.08) 40%, rgb(255 255 255 / 0.04) 70%, rgb(255 255 255 / 0.2)); animation: none; }
+.ai-aurora { background: radial-gradient(80% 60% at 100% 0%, rgb(255 255 255 / 0.05), transparent 70%); animation: none; }
+.ai-input:focus-within { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45); }
+.ai-send { background: #ffffff; box-shadow: 0 4px 14px -6px rgb(0 0 0 / 0.5); }
+.ai-send:hover { box-shadow: 0 8px 20px -8px rgb(0 0 0 / 0.6); }
+.ai-caret { box-shadow: none; background: #fff !important; }
+.ai-done { background: #ffffff; color: #06190f; }
+.ai-grad-text { color: #fff; background: none; }
+.ai-spinner { border-top-color: #ffffff; border-right-color: rgb(255 255 255 / 0.5); }
+.ai-shimmer-text { background-image: linear-gradient(90deg, rgb(255 255 255 / 0.5) 0%, #ffffff 45%, #ffffff 55%, rgb(255 255 255 / 0.5) 100%); }
 
-/* Top running ticker */
-.ss-marquee-track { animation: ss-marquee 55s linear infinite; }
-.ss-marquee:hover .ss-marquee-track { animation-play-state: paused; }
-@keyframes ss-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) {
-  .ss-marquee-track { animation: none; }
-  .ss-marquee { overflow-x: auto; }
-}
-
-/* Year-end offer popup */
-.ss-promo-in { animation: ss-promo-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
-@keyframes ss-promo-in { from { opacity: 0; transform: translateY(24px) scale(0.96); } to { opacity: 1; transform: none; } }
-.ss-snow { position: absolute; top: -10px; width: 6px; height: 6px; border-radius: 999px; background: rgb(255 255 255 / 0.75); animation: ss-snow linear infinite; }
-@keyframes ss-snow { to { transform: translateY(420px) translateX(20px); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .ss-promo-in, .ss-snow { animation: none; } .ss-snow { display: none; } }
-
-/* Patricia team help: waving hand + soft pop. */
-@keyframes teamWave { 0%, 60%, 100% { transform: rotate(0deg); } 10%, 30% { transform: rotate(16deg); } 20%, 40% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
-.team-wave { transform-origin: 70% 80%; animation: teamWave 2.6s ease-in-out 0.6s infinite; }
-@keyframes teamPop { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: none; } }
-.team-pop { animation: teamPop 0.22s ease-out both; }
-@media (prefers-reduced-motion: reduce) { .team-wave, .team-pop { animation: none; } }
+/* ---------- Hero: alive, not animated. Real photos drift slowly and cross-fade; copy rises in once. ---------- */
+.hero-slide { opacity: 0; transition: opacity 1.6s ease; }
+.hero-slide.on { opacity: 1; }
+.hero-slide.on img { animation: hero-drift 9s ease-out both; }
+@keyframes hero-drift { from { transform: scale(1.12) translate3d(1.5%, 0, 0); } to { transform: scale(1.02) translate3d(0, 0, 0); } }
+.hero-rise > * { animation: hero-rise .8s cubic-bezier(.2,.8,.2,1) backwards; }
+.hero-rise > *:nth-child(2) { animation-delay: .08s; } .hero-rise > *:nth-child(3) { animation-delay: .16s; } .hero-rise > *:nth-child(4) { animation-delay: .24s; } .hero-rise > *:nth-child(5) { animation-delay: .32s; }
+@keyframes hero-rise { from { opacity: 0; transform: translateY(14px); } }
+.hero-word { display: inline-block; animation: hero-word .55s cubic-bezier(.2,.8,.2,1) backwards; }
+@keyframes hero-word { from { opacity: 0; transform: translateY(0.35em); filter: blur(6px); } }
+@media (prefers-reduced-motion: reduce) { .hero-slide.on img, .hero-rise > *, .hero-word { animation: none !important; } .hero-slide { transition: none; } }
 
 /* ---------- Ride booking ---------- */
 .ride-pop { animation: shay-pop .45s cubic-bezier(.2,.8,.2,1) both; }
 
 /* ---------- Smoothness (Airbnb feel) ---------- */
 /* Every page eases in instead of snapping. */
-.page-in > main, .page-in > div > main { animation: page-in .32s cubic-bezier(.2,.8,.2,1) both; }
+/* 'backwards', not 'both': a transform left on <main> after the ease-in turns every position:fixed modal inside it
+   (film, lightbox, sheets) into a box the size of the whole page, so the film played 4,000px below the screen. */
+.page-in > main, .page-in > div > main { animation: page-in .32s cubic-bezier(.2,.8,.2,1) backwards; }
 @keyframes page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 /* Photos fade in as they load instead of popping. */
 img.fade-img { opacity: 0; transition: opacity .35s ease-out, transform .7s cubic-bezier(.2,.8,.2,1); }
@@ -733,3 +724,16 @@ img.fade-img:not(.loaded) { animation: fade-safety .3s 1.2s forwards; }
 .press { transition: transform .15s ease; } .press:active { transform: scale(.98); }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { .page-in > main, .page-in > div > main, .heart-pop { animation: none; } img.fade-img { opacity: 1; transition: none; } html { scroll-behavior: auto; } }
+
+/* ---------- Bento (components/three-ways.tsx): notched corner + hairline grid in the gutters ---------- */
+.bento-notch {
+  -webkit-mask: radial-gradient(circle 33px at calc(100% - 29px) 29px, transparent 32px, #000 33px);
+  mask: radial-gradient(circle 33px at calc(100% - 29px) 29px, transparent 32px, #000 33px);
+}
+.bento-grid { position: relative; }
+.bento-grid::before {
+  content: ""; position: absolute; inset: -24px -12px; z-index: -1; pointer-events: none;
+  background-image: linear-gradient(to right, rgb(18 61 46 / 0.07) 1px, transparent 1px), linear-gradient(to bottom, rgb(18 61 46 / 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask: radial-gradient(ellipse at center, #000 40%, transparent 75%); mask: radial-gradient(ellipse at center, #000 40%, transparent 75%);
+}

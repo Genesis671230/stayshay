@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { TYPE_LABEL, type ListingType } from "@stayshay/core/src/client.ts";
 import { SearchBar } from "./search-bar";
 import { useMarketplace } from "./marketplace";
@@ -12,6 +12,13 @@ import { HeroFilm, HeroQuickRow } from "./hero-extras";
 
 // Full-bleed hero. Set NEXT_PUBLIC_HERO_VIDEO to an mp4 URL to play a muted loop over the photo.
 const HERO_IMAGE = "/photos/living.jpg";
+/** The background tells the three stories in turn (home, ride, care), each a real photo drifting slowly. */
+const SLIDES = [
+  { src: HERO_IMAGE, alt: "A bright, elegant furnished living room" },
+  { src: "/visuals/gen/studio-marina.webp", alt: "A furnished studio with a view of Dubai Marina" },
+  { src: "/visuals/gen/door-pickup.webp", alt: "A driver waiting at the door for a newcomer" },
+  { src: "/photos/salon-at-home.jpg", alt: "A manicure at home" },
+];
 const HERO_VIDEO = process.env.NEXT_PUBLIC_HERO_VIDEO;
 const OWNER_TYPES: ListingType[] = ["bed_space", "partition", "room", "studio"];
 
@@ -22,18 +29,28 @@ export function Hero({ saleCount = 0, film }: { saleCount?: number; film?: { src
   const [buy, setBuy] = useState({ status: "all", beds: "", max: "" });
   const [ownerType, setOwnerType] = useState<ListingType>("bed_space");
   const from = LISTINGS.length ? Math.min(...LISTINGS.map((l) => l.priceAed)) : 0;
+  const [slide, setSlide] = useState(0);
+  useEffect(() => {
+    if (HERO_VIDEO || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => document.visibilityState === "visible" && setSlide((i) => (i + 1) % SLIDES.length), 7000);
+    return () => clearInterval(t);
+  }, []);
 
   return (
-    <section className="px-2 pt-2 md:px-4 md:pt-3">
+    <section className="px-2 pt-2 md:px-4 md:pt-3" data-track-section="hero">
       <div className="relative overflow-hidden rounded-[32px] bg-brand-deep">
-        <Image src={HERO_IMAGE} alt="A bright, elegant furnished living room" fill priority sizes="100vw" className="object-cover" />
+        {SLIDES.map((sl, i) => (
+          <div key={sl.src} className={`hero-slide absolute inset-0 overflow-hidden ${i === slide ? "on" : ""}`} aria-hidden={i !== slide}>
+            <Image src={sl.src} alt={sl.alt} fill priority={i === 0} sizes="100vw" className="object-cover" />
+          </div>
+        ))}
         {HERO_VIDEO && <video className="absolute inset-0 h-full w-full object-cover" src={HERO_VIDEO} autoPlay muted loop playsInline poster={HERO_IMAGE} aria-hidden />}
         {/* Tint: deep on the text side, lighter where the room shows. */}
         <div className="absolute inset-0 bg-[linear-gradient(100deg,rgb(9_44_34/0.9)_0%,rgb(9_44_34/0.72)_45%,rgb(9_44_34/0.35)_100%)]" aria-hidden />
 
         <div className="relative mx-auto max-w-[1240px] px-5 pb-6 pt-9 md:px-10 md:pb-10 md:pt-16">
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_430px] lg:gap-12">
-            <div className="min-w-0">
+            <div className="hero-rise min-w-0">
               <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[12px] font-semibold text-white backdrop-blur md:px-3.5 md:py-1.5 md:text-[12.5px]">
                 <span className="size-1.5 rounded-full bg-[#6ee7b7]" /> Furnished monthly living · Dubai &amp; the UAE
               </span>

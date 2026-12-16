@@ -8,7 +8,7 @@ import { track } from "./analytics";
  * session) and tapped. Goes to GA4 and to our own /api/event log, which the admin "Money" page reads.
  */
 
-type Ev = { ev: "view" | "click"; slot: string; label: string; page: string };
+type Ev = { ev: "view" | "click" | "tap"; slot: string; label: string; page: string; x?: number; y?: number; dev?: "m" | "d" };
 let queue: Ev[] = [];
 let timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -40,6 +40,11 @@ function push(e: Ev, now = false) {
 export function trackClick(slot: string, label: string) {
   track("promo_click", { slot, label });
   push({ ev: "click", slot, label, page: location.pathname }, true);
+}
+
+/** Any tap anywhere (the click map). Batched; flushed on page hide, so it never slows a tap down. */
+export function trackTap(section: string, label: string, x: number, y: number) {
+  push({ ev: "tap", slot: section, label, page: location.pathname, x, y, dev: innerWidth < 768 ? "m" : "d" });
 }
 
 /** A card was shown without needing a scroll observer (pop-ins). */

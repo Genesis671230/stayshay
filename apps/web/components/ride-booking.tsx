@@ -83,8 +83,41 @@ export function RideBooking(props: { mode: "transfer"; from?: string; to?: strin
   }
 
   const err = state.errors ?? {};
+  // Urgent? One tap opens WhatsApp with whatever is filled in so far; no form needed.
+  const nowMsg =
+    props.mode === "transfer"
+      ? `Hi Patricia, I need a ride NOW${f.from || f.to ? `: ${f.from || "my location"} → ${f.to || "?"}` : ""}${est ? ` (${VEHICLES.find((x) => x.key === v)?.name}, ~AED ${est})` : ""}. Please send a driver.`
+      : `Hi Patricia, I need ${props.what.toLowerCase()} in ${props.city} as soon as possible: ${f.car}${f.driver ? " with driver" : ""}, ${f.duration}.`;
+  const urgent = (
+    <a
+      href={stayshayWhatsapp(nowMsg)}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-track="ride_whatsapp_now"
+      onClick={() => {
+        pingWa("ride", `now ${props.mode === "transfer" ? `${f.from} → ${f.to}` : props.what}`.slice(0, 80));
+        trackClick("ride_whatsapp_now", props.mode === "transfer" ? `${f.from} → ${f.to}` : props.what);
+      }}
+      className="flex items-center gap-3 rounded-[18px] bg-[#25D366] p-3 pr-4 text-white transition hover:brightness-105 active:scale-[.99]"
+    >
+      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white/20">
+        <Icon name="whatsapp" size={22} />
+      </span>
+      <span className="min-w-0 flex-1 leading-tight">
+        <span className="block text-[15.5px] font-bold">Urgent? Book on WhatsApp now</span>
+        <span className="block text-[12.5px] text-white/85">One tap, no form. A real person replies in minutes.</span>
+      </span>
+      <span className="shrink-0 text-[18px]" aria-hidden>
+        →
+      </span>
+    </a>
+  );
   return (
     <form id="book" onSubmit={submit} className="scroll-mt-24 rounded-[24px] bg-white p-5 shadow-[0_24px_60px_-30px_rgb(18_61_46/0.45)] ring-1 ring-line md:p-6">
+      {urgent}
+      <p className="my-4 flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.12em] text-muted">
+        <span className="h-px flex-1 bg-line" /> or book with the form <span className="h-px flex-1 bg-line" />
+      </p>
       <input type="text" name="website" value={f.website} onChange={(e) => set("website", e.target.value)} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden />
       {props.mode === "transfer" ? (
         <>

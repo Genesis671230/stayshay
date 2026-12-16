@@ -129,7 +129,7 @@ export function ShaySearchDemo({ className = "" }: { className?: string }) {
   const lead = scene.places[0];
 
   return (
-    <div ref={root} className={`ai-frame relative rounded-[30px] p-px shadow-[0_40px_90px_-30px_rgb(0_0_0/0.7)] ${className}`}>
+    <div ref={root} data-track-section="hero_ai_search" className={`ai-frame relative rounded-[30px] p-px shadow-[0_40px_90px_-30px_rgb(0_0_0/0.7)] ${className}`}>
       <div className="relative overflow-hidden rounded-[29px] bg-[#071a12]/92 text-white backdrop-blur-xl">
         <div className="ai-aurora pointer-events-none absolute inset-0" aria-hidden />
 
@@ -141,7 +141,7 @@ export function ShaySearchDemo({ className = "" }: { className?: string }) {
             <p className="text-[11.5px] text-white/50">AI home search · {liveCount} live places</p>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.08] px-2.5 py-1 text-[11px] font-semibold text-white/80 ring-1 ring-white/10">
-            <span className="size-1.5 rounded-full bg-[#6ee7b7] shadow-[0_0_8px_#6ee7b7]" /> Online
+            <span className="size-1.5 rounded-full bg-white/80" /> Online
           </span>
         </div>
 
@@ -154,7 +154,7 @@ export function ShaySearchDemo({ className = "" }: { className?: string }) {
           className="relative px-3"
         >
           <label className="ai-input flex items-center gap-2 rounded-[18px] py-1.5 pl-3.5 pr-1.5 transition">
-            <Sparkles className="size-4 shrink-0 text-[#6ee7b7]" aria-hidden />
+            <Sparkles className="size-4 shrink-0 text-white/60" aria-hidden />
             <span className="relative min-w-0 flex-1">
               <input
                 value={own ?? ""}
@@ -168,7 +168,7 @@ export function ShaySearchDemo({ className = "" }: { className?: string }) {
               {own === null && (
                 <span className="pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-nowrap text-[14.5px]" aria-hidden>
                   <span className="truncate">{typed}</span>
-                  {phase === "typing" && <span className="ai-caret ml-0.5 inline-block h-[17px] w-[2px] shrink-0 rounded-full bg-[#6ee7b7]" />}
+                  {phase === "typing" && <span className="ai-caret ml-0.5 inline-block h-[17px] w-[2px] shrink-0 rounded-full bg-white" />}
                 </span>
               )}
             </span>

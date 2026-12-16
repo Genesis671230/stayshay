@@ -1,4 +1,5 @@
 import { AreaRides } from "@/components/area-rides";
+import { ListingLife } from "@/components/listing-life";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -192,6 +193,8 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
                 <LocationMap listing={l} />
               </div>
             </section>
+
+            {!preview && <ListingLife areaSlug={l.areaSlug} areaName={areaName} type={l.type} />}
 
             <section className="py-8">
               <h2 className="font-display text-[24px]">Before you pay</h2>

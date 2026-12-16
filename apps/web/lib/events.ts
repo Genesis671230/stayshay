@@ -8,7 +8,7 @@ import { DATA_DIR } from "./store";
  * This is what tells us where indirect sales come from, and what we show partners when we bill a sponsorship.
  */
 
-export type EventKind = "view" | "click" | "wa" | "lead";
+export type EventKind = "view" | "click" | "wa" | "lead" | "tap";
 export interface SiteEvent {
   t: number;
   ev: EventKind;
@@ -18,6 +18,11 @@ export interface SiteEvent {
   label: string;
   page: string;
   sid?: string;
+  /** Taps only: where in the section, 0–100 from its left and top edges (for the click map). */
+  x?: number;
+  y?: number;
+  /** Taps only: phone or desktop. */
+  dev?: "m" | "d";
 }
 
 const DIR = join(DATA_DIR, "events");
@@ -69,7 +74,7 @@ export function summarize(events: SiteEvent[]): SlotRow[] {
     if (e.ev === "view") r.views++;
     else if (e.ev === "click") r.clicks++;
     else if (e.ev === "lead") r.leads++;
-    else r.wa++;
+    else if (e.ev === "wa") r.wa++;
     m.set(k, r);
   }
   return [...m.values()].sort((a, b) => b.leads + b.clicks + b.wa - (a.leads + a.clicks + a.wa) || b.views - a.views);
@@ -110,3 +115,39 @@ export async function writeSponsors(list: Sponsor[]) {
 }
 
 export const activeSponsors = (list: Sponsor[], now = new Date().toISOString().slice(0, 10)) => list.filter((s) => s.until >= now);
+
+/* ---------------- Click map: every tap on the site, by section and element ---------------- */
+
+export interface TapRow {
+  section: string;
+  label: string;
+  taps: number;
+  people: number;
+}
+
+/** Taps per section and per element, most tapped first; plus a 10×10 grid of where in each section people tap. */
+export function tapReport(events: SiteEvent[], page?: string) {
+  const taps = events.filter((e) => e.ev === "tap" && (!page || e.page === page));
+  const sec = new Map<string, { taps: number; sids: Set<string>; grid: number[] }>();
+  const el = new Map<string, { row: TapRow; sids: Set<string> }>();
+  const pages = new Map<string, number>();
+  for (const e of taps) {
+    pages.set(e.page, (pages.get(e.page) ?? 0) + 1);
+    const s = sec.get(e.slot) ?? { taps: 0, sids: new Set<string>(), grid: Array(100).fill(0) };
+    s.taps++;
+    if (e.sid) s.sids.add(e.sid);
+    if (typeof e.x === "number" && typeof e.y === "number") s.grid[Math.min(9, Math.floor(e.y / 10)) * 10 + Math.min(9, Math.floor(e.x / 10))]++;
+    sec.set(e.slot, s);
+    const k = `${e.slot}|${e.label}`;
+    const r = el.get(k) ?? { row: { section: e.slot, label: e.label, taps: 0, people: 0 }, sids: new Set<string>() };
+    r.row.taps++;
+    if (e.sid) r.sids.add(e.sid);
+    el.set(k, r);
+  }
+  return {
+    total: taps.length,
+    pages: [...pages.entries()].sort((a, b) => b[1] - a[1]).slice(0, 30),
+    sections: [...sec.entries()].map(([section, s]) => ({ section, taps: s.taps, people: s.sids.size, grid: s.grid })).sort((a, b) => b.taps - a.taps),
+    elements: [...el.values()].map((r) => ({ ...r.row, people: r.sids.size })).sort((a, b) => b.taps - a.taps).slice(0, 150),
+  };
+}

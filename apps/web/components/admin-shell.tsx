@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import {
-  Banknote, Bell, BedDouble, Building2, Car, ExternalLink, Flame, Gift, Handshake, Inbox, KeyRound, LogOut, Megaphone, Menu, MoreHorizontal, Star, UserRoundSearch, Users, Wallet, MessagesSquare,
+  Banknote, Bell, BedDouble, Building2, Car, ExternalLink, Flame, Gift, Handshake, Inbox, KeyRound, LogOut, Megaphone, Menu, MoreHorizontal, MousePointerClick, Star, UserRoundSearch, Users, Wallet, MessagesSquare,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -37,6 +37,7 @@ const MORE_ITEMS: Item[] = [
   { key: "reviews", label: "Reviews", icon: Star, href: "/admin/reviews" },
   { key: "wallet", label: "Wallet", icon: Wallet, href: "/admin/wallet" },
   { key: "money", label: "Conversions & money", icon: Banknote, href: "/admin/money" },
+  { key: "clicks", label: "Click map", icon: MousePointerClick, href: "/admin/clicks" },
 ];
 const ALL = [...CONSOLE_ITEMS, ...MORE_ITEMS];
 

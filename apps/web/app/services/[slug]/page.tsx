@@ -8,6 +8,10 @@ import { MarketplaceProvider } from "@/components/marketplace";
 import { JsonLd } from "@/components/json-ld";
 import { ServiceCard } from "@/components/service-card";
 import { WaButton } from "@/components/wa-button";
+import { CareOrder } from "@/components/care-order";
+
+/** Care at home needs details first (treatment, people, a woman professional, a slot): these pages lead with an order form. */
+const CARE = new Set(["salon-at-home", "wellness-at-home"]);
 import { Icon } from "@/components/ui";
 import { Faq } from "@/components/seo-blocks";
 import { ExpertiseBand, WorkShowcase } from "@/components/work-showcase";
@@ -69,10 +73,16 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             </nav>
             <h1 className="font-display mt-5 text-[36px] leading-[1.04] md:text-[56px]">{s.h1}</h1>
             <p className="mt-4 text-[16px] leading-relaxed text-ink-2 md:text-[17.5px]">{s.answer}</p>
-            <WaButton text={serviceMessage(s)} kind="service" label={s.name} className="mt-7 inline-flex h-13 items-center gap-2 rounded-[14px] bg-[#25d366] px-7 py-3.5 text-[16px] font-semibold text-white hover:brightness-95">
-              <Icon name="whatsapp" size={20} /> WhatsApp for a quote
-            </WaButton>
-            <p className="mt-6 text-[13px] font-semibold uppercase tracking-wide text-muted">Or tap your job</p>
+            {CARE.has(s.slug) ? (
+              <div className="relative mt-7 aspect-[16/9] overflow-hidden rounded-[24px] bg-surface">
+                <Image src={s.photo} alt={s.name} fill priority sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
+              </div>
+            ) : (
+              <WaButton text={serviceMessage(s)} kind="service" label={s.name} className="mt-7 inline-flex h-13 items-center gap-2 rounded-[14px] bg-[#25d366] px-7 py-3.5 text-[16px] font-semibold text-white hover:brightness-95">
+                <Icon name="whatsapp" size={20} /> WhatsApp for a quote
+              </WaButton>
+            )}
+            <p className="mt-6 text-[13px] font-semibold uppercase tracking-wide text-muted">{CARE.has(s.slug) ? "Or just WhatsApp your job" : "Or tap your job"}</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {s.jobs.map((j) => (
                 <WaButton key={j} text={serviceMessage(s, j)} kind="service" label={`${s.name}: ${j}`} className="inline-flex h-10 items-center rounded-full border border-line bg-white px-4 text-[14px] font-medium hover:border-[#25d366] hover:bg-[#25d366] hover:text-white">
@@ -81,9 +91,13 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
               ))}
             </div>
           </div>
-          <div className="relative aspect-[4/3.4] overflow-hidden rounded-[30px] bg-surface">
-            <Image src={s.photo} alt={s.name} fill priority sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
-          </div>
+          {CARE.has(s.slug) ? (
+            <CareOrder service={s.slug} name={s.name} jobs={s.jobs} />
+          ) : (
+            <div className="relative aspect-[4/3.4] overflow-hidden rounded-[30px] bg-surface">
+              <Image src={s.photo} alt={s.name} fill priority sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
+            </div>
+          )}
         </section>
 
         {s.group === "interiors" && (
