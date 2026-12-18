@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Header } from "@/components/header";
 import { MarketplaceProvider } from "@/components/marketplace";
 import { confirmRideFromSessionId, rideSummary } from "@/lib/ride-bookings";
-import { stayshayWhatsapp } from "@/lib/contact";
+import { ridesWhatsapp as stayshayWhatsapp } from "@/lib/contact";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Ride paid", robots: { index: false, follow: false } };

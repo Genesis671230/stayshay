@@ -1,3 +1,4 @@
+import { ExplainerVideo } from "./explainer-video";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -180,6 +181,8 @@ export function RideServicePage({ s, p, fleet }: { s: RideService; p?: Place; fl
             <p className="mt-5 text-[13px] text-white/60">We answer every one of these in writing with your quote.</p>
           </div>
         </section>
+
+        <ExplainerVideo keys={[s.key, "rides"]} title={`How ${s.name.toLowerCase()} works`} className="mt-12" />
 
         <div className="mx-auto max-w-[820px] px-4 pt-10 md:px-8">
           <Faq faq={faq} />

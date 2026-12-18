@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
-import { stayshayWhatsapp } from "@/lib/contact";
+import { ridesWhatsapp as stayshayWhatsapp } from "@/lib/contact";
 import { VEHICLES, fare, type Vehicle } from "@/lib/rides";
 import { pingWa } from "./wa-button";
 import { trackLead } from "./analytics";

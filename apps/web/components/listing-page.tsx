@@ -224,7 +224,7 @@ export function ViewingFunnel({ listing }: { listing: Listing }) {
     trackLead("inquiry", { place_type: listing.type, area: listing.areaSlug });
     setBusy(false);
     setStep(3);
-    const url = stayshayWhatsapp(whatsappMessage(listing, { ...check.value, message: [check.value.message, ref && `Referral code: ${ref}`].filter(Boolean).join(". ") }), listing.areaSlug);
+    const url = stayshayWhatsapp(whatsappMessage(listing, { ...check.value, message: [check.value.message, ref && `Referral code: ${ref}`].filter(Boolean).join(". ") }), { listing: listing.id });
     if (tab) tab.location.href = url;
     else window.location.href = url;
   };
@@ -257,7 +257,7 @@ export function ViewingFunnel({ listing }: { listing: Listing }) {
         <ReserveButton listing={listing} />
       </div>
       <a
-        href={stayshayWhatsapp(whatsappMessage(listing, {}), listing.areaSlug)}
+        href={stayshayWhatsapp(whatsappMessage(listing, {}), { listing: listing.id })}
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => {
@@ -372,7 +372,7 @@ export function ViewingFunnel({ listing }: { listing: Listing }) {
           <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-2">
             Ref {listing.id}. WhatsApp opened with your details. If it didn’t, tap below. Never pay before viewing.
           </p>
-          <a href={stayshayWhatsapp(whatsappMessage(listing, { name: f.name, moveIn: f.moveIn }), listing.areaSlug)} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex text-[13.5px] font-medium text-whatsapp underline underline-offset-4">
+          <a href={stayshayWhatsapp(whatsappMessage(listing, { name: f.name, moveIn: f.moveIn }), { listing: listing.id })} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex text-[13.5px] font-medium text-whatsapp underline underline-offset-4">
             Open WhatsApp again
           </a>
         </div>
@@ -417,7 +417,7 @@ export function MobileBookingBar({ listing }: { listing: Listing }) {
             <ReserveButton listing={listing} label="Reserve" className="inline-flex h-11 items-center gap-1.5 rounded-[12px] bg-[#158256] px-4 text-[14.5px] font-semibold text-white" />
           )}
           <a
-            href={stayshayWhatsapp(whatsappMessage(listing, {}), listing.areaSlug)}
+            href={stayshayWhatsapp(whatsappMessage(listing, {}), { listing: listing.id })}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => pingWa("listing", `${listing.id} · ${listing.title}`)}

@@ -3,7 +3,7 @@
  * no forms. Prices are quoted per job on WhatsApp; nothing here promises a fixed price.
  */
 
-export type ServiceGroup = "maintenance" | "interiors";
+export type ServiceGroup = "maintenance" | "care" | "interiors";
 
 export interface Service {
   slug: string;
@@ -21,14 +21,169 @@ export interface Service {
   jobs: string[];
   faq: [string, string][];
   keywords: string[];
+  /** Care sub-treatments point at their umbrella page (salon-at-home or wellness-at-home). */
+  parent?: string;
 }
 
-export const GROUP_LABEL: Record<ServiceGroup, string> = { maintenance: "Home, moving & care", interiors: "Interiors & fit-out" };
+export const GROUP_LABEL: Record<ServiceGroup, string> = { maintenance: "Home, moving & repairs", care: "Beauty, spa & wellness at home", interiors: "Interiors & fit-out" };
 
 const COMMON_FAQ: [string, string][] = [
   ["How do I book?", "Tap a job or the WhatsApp button. Your request opens in WhatsApp already typed out. Add a photo of the problem, your area and a time that suits you, and we reply with a quote and a slot."],
   ["Do you cover my area?", "Dubai first (Deira, Bur Dubai, Karama, Al Barsha, JLT, Marina, JVC, Business Bay, Downtown, International City and more). Sharjah and Ajman on request: just ask on WhatsApp."],
   ["Who pays, tenant or landlord?", "For wear and tear in a rented home, check your tenancy contract: many landlords cover major repairs (AC, plumbing, electrical) and tenants cover small fixes. We can quote either party."],
+];
+
+const CARE_FAQ: [string, string][] = [
+  ["Can I ask for a woman professional?", "Yes. Tick it on the order form or say so on WhatsApp, and we confirm who is coming before the visit."],
+  ["What do I need to have ready?", "Just a clean, well-lit spot near a socket. The professional brings their own tools, products, towels and disposables."],
+  ["How is it priced?", "Per treatment and per person. We send the full price on WhatsApp before the visit is confirmed, and you pay only when you agree it."],
+  ...COMMON_FAQ,
+];
+
+/** One care treatment page: a sub-category of salon-at-home or wellness-at-home. */
+function care(x: { slug: string; parent: "salon-at-home" | "wellness-at-home"; name: string; hint: string; photo?: string; h1: string; answer: string; includes: string[]; jobs: string[]; faq?: [string, string][]; keywords: string[] }): Service {
+  return { group: "care", photo: "/photos/salon-at-home.jpg", ...x, faq: [...(x.faq ?? []), ...CARE_FAQ] };
+}
+
+export const CARE_TREATMENTS: Service[] = [
+  care({
+    slug: "hair-salon-at-home",
+    parent: "salon-at-home",
+    name: "Hair salon at home",
+    hint: "Cuts, blow-dry, colour, keratin",
+    h1: "Hair salon at home in Dubai: haircut, blow-dry, colour and keratin",
+    answer: "A haircut, blow-dry, colour or keratin treatment in your own room. Pick the treatment, your area and a time, and we send a stylist with their kit. You get the price on WhatsApp before the visit.",
+    includes: ["Ladies' haircut and blow-dry", "Root touch-up, full colour and highlights", "Keratin and hair treatments", "Styling and updos for events", "Men's and kids' haircuts on the same visit"],
+    jobs: ["Ladies' haircut + blow-dry", "Blow-dry only", "Hair colour / roots", "Keratin treatment", "Event hair styling"],
+    faq: [["How long does a colour at home take?", "Roots take about 1.5 hours and full colour or highlights 2 to 3 hours. Tell us your hair length when you book so we plan the slot."]],
+    keywords: ["hair salon at home dubai", "home hair services dubai", "blow dry at home dubai", "hair colour at home dubai", "keratin at home dubai"],
+  }),
+  care({
+    slug: "mens-grooming-at-home",
+    parent: "salon-at-home",
+    name: "Men's grooming at home",
+    hint: "Haircut, beard, shave, facial",
+    h1: "Men's haircut and grooming at home in Dubai",
+    answer: "Haircut, beard trim, hot towel shave or a men's facial at home, before work or after it. Send your area and a time and we confirm a barber and the price on WhatsApp.",
+    includes: ["Haircut and fade", "Beard trim and line-up", "Hot towel shave", "Men's facial and clean-up", "Flatmates on the same visit"],
+    jobs: ["Haircut + beard", "Haircut only", "Beard trim / shave", "Men's facial", "Book for flatmates together"],
+    keywords: ["barber at home dubai", "mens haircut at home dubai", "home barber dubai", "beard trim at home dubai"],
+  }),
+  care({
+    slug: "manicure-at-home",
+    parent: "salon-at-home",
+    name: "Manicure at home",
+    hint: "Classic, gel, French, nail art",
+    h1: "Manicure at home in Dubai: classic, gel and nail art",
+    answer: "Classic, gel or French manicure at home, with nail art if you want it. Choose the treatment and a slot; a nail technician comes with sterilised tools, and you get the price before the visit.",
+    includes: ["Classic manicure", "Gel polish manicure and removal", "French tips and nail art", "Nail extensions (on request)", "Hand massage and cuticle care"],
+    jobs: ["Classic manicure", "Gel manicure", "Gel removal + new gel", "Nail art", "Manicure & pedicure together"],
+    faq: [["Are the tools clean?", "Metal tools are sterilised between clients and files and buffers are single-use. Ask on WhatsApp if you want to see how it is done."]],
+    keywords: ["manicure at home dubai", "gel manicure at home dubai", "nail technician at home dubai", "home nail service dubai"],
+  }),
+  care({
+    slug: "pedicure-at-home",
+    parent: "salon-at-home",
+    name: "Pedicure at home",
+    hint: "Classic, gel, spa pedicure",
+    h1: "Pedicure at home in Dubai: classic, gel and spa pedicure",
+    answer: "A classic, gel or spa pedicure in your room, with a foot soak, scrub and massage. Pick a slot and we send a nail technician with a foot spa and sterilised tools.",
+    includes: ["Classic pedicure", "Gel polish pedicure", "Spa pedicure with scrub and mask", "Cracked heel care", "Foot and calf massage"],
+    jobs: ["Classic pedicure", "Gel pedicure", "Spa pedicure", "Cracked heel treatment", "Manicure & pedicure together"],
+    keywords: ["pedicure at home dubai", "spa pedicure at home dubai", "gel pedicure at home dubai", "home pedicure service dubai"],
+  }),
+  care({
+    slug: "bridal-makeup",
+    parent: "salon-at-home",
+    name: "Bridal makeup",
+    hint: "Bride, trial, mehndi, bridal party",
+    h1: "Bridal makeup and hair at home in Dubai",
+    answer: "Bridal makeup and hair at your home or hotel, with a trial before the day if you want one. Send the date, venue area, look and how many people need getting ready, and we send a quote and the artist's portfolio on WhatsApp.",
+    includes: ["Bridal makeup and hair styling", "Makeup trial before the day", "Engagement, nikah and mehndi looks", "Bridesmaids and family on the same morning", "Henna / mehndi artist on request"],
+    jobs: ["Bridal makeup + hair", "Makeup trial", "Engagement / nikah look", "Bridal party (3+ people)", "Henna / mehndi"],
+    faq: [["How early should I book bridal makeup?", "4 to 8 weeks ahead in wedding season (October to April), and earlier for weekend dates. Book a trial 2 to 4 weeks before the day."], ["Can you come to the hotel?", "Yes. Tell us the hotel and the time you need to be ready, and we plan the start time back from it."]],
+    keywords: ["bridal makeup dubai", "bridal makeup at home dubai", "wedding makeup artist dubai", "bridal hair and makeup dubai", "mehndi artist dubai"],
+  }),
+  care({
+    slug: "makeup-at-home",
+    parent: "salon-at-home",
+    name: "Makeup at home",
+    hint: "Party, evening, photoshoot looks",
+    h1: "Makeup artist at home in Dubai for parties and events",
+    answer: "Party, evening or photoshoot makeup at home, with hair styling if you want it. Send the event time, the look and how many people, and we confirm an artist and the price on WhatsApp.",
+    includes: ["Party and evening makeup", "Soft glam and natural looks", "Photoshoot and video makeup", "Hair styling on the same visit", "Groups getting ready together"],
+    jobs: ["Party makeup", "Makeup + hair styling", "Soft / natural look", "Photoshoot makeup", "Group (3+ people)"],
+    keywords: ["makeup artist at home dubai", "party makeup dubai", "home makeup service dubai", "makeup and hair at home dubai"],
+  }),
+  care({
+    slug: "facial-at-home",
+    parent: "salon-at-home",
+    name: "Facial at home",
+    hint: "Cleansing, hydrating, glow facials",
+    h1: "Facial at home in Dubai: cleansing, hydrating and glow facials",
+    answer: "A deep-cleansing, hydrating or glow facial in your room, with a face and shoulder massage. Tell us your skin type and a slot, and we confirm the therapist and price on WhatsApp.",
+    includes: ["Deep-cleansing facial", "Hydrating facial for Dubai's dry air", "Glow facial before an event", "Men's facial", "Face, neck and shoulder massage"],
+    jobs: ["Deep-cleansing facial", "Hydrating facial", "Glow facial", "Men's facial", "Facial + threading"],
+    keywords: ["facial at home dubai", "home facial service dubai", "glow facial dubai", "mens facial at home dubai"],
+  }),
+  care({
+    slug: "waxing-threading-at-home",
+    parent: "salon-at-home",
+    name: "Waxing & threading at home",
+    hint: "Brows, face, full body",
+    h1: "Waxing and threading at home in Dubai",
+    answer: "Eyebrow threading, face threading or waxing at home by a woman professional. Pick what you need and a slot, and we send the price on WhatsApp before the visit.",
+    includes: ["Eyebrow and face threading", "Full arms and legs waxing", "Full body waxing", "Brow shaping and tint", "Women professionals only"],
+    jobs: ["Eyebrow threading", "Full face threading", "Arms + legs waxing", "Full body waxing", "Brow tint"],
+    keywords: ["threading at home dubai", "waxing at home dubai", "eyebrow threading at home dubai", "home waxing service dubai"],
+  }),
+  care({
+    slug: "massage-at-home",
+    parent: "wellness-at-home",
+    name: "Massage at home",
+    hint: "Swedish, deep tissue, Thai, sports",
+    h1: "Massage at home in Dubai: Swedish, deep tissue, Thai and sports",
+    answer: "A Swedish, deep-tissue, Thai or sports massage in your own room, 60 or 90 minutes. Pick the style, a slot and whether you want a woman therapist, and we confirm the therapist and the price on WhatsApp.",
+    includes: ["Swedish relaxing massage", "Deep-tissue massage for knots", "Thai stretching massage", "Sports and recovery massage", "Couples and flatmates on the same visit"],
+    jobs: ["Swedish massage 60 min", "Deep tissue 60 min", "Massage 90 min", "Thai massage", "Couples massage"],
+    faq: [["Do I need a massage table?", "No. The therapist brings a folding table, oils and fresh towels. You only need a space of about 2 by 3 metres."], ["Is this a licensed service?", "We send therapists from licensed providers and confirm who is coming before the visit. These are therapeutic, non-medical massages only."]],
+    keywords: ["massage at home dubai", "home massage dubai", "deep tissue massage at home dubai", "thai massage at home dubai", "mobile massage dubai"],
+  }),
+  care({
+    slug: "spa-at-home",
+    parent: "wellness-at-home",
+    name: "Spa at home",
+    hint: "Body scrub, Moroccan bath, packages",
+    h1: "Spa at home in Dubai: body scrub, Moroccan bath style and spa packages",
+    answer: "A spa afternoon in your own home: body scrub, wrap, massage and a facial in one visit. Pick a package and a slot, and we confirm the therapist and the price on WhatsApp.",
+    includes: ["Body scrub and polish", "Moroccan-bath style scrub (where the bathroom allows)", "Body wrap", "Massage + facial packages", "Spa party for friends"],
+    jobs: ["Massage + facial package", "Body scrub + massage", "Moroccan-style scrub", "Spa party (3+ people)", "Couples spa"],
+    keywords: ["spa at home dubai", "home spa service dubai", "moroccan bath at home dubai", "body scrub at home dubai"],
+  }),
+  care({
+    slug: "physiotherapy-at-home",
+    parent: "wellness-at-home",
+    name: "Physiotherapy at home",
+    hint: "Back, neck, sports and post-surgery",
+    h1: "Physiotherapy at home in Dubai",
+    answer: "A licensed physiotherapist at home for back and neck pain, sports injuries or recovery after surgery. Tell us the problem and a slot, and we confirm the physio's licence and the price on WhatsApp.",
+    includes: ["Back and neck pain", "Sports injuries", "Post-surgery recovery", "Elderly mobility sessions", "Exercise plan to follow between visits"],
+    jobs: ["Back / neck pain session", "Sports injury", "Post-surgery recovery", "Elderly mobility", "Package of 5 sessions"],
+    faq: [["Is the physiotherapist licensed?", "We only send DHA-licensed physiotherapists and share their details before the visit. For a new injury or severe pain, see a doctor first."]],
+    keywords: ["physiotherapy at home dubai", "home physio dubai", "physiotherapist home visit dubai"],
+  }),
+  care({
+    slug: "elderly-care-at-home",
+    parent: "wellness-at-home",
+    name: "Elderly & home care",
+    hint: "Caregiver visits, companionship",
+    h1: "Elderly care and caregivers at home in Dubai",
+    answer: "A caregiver for a parent or relative at home: help with daily routines, walks, meals and company, by the hour or on a schedule. Tell us the needs and the hours, and we send options and prices on WhatsApp.",
+    includes: ["Caregiver visits by the hour", "Help with meals and daily routines", "Walks and companionship", "Hospital and clinic visits", "Regular weekly schedules"],
+    jobs: ["Caregiver for a few hours", "Daily caregiver", "Clinic / hospital visit", "Weekly schedule", "Talk to us first"],
+    faq: [["Do you provide nursing?", "Caregivers help with daily living, not medical tasks. For nursing (injections, wound care), ask us and we point you to a licensed home-healthcare provider."]],
+    keywords: ["elderly care at home dubai", "caregiver dubai", "home care services dubai", "companion care dubai"],
+  }),
 ];
 
 export const SERVICES: Service[] = [
@@ -161,7 +316,7 @@ export const SERVICES: Service[] = [
   },
   {
     slug: "salon-at-home",
-    group: "maintenance",
+    group: "care",
     name: "Salon at home",
     hint: "Hair, beard, nails, threading, facials",
     photo: "/photos/salon-at-home.jpg",
@@ -184,7 +339,7 @@ export const SERVICES: Service[] = [
   },
   {
     slug: "wellness-at-home",
-    group: "maintenance",
+    group: "care",
     name: "Wellness & therapy at home",
     hint: "Massage, physio, manicure, pedicure",
     photo: "/photos/salon-at-home.jpg",
@@ -317,9 +472,13 @@ export const SERVICES: Service[] = [
     faq: [["Do I need a permit for a holiday home in Dubai?", "Yes. Short-term rentals in Dubai need a holiday home permit from the Department of Economy and Tourism (DET, formerly DTCM). Read our side-hustle guide for the steps."], ...COMMON_FAQ],
     keywords: ["holiday home setup dubai", "airbnb setup dubai", "holiday home furnishing"],
   },
+  ...CARE_TREATMENTS,
 ];
 
 export const SERVICE_BY_SLUG = new Map(SERVICES.map((s) => [s.slug, s]));
+
+/** Treatments under an umbrella care page (hair salon, manicure, pedicure, makeup … under salon-at-home). */
+export const childrenOf = (slug: string) => SERVICES.filter((s) => s.parent === slug);
 
 export function serviceMessage(s: Service, job?: string) {
   return `Hi Stayshay, I need ${s.name.toLowerCase()}${job ? `: ${job}` : ""}. Area: … Best time: …`;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { stayshayWhatsapp } from "@/lib/contact";
+import { ridesWhatsapp as stayshayWhatsapp } from "@/lib/contact";
 import { pingWa } from "./wa-button";
 import { trackClick } from "./track";
 import { Icon } from "./ui";

@@ -9,13 +9,14 @@ import { JsonLd } from "@/components/json-ld";
 import { ServiceCard } from "@/components/service-card";
 import { WaButton } from "@/components/wa-button";
 import { CareOrder } from "@/components/care-order";
-
-/** Care at home needs details first (treatment, people, a woman professional, a slot): these pages lead with an order form. */
-const CARE = new Set(["salon-at-home", "wellness-at-home"]);
+import { ExplainerVideo } from "@/components/explainer-video";
 import { Icon } from "@/components/ui";
 import { Faq } from "@/components/seo-blocks";
 import { ExpertiseBand, WorkShowcase } from "@/components/work-showcase";
-import { SERVICES, SERVICE_BY_SLUG, serviceMessage } from "@/lib/services";
+import { SERVICES, SERVICE_BY_SLUG, childrenOf, serviceMessage } from "@/lib/services";
+
+/** Care at home needs details first (treatment, people, a woman professional, a slot): these pages lead with an order form. */
+const CARE = new Set(SERVICES.filter((x) => x.group === "care").map((x) => x.slug));
 import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
 
 export function generateStaticParams() {
@@ -43,8 +44,11 @@ const STEPS = [
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const s = SERVICE_BY_SLUG.get((await params).slug);
   if (!s) notFound();
-  const crumbs: [string, string][] = [["Home", "/"], ["Services", "/services"], [s.name, `/services/${s.slug}`]];
-  const related = SERVICES.filter((x) => x.slug !== s.slug && x.group === s.group).slice(0, 3);
+  const parent = s.parent ? SERVICE_BY_SLUG.get(s.parent) : undefined;
+  const crumbs: [string, string][] = [["Home", "/"], ["Services", "/services"], ...(parent ? [[parent.name, `/services/${parent.slug}`] as [string, string]] : []), [s.name, `/services/${s.slug}`]];
+  const kids = childrenOf(s.slug);
+  const siblings = parent ? childrenOf(parent.slug).filter((x) => x.slug !== s.slug) : [];
+  const related = (siblings.length ? siblings : SERVICES.filter((x) => x.slug !== s.slug && x.group === s.group && !kids.includes(x))).slice(0, 3);
   const service = {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -100,6 +104,20 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           )}
         </section>
 
+        {kids.length > 0 && (
+          <section className="mx-auto mt-14 max-w-[1240px] px-4 md:px-8" data-track-section="care_treatments">
+            <p className="eyebrow">Pick your treatment</p>
+            <h2 className="font-display mt-2 text-[28px] md:text-[40px]">Everything in {s.name.toLowerCase()}</h2>
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {kids.map((x) => (
+                <ServiceCard key={x.slug} s={x} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        <ExplainerVideo keys={[s.slug, ...(s.parent ? [s.parent] : []), s.group, "services"]} title={`How ${s.name.toLowerCase()} works with Stayshay`} className="mt-14" />
+
         {s.group === "interiors" && (
           <>
             <WorkShowcase service={s.slug} className="mt-16" />
@@ -147,7 +165,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
 
         <section className="mx-auto max-w-[1240px] px-4 py-14 md:px-8">
           <div className="flex items-end justify-between gap-4">
-            <h2 className="font-display text-[26px] md:text-[34px]">More services</h2>
+            <h2 className="font-display text-[26px] md:text-[34px]">{siblings.length ? `More in ${parent!.name.toLowerCase()}` : "More services"}</h2>
             <Link href="/services" className="text-[14.5px] font-semibold underline underline-offset-4">All services</Link>
           </div>
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

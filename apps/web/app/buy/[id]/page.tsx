@@ -9,9 +9,9 @@ import { HotStrip, ReadMore, SaleCard, SaleContact, SaleGallery, UpfrontCosts } 
 import { JsonLd } from "@/components/json-ld";
 import { adminAllowed } from "@/lib/admin-guard";
 import { SITE } from "@/lib/seo";
-import { WHATSAPP_LINES, whatsappFor } from "@/lib/contact";
+import { displayFor, whatsappFor } from "@/lib/contact";
 import { getSale, listSales, unitsOf } from "@/lib/sales";
-import { aed, bedLabel, handoverLabel, place, slugArea } from "@/lib/sales-format";
+import { aed, bedLabel, handoverLabel, place } from "@/lib/sales-format";
 
 export const dynamic = "force-dynamic";
 
@@ -39,8 +39,8 @@ export default async function SalePage({ params }: P) {
   const all = await listSales({ preview });
   const units = x.kind === "project" ? unitsOf(x, all) : [];
   const similar = all.filter((y) => y.id !== x.id && y.status === x.status && y.area === x.area).slice(0, 3);
-  const wa = whatsappFor(slugArea(x.area));
-  const waDisplay = WHATSAPP_LINES.find((l) => l.number === wa)?.display ?? `+${wa}`;
+  const wa = whatsappFor({ listing: x.id });
+  const waDisplay = displayFor(wa);
   const facts: [string, string | null][] = [
     ["Type", x.propertyType],
     ["Status", x.status === "ready" ? "Ready to move" : "Off-plan"],

@@ -1,5 +1,6 @@
 import { AREAS, AREA_BY_SLUG, BRAND, TYPE_LABEL, filterListings, median, parseSearchText, rankDeals, splitRent, searchAreas, validateInquiry, whatsappLink, whatsappMessage, type Listing, type ListingFilters, type ListingType } from "@stayshay/core";
 import { addLead, getAllListings, getListing } from "./store";
+import { stayshayWhatsapp } from "./contact";
 import { SITE, absolute, areaName, listingUrl } from "./seo";
 import { FEE_TERMS, reservationFee } from "./reserve-fee";
 import { createReservation, validateReserve } from "./reservations";
@@ -289,7 +290,7 @@ function details(l: Listing) {
     verified: l.verifiedLister,
     description: (l.descriptionLines?.length ? l.descriptionLines.join("\n") : l.description).slice(0, 2000),
     book_viewing: `${listingUrl(l)}#book`,
-    whatsapp_stayshay: whatsappLink(BRAND.whatsapp, whatsappMessage(l, {})),
+    whatsapp_stayshay: stayshayWhatsapp(whatsappMessage(l, {}), { listing: l.id }),
   };
 }
 

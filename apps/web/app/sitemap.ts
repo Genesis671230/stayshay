@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { POSTS } from "@/lib/blog";
 import { ALL_GUIDES } from "@/lib/guides";
 import { SERVICES } from "@/lib/services";
+import { HUBS, ROLES } from "@/lib/careers";
 import { RENTALS, ROUTES } from "@/lib/rides";
 import { RIDE_FAMILIES, areaRidePlaces, ridePath } from "@/lib/area-rides";
 import { allRidePagePaths } from "@/lib/ride-pages";
@@ -49,6 +50,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/tools/move-in-cost", 0.8, "weekly"),
     page("/stayfit", 0.7),
     page("/services", 0.8, "weekly"),
+    page("/care", 0.8, "weekly"),
+    page("/careers", 0.7, "weekly"),
+    ...ROLES.map((r) => page(`/careers/${r.slug}`, 0.6, "weekly")),
+    ...ROLES.flatMap((r) => HUBS.map((h) => page(`/careers/${r.slug}/${h.slug}`, 0.5, "weekly"))),
     ...SERVICES.map((s) => page(`/services/${s.slug}`, 0.7, "monthly")),
     page("/transfers", 0.8, "weekly"),
     ...ROUTES.map((r) => page(`/transfers/${r.slug}`, 0.7, "monthly")),

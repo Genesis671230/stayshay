@@ -1,6 +1,6 @@
 "use client";
 
-import { stayshayWhatsapp } from "@/lib/contact";
+import { stayshayWhatsapp, type WaRoute } from "@/lib/contact";
 import { track } from "./analytics";
 
 /** Tell the team (Telegram) and analytics that someone opened WhatsApp, without slowing the tap down. */
@@ -21,9 +21,14 @@ export function pingWa(kind: string, label: string) {
 }
 
 /** One tap to WhatsApp with the request typed out. No form, no steps. Works without JS too (plain link). */
-export function WaButton({ text, kind = "ask", label, className, children, areaSlug }: { text: string; kind?: string; label: string; className?: string; children: React.ReactNode; areaSlug?: string }) {
+/** Ride taps go to the rides line, service/care taps to the care line, everything else to the home agents. */
+export function lineForKind(kind: string): WaRoute {
+  return kind === "ride" || kind === "car" ? "rides" : kind === "service" || kind === "care" ? "care" : "home";
+}
+
+export function WaButton({ text, kind = "ask", label, className, children, areaSlug, line }: { text: string; kind?: string; label: string; className?: string; children: React.ReactNode; areaSlug?: string; line?: WaRoute }) {
   return (
-    <a href={stayshayWhatsapp(text, areaSlug)} target="_blank" rel="noopener noreferrer" onClick={() => pingWa(kind, label)} className={className}>
+    <a href={stayshayWhatsapp(text, { area: areaSlug, line: line ?? lineForKind(kind) })} target="_blank" rel="noopener noreferrer" onClick={() => pingWa(kind, label)} className={className}>
       {children}
     </a>
   );

@@ -36,8 +36,8 @@ const PATHS: {
     n: "03",
     icon: HandHeart,
     title: "Care at home",
-    line: "Mani-pedi, massage",
-    href: "/services/wellness-at-home",
+    line: "Salon, massage, makeup",
+    href: "/care",
   },
 ];
 

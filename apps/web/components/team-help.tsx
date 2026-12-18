@@ -70,7 +70,8 @@ export function TeamHelp() {
   const { ref, area } = pageContext(path);
   const go = (intent: Parameters<typeof helpText>[0]) => {
     pingWa("team", `${HELPER.name} ${intent}${ref ? ` ${ref}` : ""}`);
-    window.open(stayshayWhatsapp(helpText(intent, path), area), "_blank", "noopener");
+    const line = intent === "services" || /^\/services/.test(path) ? "care" : /^\/(rides|transfers|car-|airport-pickup)/.test(path) ? "rides" : "home";
+    window.open(stayshayWhatsapp(helpText(intent, path), { listing: ref, area, line }), "_blank", "noopener");
     setOpen(false);
     dismissHello();
   };
