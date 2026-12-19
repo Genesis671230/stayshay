@@ -9,13 +9,9 @@ import { Faq, Footer, ListerCta } from "@/components/sections";
 import { MarketplaceProvider } from "@/components/marketplace";
 import { getAllListings, slim } from "@/lib/store";
 import { listSales } from "@/lib/sales";
-import { HomeBuyRow } from "@/components/home-buy-row";
-import { RoommateFan } from "@/components/roommate-fan";
-import { HomeRides } from "@/components/rides-ui";
 import { ThreeWays } from "@/components/three-ways";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { publicRoommates } from "@/lib/roommates";
 
 // Admin listings appear as soon as they are saved.
 export const dynamic = "force-dynamic";
@@ -27,28 +23,24 @@ const FILM = ["public", "apps/web/public"].some((d) => existsSync(path.join(proc
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 /**
- * One path, no repeats: hero (search + quick icons + film) → rent / ride / wellness → real places → roommates → where → buy → offers → rides → types → services → owners → proof → FAQ.
- * Every other section (spotlights, roommates fan, tools, family, work, campaign, final CTA) lives on its own page.
+ * Rent first (Dec 19 click data: rentals are where leads come from): hero → types (partitions, studios, rooms) → real places by type
+ * → where → rent / ride / care → offers → proof → services → owners → FAQ. Roommates, buy and rides live on their own pages.
  */
 export default async function Home() {
-  const [listings, roommates, sales] = await Promise.all([getAllListings(), publicRoommates().catch(() => []), listSales().catch(() => [])]);
-  const people = [...roommates].sort((a, b) => Number(!!b.photo) - Number(!!a.photo) || b.createdAt.localeCompare(a.createdAt)).slice(0, 11);
+  const [listings, sales] = await Promise.all([getAllListings(), listSales().catch(() => [])]);
   return (
     <MarketplaceProvider listings={slim(listings)}>
       <Header />
       <main>
         <Hero saleCount={sales.length} film={FILM} />
-        <ThreeWays />
-        <Rails />
-        <RoommateFan people={people} />
-        <Areas list={false} />
-        <HomeBuyRow items={sales} />
-        <OffersStrip />
-        <HomeRides />
         <FeaturedTypes />
+        <Rails />
+        <Areas list={false} />
+        <ThreeWays />
+        <OffersStrip />
+        <Testimonials />
         <ServiceBanners />
         <ListerCta />
-        <Testimonials />
         <Faq />
       </main>
       <Footer />

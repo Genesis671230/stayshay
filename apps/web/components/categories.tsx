@@ -205,13 +205,19 @@ export function Rails() {
   const { all: LISTINGS } = useMarketplace();
   const rich = LISTINGS.filter((l) => l.photos.length >= 3);
   const bed = rich.filter((l) => l.type === "bed_space").sort(newest);
+  const studios = rich.filter((l) => l.type === "studio").sort((a, b) => a.priceAed - b.priceAed);
+  const partitions = rich.filter((l) => l.type === "partition").sort(newest);
+  const typical = (t: Listing["type"]) => aed(median(LISTINGS.filter((l) => l.type === t).map((l) => l.priceAed)) ?? 0);
+  const from = (t: Listing["type"]) => aed(Math.min(...LISTINGS.filter((l) => l.type === t && l.priceAed > 0).map((l) => l.priceAed)));
   const allIn = rich.filter((l) => l.billsIncluded && !l.deposit).sort(newest);
   const featured = LISTINGS.filter((l) => isFeatured(l));
 
   return (
     <section className="mx-auto max-w-[1240px] px-4 py-16 md:px-8 md:py-24">
       {featured.length > 0 && <Rail title="★ Featured places" sub="Promoted by their listers. Same checks, same zero commission." href="/search" items={featured} min={1} />}
-      <Rail title="Fresh bed spaces" sub={`Typically ${aed(median(LISTINGS.filter((l) => l.type === "bed_space").map((l) => l.priceAed)) ?? 0)} a month`} href="/search?type=bed_space&sort=newest" items={bed} />
+      <Rail title="Studios & apartments" sub={`Your own place, from ${from("studio")} a month`} href="/rent/studios" items={studios} />
+      <Rail title="Partitions" sub={`Private space in a shared flat, from ${from("partition")} a month`} href="/rent/partitions" items={partitions} />
+      <Rail title="Fresh bed spaces" sub={`Typically ${typical("bed_space")} a month`} href="/search?type=bed_space&sort=newest" items={bed} />
       <Rail title="Bills included, no deposit" sub="Move in with just the first month" href="/search?bills=1&nodeposit=1" items={allIn} />
     </section>
   );
