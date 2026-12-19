@@ -1,3 +1,4 @@
+import { liftBrief } from "@/lib/car-lift-briefs";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Header } from "@/components/header";
@@ -38,11 +39,14 @@ const aed = (n: number) => `AED ${n.toLocaleString("en")}`;
 
 export function areaRideMetadata(f: RideFamily, p: Place): Metadata {
   const m = FAMILY_META[f];
-  const description = (f === "airport-pickup" ? pickupAnswer(p) : f === "car-lift" ? liftAnswer(p) : serviceAnswer(p)).slice(0, 158);
+  const brief = f === "car-lift" ? liftBrief(p.area) : undefined;
+  const description = (brief?.lead ?? (f === "airport-pickup" ? pickupAnswer(p) : f === "car-lift" ? liftAnswer(p) : serviceAnswer(p))).slice(0, 158);
   return {
     title: m.title(p),
     description,
     alternates: { canonical: ridePath(f, p) },
+    // Car-lift areas without a hand-written commute brief stay bookable but out of the index.
+    ...(f === "car-lift" && !brief ? { robots: { index: false, follow: true } } : {}),
     openGraph: { title: m.title(p), description, images: [photoFor(f, p)] },
   };
 }

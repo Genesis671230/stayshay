@@ -4,7 +4,7 @@ import { ALL_GUIDES } from "@/lib/guides";
 import { SERVICES } from "@/lib/services";
 import { ROLES } from "@/lib/careers";
 import { RENTALS, ROUTES, isCuratedRoute } from "@/lib/rides";
-import { areaRidePlaces, ridePath } from "@/lib/area-rides";
+import { areaRidePlaces, hasLiftBrief, ridePath } from "@/lib/area-rides";
 import { allRidePagePaths } from "@/lib/ride-pages";
 import { PROJECTS } from "@/lib/portfolio";
 import { getAllListings } from "@/lib/store";
@@ -57,7 +57,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/transfers", 0.8, "weekly"),
     ...ROUTES.filter(isCuratedRoute).map((r) => page(`/transfers/${r.slug}`, 0.7, "monthly")),
     // Only car lift has per-area demand (9 of 16 ride requests); airport-pickup and car-service area pages are noindex.
-    ...areaRidePlaces().map((p) => page(ridePath("car-lift", p), 0.8, "weekly")),
+    ...areaRidePlaces().filter(hasLiftBrief).map((p) => page(ridePath("car-lift", p), 0.8, "weekly")),
     ...allRidePagePaths().filter((u) => u.split("/").length <= 3).map((u) => page(u, 0.8, "weekly")),
     page("/car-rental", 0.8, "weekly"),
     ...RENTALS.map((r) => page(`/car-rental/${r.slug}`, 0.7, "monthly")),

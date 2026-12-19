@@ -3,6 +3,7 @@
  * (car with driver). Every number on them comes from the same distance and fare model as /transfers, so prices
  * stay consistent across the site. Monthly car-lift prices are market ranges, confirmed on WhatsApp.
  */
+import { liftBrief } from "./car-lift-briefs";
 import { AREA_PLACES, PLACES, PLACE_BY_AREA, ROUTES, driveMinutes, fare, roadKm, routeFare, type Place, type Route } from "./rides";
 import type { GuideBlock } from "./ride-content";
 
@@ -137,8 +138,21 @@ export function pickupGuide(p: Place): GuideBlock[] {
   return blocks;
 }
 
+/** Only car-lift areas with a hand-written brief are indexed. */
+export const hasLiftBrief = (p: Place) => !!liftBrief(p.area);
+
 export function liftGuide(p: Place): GuideBlock[] {
+  const b = liftBrief(p.area);
+  const local: GuideBlock[] = b
+    ? [
+        { h: `Commuting from ${p.short}: what to know`, p: [b.roads] },
+        { h: `When to leave ${p.short}`, p: [b.leave] },
+        { h: `Where the car picks you up in ${p.short}`, p: [b.pickup] },
+        { h: `Metro and bus from ${p.short}`, p: [b.transit] },
+      ]
+    : [];
   return [
+    ...local,
     {
       h: `How a car lift from ${p.short} works`,
       p: [
@@ -179,7 +193,9 @@ export function familyFaq(f: RideFamily, p: Place): [string, string][] {
     return [
       [`How much is monthly transport from ${p.short}?`, liftAnswer(p)],
       ["Is it a shared or private car?", "Either. A shared seat is the cheapest; a private car on a fixed route costs more and is quoted per route."],
+      ...(liftBrief(p.area) ? [liftBrief(p.area)!.faq] : []),
       ["Who drives?", "Licensed transport operators we work with. You get the driver's name, phone and car before the first ride."],
+      ["Is a car lift legal in the UAE?", "Only with a licensed operator. Carrying paying passengers in a private car is illegal, and reported fines run from AED 3,000 to AED 5,000, with the car impounded. We only arrange car lifts through licensed transport operators, and you can ask for the operator's trade licence before you pay."],
       ["Can I start mid-month?", "Yes, the first month is charged pro rata."],
     ];
   return [
