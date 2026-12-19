@@ -43,6 +43,8 @@ export interface RideBooking {
   src?: string | null;
   refCode?: string | null;
   adminNote?: string;
+  /** Unanswered-request reminders sent to the team (followups cron): 15 min, then 2 h. */
+  reminders?: number;
 }
 
 export const STATUS_LABEL: Record<RideStatus, string> = { new: "New", quoted: "Quoted", confirmed: "Confirmed", paid: "Paid", done: "Done", cancelled: "Cancelled" };

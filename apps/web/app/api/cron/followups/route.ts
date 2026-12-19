@@ -4,6 +4,20 @@ import { readLeads, updateLead, type LeadRecord } from "@/lib/store";
 import { dueAt, FIRST_REPLY_MIN } from "@/lib/followup";
 import { esc, sendTelegram } from "@/lib/telegram";
 import { SITE } from "@/lib/seo";
+import { markRideReminded, readRideBookings } from "@/lib/ride-bookings";
+import { rideSummary, type RideBooking } from "@/lib/ride-format";
+
+/** Ride requests still "new" get a reminder at 15 min and again at 2 h (Dec 19 2026: 14 of 16 had never been answered). */
+const RIDE_STEPS_MIN = [15, 120];
+const rideReply = (b: RideBooking) => {
+  const first = b.name.trim().split(/\s+/)[0] || "there";
+  const fare = b.priceAed ?? b.estimateAed;
+  return [
+    `Hi ${first}, this is Stayshay Rides about your request: ${rideSummary(b)}.`,
+    fare ? `The fixed price is AED ${fare}, including tolls and parking.` : "I'm checking the driver and the fixed price for you now.",
+    "Shall I confirm it for you?",
+  ].join(" ");
+};
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +59,25 @@ export async function POST(req: Request) {
     }
   }
 
+  // Ride requests nobody has answered: one ping per step, with the reply already written for WhatsApp.
+  const rides = (await readRideBookings()).filter((b) => {
+    if (b.status !== "new") return false;
+    const age = (now - Date.parse(b.createdAt)) / 60_000;
+    const step = RIDE_STEPS_MIN[b.reminders ?? 0];
+    return step != null && age >= step && age < 24 * 60;
+  });
+  for (const b of rides.slice(0, 5)) {
+    const d = b.phone.replace(/\D/g, "");
+    const mins = Math.round((now - Date.parse(b.createdAt)) / 60_000);
+    if (!dry) {
+      await sendTelegram(
+        [`⏰ <b>Ride ${b.id}: no reply yet (${mins < 120 ? `${mins} min` : `${Math.round(mins / 60)} h`})</b>`, `${esc(b.name)} · +${esc(d)}`, esc(rideSummary(b)), "Tap WhatsApp: the reply is written, just send it. Then set the status in admin."].join("\n"),
+        { urgent: true, buttons: [[...(d.length >= 9 ? [{ text: "WhatsApp reply", url: `https://wa.me/${d}?text=${encodeURIComponent(rideReply(b))}` }] : []), { text: "Open rides", url: `${SITE}/admin/rides` }]] },
+      );
+      await markRideReminded(b.id, (b.reminders ?? 0) + 1);
+    }
+  }
+
   const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dubai", hour: "numeric", hourCycle: "h23" }).format(now));
   const due = leads.filter((l) => {
     if (l.status === "new" || !l.nextFollowUpAt || l.dueAlertFor === l.nextFollowUpAt) return false;
@@ -62,5 +95,5 @@ export async function POST(req: Request) {
       for (const l of due) await updateLead(l.id, { dueAlertFor: l.nextFollowUpAt ?? undefined });
     }
   }
-  return NextResponse.json({ ok: true, unanswered: unanswered.length, due: due.length, digest });
+  return NextResponse.json({ ok: true, unanswered: unanswered.length, rides: rides.length, due: due.length, digest });
 }

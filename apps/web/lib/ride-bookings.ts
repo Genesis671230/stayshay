@@ -47,6 +47,11 @@ export async function updateRideBooking(id: string, patch: Partial<Pick<RideBook
   return found;
 }
 
+/** Count a "no reply yet" reminder (followups cron). */
+export async function markRideReminded(id: string, reminders: number) {
+  await updateJson<RideBooking[]>(FILE, [], (all) => all.map((b) => (b.id === id ? { ...b, reminders } : b)));
+}
+
 /** A Stripe Checkout page for the booking's fixed price (good for 23 hours). */
 export async function createRidePayLink(id: string, origin = SITE): Promise<RideBooking> {
   if (!stripeEnabled()) throw new Error("stripe_off");
