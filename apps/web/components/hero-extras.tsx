@@ -22,7 +22,7 @@ const PATHS: {
     n: "01",
     icon: KeyRound,
     title: "Homes",
-    line: "Studios, rooms, beds",
+    line: "Studios, 1BHK, family",
     href: "/rent/studios",
   },
   {

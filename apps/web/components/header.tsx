@@ -9,6 +9,8 @@ import { Icon, Logo } from "./ui";
 import { GROUP_LABEL, SERVICES } from "@/lib/services";
 import { HotBadge } from "./sales";
 import { trackClick } from "./track";
+import { NavSearch, NavSearchPill } from "./nav-search";
+import { CategoryStrip, showsCategories } from "./category-strip";
 
 type Tile = { label: string; href: string; hint: string; photo: string };
 
@@ -139,6 +141,11 @@ const FEATURED = [
     cover: "/work/the-steakhouse/01.webp",
   },
 ];
+/** Desktop Homes menu: own-door and family homes first (the business focus), shared living after. */
+const HOMES_ORDER: Tile[] = ["/rent/studios", "/family", "/move", "/metro", "/neighbourhoods", "/rent/rooms", "/rent/partitions", "/rent/bed-space/ladies", "/rent/bed-space"]
+  .map((h) => RENT.find((t) => t.href === h))
+  .filter((t): t is Tile => !!t);
+
 const POPULAR_SERVICES = [
   "ac-maintenance",
   "deep-cleaning",
@@ -150,7 +157,28 @@ const POPULAR_SERVICES = [
   "painting",
 ];
 
-type Menu = "rent" | "services" | "work" | "community" | null;
+type Menu = "homes" | "rides" | "care" | "acct" | null;
+
+const TABS: { key: "homes" | "rides" | "care"; label: string; icon: string; href: string; on: string[] }[] = [
+  { key: "homes", label: "Homes", icon: "/visuals/icons/key.webp", href: "/rent/studios", on: ["/", "/rent", "/search", "/family", "/metro", "/move", "/listing", "/areas", "/neighbourhoods"] },
+  { key: "rides", label: "Rides", icon: "/visuals/icons/monthly.webp", href: "/rides", on: ["/rides", "/transfers", "/car-rental", "/car-lift", "/airport-pickup", "/car-service"] },
+  { key: "care", label: "Care", icon: "/visuals/icons/care.webp", href: "/care", on: ["/care", "/services"] },
+];
+
+const RIDES = [
+  { label: "Airport transfers", hint: "DXB, DWC, AUH and Sharjah", href: "/transfers", icon: "/visuals/icons/airport.webp" },
+  { label: "Monthly car lift", hint: "Same driver to work every day", href: "/car-lift", icon: "/visuals/icons/monthly.webp" },
+  { label: "Car rental", hint: "Daily, monthly, with a driver", href: "/car-rental", icon: "/visuals/icons/chauffeur.webp" },
+];
+
+const ACCOUNT_LINKS: [string, string, string?][] = [
+  ["List your place", "/list", "Free for owners and tenants"],
+  ["Landlords", "/landlords"],
+  ["Buy a home", "/buy", "Off-plan and ready"],
+  ["Roommates", "/roommates"],
+  ["Guides", "/blog"],
+  ["Win AED 500 to 5,000", "/win"],
+];
 
 const Trophy = ({ size = 15 }: { size?: number }) => (
   <svg
@@ -233,10 +261,10 @@ function Panel({
 }) {
   return (
     <div
-      className={`absolute top-full pt-3 ${align === "center" ? "left-1/2 -translate-x-1/2" : "-left-4"}`}
+      className={`absolute top-full z-50 pt-3 ${align === "center" ? "left-1/2 -translate-x-1/2" : "-left-4"}`}
     >
       <div
-        className={`animate-[menuIn_.22s_ease] overflow-hidden rounded-[26px] border border-white/60 bg-white/95 p-3 shadow-[0_30px_80px_rgb(9_44_34/0.22)] ring-1 ring-black/5 backdrop-blur-xl ${wide ? "w-[880px]" : "w-[640px]"}`}
+        className={`animate-[menuIn_.22s_ease] overflow-hidden rounded-[26px] border border-white/60 bg-white p-3 shadow-[0_30px_80px_rgb(9_44_34/0.22)] ring-1 ring-black/5 backdrop-blur-xl ${wide ? "w-[880px]" : "w-[640px]"}`}
       >
         {children}
       </div>
@@ -250,11 +278,14 @@ export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState<Menu>(null);
   const [sheet, setSheet] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [tab, setTab] = useState<"rent" | "services" | "work" | "more">("rent");
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const acctRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    // Hysteresis, so the header changing height never makes it flicker at the threshold.
+    const onScroll = () => setScrolled((was) => (was ? window.scrollY > 24 : window.scrollY > 90));
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -263,7 +294,19 @@ export function Header() {
   useEffect(() => {
     setMenu(null);
     setSheet(false);
+    setSearchOpen(false);
   }, [path]);
+
+  useEffect(() => {
+    if (menu !== "acct") return;
+    const off = (e: MouseEvent) => !acctRef.current?.contains(e.target as Node) && setMenu(null);
+    document.addEventListener("mousedown", off);
+    return () => document.removeEventListener("mousedown", off);
+  }, [menu]);
+
+  useEffect(() => {
+    if (scrolled) setSearchOpen(false);
+  }, [scrolled]);
 
   useEffect(() => {
     if (!sheet) return;
@@ -277,6 +320,13 @@ export function Header() {
     };
   }, [sheet]);
 
+  useEffect(() => {
+    if (!searchOpen) return;
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setSearchOpen(false);
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [searchOpen]);
+
   const enter = (m: Menu) => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
     setMenu(m);
@@ -286,22 +336,75 @@ export function Header() {
   };
   const close = () => setMenu(null);
 
-  const active = (prefixes: string[]) =>
-    prefixes.some((p) => path === p || path.startsWith(`${p}/`));
-  const trigger = (m: Exclude<Menu, null>, label: string, on: boolean) => (
-    <button
-      className={`group relative flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[14.5px] font-semibold transition-colors ${menu === m || on ? "bg-brand-deep text-white" : "text-ink-2 hover:bg-[#ecf8ee] hover:text-brand-deep"}`}
-      aria-expanded={menu === m}
-      aria-haspopup="true"
-      onClick={() => setMenu(menu === m ? null : m)}
-      onKeyDown={(e) => e.key === "Escape" && close()}
-    >
-      {label}
-      <span
-        aria-hidden
-        className={`mt-[-3px] h-1.5 w-1.5 rotate-45 border-b-[1.5px] border-r-[1.5px] border-current transition-transform duration-300 ${menu === m ? "translate-y-[3px] rotate-[225deg]" : ""}`}
-      />
-    </button>
+  /** Big search under the tabs: homepage before scrolling, or wherever the pill was opened. */
+  const expanded = (path === "/" && !scrolled) || searchOpen;
+  const strip = showsCategories(path);
+
+  const homesPanel = (
+    <>
+      <div className="grid grid-cols-3 gap-2">
+        {HOMES_ORDER.map((t) => (
+          <PhotoTile key={t.href} t={t} onClick={close} />
+        ))}
+      </div>
+      <div className="mt-3 flex items-center justify-between rounded-[16px] bg-[#ecf8ee] px-4 py-3">
+        <span className="text-[13.5px] text-ink-2">Moving with family? Tell us the bedrooms and budget, we shortlist homes for you.</span>
+        <Link href="/family" onClick={close} className="shrink-0 rounded-full bg-brand px-4 py-2 text-[13px] font-bold text-white">
+          Family desk
+        </Link>
+      </div>
+    </>
+  );
+
+  const ridesPanel = (
+    <>
+    <div className="grid grid-cols-3 gap-2">
+      {RIDES.map((r) => (
+        <Link key={r.href} href={r.href} onClick={() => { close(); trackClick("header", r.href); }} className="flex items-center gap-3 rounded-[16px] p-3 ring-1 ring-line transition hover:bg-[#ecf8ee] hover:ring-brand/30">
+          <Image src={r.icon} alt="" width={48} height={48} className="size-12 shrink-0 mix-blend-multiply" />
+          <span className="min-w-0">
+            <span className="block text-[14px] font-bold text-ink">{r.label}</span>
+            <span className="block text-[12px] text-muted">{r.hint}</span>
+          </span>
+        </Link>
+      ))}
+    </div>
+    <Link href="/rides" onClick={close} className="mt-2 flex items-center justify-between rounded-[16px] bg-[#ecf8ee] px-4 py-3 text-[13.5px] font-bold text-brand-deep">
+      All rides: desert safari, tours, students, weddings <span aria-hidden>↗</span>
+    </Link>
+    </>
+  );
+
+  const carePanel = (
+    <div className="grid grid-cols-[1fr_1fr_230px] gap-2">
+      {(["maintenance", "interiors"] as const).map((g) => (
+        <div key={g}>
+          <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">{GROUP_LABEL[g]}</p>
+          {SERVICES.filter((x) => x.group === g).map((x) => (
+            <Link key={x.slug} href={`/services/${x.slug}`} onClick={close} className="group flex items-center gap-3 rounded-[14px] px-3 py-1.5 transition hover:bg-[#ecf8ee]">
+              <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-[10px] bg-surface ring-1 ring-black/5">
+                <Image src={x.photo} alt="" fill sizes="36px" className="object-cover transition duration-500 group-hover:scale-125" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[13.5px] font-semibold text-ink group-hover:text-brand-deep">{x.name}</span>
+                <span className="block truncate text-[11.5px] text-muted">{x.hint}</span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      ))}
+      <div className="flex flex-col gap-2">
+        <Link href="/care" onClick={() => { close(); trackClick("header", "care"); }} className="group relative flex flex-1 flex-col justify-end overflow-hidden rounded-[18px] bg-brand-deep p-4 text-white">
+          <Image src="/photos/salon-at-home.jpg" alt="" fill sizes="230px" className="object-cover opacity-60 transition duration-700 group-hover:scale-110" />
+          <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent,rgb(6_30_22/0.9))]" />
+          <span className="relative text-[11px] font-bold uppercase tracking-[0.14em] text-lime">At your home</span>
+          <span className="font-display relative mt-1 text-[22px] leading-tight">Beauty &amp; wellness</span>
+        </Link>
+        <Link href="/services" onClick={close} className="flex items-center justify-between rounded-[16px] bg-[#ecf8ee] px-4 py-3 text-[13.5px] font-bold text-brand-deep">
+          All {SERVICES.length} home services <span aria-hidden>↗</span>
+        </Link>
+      </div>
+    </div>
   );
 
   return (
@@ -313,207 +416,97 @@ export function Header() {
         aria-hidden
         className="h-[3px] bg-[linear-gradient(90deg,#123d2e,#2f8f6b_40%,#d3f0b9_70%,#123d2e)]"
       />
-      <div className="mx-auto flex h-[68px] max-w-[1240px] items-center justify-between gap-3 px-4 md:px-8">
-        <Link
-          href="/"
-          aria-label="Stayshay home"
-          className="shrink-0 text-ink transition-opacity hover:opacity-80"
-        >
+      <div className="mx-auto grid h-[72px] max-w-[1240px] grid-cols-[auto_1fr_auto] items-center gap-3 px-4 md:px-8 lg:h-[80px] lg:grid-cols-[1fr_auto_1fr]">
+        <Link href="/" aria-label="Stayshay home" className="shrink-0 justify-self-start text-ink transition-opacity hover:opacity-80">
           <Logo />
         </Link>
 
-        <nav
-          className="hidden items-center gap-1 rounded-full border border-line/70 bg-white/70 p-1 shadow-[0_6px_20px_rgb(9_44_34/0.05)] lg:flex"
-          aria-label="Primary"
-        >
-          <div
-            className="relative"
-            onMouseEnter={() => enter("rent")}
-            onMouseLeave={leave}
-          >
-            {trigger(
-              "rent",
-              "Rent",
-              active(["/rent", "/family", "/metro", "/move", "/search"]),
-            )}
-            {menu === "rent" && (
-              <Panel align="center">
-                <div className="grid grid-cols-4 gap-2">
-                  {RENT.map((t) => (
-                    <PhotoTile key={t.href} t={t} onClick={close} />
-                  ))}
-                </div>
-                <div className="mt-3 flex items-center justify-between rounded-[16px] bg-[#ecf8ee] px-4 py-3">
-                  <span className="text-[13.5px] text-ink-2">
-                    Not sure what fits? Tell us once, we send matches.
-                  </span>
-                  <Link
-                    href="/find"
-                    onClick={close}
-                    className="rounded-full bg-brand px-4 py-2 text-[13px] font-bold text-white transition hover:bg-brand"
-                  >
-                    Find me a room
-                  </Link>
-                </div>
-              </Panel>
-            )}
-          </div>
-
-          <Link
-            href="/buy"
-            className={`flex h-10 items-center whitespace-nowrap rounded-full px-4 text-[14.5px] font-semibold transition-colors ${active(["/buy"]) ? "bg-brand-deep text-white" : "text-ink-2 hover:bg-[#ecf8ee] hover:text-brand-deep"}`}
-          >
-            Buy
-          </Link>
-          <div
-            className="relative"
-            onMouseEnter={() => enter("services")}
-            onMouseLeave={leave}
-          >
-            {trigger("services", "Services", active(["/services"]))}
-            {menu === "services" && (
-              <Panel wide align="center">
-                <div className="grid grid-cols-[1fr_1fr_230px] gap-2">
-                  {(["maintenance", "interiors"] as const).map((g) => (
-                    <div key={g}>
-                      <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
-                        {GROUP_LABEL[g]}
-                      </p>
-                      {SERVICES.filter((x) => x.group === g).map((x) => (
-                        <Link
-                          key={x.slug}
-                          href={`/services/${x.slug}`}
-                          onClick={close}
-                          className="group flex items-center gap-3 rounded-[14px] px-3 py-1.5 transition hover:bg-[#ecf8ee]"
-                        >
-                          <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-[10px] bg-surface ring-1 ring-black/5">
-                            <Image
-                              src={x.photo}
-                              alt=""
-                              fill
-                              sizes="36px"
-                              className="object-cover transition duration-500 group-hover:scale-125"
-                            />
-                          </span>
-                          <span className="min-w-0">
-                            <span className="block text-[13.5px] font-semibold text-ink group-hover:text-brand-deep">
-                              {x.name}
-                            </span>
-                            <span className="block truncate text-[11.5px] text-muted">
-                              {x.hint}
-                            </span>
-                          </span>
-                        </Link>
-                      ))}
-                    </div>
-                  ))}
-                  <div className="flex flex-col gap-2">
-                  <Link href="/transfers" onClick={() => { close(); trackClick("header", "transfers"); }} className="group flex items-center gap-3 rounded-[16px] bg-[#fff0eb] p-3 ring-1 ring-[#ffd9cf] hover:ring-[#ff5a36]/50">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#ff5a36] text-white"><Icon name="car" size={16} /></span>
-                    <span className="min-w-0">
-                      <span className="block text-[13.5px] font-bold text-ink">Airport transfers</span>
-                      <span className="block text-[11.5px] text-muted">DXB · AUH · Dubai ↔ Abu Dhabi</span>
-                    </span>
-                  </Link>
-                  <Link href="/rides" onClick={() => { close(); trackClick("header", "rides"); }} className="group flex items-center gap-3 rounded-[16px] bg-white p-3 ring-1 ring-line hover:ring-brand/30">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-white"><Icon name="car" size={16} /></span>
-                    <span className="min-w-0">
-                      <span className="block text-[13.5px] font-bold text-ink">All rides</span>
-                      <span className="block text-[11.5px] text-muted">Safari, tours, students, weddings, fleets</span>
-                    </span>
-                  </Link>
-                  <Link href="/car-rental" onClick={() => { close(); trackClick("header", "car-rental"); }} className="group flex items-center gap-3 rounded-[16px] bg-white p-3 ring-1 ring-line hover:ring-brand/30">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-mint text-brand"><Icon name="key" size={16} /></span>
-                    <span className="min-w-0">
-                      <span className="block text-[13.5px] font-bold text-ink">Car rental</span>
-                      <span className="block text-[11.5px] text-muted">Daily, monthly, with driver</span>
-                    </span>
-                  </Link>
-                  <Link
-                    href="/services"
-                    onClick={close}
-                    className="group relative flex flex-1 flex-col justify-end overflow-hidden rounded-[18px] bg-brand-deep p-4 text-white"
-                  >
-                    <Image
-                      src="/work/villa-pinea/reception.jpg"
-                      alt=""
-                      fill
-                      sizes="230px"
-                      className="object-cover opacity-60 transition duration-700 group-hover:scale-110"
-                    />
-                    <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent,rgb(6_30_22/0.9))]" />
-                    <span className="relative text-[11px] font-bold uppercase tracking-[0.14em] text-lime">
-                      One tap to WhatsApp
-                    </span>
-                    <span className="font-display relative mt-1 text-[22px] leading-tight">
-                      All home services
-                    </span>
-                    <span className="relative mt-2 inline-flex w-fit items-center rounded-full bg-lime px-3 py-1 text-[12.5px] font-bold text-brand-deep">
-                      See all ↗
-                    </span>
-                  </Link>
+        {/* Desktop centre: Homes · Rides · Care tabs (Airbnb style) when the big search shows, else the folded pill. */}
+        <div className="hidden justify-self-center lg:block">
+          {expanded ? (
+            <nav className="flex items-end gap-2" aria-label="Primary">
+              {TABS.map((t) => {
+                const on = t.on.some((p) => (p === "/" ? path === "/" : path === p || path.startsWith(`${p}/`)));
+                return (
+                  <div key={t.key} className="relative" onMouseEnter={() => enter(t.key)} onMouseLeave={leave}>
+                    <Link
+                      href={t.href}
+                      onClick={() => trackClick("nav_tab", t.key)}
+                      className={`group flex h-[64px] items-center gap-2.5 px-4 text-[15px] font-semibold transition-colors ${on ? "text-ink" : "text-muted hover:text-ink"}`}
+                    >
+                      <Image src={t.icon} alt="" width={44} height={44} className="size-11 mix-blend-multiply transition duration-300 group-hover:-rotate-3 group-hover:scale-110" />
+                      <span className="relative">
+                        {t.label}
+                        <span className={`absolute -bottom-2 left-0 h-[2.5px] rounded-full bg-ink transition-all duration-300 ${on ? "w-full" : "w-0 group-hover:w-full group-hover:bg-line-strong"}`} />
+                      </span>
+                    </Link>
+                    {menu === t.key && <Panel align="center" wide={t.key === "care"}>{t.key === "homes" ? homesPanel : t.key === "rides" ? ridesPanel : carePanel}</Panel>}
                   </div>
-                </div>
-              </Panel>
-            )}
-          </div>
+                );
+              })}
+            </nav>
+          ) : (
+            <NavSearchPill onOpen={() => setSearchOpen(true)} />
+          )}
+        </div>
 
-          <Link
-            href="/landlords"
-            className={`flex h-10 items-center whitespace-nowrap rounded-full px-4 text-[14.5px] font-semibold transition-colors ${active(["/landlords", "/advertise", "/manager"]) ? "bg-brand-deep text-white" : "text-ink-2 hover:bg-[#ecf8ee] hover:text-brand-deep"}`}
-          >
-            Landlords
+        <div className="flex items-center gap-2 justify-self-end">
+          <Link href="/list" className="hidden h-10 items-center whitespace-nowrap rounded-full px-4 text-[14px] font-semibold text-ink transition hover:bg-surface xl:inline-flex">
+            List your place
           </Link>
           <Link
             href="/deals"
             onClick={() => trackClick("header", "deals")}
-            className="ml-1 flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#ff5a36] px-3.5 text-[14px] font-bold text-white shadow-[0_8px_20px_-10px_rgb(255_90_54/0.9)] transition hover:-translate-y-0.5 hover:brightness-105"
+            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#ff5a36] px-3 text-[13px] font-bold text-white transition hover:brightness-105 lg:h-10 lg:px-3.5 lg:text-[14px]"
           >
             <Icon name="tag" size={14} /> Deals
           </Link>
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <Link
-            href="/list"
-            className="hidden h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-brand pl-3 pr-4 text-[14px] font-semibold text-white transition hover:-translate-y-0.5 hover:bg-brand hover:shadow-[0_10px_24px_rgb(18_61_46/0.3)] sm:inline-flex"
-          >
-            <span className="grid size-6 place-items-center rounded-full bg-white/20"><Icon name="plus" size={14} /></span>
-            List your place
-          </Link>
-          {me ? (
-            <Link
-              href="/account"
-              aria-label="Your account"
-              className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-mint text-[15px] font-bold text-brand ring-2 ring-white shadow-[0_0_0_1px_rgb(0_0_0/0.08)] transition hover:ring-lime"
+          {/* Desktop account menu: one pill (menu + you), like Airbnb. */}
+          <div ref={acctRef} className="relative hidden lg:block">
+            <button
+              onClick={() => {
+                if (closeTimer.current) clearTimeout(closeTimer.current);
+                setMenu(menu === "acct" ? null : "acct");
+              }}
+              aria-expanded={menu === "acct"}
+              aria-label="Menu and account"
+              className="flex h-11 items-center gap-2.5 rounded-full border border-line bg-white pl-3.5 pr-1.5 transition hover:shadow-[0_4px_14px_rgb(0_0_0/0.12)]"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {me.picture ? (
-                <img
-                  src={me.picture}
-                  alt=""
-                  className="h-full w-full object-cover"
-                  referrerPolicy="no-referrer"
-                />
-              ) : (
-                me.name[0]
-              )}
-            </Link>
-          ) : (
-            <Link
-              href="/login"
-              className="hidden h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-line px-4 text-[14px] font-semibold transition hover:border-brand-deep hover:text-brand-deep lg:inline-flex"
-            >
-              <Icon name="users" size={15} /> Sign in
-            </Link>
-          )}
-          <Link
-            href="/deals"
-            onClick={() => trackClick("header_m", "deals")}
-            className="inline-flex h-9 items-center gap-1 rounded-full bg-[#ff5a36] px-3 text-[13px] font-bold text-white lg:hidden"
-          >
-            <Icon name="tag" size={13} /> Deals
-          </Link>
+              <Icon name="menu" size={17} />
+              <span className="grid size-8 place-items-center overflow-hidden rounded-full bg-brand-deep text-[13px] font-bold text-white">
+                {me?.picture ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={me.picture} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
+                ) : me ? (
+                  me.name[0]
+                ) : (
+                  <Icon name="users" size={15} />
+                )}
+              </span>
+            </button>
+            {menu === "acct" && (
+              <div className="absolute right-0 top-full z-50 mt-2 w-[268px] animate-[menuIn_.18s_ease] overflow-hidden rounded-[20px] bg-white py-2 shadow-[0_18px_50px_rgb(9_44_34/0.2)] ring-1 ring-black/5">
+                {(me
+                  ? [["Your account", "/account", true]]
+                  : [
+                      ["Sign in", "/login", true],
+                      ["Create an account", "/login", false],
+                    ]
+                ).map(([l, h, b]) => (
+                  <Link key={l as string} href={h as string} onClick={close} className={`block px-5 py-2.5 text-[14.5px] hover:bg-surface ${b ? "font-semibold text-ink" : "text-ink-2"}`}>
+                    {l}
+                  </Link>
+                ))}
+                <div className="my-2 h-px bg-line" />
+                {ACCOUNT_LINKS.map(([l, h, hint]) => (
+                  <Link key={h} href={h} onClick={close} className="block px-5 py-2 hover:bg-surface">
+                    <span className="block text-[14.5px] text-ink">{l}</span>
+                    {hint && <span className="block text-[12px] text-muted">{hint}</span>}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
           <button
             className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand-deep text-white lg:hidden"
             onClick={() => setSheet(true)}
@@ -525,6 +518,39 @@ export function Header() {
         </div>
       </div>
 
+      {/* Desktop: the big search under the tabs (homepage top, or when the pill is opened). */}
+      {expanded && (
+        <div className="hidden px-8 pb-5 lg:block">
+          <NavSearch autoFocus={searchOpen} onDone={() => setSearchOpen(false)} />
+        </div>
+      )}
+      {/* Phone: one search pill that opens the full search. */}
+      <div className="px-4 pb-3 lg:hidden">
+        <NavSearchPill wide onOpen={() => setSearchOpen(true)} />
+      </div>
+      {strip && (
+        <div className={scrolled ? "hidden lg:block" : ""}>
+          <CategoryStrip />
+        </div>
+      )}
+      {searchOpen &&
+        createPortal(
+          <>
+            <button aria-label="Close search" onClick={() => setSearchOpen(false)} className="fixed inset-0 z-30 hidden animate-[fadeIn_.2s_ease] bg-black/25 lg:block" />
+            <div className="fixed inset-0 z-[200] flex animate-[sheetUp_.25s_ease] flex-col bg-surface lg:hidden" role="dialog" aria-modal="true" aria-label="Search homes">
+              <div className="flex items-center justify-between px-5 pb-2 pt-4">
+                <span className="text-[18px] font-bold text-ink">Find your home</span>
+                <button onClick={() => setSearchOpen(false)} aria-label="Close search" className="grid size-10 place-items-center rounded-full bg-white ring-1 ring-line">
+                  <Icon name="close" size={18} />
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto px-5 pb-8 pt-2">
+                <NavSearch layout="stack" autoFocus onDone={() => setSearchOpen(false)} />
+              </div>
+            </div>
+          </>,
+          document.body,
+        )}
       {/* Phone: an app-style sheet. Four tabs of tiles, never a long list. */}
       {sheet &&
         createPortal(

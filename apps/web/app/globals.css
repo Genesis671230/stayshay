@@ -103,6 +103,8 @@ body {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
+/* Navbar search fields: the whole segment lights up on focus, so no inner box. */
+.nav-field:focus-visible { outline: none; }
 
 .font-display {
   font-family: var(--font-display);

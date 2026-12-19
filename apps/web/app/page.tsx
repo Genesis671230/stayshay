@@ -8,7 +8,6 @@ import { FeaturedTypes, OffersStrip } from "@/components/offers";
 import { Faq, Footer, ListerCta } from "@/components/sections";
 import { MarketplaceProvider } from "@/components/marketplace";
 import { getAllListings, slim } from "@/lib/store";
-import { listSales } from "@/lib/sales";
 import { ThreeWays } from "@/components/three-ways";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -20,6 +19,12 @@ export const dynamic = "force-dynamic";
 const FILM_SRC = "/visuals/film/stayshay-film.mp4";
 const FILM = ["public", "apps/web/public"].some((d) => existsSync(path.join(process.cwd(), d, FILM_SRC))) ? { src: FILM_SRC, poster: "/visuals/film/stayshay-film.jpg", length: "0:16" } : undefined;
 
+/** Live numbers for the hero, so every claim there is true the moment it renders. */
+function heroStats(all: Awaited<ReturnType<typeof getAllListings>>) {
+  const studios = all.filter((l) => l.type === "studio" && l.priceAed > 0).map((l) => l.priceAed);
+  return { live: all.length, studioFrom: studios.length ? Math.min(...studios) : 0 };
+}
+
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 /**
@@ -27,12 +32,12 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
  * → where → rent / ride / care → offers → proof → services → owners → FAQ. Roommates, buy and rides live on their own pages.
  */
 export default async function Home() {
-  const [listings, sales] = await Promise.all([getAllListings(), listSales().catch(() => [])]);
+  const listings = await getAllListings();
   return (
     <MarketplaceProvider listings={slim(listings)}>
       <Header />
       <main>
-        <Hero saleCount={sales.length} film={FILM} />
+        <Hero film={FILM} stats={heroStats(listings)} />
         <FeaturedTypes />
         <Rails />
         <Areas list={false} />
