@@ -14,7 +14,8 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const p = await params;
   const r = ROLE_BY_SLUG.get(p.role);
   const h = HUB_BY_SLUG.get(p.hub);
-  return r && h ? roleMetadata(r, h) : {};
+  // Role x hub pages repeat the role page; only /careers/<role> is indexed.
+  return r && h ? { ...roleMetadata(r, h), robots: { index: false, follow: true } } : {};
 }
 
 export default async function Page({ params }: P) {

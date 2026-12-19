@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 import { POSTS } from "@/lib/blog";
 import { ALL_GUIDES } from "@/lib/guides";
 import { SERVICES } from "@/lib/services";
-import { HUBS, ROLES } from "@/lib/careers";
-import { RENTALS, ROUTES } from "@/lib/rides";
-import { RIDE_FAMILIES, areaRidePlaces, ridePath } from "@/lib/area-rides";
+import { ROLES } from "@/lib/careers";
+import { RENTALS, ROUTES, isCuratedRoute } from "@/lib/rides";
+import { areaRidePlaces, ridePath } from "@/lib/area-rides";
 import { allRidePagePaths } from "@/lib/ride-pages";
 import { PROJECTS } from "@/lib/portfolio";
 import { getAllListings } from "@/lib/store";
@@ -53,12 +53,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/care", 0.8, "weekly"),
     page("/careers", 0.7, "weekly"),
     ...ROLES.map((r) => page(`/careers/${r.slug}`, 0.6, "weekly")),
-    ...ROLES.flatMap((r) => HUBS.map((h) => page(`/careers/${r.slug}/${h.slug}`, 0.5, "weekly"))),
     ...SERVICES.map((s) => page(`/services/${s.slug}`, 0.7, "monthly")),
     page("/transfers", 0.8, "weekly"),
-    ...ROUTES.map((r) => page(`/transfers/${r.slug}`, 0.7, "monthly")),
-    ...RIDE_FAMILIES.flatMap((f) => areaRidePlaces().map((p) => page(ridePath(f, p), f === "airport-pickup" ? 0.8 : 0.7, "monthly"))),
-    ...allRidePagePaths().map((u) => page(u, u.split("/").length <= 3 ? 0.8 : 0.6, "weekly")),
+    ...ROUTES.filter(isCuratedRoute).map((r) => page(`/transfers/${r.slug}`, 0.7, "monthly")),
+    // Only car lift has per-area demand (9 of 16 ride requests); airport-pickup and car-service area pages are noindex.
+    ...areaRidePlaces().map((p) => page(ridePath("car-lift", p), 0.8, "weekly")),
+    ...allRidePagePaths().filter((u) => u.split("/").length <= 3).map((u) => page(u, 0.8, "weekly")),
     page("/car-rental", 0.8, "weekly"),
     ...RENTALS.map((r) => page(`/car-rental/${r.slug}`, 0.7, "monthly")),
     page("/win", 0.7, "weekly"),

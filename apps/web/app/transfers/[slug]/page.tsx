@@ -13,7 +13,7 @@ import { StickyRideBar } from "@/components/ride-funnel-client";
 import { routeGuide } from "@/lib/ride-content";
 import { RP } from "@/lib/ride-photos";
 import { Icon } from "@/components/ui";
-import { RIDE_FAQ, ROUTES, ROUTE_BY_SLUG, VEHICLES, routeFare, isAirport, relatedRoutes, routeAnswer, routeH1, routeTitle } from "@/lib/rides";
+import { RIDE_FAQ, ROUTES, ROUTE_BY_SLUG, VEHICLES, routeFare, isAirport, relatedRoutes, routeAnswer, routeH1, routeTitle, isCuratedRoute } from "@/lib/rides";
 import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
 
 /** Hero photo by route type: terminal, Abu Dhabi, departures, old town, Sharjah, or the city at night. */
@@ -42,6 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title,
     description: routeAnswer(r).slice(0, 158),
     alternates: { canonical: `/transfers/${r.slug}` },
+    ...(isCuratedRoute(r) ? {} : { robots: { index: false, follow: true } }),
     keywords: [`${r.from.short} to ${r.to.short} taxi`, `${r.from.short} to ${r.to.short} transfer`, `${r.from.short} to ${r.to.short} car`, `${r.from.short} to ${r.to.short} price`],
     openGraph: { title, description: routeAnswer(r), images: [RIDE_HERO] },
   };
