@@ -6,7 +6,6 @@ import { Footer } from "@/components/sections";
 import { MarketplaceProvider } from "@/components/marketplace";
 import { JsonLd } from "@/components/json-ld";
 import { CareersApply } from "@/components/careers-apply";
-import { ExplainerVideo } from "@/components/explainer-video";
 import { Icon } from "@/components/ui";
 import { HUBS, POSTED, ROLES, TEAM_LABEL, VALID_THROUGH, applyText, type Hub, type Role, type Team } from "@/lib/careers";
 import type { WaRoute } from "@/lib/contact";
@@ -90,7 +89,6 @@ export function CareersRolePage({ r, h }: { r: Role; h?: Hub }) {
           </div>
         </section>
 
-        <ExplainerVideo keys={[`careers-${r.slug}`, `careers-${r.team}`, "careers"]} title={`Working with Stayshay as a ${r.title.toLowerCase()}`} className="mt-14" />
 
         <section className="mx-auto mt-14 max-w-[1240px] px-4 md:px-8">
           <h2 className="font-display text-[24px] md:text-[30px]">{r.title} openings by area</h2>

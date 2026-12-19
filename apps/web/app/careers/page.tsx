@@ -7,7 +7,6 @@ import { Footer } from "@/components/sections";
 import { MarketplaceProvider } from "@/components/marketplace";
 import { JsonLd } from "@/components/json-ld";
 import { CareersApply } from "@/components/careers-apply";
-import { ExplainerVideo } from "@/components/explainer-video";
 import { Faq } from "@/components/seo-blocks";
 import { HUBS, ROLES, TEAM_LABEL, type Team } from "@/lib/careers";
 import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
@@ -68,7 +67,6 @@ export default function Page() {
           </section>
         ))}
 
-        <ExplainerVideo keys={["careers"]} title="What it's like to work with Stayshay" className="pt-16" />
 
         <div className="mx-auto max-w-[820px] px-4 pt-14 md:px-8">
           <Faq faq={FAQ} />

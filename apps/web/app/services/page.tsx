@@ -6,7 +6,6 @@ import { MarketplaceProvider } from "@/components/marketplace";
 import { JsonLd } from "@/components/json-ld";
 import { ServiceCard } from "@/components/service-card";
 import { WaButton } from "@/components/wa-button";
-import { ExplainerVideo } from "@/components/explainer-video";
 import { Icon } from "@/components/ui";
 import { Faq } from "@/components/seo-blocks";
 import { ExpertiseBand, WorkShowcase } from "@/components/work-showcase";
@@ -62,7 +61,6 @@ export default function Page() {
           </section>
         ))}
 
-        <ExplainerVideo keys={["services"]} title="Home services in one tap" className="pt-16 md:pt-24" />
 
         <WorkShowcase className="pt-16 md:pt-24" />
         <section className="mx-auto max-w-[1240px] px-4 pt-14 md:px-8">

@@ -9,7 +9,6 @@ import { JsonLd } from "@/components/json-ld";
 import { ServiceCard } from "@/components/service-card";
 import { WaButton } from "@/components/wa-button";
 import { CareOrder } from "@/components/care-order";
-import { ExplainerVideo } from "@/components/explainer-video";
 import { Icon } from "@/components/ui";
 import { Faq } from "@/components/seo-blocks";
 import { ExpertiseBand, WorkShowcase } from "@/components/work-showcase";
@@ -116,7 +115,6 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           </section>
         )}
 
-        <ExplainerVideo keys={[s.slug, ...(s.parent ? [s.parent] : []), s.group, "services"]} title={`How ${s.name.toLowerCase()} works with Stayshay`} className="mt-14" />
 
         {s.group === "interiors" && (
           <>

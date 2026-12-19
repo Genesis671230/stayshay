@@ -10,7 +10,6 @@ import { readFleet } from "@/lib/fleet";
 import { RIDE_SERVICES, unitLabel } from "@/lib/fleet-data";
 import { pricedCars } from "@/lib/ride-pages";
 import { SITE } from "@/lib/seo";
-import { ExplainerVideo } from "@/components/explainer-video";
 
 export const revalidate = 600;
 export const metadata: Metadata = {
@@ -54,7 +53,6 @@ export default async function Page() {
             </Link>
           ))}
         </div>
-        <ExplainerVideo keys={["rides"]} title="Book a car and a chauffeur in one tap" className="mt-14 !px-0" />
       </main>
       <Footer />
     </MarketplaceProvider>
