@@ -45,8 +45,6 @@ export function areaRideMetadata(f: RideFamily, p: Place): Metadata {
     title: m.title(p),
     description,
     alternates: { canonical: ridePath(f, p) },
-    // Car-lift areas without a hand-written commute brief stay bookable but out of the index.
-    ...(f === "car-lift" && !brief ? { robots: { index: false, follow: true } } : {}),
     openGraph: { title: m.title(p), description, images: [photoFor(f, p)] },
   };
 }

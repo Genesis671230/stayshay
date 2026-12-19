@@ -16,8 +16,7 @@ type P = { params: Promise<{ service: string; area: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { service, area } = await params;
   const { s, p } = resolveRidePage(service, area);
-  // Area variants repeat the service page; the service hubs (/rides/<service>) carry the ranking.
-  return s && p ? { ...rideServiceMetadata(s, p), robots: { index: false, follow: true } } : {};
+  return s && p ? rideServiceMetadata(s, p) : {};
 }
 
 export default async function Page({ params }: P) {

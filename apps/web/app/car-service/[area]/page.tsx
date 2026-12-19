@@ -11,8 +11,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ area: string }> }): Promise<Metadata> {
   const p = placeForSlug((await params).area);
-  // Same intent as /transfers and /car-lift; kept for bookings, not indexed.
-  return p ? { ...areaRideMetadata("car-service", p), robots: { index: false, follow: true } } : {};
+  return p ? areaRideMetadata("car-service", p) : {};
 }
 
 export default async function Page({ params }: { params: Promise<{ area: string }> }) {

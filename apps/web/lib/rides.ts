@@ -194,14 +194,6 @@ const RETURNS: Route[] = FORWARD.filter((r) => r.from.kind === "airport")
 export const ROUTES: Route[] = [...FORWARD, ...RETURNS];
 export const ROUTE_BY_SLUG = new Map(ROUTES.map((r) => [r.slug, r]));
 
-/**
- * Routes Google should index: the hand-written RAW pairs (each with its own checked distance and time) and their
- * return trips. Generated airport-to-area pairs read almost the same as each other (99% shared text), so they stay
- * bookable but carry noindex and stay out of the sitemap. Dec 19 2026: only 43 of 530 transfer pages ever had a visit.
- */
-const CURATED = new Set(RAW.flatMap(([f, t]) => [`${slugOf(PLACES[f]!)}-to-${slugOf(PLACES[t]!)}`, `${slugOf(PLACES[t]!)}-to-${slugOf(PLACES[f]!)}`]));
-export const isCuratedRoute = (r: Route) => CURATED.has(r.slug);
-
 export const routeTitle = (r: Route) => `${r.from.short} to ${r.to.short}`;
 export const isAirport = (r: Route) => r.from.kind === "airport" || r.to.kind === "airport";
 
