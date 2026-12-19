@@ -42,7 +42,7 @@ const CARE_FAQ: [string, string][] = [
 
 /** One care treatment page: a sub-category of salon-at-home or wellness-at-home. */
 function care(x: { slug: string; parent: "salon-at-home" | "wellness-at-home"; name: string; hint: string; photo?: string; h1: string; answer: string; includes: string[]; jobs: string[]; faq?: [string, string][]; keywords: string[] }): Service {
-  return { group: "care", photo: "/photos/salon-at-home.jpg", ...x, faq: [...(x.faq ?? []), ...CARE_FAQ] };
+  return { group: "care", photo: `/visuals/care/${x.slug}.webp`, ...x, faq: [...(x.faq ?? []), ...CARE_FAQ] };
 }
 
 export const CARE_TREATMENTS: Service[] = [
@@ -342,7 +342,7 @@ export const SERVICES: Service[] = [
     group: "care",
     name: "Wellness & therapy at home",
     hint: "Massage, physio, manicure, pedicure",
-    photo: "/photos/salon-at-home.jpg",
+    photo: "/visuals/care/wellness-at-home.webp",
     h1: "Wellness at home in Dubai: massage, physiotherapy, manicure and pedicure",
     answer: "A massage, a physiotherapy session, or a manicure and pedicure in your own room. Send what you need, your area and a time on WhatsApp and we reply with a quote and the professional's details before the visit.",
     includes: [
