@@ -210,7 +210,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
           </div>
 
           <aside className="hidden lg:block">
-            <div className="sticky top-[88px] space-y-4">
+            <div className="sticky top-[88px] max-h-[calc(100dvh-100px)] space-y-4 overflow-y-auto overscroll-contain -mx-3 px-3 pb-4 [scrollbar-width:thin]">
               <div className="rounded-[22px] border border-line p-6 shadow-[0_10px_32px_rgb(0_0_0/0.06)]">
                 <ViewingFunnel listing={l} />
               </div>
