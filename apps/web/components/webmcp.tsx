@@ -5,7 +5,7 @@ import { useEffect } from "react";
 /**
  * WebMCP: registers Stayshay's actions as tools for AI agents running in the visitor's browser
  * (navigator.modelContext, W3C Web Machine Learning CG draft). The tool list is read live from our own MCP server
- * (/mcp tools/list) and every call goes to /mcp tools/call, so browser agents, ChatGPT, Claude and any MCP client
+ * (embedded at render, else /mcp tools/list) and every call goes to /mcp tools/call, so browser agents, ChatGPT, Claude and any MCP client
  * all get the same tools: search homes, deals, viewings, reservations, Move-in Match, ride quotes and bookings,
  * care at home and home services. Booking tools only run after the agent has confirmed the details with the person.
  * Does nothing in browsers without WebMCP.
@@ -31,7 +31,7 @@ async function rpc(method: string, params: Record<string, unknown>) {
   return j.result;
 }
 
-export function WebMcp() {
+export function WebMcp({ tools: initial }: { tools?: McpTool[] }) {
   useEffect(() => {
     const mc = (navigator as Navigator & { modelContext?: ModelContext }).modelContext;
     if (!mc || (!mc.registerTool && !mc.provideContext)) return;
@@ -39,7 +39,8 @@ export function WebMcp() {
     const registrations: unknown[] = [];
     (async () => {
       try {
-        const { tools } = (await rpc("tools/list", {})) as { tools: McpTool[] };
+        // Tool list is embedded by the server so tools register at once; fall back to asking /mcp.
+        const tools = initial?.length ? initial : ((await rpc("tools/list", {})) as { tools: McpTool[] }).tools;
         if (cancelled) return;
         const defs = tools
           .filter((t) => !SKIP.has(t.name))

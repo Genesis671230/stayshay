@@ -13,6 +13,7 @@ import { Reveal } from "@/components/reveal";
 import { LiveBeacon } from "@/components/live-beacon";
 import { ClickMap } from "@/components/click-map";
 import { WebMcp } from "@/components/webmcp";
+import { TOOLS as MCP_TOOLS } from "@/lib/mcp";
 import { DealAlerts } from "@/components/deal-alerts";
 import { SignInNudge } from "@/components/signin-nudge";
 import { OfferNudge } from "@/components/offer-nudge";
@@ -82,7 +83,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <TeamHelp />
         <LiveBeacon />
         <ClickMap />
-        <WebMcp />
+        <WebMcp tools={MCP_TOOLS.filter((t) => t.name !== "split_rent" && t.name !== "roommate_demand").map(({ name, title, description, inputSchema, annotations }) => ({ name, title, description, inputSchema, annotations }))} />
         <DealAlerts />
         <SignInNudge />
         <OfferNudge />
