@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { RENTALS, VEHICLES, routeFare, type Route } from "@/lib/rides";
 import { MOVE_BUNDLE, rentalExtra, type GuideBlock, type RentalTier } from "@/lib/ride-content";
-import { RP, VEHICLE_PHOTO } from "@/lib/ride-photos";
+import { RENTAL_PHOTO, RP, VEHICLE_PHOTO } from "@/lib/ride-photos";
 import { PickCar } from "./ride-funnel-client";
 import { WaButton } from "./wa-button";
 import { Icon } from "./ui";
@@ -321,16 +321,28 @@ export function RentalGroups({ except, only }: { except?: string; only?: RentalT
         return (
           <div key={t}>
             <h3 className="text-[19px] font-bold">{title}</h3>
-            <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-              {list.map((r) => (
-                <Link key={r.slug} href={`/car-rental/${r.slug}`} className={`group flex min-w-0 items-center justify-between gap-3 rounded-[16px] p-4 ring-1 transition active:scale-[.98] ${t === "premium" ? "bg-[#0b0b0c] text-white ring-[#e9cf98]/30 hover:ring-[#e9cf98]" : "bg-white ring-line hover:ring-brand/30"}`}>
-                  <span className="min-w-0">
-                    <span className={`block text-[14px] font-semibold ${t === "premium" ? "" : "text-ink group-hover:text-brand"}`}>{r.name}</span>
-                    <span className={`block text-[12px] ${t === "premium" ? "text-[#e9cf98]" : "text-muted"}`}>{r.priceLine}</span>
-                  </span>
-                  <Icon name="arrow-right" size={15} className="shrink-0 opacity-60" />
-                </Link>
-              ))}
+            <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-3">
+              {list.map((r) => {
+                const dark = t === "premium";
+                return (
+                  <Link
+                    key={r.slug}
+                    href={`/car-rental/${r.slug}`}
+                    className={`group flex min-w-0 flex-col overflow-hidden rounded-[18px] ring-1 transition active:scale-[.98] ${dark ? "bg-[#0b0b0c] text-white ring-[#e9cf98]/30 hover:ring-[#e9cf98]" : "bg-white ring-line hover:ring-brand/30 hover:shadow-[0_14px_30px_-18px_rgb(0_0_0/0.35)]"}`}
+                  >
+                    <span className="relative block aspect-[16/10] w-full overflow-hidden bg-[#eef2ef]">
+                      <Image src={RENTAL_PHOTO[r.slug] ?? RP.sedan} alt={r.name} fill sizes="(min-width: 1024px) 360px, 50vw" className="object-cover transition duration-500 group-hover:scale-[1.04]" />
+                    </span>
+                    <span className="flex min-w-0 flex-1 items-end justify-between gap-2 p-3 md:p-4">
+                      <span className="min-w-0">
+                        <span className={`block text-[13.5px] font-semibold leading-snug md:text-[14.5px] ${dark ? "" : "text-ink group-hover:text-brand"}`}>{r.name}</span>
+                        <span className={`mt-0.5 block text-[11.5px] md:text-[12.5px] ${dark ? "text-[#e9cf98]" : "text-muted"}`}>{r.priceLine}</span>
+                      </span>
+                      <Icon name="arrow-right" size={15} className="mb-0.5 shrink-0 opacity-60" />
+                    </span>
+                  </Link>
+                );
+              })}
             </div>
           </div>
         );

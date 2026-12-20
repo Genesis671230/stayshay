@@ -12,7 +12,7 @@ import { CommuteCalculator, StickyRideBar } from "@/components/ride-funnel-clien
 import { Icon } from "@/components/ui";
 import { RENTALS, RENTAL_BY_SLUG, RENTAL_FAQ, ROUTES, type Rental } from "@/lib/rides";
 import { phrase, rentalExtra, rentalGuide } from "@/lib/ride-content";
-import { RP } from "@/lib/ride-photos";
+import { RENTAL_PHOTO, RP } from "@/lib/ride-photos";
 import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
 
 export function generateStaticParams() {
@@ -20,18 +20,7 @@ export function generateStaticParams() {
 }
 
 function heroPhoto(r: Rental): string {
-  const t = rentalExtra(r).tier;
-  if (/g-class/.test(r.slug)) return RP.gclass;
-  if (/wedding|rolls/.test(r.slug)) return RP.chauffeur;
-  if (/lamborghini/.test(r.slug)) return RP.supercar;
-  if (/luxury/.test(r.slug)) return RP.luxury;
-  if (/range-rover|suv/.test(r.slug)) return RP.suv;
-  if (/7-seater|school/.test(r.slug)) return RP.van;
-  if (t === "premium") return RP.interior;
-  if (t === "driver") return RP.chauffeur;
-  if (t === "commute") return RP.commute;
-  if (/abu-dhabi/.test(r.slug)) return RP.abudhabi;
-  return RP.sedan;
+  return RENTAL_PHOTO[r.slug] ?? RP.sedan;
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {

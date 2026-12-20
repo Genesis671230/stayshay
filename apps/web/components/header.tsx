@@ -282,14 +282,36 @@ export function Header() {
   const [tab, setTab] = useState<"rent" | "services" | "work" | "more">("rent");
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const acctRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  /** The header's full height while unfolded. When it folds it turns fixed over a spacer this tall, so the page
+   *  below never moves: no jump, and no scroll-anchoring loop that used to make it fold and unfold (flicker). */
+  const fullH = useRef(0);
+  const [spacer, setSpacer] = useState(0);
 
   useEffect(() => {
-    // Hysteresis, so the header changing height never makes it flicker at the threshold.
-    const onScroll = () => setScrolled((was) => (was ? window.scrollY > 24 : window.scrollY > 90));
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled((was) => {
+        const next = was ? y > 24 : y > 90;
+        if (next !== was) setSpacer(next ? fullH.current || headerRef.current?.offsetHeight || 0 : 0);
+        return next;
+      });
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => {
+      if (!scrolled && !searchOpen) fullH.current = el.offsetHeight;
+    });
+    ro.observe(el);
+    if (!scrolled && !searchOpen) fullH.current = el.offsetHeight;
+    return () => ro.disconnect();
+  }, [scrolled, searchOpen, path]);
 
   useEffect(() => {
     setMenu(null);
@@ -335,6 +357,30 @@ export function Header() {
     closeTimer.current = setTimeout(() => setMenu(null), 140);
   };
   const close = () => setMenu(null);
+
+  /** Homes · Rides · Care. Full size above the big search; compact (icon, label from xl) beside the folded pill,
+   *  so Rides and Care never disappear when the header folds. */
+  const tabLinks = (compact: boolean) =>
+    TABS.map((t) => {
+      const on = t.on.some((p) => (p === "/" ? path === "/" : path === p || path.startsWith(`${p}/`)));
+      return (
+        <div key={t.key} className="relative" onMouseEnter={() => enter(t.key)} onMouseLeave={leave}>
+          <Link
+            href={t.href}
+            aria-label={t.label}
+            onClick={() => trackClick("nav_tab", `${t.key}${compact ? "_folded" : ""}`)}
+            className={`group flex items-center font-semibold transition-colors ${compact ? "h-12 gap-1.5 rounded-full px-2 text-[14px] hover:bg-surface xl:px-3" : "h-[64px] gap-2.5 px-4 text-[15px]"} ${on ? "text-ink" : "text-muted hover:text-ink"}`}
+          >
+            <Image src={t.icon} alt="" width={44} height={44} className={`${compact ? "size-8" : "size-11"} mix-blend-multiply transition duration-300 group-hover:-rotate-3 group-hover:scale-110`} />
+            <span className={`relative ${compact ? "hidden xl:inline" : ""}`}>
+              {t.label}
+              <span className={`absolute -bottom-2 left-0 h-[2.5px] rounded-full bg-ink transition-all duration-300 ${on ? "w-full" : "w-0 group-hover:w-full group-hover:bg-line-strong"}`} />
+            </span>
+          </Link>
+          {menu === t.key && <Panel align="center" wide={t.key === "care"}>{t.key === "homes" ? homesPanel : t.key === "rides" ? ridesPanel : carePanel}</Panel>}
+        </div>
+      );
+    });
 
   /** Big search under the tabs: homepage before scrolling, or wherever the pill was opened. */
   const expanded = (path === "/" && !scrolled) || searchOpen;
@@ -408,8 +454,11 @@ export function Header() {
   );
 
   return (
+    <>
+    {scrolled && spacer > 0 && <div aria-hidden style={{ height: spacer }} />}
     <header
-      className={`sticky top-0 z-40 transition-all duration-300 ${scrolled ? "bg-white/80 shadow-[0_10px_40px_rgb(9_44_34/0.08)] backdrop-blur-xl" : "bg-white"}`}
+      ref={headerRef}
+      className={`top-0 z-40 transition-[background-color,box-shadow] duration-300 ${scrolled ? "fixed inset-x-0 bg-white shadow-[0_10px_40px_rgb(9_44_34/0.08)] backdrop-blur-xl" : "sticky bg-white"}`}
     >
       {/* thin brand gradient line */}
       <div
@@ -425,28 +474,15 @@ export function Header() {
         <div className="hidden justify-self-center lg:block">
           {expanded ? (
             <nav className="flex items-end gap-2" aria-label="Primary">
-              {TABS.map((t) => {
-                const on = t.on.some((p) => (p === "/" ? path === "/" : path === p || path.startsWith(`${p}/`)));
-                return (
-                  <div key={t.key} className="relative" onMouseEnter={() => enter(t.key)} onMouseLeave={leave}>
-                    <Link
-                      href={t.href}
-                      onClick={() => trackClick("nav_tab", t.key)}
-                      className={`group flex h-[64px] items-center gap-2.5 px-4 text-[15px] font-semibold transition-colors ${on ? "text-ink" : "text-muted hover:text-ink"}`}
-                    >
-                      <Image src={t.icon} alt="" width={44} height={44} className="size-11 mix-blend-multiply transition duration-300 group-hover:-rotate-3 group-hover:scale-110" />
-                      <span className="relative">
-                        {t.label}
-                        <span className={`absolute -bottom-2 left-0 h-[2.5px] rounded-full bg-ink transition-all duration-300 ${on ? "w-full" : "w-0 group-hover:w-full group-hover:bg-line-strong"}`} />
-                      </span>
-                    </Link>
-                    {menu === t.key && <Panel align="center" wide={t.key === "care"}>{t.key === "homes" ? homesPanel : t.key === "rides" ? ridesPanel : carePanel}</Panel>}
-                  </div>
-                );
-              })}
+              {tabLinks(false)}
             </nav>
           ) : (
-            <NavSearchPill onOpen={() => setSearchOpen(true)} />
+            <div className="flex items-center gap-2 xl:gap-3">
+              <nav className="flex items-center" aria-label="Primary">
+                {tabLinks(true)}
+              </nav>
+              <NavSearchPill compact onOpen={() => setSearchOpen(true)} />
+            </div>
           )}
         </div>
 
@@ -750,5 +786,6 @@ export function Header() {
         )}
       <HotBadge mobile />
     </header>
+    </>
   );
 }

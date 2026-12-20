@@ -114,7 +114,7 @@ export function AreaRidePage({ f, p }: { f: RideFamily; p: Place }) {
       <JsonLd
         data={[
           faqLd(faq),
-          breadcrumbLd([["Home", "/"], ["Rides", "/transfers"], [m.label, path], [p.short, path]]),
+          breadcrumbLd([["Home", "/"], ["Rides", "/rides"], [m.label, `/${f}`], [p.short, path]]),
           {
             "@context": "https://schema.org",
             "@type": f === "car-lift" ? "Service" : "TaxiService",

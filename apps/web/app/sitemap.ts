@@ -57,6 +57,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...SERVICES.map((s) => page(`/services/${s.slug}`, 0.7, "monthly")),
     page("/transfers", 0.8, "weekly"),
     ...ROUTES.map((r) => page(`/transfers/${r.slug}`, 0.7, "monthly")),
+    ...RIDE_FAMILIES.map((f) => page(`/${f}`, 0.8, "weekly")),
     ...RIDE_FAMILIES.flatMap((f) => areaRidePlaces().map((p) => page(ridePath(f, p), f === "airport-pickup" ? 0.8 : 0.7, "monthly"))),
     ...allRidePagePaths().map((u) => page(u, u.split("/").length <= 3 ? 0.8 : 0.6, "weekly")),
     page("/car-rental", 0.8, "weekly"),

@@ -30,6 +30,40 @@ export const RP = {
   sharjahCommute: g("sharjah-commute"),
   hallway: g("move-in-hallway"),
   creek: g("creek-pickup"),
+  ghost: p("fleet-ghost"),
+  stretch: p("fleet-stretch"),
 } as const;
+
+/**
+ * One photo per car-rental page, each checked by eye against the page (20 Dec 2026): the hero and the card on
+ * /car-rental use it. Never fall back to a generic image: add a slug here when a new rental page is added.
+ */
+export const RENTAL_PHOTO: Record<string, string> = {
+  "monthly-transport-dubai": RP.commute,
+  "sharjah-to-dubai-monthly-transport": RP.sharjahCommute,
+  "ajman-to-dubai-monthly-transport": RP.highway,
+  "abu-dhabi-to-dubai-monthly-transport": p("commute"),
+  "ladies-car-lift-dubai": RP.nightArrival,
+  "school-transport-dubai": RP.familyVan,
+  "monthly-car-rental-dubai": RP.sedan,
+  "cheap-car-rental-dubai": RP.metroPickup,
+  "weekly-car-rental-dubai": RP.creek,
+  "car-rental-no-deposit-dubai": RP.sedan,
+  "car-rental-dubai-airport": RP.departures,
+  "car-rental-abu-dhabi": RP.abudhabi,
+  "monthly-car-rental-abu-dhabi": RP.abudhabi,
+  "car-rental-sharjah": RP.sharjahCommute,
+  "monthly-car-rental-sharjah": RP.metroPickup,
+  "suv-rental-dubai": RP.suv,
+  "7-seater-van-rental-dubai": RP.familyVan,
+  "car-rental-with-driver-dubai": RP.chauffeur,
+  "chauffeur-service-dubai": RP.arrivalsHall,
+  "luxury-car-rental-dubai": RP.luxury,
+  "range-rover-rental-dubai": RP.doorPickup,
+  "g-class-rental-dubai": RP.gclass,
+  "lamborghini-rental-dubai": RP.supercar,
+  "rolls-royce-rental-dubai": RP.ghost,
+  "wedding-car-rental-dubai": RP.stretch,
+};
 
 export const VEHICLE_PHOTO: Record<string, string> = { sedan: RP.sedan, suv: RP.suv, van: RP.van, luxury: RP.luxury };

@@ -179,7 +179,7 @@ export function NavSearch({ layout = "bar", autoFocus, onDone }: { layout?: "bar
 }
 
 /** The small pill shown once the big search is folded away (scrolled, or any page but the homepage). */
-export function NavSearchPill({ onOpen, wide = false }: { onOpen: () => void; wide?: boolean }) {
+export function NavSearchPill({ onOpen, wide = false, compact = false }: { onOpen: () => void; wide?: boolean; compact?: boolean }) {
   return (
     <button
       type="button"
@@ -196,8 +196,8 @@ export function NavSearchPill({ onOpen, wide = false }: { onOpen: () => void; wi
           <span className="text-[14px] font-semibold text-ink">Anywhere in Dubai</span>
           <span className="mx-3 h-6 w-px bg-line" />
           <span className="text-[14px] font-semibold text-ink">Studio · 1BHK · Family</span>
-          <span className="mx-3 h-6 w-px bg-line" />
-          <span className="text-[14px] text-muted">Any budget</span>
+          <span className={`mx-3 h-6 w-px bg-line ${compact ? "hidden 2xl:block" : ""}`} />
+          <span className={`text-[14px] text-muted ${compact ? "hidden 2xl:inline" : ""}`}>Any budget</span>
         </>
       )}
       <span className="ml-3 grid size-9 shrink-0 place-items-center rounded-full bg-brand text-white">

@@ -67,9 +67,13 @@ export function SeoLanding({
   // Few or no places: the 24h request leads, browsing follows.
   const thin = listings.length < 4;
   const matchProps = { type: type && type !== "roommate" ? type : undefined, area: area?.slug, areaName: area?.name };
+  // Every place of this page's type/area (not just the first 48), so card badges ("x% below area") use the right medians.
+  const shown = slim([...listings, ...fallback.filter((f) => !listings.some((l) => l.id === f.id))]);
+  const shownById = new Map(shown.map((l) => [l.id, l]));
   const pill = "inline-flex h-9 shrink-0 items-center rounded-full bg-surface px-3.5 text-[13.5px] text-ink-2";
   return (
-    <MarketplaceProvider listings={slim(all)}>
+    // Only the places this page shows go to the browser (was every live listing: ~235 KB of data on each /rent page).
+    <MarketplaceProvider listings={shown}>
       <JsonLd data={[breadcrumbLd(crumbs), itemListLd(h1, listings), ...(faq.length ? [faqLd(faq)] : [])]} />
       <Header />
       <main>
@@ -148,12 +152,12 @@ export function SeoLanding({
             </div>
           )}
           {listings.length ? (
-            <ListingGrid listings={listings.slice(0, 48)} />
+            <ListingGrid listings={listings.slice(0, 48).map((l) => shownById.get(l.id) ?? l)} />
           ) : (
             <div className="mt-6 rounded-[22px] bg-surface p-6">
               <p className="text-[17px] font-semibold">Nothing live here right now</p>
               <p className="mt-1 text-[15px] text-ink-2">New places come in every day. Here’s what’s close by:</p>
-              <ListingGrid listings={fallback} />
+              <ListingGrid listings={fallback.map((l) => shownById.get(l.id) ?? l)} />
             </div>
           )}
 

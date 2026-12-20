@@ -45,7 +45,7 @@ export default function Page() {
           h1="Any car you need in the UAE, starting from AED 200 a day"
           answer="Tell us the car and the dates once. We send quotes from licensed rental companies within minutes, with the deposit, insurance and kilometres spelled out. Commuting? Get a monthly car lift seat instead. Special day? A chauffeur or a Rolls-Royce."
           photo={RP.sedan}
-          points={["Economy to supercar", "Deposit and km in writing", "Delivered to your door", "Monthly from about AED 1,100"]}
+          points={["Economy to supercar", "Deposit and km in writing", "Delivered to your door", "Monthly from AED 1,100"]}
         >
           <RideBooking mode="rental" what="Car rental" city="UAE" />
         </RideHero>

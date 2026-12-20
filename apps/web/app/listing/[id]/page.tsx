@@ -75,7 +75,8 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   const verified = isVerifiedCompliant(l) || l.verifiedLister;
 
   return (
-    <MarketplaceProvider listings={slim(all)}>
+    // Same-type places plus the similar cards: enough for badges and saves, without every listing on the site.
+    <MarketplaceProvider listings={slim(all.filter((x) => x.type === l.type || similar.some((s) => s.id === x.id)))}>
       {!preview && <JsonLd data={[listingLd(l), breadcrumbLd([["Home", "/"], [TYPE_LABEL_PLURAL[l.type], rentPath(l.type)], [areaName, rentPath(l.type, l.areaSlug)], [l.title, `/listing/${l.id.toLowerCase()}`]])]} />}
       <Header />
       <main data-listing-area={l.areaSlug} className="mx-auto max-w-[1240px] px-4 pb-28 pt-4 md:px-8 lg:pb-20">
