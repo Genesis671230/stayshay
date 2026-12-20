@@ -13,7 +13,7 @@ Stayshay (${SITE}) rents monthly homes in the UAE (bed spaces, partitions, rooms
 No OAuth protected resource: every Stayshay agent endpoint is public. There is no /.well-known/oauth-protected-resource and no WWW-Authenticate challenge.
 
 ## Pick a method
-`anonymous`, with no registration step. Agents need no account, API key or token. Every agent tool is public: no API key, no OAuth, no account. Never ask a person for a Stayshay password.
+\`anonymous\`, with no registration step. Agents need no account, API key or token. Every agent tool is public: no API key, no OAuth, no account. Never ask a person for a Stayshay password.
 
 ## How to act for a person
 1. Search and quote with read-only tools: MCP \`search_listings\`, \`best_deals\`, \`fetch\`, \`ride_quote\`, \`list_services\` (or the OpenAPI endpoints under ${SITE}/api/public).
