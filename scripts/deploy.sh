@@ -12,6 +12,9 @@ if [[ "${1:-}" == "--data" ]]; then
   rsync -az --delete "$ROOT/apps/web/public/hb/" "$HOST:workspace/stayshay/apps/web/public/hb/"
 fi
 
+# Type-check here, not on the 2 GB server (it ran out of memory doing it mid-build).
+(cd "$ROOT" && npm run typecheck > /dev/null) || { echo "typecheck failed, not deploying"; exit 1; }
+
 ssh "$HOST" 'set -e
   export PATH=$HOME/.nvm/versions/node/v24.21.0/bin:$PATH
   cd ~/workspace/stayshay
@@ -24,8 +27,9 @@ ssh "$HOST" 'set -e
   W=apps/web
   rm -rf $W/.next-new $W/.next-prev
   mkdir -p $W/.next-new && { [ -d $W/.next/cache ] && cp -r $W/.next/cache $W/.next-new/cache || true; }
-  NEXT_DIST_DIR=.next-new NODE_OPTIONS=--max-old-space-size=1280 npm run build > /tmp/stayshay-build.log 2>&1 || { tail -30 /tmp/stayshay-build.log; rm -rf $W/.next-new; exit 1; }
+  B=0; SKIP_TYPECHECK=1 NEXT_DIST_DIR=.next-new NODE_OPTIONS=--max-old-space-size=1280 nice -n 15 npm run build > /tmp/stayshay-build.log 2>&1 || B=$?
   git checkout -- $W/next-env.d.ts 2>/dev/null || true   # the build rewrites it for the side folder; keep git pull clean
+  [ $B -eq 0 ] || { tail -30 /tmp/stayshay-build.log; rm -rf $W/.next-new; echo "build failed ($B); live site untouched"; exit 1; }
   [ -f $W/.next-new/BUILD_ID ] || { echo "build produced no BUILD_ID, not swapping"; exit 1; }
   { [ -d $W/.next ] && mv $W/.next $W/.next-prev || true; } && mv $W/.next-new $W/.next
   pm2 restart stayshay --update-env > /dev/null

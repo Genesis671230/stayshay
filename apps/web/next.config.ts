@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
   // Deploys build into a side folder (NEXT_DIST_DIR=.next-new) and swap it in, so the live site never
   // serves from a half-written .next (that caused 500s/502s during every deploy). See scripts/deploy.sh.
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  // The 2 GB server runs out of memory type-checking during a build (Dec 21: the build was OOM-killed and the live
+  // site stalled). deploy.sh type-checks locally first, then builds on the server with SKIP_TYPECHECK=1.
+  typescript: { ignoreBuildErrors: process.env.SKIP_TYPECHECK === "1" },
   transpilePackages: ["@stayshay/core"],
   images: {
     remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
