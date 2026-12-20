@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Deploys build into a side folder (NEXT_DIST_DIR=.next-new) and swap it in, so the live site never
+  // serves from a half-written .next (that caused 500s/502s during every deploy). See scripts/deploy.sh.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   transpilePackages: ["@stayshay/core"],
   images: {
     remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],

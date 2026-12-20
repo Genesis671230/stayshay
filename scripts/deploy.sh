@@ -17,7 +17,17 @@ ssh "$HOST" 'set -e
   cd ~/workspace/stayshay
   git pull -q --ff-only
   npm ci -w @stayshay/web -w @stayshay/core --include-workspace-root --no-audit --no-fund --loglevel=error
-  NODE_OPTIONS=--max-old-space-size=1280 npm run build > /tmp/stayshay-build.log 2>&1 || { tail -30 /tmp/stayshay-build.log; exit 1; }
+  # Build into a side folder while the live site keeps serving the old .next, then swap and restart.
+  # (Building straight into .next made the site throw 500s/502s for the minutes a build takes.)
+  # A failed build leaves the live site untouched. The previous build stays in .next-prev for a quick rollback:
+  #   cd apps/web && mv .next .next-bad && mv .next-prev .next && pm2 restart stayshay
+  W=apps/web
+  rm -rf $W/.next-new $W/.next-prev
+  mkdir -p $W/.next-new && { [ -d $W/.next/cache ] && cp -r $W/.next/cache $W/.next-new/cache || true; }
+  NEXT_DIST_DIR=.next-new NODE_OPTIONS=--max-old-space-size=1280 npm run build > /tmp/stayshay-build.log 2>&1 || { tail -30 /tmp/stayshay-build.log; rm -rf $W/.next-new; exit 1; }
+  git checkout -- $W/next-env.d.ts 2>/dev/null || true   # the build rewrites it for the side folder; keep git pull clean
+  [ -f $W/.next-new/BUILD_ID ] || { echo "build produced no BUILD_ID, not swapping"; exit 1; }
+  { [ -d $W/.next ] && mv $W/.next $W/.next-prev || true; } && mv $W/.next-new $W/.next
   pm2 restart stayshay --update-env > /dev/null
   sleep 4
   curl -s -o /dev/null -w "local: %{http_code}\n" http://127.0.0.1:3210/
