@@ -5,7 +5,7 @@ import { trackLead } from "./analytics";
 import { ReserveButton } from "./reserve";
 import { reservationFee } from "@/lib/reserve-fee";
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { confirmedLabel, validateInquiry, whatsappMessage, type InquiryErrors, type Listing } from "@stayshay/core/src/client.ts";
 import { Icon, aed } from "./ui";
@@ -14,16 +14,51 @@ import { pingWa } from "./wa-button";
 import { RefField } from "./ref-field";
 import { track } from "./analytics";
 import { QuickSignIn, useMe } from "./quick-signin";
+import { PhoneField } from "./phone-field";
 
 const ListingMap = dynamic(() => import("./map-view").then((m) => m.ListingMap), {
   ssr: false,
   loading: () => <div className="h-full w-full animate-pulse bg-surface" />,
 });
 
-export function LocationMap({ listing }: { listing: Listing }) {
+/**
+ * Phones: the map starts frozen so a finger on it scrolls the page; "Tap to explore" unlocks it.
+ * "Open in Maps" searches the area by name, never the exact address (shared only after contact).
+ */
+export function LocationMap({ listing, areaName }: { listing: Listing; areaName?: string }) {
+  const [touch, setTouch] = useState(false);
+  const [unlocked, setUnlocked] = useState(false);
+  useEffect(() => setTouch(window.matchMedia("(pointer: coarse)").matches), []);
+  const locked = touch && !unlocked;
+  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${areaName ?? listing.areaName ?? ""}${listing.metro ? ` ${listing.metro} metro station` : ""}, ${listing.city ?? "Dubai"}`)}`;
   return (
-    <div className="h-[340px] overflow-hidden rounded-[18px] border border-line">
-      <ListingMap listing={listing} />
+    <div>
+      <div className="relative h-[340px] overflow-hidden rounded-[18px] border border-line">
+        <ListingMap listing={listing} locked={locked} />
+        {locked && (
+          <button
+            type="button"
+            onClick={() => {
+              setUnlocked(true);
+              track("map_unlock", { id: listing.id });
+            }}
+            className="absolute inset-0 z-[500] flex items-end justify-center bg-gradient-to-t from-black/25 via-transparent to-transparent pb-4"
+            aria-label="Tap to explore the map"
+          >
+            <span className="flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-[14px] font-bold text-ink shadow-lg">
+              <Icon name="map" size={16} /> Tap to explore the map
+            </span>
+          </button>
+        )}
+        {touch && unlocked && (
+          <button type="button" onClick={() => setUnlocked(false)} className="absolute bottom-3 left-3 z-[500] rounded-full bg-white px-3.5 py-2 text-[13px] font-semibold text-ink shadow-md">
+            Done
+          </button>
+        )}
+      </div>
+      <a href={mapsUrl} target="_blank" rel="noopener" onClick={() => track("map_open_google", { id: listing.id })} className="mt-3 inline-flex items-center gap-2 rounded-full border border-line-strong px-4 py-2.5 text-[14px] font-semibold text-ink hover:border-ink">
+        <Icon name="pin" size={15} /> Open the area in Google Maps
+      </a>
     </div>
   );
 }
@@ -117,6 +152,28 @@ function Lightbox({ media, start, title, onClose }: { media: Media[]; start: num
     };
   }, [media.length, onClose]);
   const m = media[i];
+  // Swipe (phones) and tap the left/right third of the photo to move; the click map showed people tapping and
+  // swiping the open photo with nothing happening (Dec 21).
+  const touchAt = useRef<{ x: number; y: number; t: number } | null>(null);
+  const go = (d: number) => setI((x) => Math.min(media.length - 1, Math.max(0, x + d)));
+  const onDown = (e: React.PointerEvent) => {
+    touchAt.current = { x: e.clientX, y: e.clientY, t: Date.now() };
+  };
+  const onUp = (e: React.PointerEvent) => {
+    const s0 = touchAt.current;
+    touchAt.current = null;
+    if (!s0 || m.kind === "video" || (e.target as Element).closest("button")) return;
+    const dx = e.clientX - s0.x;
+    const dy = e.clientY - s0.y;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) return go(dx < 0 ? 1 : -1);
+    if (dy > 90 && Math.abs(dy) > Math.abs(dx)) return onClose();
+    if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && Date.now() - s0.t < 600) {
+      const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      const at = (e.clientX - r.left) / r.width;
+      if (at < 0.33) go(-1);
+      else if (at > 0.67) go(1);
+    }
+  };
 
   return createPortal(
     <div className="fixed inset-0 z-[60] flex flex-col bg-black" role="dialog" aria-modal="true" aria-label="Photos and video">
@@ -129,7 +186,7 @@ function Lightbox({ media, start, title, onClose }: { media: Media[]; start: num
           <Icon name="close" />
         </button>
       </div>
-      <div className="relative flex-1">
+      <div className="relative flex-1 touch-pan-y select-none" onPointerDown={onDown} onPointerUp={onUp} data-track="photo viewer">
         {m.kind === "photo" ? (
           <Image src={m.src} alt={`${title}, photo ${i + 1}`} fill sizes="100vw" className="object-contain" />
         ) : (
@@ -187,6 +244,7 @@ export function ViewingFunnel({ listing }: { listing: Listing }) {
   const [busy, setBusy] = useState(false);
   const [editContact, setEditContact] = useState(false);
   const [showForm, setShowForm] = useState(false);
+  const [pickDate, setPickDate] = useState(false);
   const { me, google } = useMe();
   const today = new Date().toISOString().slice(0, 10);
 
@@ -271,7 +329,7 @@ export function ViewingFunnel({ listing }: { listing: Listing }) {
       <p className="mt-2 text-center text-[12.5px] text-muted">One tap. No forms. We reply with photos, availability and a viewing time.</p>
       {!showForm && (
         <button onClick={() => setShowForm(true)} className="mt-3 w-full text-[13.5px] font-medium text-ink-2 underline underline-offset-4">
-          Or pick a viewing time
+          Or claim a free viewing in 2 taps
         </button>
       )}
       {showForm && (<>
@@ -285,40 +343,69 @@ export function ViewingFunnel({ listing }: { listing: Listing }) {
       </ol>
 
       {step === 1 && (
-        <div className="mt-4 space-y-3">
-          <label className="block">
-            <span className="mb-1 block text-[12.5px] font-medium">When do you want to move in?</span>
-            <input type="date" min={today} className={input} value={f.moveIn} onChange={(e) => setF({ ...f, moveIn: e.target.value })} />
-            {err("moveIn")}
-          </label>
-          <div className="flex gap-2">
-            {["Today", "This week", "Next month"].map((q, i) => {
-              const d = new Date();
-              d.setDate(d.getDate() + [0, 7, 30][i]);
-              const iso = d.toISOString().slice(0, 10);
-              return (
-                <button key={q} type="button" onClick={() => setF({ ...f, moveIn: iso })} className={`h-8 flex-1 rounded-[6px] border text-[12.5px] ${f.moveIn === iso ? "border-brand bg-brand text-white" : "border-line text-ink-2"}`}>
-                  {q}
-                </button>
-              );
-            })}
+        <div className="step-in mt-4 space-y-4">
+          {/* The offer, in plain truths about this listing. */}
+          <div className="rounded-[16px] bg-[linear-gradient(135deg,#f2faf5,#e6f6ec)] p-3.5 ring-1 ring-[#cfeedd]">
+            <p className="text-[11.5px] font-bold uppercase tracking-[0.1em] text-fresh">Your viewing offer</p>
+            <ul className="mt-1.5 grid gap-1 text-[13.5px] font-semibold text-ink">
+              <li className="flex items-center gap-2"><Icon name="check" size={14} className="text-verified" /> Free viewing, booked for you</li>
+              {!listing.commission && <li className="flex items-center gap-2"><Icon name="check" size={14} className="text-verified" /> 0% commission on this place</li>}
+              <li className="flex items-center gap-2"><Icon name="check" size={14} className="text-verified" /> Pay nothing before you see it</li>
+            </ul>
           </div>
-          <label className="block">
-            <span className="mb-1 block text-[12.5px] font-medium">How many people?</span>
-            <select className={input} value={f.people} onChange={(e) => setF({ ...f, people: e.target.value })}>
-              <option value="1">Just me</option>
-              <option value="2">2 people / couple</option>
-              <option value="3">3+</option>
-            </select>
-          </label>
-          <button onClick={next} className="flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-brand text-[15px] font-medium text-white">
-            Continue <Icon name="arrow-right" size={16} />
+          <div>
+            <span className="mb-1.5 block text-[13px] font-semibold text-ink">When do you want to move in?</span>
+            <div className="grid grid-cols-2 gap-2">
+              {(["Today", "This week", "Next month", "Pick a date"] as const).map((q, i) => {
+                const d = new Date();
+                d.setDate(d.getDate() + [0, 7, 30, 0][i]);
+                const iso = d.toISOString().slice(0, 10);
+                const isPick = q === "Pick a date";
+                const on = isPick ? pickDate || (!!f.moveIn && !["Today", "This week", "Next month"].some((_, k) => { const x = new Date(); x.setDate(x.getDate() + [0, 7, 30][k]); return x.toISOString().slice(0, 10) === f.moveIn; })) : f.moveIn === iso && !pickDate;
+                return (
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={() => {
+                      if (isPick) setPickDate(true);
+                      else {
+                        setPickDate(false);
+                        setF({ ...f, moveIn: iso });
+                        setErrors({});
+                      }
+                    }}
+                    className={`h-12 rounded-[12px] border text-[14px] font-semibold transition active:scale-[0.97] ${on ? "border-brand bg-brand text-white shadow-[0_8px_18px_-10px_rgb(18_61_46/0.8)]" : "border-line bg-white text-ink hover:border-ink"}`}
+                  >
+                    {q}
+                  </button>
+                );
+              })}
+            </div>
+            {pickDate && <input type="date" min={today} autoFocus className={`step-in mt-2 ${input}`} value={f.moveIn} onChange={(e) => setF({ ...f, moveIn: e.target.value })} aria-label="Move-in date" />}
+            {err("moveIn")}
+          </div>
+          <div>
+            <span className="mb-1.5 block text-[13px] font-semibold text-ink">Who’s moving in?</span>
+            <div className="grid grid-cols-3 gap-2">
+              {([["1", "Just me"], ["2", "Couple / 2"], ["3", "3 or more"]] as const).map(([v, l]) => (
+                <button key={v} type="button" onClick={() => setF({ ...f, people: v })} className={`h-12 rounded-[12px] border text-[13.5px] font-semibold transition active:scale-[0.97] ${f.people === v ? "border-brand bg-brand text-white" : "border-line bg-white text-ink hover:border-ink"}`}>
+                  {l}
+                </button>
+              ))}
+            </div>
+          </div>
+          <button onClick={next} className={`flex h-13 w-full items-center justify-center gap-2 rounded-[14px] py-3.5 text-[15.5px] font-bold text-white transition ${f.moveIn ? "bg-brand shadow-[0_12px_26px_-12px_rgb(18_61_46/0.9)]" : "bg-brand/50"}`}>
+            Claim my free viewing <Icon name="arrow-right" size={16} />
           </button>
         </div>
       )}
 
       {step === 2 && (
-        <div className="mt-4 space-y-3">
+        <div className="step-in mt-4 space-y-3">
+          <p className="text-[13px] text-ink-2">
+            Almost done: {f.moveIn && new Date(f.moveIn + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })} · {f.people === "1" ? "just you" : f.people === "2" ? "2 people" : "3 or more"}.{" "}
+            <button type="button" onClick={() => setStep(1)} className="font-semibold text-brand underline underline-offset-2">Edit</button>
+          </p>
           {known ? (
             <div className="flex items-center gap-3 rounded-[14px] bg-mint px-3.5 py-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-[14px] font-bold text-brand">
@@ -343,7 +430,7 @@ export function ViewingFunnel({ listing }: { listing: Listing }) {
               </label>
               <label className="block">
                 <span className="mb-1 block text-[12.5px] font-medium">WhatsApp number</span>
-                <input className={input} type="tel" inputMode="tel" autoComplete="tel" placeholder="050 123 4567" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
+                <PhoneField value={f.phone} onChange={(phone) => setF({ ...f, phone })} invalid={!!errors.phone} />
                 {err("phone")}
               </label>
             </>

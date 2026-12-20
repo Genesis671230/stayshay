@@ -8,6 +8,7 @@ import { pingWa } from "./wa-button";
 import { trackLead } from "./analytics";
 import { trackClick } from "./track";
 import { Icon } from "./ui";
+import { PhoneField } from "./phone-field";
 
 /**
  * One booking card for transfers and car rental. Contact details only at the end (commitment), the estimate
@@ -225,7 +226,7 @@ export function RideBooking(props: { mode: "transfer"; from?: string; to?: strin
         </label>
         <label>
           <span className={label}>WhatsApp number</span>
-          <input className={field} value={f.phone} onChange={(e) => set("phone", e.target.value)} inputMode="tel" autoComplete="tel" placeholder="05x xxx xxxx" required />
+          <PhoneField value={f.phone} onChange={(v) => set("phone", v)} required />
           {err.phone && <span className="mt-1 block text-[12px] text-[#c2410c]">{err.phone}</span>}
         </label>
       </div>

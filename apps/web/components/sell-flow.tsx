@@ -5,6 +5,7 @@ import { useState } from "react";
 import { track } from "./analytics";
 import { Icon } from "./ui";
 import { useMe } from "./quick-signin";
+import { PhoneField } from "./phone-field";
 
 type Est = { low: number; mid: number; high: number; perSqft: number; basis: "area" | "area-beds" | "dubai"; count: number; comparables: { id: string; title: string; price: number; sqft: number; beds: number | null; area: string | null }[] };
 const fmt = (n: number) => `AED ${n.toLocaleString("en-US")}`;
@@ -162,7 +163,7 @@ export function SellFlow({ areas }: { areas: string[] }) {
                   ))}
                 </div>
                 {!me?.name && <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" className={input} required autoComplete="name" />}
-                {!me?.phone && <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="WhatsApp number, e.g. +971 50 123 4567" className={input} required inputMode="tel" autoComplete="tel" />}
+                {!me?.phone && <PhoneField value={phone} onChange={setPhone} required />}
                 {err && <p className="text-[13px] text-[#b42318]">{err}</p>}
                 <button disabled={busy} className="h-12 rounded-full bg-[#25D366] text-[15px] font-bold text-white disabled:opacity-50">
                   {busy ? "Sending…" : "Send to the team"}

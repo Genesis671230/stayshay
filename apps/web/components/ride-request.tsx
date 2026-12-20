@@ -7,6 +7,7 @@ import { pingWa } from "./wa-button";
 import { trackLead } from "./analytics";
 import { trackClick } from "./track";
 import { Icon } from "./ui";
+import { PhoneField } from "./phone-field";
 
 /**
  * The ride booking stage: the chosen car fills one side (real photo, cross-fades as you pick), the form sits on
@@ -251,7 +252,7 @@ export function RideRequest({ service, serviceName, unitLabel, unit, area, cars,
             </label>
             <label>
               <span className={lab}>WhatsApp</span>
-              <input className={field} value={who.phone} onChange={(e) => setWho({ ...who, phone: e.target.value })} inputMode="tel" autoComplete="tel" placeholder="05x xxx xxxx" required />
+              <PhoneField value={who.phone} onChange={(v) => setWho({ ...who, phone: v })} />
               {err.phone && <span className="mt-1 block text-[12px] text-[#c2410c]">{err.phone}</span>}
             </label>
           </div>

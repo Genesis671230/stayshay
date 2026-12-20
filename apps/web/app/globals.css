@@ -752,3 +752,7 @@ html { scroll-behavior: smooth; }
 .helper-msg { animation: helper-rise .3s ease-out both; }
 .team-wave { transform-origin: 70% 70%; animation: team-wave 2.4s ease-in-out 1s 2; }
 @media (prefers-reduced-motion: reduce) { .helper-in, .helper-tile, .helper-msg, .team-wave { animation: none !important; } }
+/* Form steps slide in softly (viewing offer, sell flow). */
+@keyframes step-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+.step-in { animation: step-in .35s cubic-bezier(.2, .8, .2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .step-in { animation: none !important; } }

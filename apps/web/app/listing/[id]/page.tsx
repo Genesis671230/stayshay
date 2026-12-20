@@ -191,7 +191,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
                 {l.metro ? ` · near ${l.metro} metro` : ""}. {l.lat ? "The exact address is shared after you contact the lister." : "Pin shows the area centre."}
               </p>
               <div className="mt-4">
-                <LocationMap listing={l} />
+                <LocationMap listing={l} areaName={areaName} />
               </div>
             </section>
 

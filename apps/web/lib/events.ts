@@ -23,6 +23,8 @@ export interface SiteEvent {
   y?: number;
   /** Taps only: phone or desktop. */
   dev?: "m" | "d";
+  /** Taps only: 2 = real taps (down + up in place). Older taps also counted scroll starts. */
+  v?: 2;
 }
 
 const DIR = join(DATA_DIR, "events");
@@ -127,7 +129,11 @@ export interface TapRow {
 
 /** Taps per section and per element, most tapped first; plus a 10×10 grid of where in each section people tap. */
 export function tapReport(events: SiteEvent[], page?: string) {
-  const taps = events.filter((e) => e.ev === "tap" && (!page || e.page === page));
+  const all = events.filter((e) => e.ev === "tap" && (!page || e.page === page));
+  // Once real-tap data (v 2, Dec 21) exists in the range, ignore the older "(no link)" taps: those were mostly
+  // the start of a scroll on phones, not missed clicks.
+  const hasReal = all.some((e) => e.v === 2);
+  const taps = hasReal ? all.filter((e) => e.v === 2 || !e.label.startsWith("(no link)")) : all;
   const sec = new Map<string, { taps: number; sids: Set<string>; grid: number[] }>();
   const el = new Map<string, { row: TapRow; sids: Set<string> }>();
   const pages = new Map<string, number>();

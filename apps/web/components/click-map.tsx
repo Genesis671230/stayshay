@@ -44,9 +44,18 @@ function labelOf(el: Element) {
 export function ClickMap() {
   useEffect(() => {
     if (location.pathname.startsWith("/admin")) return;
-    const on = (e: PointerEvent) => {
+    // A tap is a finger/mouse that goes down and comes up in (almost) the same place, quickly. Before Dec 21 every
+    // pointerdown counted, so the start of each scroll on a phone showed up as a "dead tap".
+    let down: { x: number; y: number; t: number; target: Element } | null = null;
+    const onDown = (e: PointerEvent) => {
       const t = e.target as Element | null;
-      if (!t?.closest) return;
+      down = t?.closest ? { x: e.clientX, y: e.clientY, t: Date.now(), target: t } : null;
+    };
+    const onUp = (e: PointerEvent) => {
+      const d = down;
+      down = null;
+      if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10 || Date.now() - d.t > 600) return;
+      const t = d.target;
       const el = t.closest(USABLE);
       const [section, box] = sectionOf(el ?? t);
       const r = box.getBoundingClientRect();
@@ -55,8 +64,17 @@ export function ClickMap() {
       // Taps on dead space count too (people trying to click something that isn't a link is the signal).
       trackTap(section, el ? labelOf(el) : `(no link) ${t.tagName.toLowerCase()}`, x, y);
     };
-    document.addEventListener("pointerdown", on, { capture: true, passive: true });
-    return () => document.removeEventListener("pointerdown", on, { capture: true });
+    const cancel = () => {
+      down = null;
+    };
+    document.addEventListener("pointerdown", onDown, { capture: true, passive: true });
+    document.addEventListener("pointerup", onUp, { capture: true, passive: true });
+    document.addEventListener("pointercancel", cancel, { capture: true, passive: true });
+    return () => {
+      document.removeEventListener("pointerdown", onDown, { capture: true });
+      document.removeEventListener("pointerup", onUp, { capture: true });
+      document.removeEventListener("pointercancel", cancel, { capture: true });
+    };
   }, []);
   return null;
 }

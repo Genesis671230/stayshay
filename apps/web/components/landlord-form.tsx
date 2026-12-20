@@ -5,6 +5,7 @@ import { AREAS } from "@stayshay/core/src/client.ts";
 import { PROPERTIES, SERVICES, type Property, type Service } from "@/lib/landlord";
 import { stayshayWhatsapp } from "@/lib/contact";
 import { track } from "./analytics";
+import { PhoneField } from "./phone-field";
 
 const field = "w-full rounded-[12px] border border-line bg-white px-3.5 py-3 text-[15px] focus:border-brand focus:outline-none";
 const chip = (on: boolean) => `h-10 rounded-full border px-4 text-[14px] font-medium transition ${on ? "border-brand bg-brand text-white" : "border-line bg-white hover:border-brand"}`;
@@ -116,7 +117,7 @@ export function LandlordForm({ initialService = "tenant" }: { initialService?: S
         </label>
         <label className="block text-[14px] font-semibold">
           WhatsApp number
-          <input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" placeholder="05x xxx xxxx" className={`${field} mt-1.5`} />
+          <PhoneField value={phone} onChange={setPhone} className="mt-1.5" />
           {err("phone")}
         </label>
       </div>

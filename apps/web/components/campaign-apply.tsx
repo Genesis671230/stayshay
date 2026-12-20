@@ -7,6 +7,7 @@ import { stayshayWhatsapp } from "@/lib/contact";
 import { track as ga } from "./analytics";
 import { pingWa } from "./wa-button";
 import { Icon } from "./ui";
+import { PhoneField } from "./phone-field";
 
 const field = "h-12 w-full rounded-[14px] border border-line bg-white px-4 text-[15.5px] focus:border-brand focus:outline-none";
 
@@ -73,7 +74,7 @@ export function CampaignApply({ initial = "referrals" }: { initial?: CampaignTra
           {err("name")}
         </div>
         <div>
-          <input className={field} value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" placeholder="WhatsApp number, e.g. 050 123 4567" aria-label="WhatsApp number" />
+          <PhoneField value={phone} onChange={setPhone} />
           {err("phone")}
         </div>
       </div>

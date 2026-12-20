@@ -11,6 +11,7 @@ import { searchHref, useMarketplace } from "@/components/marketplace";
 import { Icon, aed } from "@/components/ui";
 import { stayshayWhatsapp } from "@/lib/contact";
 import { track } from "@/components/analytics";
+import { PhoneField } from "./phone-field";
 
 const TYPES: { type: ListingType; hint: string }[] = [
   { type: "bed_space", hint: "Shared room, your own bed" },
@@ -233,7 +234,7 @@ export function FindFunnel() {
             </label>
             <label className="block">
               <span className="mb-1.5 block text-[13px] font-medium">WhatsApp number</span>
-              <input className={fieldCls} type="tel" inputMode="tel" autoComplete="tel" placeholder="050 123 4567" value={phone} onChange={(e) => setPhone(e.target.value)} />
+              <PhoneField value={phone} onChange={setPhone} />
               {errors.phone && <span className="mt-1 block text-[12.5px] text-warn">{errors.phone}</span>}
             </label>
             <p className="flex items-start gap-2 text-[12.5px] text-muted">

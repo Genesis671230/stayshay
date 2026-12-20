@@ -36,7 +36,7 @@ export async function POST(req: Request) {
     const label = clean(raw.label, 80);
     if (!slot || !label) continue;
     const pos = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(100, Math.round(v))) : undefined);
-    const tap = ev === "tap" ? { x: pos(raw.x), y: pos(raw.y), dev: raw.dev === "m" ? ("m" as const) : ("d" as const) } : {};
+    const tap = ev === "tap" ? { x: pos(raw.x), y: pos(raw.y), dev: raw.dev === "m" ? ("m" as const) : ("d" as const), ...(raw.v === 2 && { v: 2 as const }) } : {};
     await appendEvent({ t: now, ev, slot, label, page: clean(raw.page, 160) || page, sid: sid || undefined, ...tap }).catch(() => {});
   }
   return done;

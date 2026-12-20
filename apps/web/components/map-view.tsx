@@ -171,8 +171,13 @@ export default function MapView({
 }
 
 /** One listing: pin plus a soft radius, since some pins are the area centre rather than the building. */
-export function ListingMap({ listing }: { listing: Listing }) {
+/**
+ * `locked`: phones start with the map frozen so a finger on it scrolls the page (Dec 21 click map: hundreds of
+ * "dead taps" were people stuck dragging the map while trying to scroll). LocationMap unlocks it on "Tap to explore".
+ */
+export function ListingMap({ listing, locked = false }: { listing: Listing; locked?: boolean }) {
   const el = useRef<HTMLDivElement>(null);
+  const map = useRef<LeafletMap | null>(null);
   useEffect(() => {
     let m: LeafletMap | null = null;
     let ro: ResizeObserver | null = null;
@@ -181,6 +186,7 @@ export function ListingMap({ listing }: { listing: Listing }) {
       const p = listingPoint(listing);
       if (cancelled || !el.current || !p) return;
       m = createMap(mod, el.current, true);
+      map.current = m;
       const exact = !!(listing.lat && listing.lng);
       m.setView(p, exact ? 15 : 14);
       mod.circle(p, { radius: exact ? 220 : 650, color: "#94743c", weight: 1, fillColor: "#94743c", fillOpacity: 0.08 }).addTo(m);
@@ -201,7 +207,14 @@ export function ListingMap({ listing }: { listing: Listing }) {
       ro?.disconnect();
       m?.remove();
       m = null;
+      map.current = null;
     };
   }, [listing]);
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    const parts = [m.dragging, m.touchZoom, m.doubleClickZoom, m.boxZoom, m.keyboard] as ({ enable(): void; disable(): void } | undefined)[];
+    for (const h of parts) h?.[locked ? "disable" : "enable"]();
+  });
   return <div ref={el} className="h-full w-full" aria-label="Location map" />;
 }

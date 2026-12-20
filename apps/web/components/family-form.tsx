@@ -7,6 +7,7 @@ import { stayshayWhatsapp } from "@/lib/contact";
 import { track } from "./analytics";
 import { pingWa } from "./wa-button";
 import { Icon } from "./ui";
+import { PhoneField } from "./phone-field";
 
 const field = "w-full rounded-[12px] border border-line bg-white px-3.5 py-3 text-[15px] focus:border-brand focus:outline-none";
 const chip = (on: boolean) => `h-10 rounded-full border px-4 text-[14px] font-medium transition ${on ? "border-brand bg-brand text-white" : "border-line bg-white hover:border-brand"}`;
@@ -188,7 +189,7 @@ export function FamilyForm({ home: initialHome = "2bhk", area, metro: initialMet
           </label>
           <label className="block">
             <span className="text-[13px] font-semibold uppercase tracking-wide text-muted">WhatsApp number</span>
-            <input className={`${field} mt-2`} value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" placeholder="+971 or your home number" />
+            <PhoneField value={phone} onChange={setPhone} className="mt-2" />
             {err("phone")}
           </label>
         </div>

@@ -6,6 +6,7 @@ import { pingWa } from "./wa-button";
 import { trackLead } from "./analytics";
 import { trackClick } from "./track";
 import { Icon } from "./ui";
+import { PhoneField } from "./phone-field";
 
 /**
  * Order form for care at home (manicure, pedicure, massage, physio, salon). These need details before anyone
@@ -124,7 +125,7 @@ export function CareOrder({ service, name, jobs }: { service: string; name: stri
         </label>
         <label>
           <span className={label}>WhatsApp number</span>
-          <input className={field} value={f.phone} onChange={(e) => set("phone", e.target.value)} inputMode="tel" autoComplete="tel" placeholder="05x xxx xxxx" required />
+          <PhoneField value={f.phone} onChange={(v) => set("phone", v)} required />
           {bad("phone")}
         </label>
       </div>

@@ -7,6 +7,7 @@ import { HELPER } from "./team-help";
 import { pingWa } from "./wa-button";
 import { trackLead } from "./analytics";
 import { Icon } from "./ui";
+import { PhoneField } from "./phone-field";
 
 /**
  * The 24h matching request: the primary action on pages with little or no supply. Four fields, then a
@@ -93,7 +94,7 @@ export function MatchRequest({ type, area, areaName, compact = false }: { type?:
         </label>
         <label className={type ? "" : "col-span-2 md:col-span-1"}>
           <span className="mb-1.5 block text-[12.5px] font-semibold text-ink-2">WhatsApp</span>
-          <input className={field} value={f.phone} onChange={(e) => set("phone", e.target.value)} inputMode="tel" autoComplete="tel" placeholder="05x xxx xxxx" required />
+          <PhoneField value={f.phone} onChange={(v) => set("phone", v)} required />
           {err.phone && <span className="mt-1 block text-[12px] text-[#c2410c]">{err.phone}</span>}
         </label>
       </div>
