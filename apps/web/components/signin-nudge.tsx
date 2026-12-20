@@ -5,10 +5,12 @@ import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
 import { useMe } from "./quick-signin";
 import { track } from "./analytics";
+import { oneTapShowing } from "./google-one-tap";
 
 /**
- * "Keep your search": one-tap Google sign-in offered only AFTER someone has used the site (4th page, 2.5 minutes,
- * or a saved place), never on arrival and never over a form. Signing in brings them straight back to the same page
+ * "Keep your search": the fallback for browsers where Google One Tap (components/google-one-tap.tsx) can't show,
+ * e.g. Safari without a Google session. Dec 21: from the 2nd page, 90 seconds or a saved place (was 4th page / 2.5 min).
+ * Skipped when the visitor already closed One Tap this visit. Never over a form. Signing in brings them straight back to the same page
  * and records that they want new-room and deal emails, so a visitor who leaves can be reached again.
  * Closed = quiet for 4 days. Never shown to signed-in people or inside admin/booking flows.
  */
@@ -26,10 +28,11 @@ export function SignInNudge() {
     let views = 0;
     try {
       if (Date.now() - Number(localStorage.getItem("ss_sn_closed") || 0) < 4 * DAY) return;
+      if (sessionStorage.getItem("ss_ot_closed")) return;
       views = Number(sessionStorage.getItem("ss_sn_pv") || 0) + 1;
       sessionStorage.setItem("ss_sn_pv", String(views));
     } catch {}
-    const canShow = () => !document.querySelector('[role="dialog"]');
+    const canShow = () => !document.querySelector('[role="dialog"]') && !oneTapShowing();
     const show = (why: string) => {
       if (!canShow()) return;
       setOpen(true);
@@ -39,7 +42,7 @@ export function SignInNudge() {
     try {
       saved = (JSON.parse(localStorage.getItem(SAVED_KEY) || "[]") as unknown[]).length;
     } catch {}
-    if (views >= 4 || saved > 0) {
+    if (views >= 2 || saved > 0) {
       const t = setTimeout(() => show(saved ? "saved" : "pages"), 4000);
       return () => clearTimeout(t);
     }
@@ -47,7 +50,7 @@ export function SignInNudge() {
     try {
       sessionStorage.setItem("ss_sn_t0", String(started));
     } catch {}
-    const t = setTimeout(() => show("time"), Math.max(5000, 150_000 - (Date.now() - started)));
+    const t = setTimeout(() => show("time"), Math.max(5000, 90_000 - (Date.now() - started)));
     return () => clearTimeout(t);
   }, [path, me, google, ready]);
 

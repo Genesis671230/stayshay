@@ -10,7 +10,7 @@ import { pingWa } from "./wa-button";
 import { track } from "./analytics";
 import { stayshayWhatsapp } from "@/lib/contact";
 
-type Card = { id: string; title: string; type: string; area: string; priceAed: number; photo: string | null; billsIncluded: boolean };
+export type Card = { id: string; title: string; type: string; area: string; priceAed: number; photo: string | null; billsIncluded: boolean };
 type Msg = { role: "user" | "assistant"; text: string; cards?: Card[]; chips?: { label: string; value: string }[]; wa?: string };
 
 const CHAT_KEY = "stayshay:chat";
@@ -55,7 +55,7 @@ export const km = (a: { lat: number; lng: number }, b: { lat: number; lng: numbe
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 };
 
-function Cards({ cards }: { cards: Card[] }) {
+export function Cards({ cards }: { cards: Card[] }) {
   return (
     <div className="-mx-1 mt-2 flex gap-2 overflow-x-auto px-1 pb-1">
       {cards.map((c) => (
@@ -79,7 +79,7 @@ function Cards({ cards }: { cards: Card[] }) {
 }
 
 /** URLs in Shay's replies become links (listing links get a short label). */
-function Text({ text }: { text: string }) {
+export function Text({ text }: { text: string }) {
   const parts = text.split(/(https?:\/\/[^\s)]+)/g);
   return (
     <>

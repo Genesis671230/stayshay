@@ -35,6 +35,8 @@ export function YearEndOffer() {
       return;
     }
     const t = setTimeout(() => {
+      // Wait for another visit rather than cover Patricia's helper or a sign-in card.
+      if (document.querySelector('[role="dialog"]')) return;
       const el = document.querySelector<HTMLElement>("[data-own-rent]");
       const rent = el ? Number(el.dataset.ownRent) : 0;
       setOwn(rent >= 5000 ? rent : path.startsWith("/buy") || path.startsWith("/own-a-studio") ? 5000 : null);

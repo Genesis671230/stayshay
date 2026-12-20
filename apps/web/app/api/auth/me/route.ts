@@ -5,5 +5,5 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const u = await currentUser();
-  return NextResponse.json({ user: u ? toPublic(u) : null, google: googleEnabled() }, { headers: { "cache-control": "no-store" } });
+  return NextResponse.json({ user: u ? toPublic(u) : null, google: googleEnabled(), googleClientId: googleEnabled() ? process.env.GOOGLE_CLIENT_ID : null }, { headers: { "cache-control": "no-store" } });
 }

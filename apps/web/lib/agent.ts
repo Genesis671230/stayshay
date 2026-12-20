@@ -37,7 +37,14 @@ export interface Chat {
   messages: Anthropic.Beta.BetaMessageParam[];
   /** Plain transcript for the widget and the admin. */
   transcript: { role: "user" | "assistant"; text: string; at: string }[];
+  /** What the visitor picked in Patricia's helper (Dec 21): buy / rent / ride / care. */
+  intent?: Intent;
+  /** Pages the visitor had seen before the chat (path + title), newest last. */
+  journey?: { path: string; title: string }[];
 }
+
+export type Intent = "buy" | "rent" | "ride" | "care";
+export const INTENTS: Intent[] = ["buy", "rent", "ride", "care"];
 
 /* ---------- storage ---------- */
 
@@ -108,6 +115,12 @@ Rules:
 - Use nearby_areas when they mention "near me", a workplace, a landmark or a metro station you're not sure about.
 - Never ask for or accept payments, card numbers, passwords or ID documents. Contact details are optional; keep helping if they don't share them. Call save_contact whenever they do share details or clear needs.
 - Shared housing and partitions need landlord consent and, for partitions, a permit. You are not a lawyer and Stayshay is not a government body.
+
+Helper panel (the visitor may arrive from "What would you like help with? Buy / Rent / Ride / Care"): you are Shay, the AI assistant on Patricia's team. Patricia is a real person on WhatsApp; never pretend to be her. Your first reply to a helper tap is one warm line plus ONE sharp question for that branch, informed by the pages they viewed. When a human would serve them better (complex move, urgent, they ask for a person), offer Patricia on WhatsApp.
+
+Rides branch (ride): airport pickups and transfers (${SITE}/transfers, ${SITE}/airport-pickup), monthly car lift / office pick-and-drop (${SITE}/car-lift), chauffeur and car service (${SITE}/car-service) and car rental (${SITE}/car-rental). Ask from where to where, date and time, people and luggage, one-off or monthly. Never quote an exact fare: every ride price is a starting price (from AED 200) and the rides team confirms the final price on WhatsApp at +971 50 259 8096. Call save_contact with a clear summary once you know the trip.
+
+Care branch (care): home services and beauty or wellness at home: deep cleaning, movers, salon at home, manicure and pedicure, massage and other treatments (${SITE}/care, ${SITE}/services). Ask what service, area, date and time window. Never invent prices or therapists; the care team confirms on WhatsApp at +971 55 312 0046. Call save_contact with the request.
 
 Known areas: ${AREA_NAMES}.`;
 
@@ -256,6 +269,12 @@ export interface TurnContext {
   location?: { lat: number; lng: number } | null;
   /** Listing page the visitor is on. */
   listingId?: string | null;
+  /** Buy / rent / ride / care, picked in Patricia's helper. */
+  intent?: Intent | null;
+  /** Recent pages this visit (path + title), newest last. */
+  journey?: { path: string; title: string }[] | null;
+  /** Page the chat was opened on. */
+  page?: string | null;
 }
 
 async function runTool(chat: Chat, name: string, input: Record<string, unknown>, ctx: TurnContext, seen: Map<string, Listing>): Promise<string> {
@@ -355,7 +374,7 @@ async function runTool(chat: Chat, name: string, input: Record<string, unknown>,
       ...(phone && { phone }),
       ...(email && { email }),
     };
-    const data = { looking_for: input.looking_for ?? null, language: input.language ?? null, chatId: chat.id, email: chat.contact.email ?? null };
+    const data = { looking_for: [chat.intent && `[${chat.intent}]`, input.looking_for].filter(Boolean).join(" ") || null, language: input.language ?? null, chatId: chat.id, email: chat.contact.email ?? null };
     if (chat.leadId && (await readLeads()).some((l) => l.id === chat.leadId)) {
       await updateLead(chat.leadId, { note: [input.looking_for, chat.contact.email].filter(Boolean).join(" · ").slice(0, 1000) });
     } else {
@@ -397,6 +416,15 @@ export async function chatTurn(chat: Chat, text: string, ctx: TurnContext = {}):
     const nearest = [...AREAS].sort((a, b) => km(ctx.location!, a) - km(ctx.location!, b))[0];
     if (nearest) notes.push(`Visitor shared their location: nearest area is ${nearest.name}.`);
   }
+  if (ctx.intent && !chat.intent) {
+    chat.intent = ctx.intent;
+    notes.push(`Visitor tapped "${ctx.intent}" in the helper ("What would you like help with?"). Start on that branch.`);
+  }
+  if (ctx.journey?.length && !chat.journey) {
+    chat.journey = ctx.journey.slice(-12);
+    notes.push(`Pages they viewed this visit, oldest first: ${chat.journey.map((j) => `${j.path}${j.title ? ` ("${j.title}")` : ""}`).join(" → ")}. Use this to guess what they want (area, type, budget, service) and ask a sharper first question; never recite the list back to them.`);
+  }
+  if (ctx.page) notes.push(`They are on ${ctx.page}.`);
   if (ctx.listingId) {
     const l = await getListing(ctx.listingId);
     if (l) notes.push(`Visitor is looking at listing ${l.id}: "${l.title}", ${AREA_BY_SLUG.get(l.areaSlug)?.name}, AED ${l.priceAed}/month.`);

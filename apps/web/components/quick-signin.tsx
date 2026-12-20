@@ -4,16 +4,25 @@ import { useCallback, useEffect, useState } from "react";
 
 export type Me = { name: string; email: string; phone: string | null; picture: string | null };
 
+/** Fired on window after a sign-in that did not reload the page. */
+export const AUTH_EVENT = "ss:auth";
+
 /** The signed-in visitor (null when signed out) and whether Google sign-in is on. */
 export function useMe() {
-  const [state, setState] = useState<{ me: Me | null; google: boolean; ready: boolean }>({ me: null, google: false, ready: false });
+  const [state, setState] = useState<{ me: Me | null; google: boolean; googleClientId: string | null; ready: boolean }>({ me: null, google: false, googleClientId: null, ready: false });
   const [tick, setTick] = useState(0);
   useEffect(() => {
     fetch("/api/auth/me", { cache: "no-store" })
       .then((r) => r.json())
-      .then((j) => setState({ me: j.user ?? null, google: !!j.google, ready: true }))
+      .then((j) => setState({ me: j.user ?? null, google: !!j.google, googleClientId: j.googleClientId ?? null, ready: true }))
       .catch(() => setState((s) => ({ ...s, ready: true })));
   }, [tick]);
+  // Signed in somewhere else on the page (Google One Tap): every useMe() re-reads the session.
+  useEffect(() => {
+    const on = () => setTick((t) => t + 1);
+    window.addEventListener(AUTH_EVENT, on);
+    return () => window.removeEventListener(AUTH_EVENT, on);
+  }, []);
   /** Re-reads the session, e.g. after signing in from a popup. */
   const reload = useCallback(() => setTick((t) => t + 1), []);
   return { ...state, reload };

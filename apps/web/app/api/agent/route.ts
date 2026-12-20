@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { normalizePhone } from "@stayshay/core";
-import { agentEnabled, chatTurn, getChat, newChat, saveContactOnly, markAgentDown } from "@/lib/agent";
+import { agentEnabled, chatTurn, getChat, newChat, saveContactOnly, markAgentDown, INTENTS, type Intent } from "@/lib/agent";
 import { currentUser } from "@/lib/auth";
 
 // Per-visitor brake on cost: 30 messages per 10 minutes per IP.
@@ -29,7 +29,13 @@ export async function POST(req: Request) {
     chatId?: string;
     message?: string;
     contact?: { name?: string; phone?: string; email?: string };
-    context?: { location?: { lat: number; lng: number } | null; listingId?: string | null };
+    context?: {
+      location?: { lat: number; lng: number } | null;
+      listingId?: string | null;
+      intent?: string | null;
+      journey?: { path?: unknown; title?: unknown }[] | null;
+      page?: string | null;
+    };
   };
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
   if (limited(ip)) return NextResponse.json({ ok: false, error: "slow_down" }, { status: 429 });
@@ -63,7 +69,16 @@ export async function POST(req: Request) {
   try {
     const loc = body.context?.location;
     const location = loc && Number.isFinite(loc.lat) && Number.isFinite(loc.lng) && Math.abs(loc.lat) <= 90 && Math.abs(loc.lng) <= 180 ? { lat: loc.lat, lng: loc.lng } : null;
-    const { reply, cards } = await chatTurn(chat, message, { location, listingId: body.context?.listingId?.slice(0, 32) ?? null });
+    const c = body.context;
+    const intent = INTENTS.includes(c?.intent as Intent) ? (c!.intent as Intent) : null;
+    const journey = Array.isArray(c?.journey)
+      ? c!.journey
+          .filter((j) => typeof j?.path === "string" && (j.path as string).startsWith("/"))
+          .slice(-12)
+          .map((j) => ({ path: String(j.path).slice(0, 120), title: typeof j.title === "string" ? j.title.slice(0, 80) : "" }))
+      : null;
+    const page = typeof c?.page === "string" && c.page.startsWith("/") ? c.page.slice(0, 120) : null;
+    const { reply, cards } = await chatTurn(chat, message, { location, listingId: c?.listingId?.slice(0, 32) ?? null, intent, journey, page });
     return NextResponse.json({ ok: true, chatId: chat.id, reply, cards });
   } catch (e) {
     if (e instanceof Anthropic.RateLimitError) return NextResponse.json({ ok: false, error: "busy" }, { status: 503 });

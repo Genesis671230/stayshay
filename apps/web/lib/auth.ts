@@ -261,6 +261,11 @@ export async function googleProfile(code: string, redirectUri: string) {
   if (!tokenRes.ok) throw new Error(`google token ${tokenRes.status}`);
   const { id_token } = (await tokenRes.json()) as { id_token?: string };
   if (!id_token) throw new Error("google: no id_token");
+  return verifyGoogleIdToken(id_token);
+}
+
+/** Has Google verify an ID token (signature, expiry) and checks audience, issuer and verified email. Also used by One Tap. */
+export async function verifyGoogleIdToken(id_token: string) {
   const infoRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(id_token)}`, { signal: AbortSignal.timeout(10000) });
   if (!infoRes.ok) throw new Error(`google tokeninfo ${infoRes.status}`);
   const info = (await infoRes.json()) as { aud?: string; sub?: string; email?: string; email_verified?: string | boolean; name?: string; picture?: string; iss?: string };

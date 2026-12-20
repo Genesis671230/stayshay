@@ -5,6 +5,7 @@ import "./globals.css";
 import { AnnouncementBar } from "@/components/announcement-bar";
 import { ShayChat } from "@/components/shay-chat";
 import { TeamHelp } from "@/components/team-help";
+import { GoogleOneTap } from "@/components/google-one-tap";
 import { Analytics } from "@/components/analytics";
 import { JsonLd } from "@/components/json-ld";
 import { RefCapture } from "@/components/ref-capture";
@@ -78,13 +79,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {children}
         <MobileNav />
         <Reveal />
-        {/* Shay AI stays for the hero panel only; the floating help is a real person (Patricia) on WhatsApp. */}
+        {/* Shay AI in the hero panel; the floating help is Patricia: Buy/Rent/Ride/Care, answered by Shay (Claude) or her on WhatsApp. */}
         <ShayChat launcher={false} />
         <TeamHelp />
         <LiveBeacon />
         <ClickMap />
         <WebMcp tools={MCP_TOOLS.filter((t) => t.name !== "split_rent" && t.name !== "roommate_demand").map(({ name, title, description, inputSchema, annotations }) => ({ name, title, description, inputSchema, annotations }))} />
         <DealAlerts />
+        <GoogleOneTap />
         <SignInNudge />
         <OfferNudge />
         <YearEndOffer />

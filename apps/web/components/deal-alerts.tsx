@@ -80,7 +80,8 @@ export function DealAlerts() {
     const fromAi = AI.test(src.current);
     setWant((w) => w || FROM_PATH.find(([re]) => re.test(path))?.[1] || "");
     const show = (why: string) => {
-      if (document.querySelector("#match, form[data-lead]")) return;
+      // Never on top of another card (Patricia's helper chat, sign-in, offers).
+      if (document.querySelector('#match, form[data-lead], [role="dialog"]')) return;
       try {
         if (Date.now() - Number(localStorage.getItem("ss_promo_at") || 0) < 10 * 60_000) return;
       } catch {}

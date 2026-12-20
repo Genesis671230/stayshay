@@ -742,3 +742,13 @@ html { scroll-behavior: smooth; }
   background-size: 48px 48px;
   -webkit-mask: radial-gradient(ellipse at center, #000 40%, transparent 75%); mask: radial-gradient(ellipse at center, #000 40%, transparent 75%);
 }
+
+/* Patricia's helper (components/team-help.tsx): glides up with a soft spring, tiles and messages follow. */
+@keyframes helper-in { from { opacity: 0; transform: translateY(24px) scale(.94); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes helper-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes team-wave { 0%, 60%, 100% { transform: rotate(0deg); } 10%, 30% { transform: rotate(16deg); } 20%, 40% { transform: rotate(-8deg); } }
+.helper-in { transform-origin: bottom right; animation: helper-in .55s cubic-bezier(.2, .9, .25, 1.15) both; }
+.helper-tile { animation: helper-rise .45s cubic-bezier(.2, .8, .2, 1) both; }
+.helper-msg { animation: helper-rise .3s ease-out both; }
+.team-wave { transform-origin: 70% 70%; animation: team-wave 2.4s ease-in-out 1s 2; }
+@media (prefers-reduced-motion: reduce) { .helper-in, .helper-tile, .helper-msg, .team-wave { animation: none !important; } }
