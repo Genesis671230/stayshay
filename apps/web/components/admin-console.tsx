@@ -37,6 +37,7 @@ const KIND: Record<LeadRecord["kind"], { label: string; tone: string }> = {
   ride: { label: "Ride / car", tone: "bg-[#ffe4dc] text-[#b3361a]" },
   service: { label: "Care at home", tone: "bg-[#fbe7f0] text-[#9d2860]" },
   job: { label: "Job application", tone: "bg-[#e7eefb] text-[#284a9d]" },
+  seller: { label: "Home seller", tone: "bg-[#fde2e4] text-[#9b1c31]" },
 };
 const STATUS_TONE: Record<string, string> = {
   new: "bg-fresh text-white",

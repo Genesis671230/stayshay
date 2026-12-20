@@ -73,6 +73,11 @@ export default async function BuyPage({ searchParams }: { searchParams: Promise<
                 );
               })}
             </div>
+            <div className="mt-6 flex flex-wrap gap-2.5">
+              <a href="/mortgage-calculator" className="rounded-full bg-white px-4 py-2.5 text-[14px] font-bold text-[#06190f] hover:bg-lime">Mortgage calculator</a>
+              <a href="/sell" className="rounded-full px-4 py-2.5 text-[14px] font-semibold text-white ring-1 ring-white/30 hover:ring-white">What’s my home worth?</a>
+              <a href="/news?topic=property" className="rounded-full px-4 py-2.5 text-[14px] font-semibold text-white ring-1 ring-white/30 hover:ring-white">Property news</a>
+            </div>
           </div>
         </section>
 

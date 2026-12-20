@@ -205,7 +205,7 @@ export async function srcFromRequest(): Promise<string | null> {
 
 /* ---------- leads: viewing inquiries + tenant / owner / roommate requests ---------- */
 
-export type LeadKind = "inquiry" | "tenant" | "owner" | "roommate" | "chat" | "family" | "campaign" | "alert" | "reservation" | "buyer" | "sale" | "ride" | "service" | "job";
+export type LeadKind = "inquiry" | "tenant" | "owner" | "roommate" | "chat" | "family" | "campaign" | "alert" | "reservation" | "buyer" | "sale" | "ride" | "service" | "job" | "seller";
 export type LeadStatus = "new" | "contacted" | "matched" | "closed";
 
 export interface LeadRecord {

@@ -9,6 +9,8 @@ import { Faq, Footer, ListerCta } from "@/components/sections";
 import { MarketplaceProvider } from "@/components/marketplace";
 import { getAllListings, slim } from "@/lib/store";
 import { ThreeWays } from "@/components/three-ways";
+import { LatestNews } from "@/components/news";
+import { getNews } from "@/lib/news";
 import { existsSync } from "node:fs";
 import path from "node:path";
 
@@ -32,7 +34,9 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
  * → where → rent / ride / care → offers → proof → services → owners → FAQ. Roommates, buy and rides live on their own pages.
  */
 export default async function Home() {
-  const listings = await getAllListings();
+  const [listings, news] = await Promise.all([getAllListings(), getNews({ topic: null, limit: 12, wait: false }).catch(() => ({ items: [] }))]);
+  // Homes first on the homepage: property, rent and mortgage stories lead; roads only if there aren't enough.
+  const homeNews = [...news.items.filter((n) => n.topics.some((t) => t !== "transport")), ...news.items.filter((n) => n.topics.every((t) => t === "transport"))];
   return (
     <MarketplaceProvider listings={slim(listings)}>
       <Header />
@@ -46,6 +50,7 @@ export default async function Home() {
         <Testimonials />
         <ServiceBanners />
         <ListerCta />
+        <LatestNews items={homeNews} />
         <Faq />
       </main>
       <Footer />

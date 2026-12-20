@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MortgageCalculator } from "@/components/mortgage-calculator";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Bath, BedDouble, Building2, CalendarClock, Check, HardHat, MapPin, Ruler } from "lucide-react";
@@ -214,6 +215,16 @@ export default async function SalePage({ params }: P) {
                   ))}
               </dl>
             </section>
+
+            {x.price ? (
+              <section className="mt-9" id="mortgage">
+                <h3 className="text-[22px] font-extrabold tracking-tight text-ink">Mortgage and costs</h3>
+                <p className="mt-1 text-[14px] text-muted">What this home costs you each month and on day one.</p>
+                <div className="mt-4">
+                  <MortgageCalculator price={x.price} offPlan={x.status === "offplan"} title={x.title} compact />
+                </div>
+              </section>
+            ) : null}
 
             {x.amenities.length > 0 && (
               <section className="mt-9">
