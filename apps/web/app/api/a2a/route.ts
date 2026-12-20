@@ -26,7 +26,7 @@ export async function POST(req: Request) {
   const ride = t.match(/(?:from\s+)?(.+?)\s+to\s+(.+)/);
   let result: { content?: { text?: string }[]; structuredContent?: unknown };
   if (ride && /airport|dxb|dwc|auh|shj|transfer|taxi|ride|pick ?up|car/.test(t)) result = (await callTool("ride_quote", { from: ride[1].replace(/\b(taxi|ride|transfer|car)\b/g, ""), to: ride[2] }, ip)) as typeof result;
-  else if (/massage|salon|nail|manicure|pedicure|physio|spa|groom|haircut|clean|ac |handyman|renovat/.test(t)) result = (await callTool("list_services", { query: t.split(/\s+/).find((w) => w.length > 3) ?? "" }, ip)) as typeof result;
+  else if (/\b(massage|salon|nails?|manicure|pedicure|physio\w*|spa|grooming|haircut|cleaning|cleaner|ac service|ac repair|handyman|renovation)\b/.test(t) && !/bed ?space|room|studio|partition|flat|apartment/.test(t)) result = (await callTool("list_services", { query: t.match(/massage|salon|nail|manicure|pedicure|physio|spa|groom|haircut|clean|ac|handyman|renovat/)?.[0] ?? "" }, ip)) as typeof result;
   else result = (await callTool("search", { query: text }, ip)) as typeof result;
 
   const out = result.content?.map((c) => c.text ?? "").join("\n") ?? "";

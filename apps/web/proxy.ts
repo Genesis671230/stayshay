@@ -11,6 +11,7 @@ export function proxy(req: NextRequest) {
     const url = req.nextUrl.clone();
     url.pathname = "/api/md";
     url.search = "";
+    url.protocol = "http:"; // behind nginx the URL says https, but the app itself listens on plain http
     const headers = new Headers(req.headers);
     headers.set("x-md-path", req.nextUrl.pathname + req.nextUrl.search);
     return NextResponse.rewrite(url, { request: { headers } });
