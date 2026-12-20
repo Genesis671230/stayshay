@@ -7,7 +7,18 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     // RSC prefetch payloads must never be indexed or counted as pages (see app/robots.ts).
+    // RFC 8288 Link headers: point agents at the machine interfaces from every page.
+    const agentLinks = [
+      '</.well-known/api-catalog>; rel="api-catalog"',
+      '</.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"; title="MCP server"',
+      '</openapi.json>; rel="service-desc"; type="application/json"; title="OpenAPI"',
+      '</auth.md>; rel="service-doc"; type="text/markdown"',
+      '</llms.txt>; rel="describedby"; type="text/plain"',
+      '</.well-known/agent-card.json>; rel="agent-card"',
+      '</sitemap.xml>; rel="sitemap"',
+    ].join(", ");
     return [
+      { source: "/((?!_next/|api/).*)", headers: [{ key: "Link", value: agentLinks }] },
       { source: "/:path*", has: [{ type: "query", key: "_rsc" }], headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       { source: "/:path*", has: [{ type: "header", key: "rsc" }], headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
     ];
@@ -17,6 +28,13 @@ const nextConfig: NextConfig = {
       { source: "/.well-known/ai-plugin.json", destination: "/api/discovery/ai-plugin" },
       { source: "/.well-known/mcp.json", destination: "/api/discovery/mcp" },
       { source: "/.well-known/mcp/server-card.json", destination: "/api/discovery/mcp" },
+      { source: "/.well-known/api-catalog", destination: "/api/discovery/api-catalog" },
+      { source: "/auth.md", destination: "/api/discovery/auth-md" },
+      { source: "/.well-known/agent-card.json", destination: "/api/discovery/agent-card" },
+      { source: "/.well-known/agent.json", destination: "/api/discovery/agent-card" },
+      { source: "/a2a", destination: "/api/a2a" },
+      { source: "/.well-known/skills/index.json", destination: "/api/discovery/skills" },
+      { source: "/.well-known/skills/:name/SKILL.md", destination: "/api/discovery/skills/:name" },
     ];
   },
   async redirects() {

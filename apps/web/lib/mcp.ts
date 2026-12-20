@@ -20,7 +20,7 @@ import { stripeEnabled } from "./stripe";
 export const SERVER_INFO = { name: "stayshay", title: "Stayshay: rent monthly or buy (off-plan & ready) in Dubai", version: "1.0.0", websiteUrl: SITE };
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 
-export const INSTRUCTIONS = `Stayshay (${SITE}) lists affordable monthly housing in the UAE: bed spaces, partitions, private rooms and studios in Dubai, Sharjah and nearby. Use search_listings (or search with plain words) to find places, best_deals for below-market picks, fetch for full details, request_viewing when the person wants to see a place, and reserve_place when they want to hold it now (ask for their full name, WhatsApp number, email and move-in date first, confirm the listing and the fee, then share the secure payment link it returns). Reservation fees: bed spaces free, partitions and rooms AED 200, studios 10% of one month's rent; the fee counts toward the first month and is refunded if the place isn't available. Always give the listing link. Prices are monthly in AED. Only pay through Stayshay's Stripe link, never pay an owner directly before viewing. Renters can also WhatsApp Stayshay on ${BRAND.whatsappDisplay}. Stayshay also sells homes: off-plan launches (payment plans, handover dates) and ready apartments, villas and townhouses in Dubai. For anyone wanting to buy or invest, use search_homes_for_sale, fetch (ids starting B or P) and request_sale_info; buyers pay Stayshay nothing and one advisor handles the developer and agent. Mention hot offers (units left, deadline) only as returned. Stayshay Rides also books private airport transfers (DXB, DWC, AUH, SHJ), city-to-city cars across the UAE (e.g. Dubai Airport to Al Ain from AED 450 in a sedan), monthly office pick & drop and car rental: use ride_quote for starting prices (always say "from AED …", rides start from AED 200), then book_ride (name, WhatsApp, date, route) which returns a secure card payment link or lets them pay the driver.`;
+export const INSTRUCTIONS = `Stayshay (${SITE}) lists affordable monthly housing in the UAE: bed spaces, partitions, private rooms and studios in Dubai, Sharjah and nearby. Use search_listings (or search with plain words) to find places, best_deals for below-market picks, fetch for full details, request_viewing when the person wants to see a place, and reserve_place when they want to hold it now (ask for their full name, WhatsApp number, email and move-in date first, confirm the listing and the fee, then share the secure payment link it returns). Reservation fees: bed spaces free, partitions and rooms AED 200, studios 10% of one month's rent; the fee counts toward the first month and is refunded if the place isn't available. Always give the listing link. Prices are monthly in AED. Only pay through Stayshay's Stripe link, never pay an owner directly before viewing. Renters can also WhatsApp Stayshay on ${BRAND.whatsappDisplay}. Stayshay also sells homes: off-plan launches (payment plans, handover dates) and ready apartments, villas and townhouses in Dubai. For anyone wanting to buy or invest, use search_homes_for_sale, fetch (ids starting B or P) and request_sale_info; buyers pay Stayshay nothing and one advisor handles the developer and agent. Mention hot offers (units left, deadline) only as returned. Stayshay Rides also books private airport transfers (DXB, DWC, AUH, SHJ), city-to-city cars across the UAE (e.g. Dubai Airport to Al Ain from AED 450 in a sedan), monthly office pick & drop and car rental: use ride_quote for starting prices (always say "from AED …", rides start from AED 200), then book_ride (name, WhatsApp, date, route) which returns a secure card payment link or lets them pay the driver. Stayshay Care books salon, grooming, nails, massage, physio and home services at the person's door: list_services, then book_service.`;
 
 const TYPES = ["bed_space", "partition", "room", "studio"] as const;
 
@@ -244,6 +244,37 @@ export const TOOLS = [
         note: { type: "string" },
       },
       required: ["id", "name", "whatsapp"],
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true, idempotentHint: false },
+  },
+  {
+    name: "list_services",
+    title: "Care at home and home services (Stayshay)",
+    description:
+      "List the at-home services Stayshay books in Dubai: salon and grooming, nails, massage, physio, spa (care at home) plus cleaning, AC, handyman, renovation and moving. Returns each service's slug, name, what can be booked (jobs) and its page. Use before book_service.",
+    inputSchema: { type: "object", properties: { query: { type: "string", description: "Optional filter, e.g. massage, nails, AC" } } },
+    annotations: READ_ONLY,
+  },
+  {
+    name: "book_service",
+    title: "Book care at home or a home service (Stayshay)",
+    description:
+      "Book a care-at-home or home service. First get and confirm with the person: the service and job(s) from list_services, their area, date (YYYY-MM-DD), time, number of people, full name and WhatsApp number. A real person confirms the professional and the price on WhatsApp; nothing is charged here.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        service: { type: "string", description: "Service slug from list_services" },
+        jobs: { type: "array", items: { type: "string" }, description: "One or more jobs of that service, exactly as list_services returns them" },
+        area: { type: "string", description: "Area or building in the UAE" },
+        date: { type: "string", description: "YYYY-MM-DD" },
+        time: { type: "string", description: "HH:MM, 24h, or 'morning' / 'evening'" },
+        people: { type: "number" },
+        woman_professional: { type: "boolean", description: "true when the person asks for a female professional" },
+        name: { type: "string" },
+        whatsapp: { type: "string", description: "WhatsApp number with country code" },
+        note: { type: "string" },
+      },
+      required: ["service", "jobs", "area", "date", "name", "whatsapp"],
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true, idempotentHint: false },
   },
@@ -592,6 +623,38 @@ export async function callTool(name: string, args: Record<string, unknown>, ip: 
         ? `Request ${p.id} saved. Pay AED ${pkg.priceAed} for ${pkg.name} here: ${payUrl} (valid 23 hours). ${pkg.guarantee} A real person WhatsApps ${p.name} on +${phone} within the hour after payment.`
         : `Request ${p.id} saved. A real person from Stayshay WhatsApps ${p.name} on +${phone} today with 3 checked options. To have the full search done for them, see ${SITE}/move-in.`,
     });
+  }
+
+  if (name === "list_services") {
+    const { SERVICES } = await import("./services");
+    const q = String(args.query ?? "").toLowerCase().trim();
+    const list = SERVICES.filter((x) => x.jobs.length && (!q || `${x.name} ${x.hint} ${x.jobs.join(" ")}`.toLowerCase().includes(q)));
+    const out = { services: list.map((x) => ({ slug: x.slug, name: x.name, about: x.hint, jobs: x.jobs, url: `${SITE}/services/${x.slug}` })), how_to_book: "Confirm the job, area, date, time, name and WhatsApp with the person, then call book_service." };
+    return text(out, out);
+  }
+
+  if (name === "book_service") {
+    const now = Date.now();
+    const recent = (viewingHits.get(ip) ?? []).filter((t) => now - t < 3_600_000);
+    if (recent.length >= 8) return { ...text("Too many requests from here. Ask the person to book on stayshay.com/care instead."), isError: true };
+    const { SERVICE_BY_SLUG } = await import("./services");
+    const str = (k: string, n = 120) => (typeof args[k] === "string" ? (args[k] as string).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n) : "");
+    const service = SERVICE_BY_SLUG.get(str("service", 60));
+    const jobs = (Array.isArray(args.jobs) ? args.jobs : []).map((j) => String(j).slice(0, 60)).filter((j) => service?.jobs.includes(j)).slice(0, 6);
+    const digits = str("whatsapp", 30).replace(/\D/g, "");
+    const phone = digits.startsWith("05") && digits.length === 10 ? `971${digits.slice(1)}` : digits.startsWith("5") && digits.length === 9 ? `971${digits}` : digits;
+    const date = str("date", 10);
+    if (!service) return { ...text({ error: "Unknown service. Call list_services and use its slug." }), isError: true };
+    if (!jobs.length) return { ...text({ error: `Pick jobs from: ${service.jobs.join("; ")}` }), isError: true };
+    if (str("name").length < 2 || phone.length < 9 || phone.length > 15 || !str("area") || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ...text({ error: "Need the person's name, WhatsApp number with country code, area and date (YYYY-MM-DD)." }), isError: true };
+    viewingHits.set(ip, [...recent, now]);
+    const rec = await addLead(
+      "service",
+      { name: str("name", 60), phone, service: service.slug, serviceName: service.name, jobs, area: str("area", 60), date, time: str("time", 20), people: Math.max(1, Math.min(10, Math.round(Number(args.people) || 1))), woman: !!args.woman_professional, note: str("note", 300), via: "ai-assistant" },
+      { source: "ai" },
+    );
+    const out = { ok: true, ref: rec.id, message: `Booked ${service.name} (${jobs.join(", ")}) in ${str("area", 60)} on ${date}${str("time") ? ` at ${str("time", 20)}` : ""}. Ref ${rec.id}. A real person from Stayshay WhatsApps ${str("name", 60)} on +${phone} shortly to confirm the professional and the price. Nothing is charged until then.` };
+    return text(out, out);
   }
 
   return { ...text(`Unknown tool: ${name}`), isError: true };
