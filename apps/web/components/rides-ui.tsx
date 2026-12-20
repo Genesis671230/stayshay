@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ROUTES, ROUTE_GROUPS, RENTALS, routeFare, routeTitle, type Route } from "@/lib/rides";
+import { ROUTES, ROUTE_GROUPS, RENTALS, fromAed, routeFare, routeTitle, type Route } from "@/lib/rides";
 import { Icon } from "./ui";
 
 /** Server-rendered pieces shared by /transfers and /car-rental pages. */
@@ -80,7 +80,7 @@ export function RouteDirectory({ only }: { only?: (r: Route) => boolean }) {
                     <li key={r.slug} className="border-t border-line/70">
                       <Link href={`/transfers/${r.slug}`} className="flex items-center justify-between gap-3 py-2 text-[13.5px] text-ink-2 hover:text-brand">
                         <span className="truncate">{routeTitle(r)}</span>
-                        <span className="font-figure shrink-0 tabular-nums">AED {routeFare(r)}</span>
+                        <span className="font-figure shrink-0 tabular-nums">{fromAed(routeFare(r))}</span>
                       </Link>
                     </li>
                   ))}

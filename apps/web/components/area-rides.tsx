@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Icon } from "@/components/ui";
 import { JsonLd } from "@/components/json-ld";
 import { RP } from "@/lib/ride-photos";
-import { ROUTES, ROUTE_BY_SLUG, routeFare, routeTitle } from "@/lib/rides";
+import { ROUTES, ROUTE_BY_SLUG, fromAed, fromOffer, routeFare, routeTitle } from "@/lib/rides";
 import { pickupsTo, placeForSlug, ridePath } from "@/lib/area-rides";
 import { SITE } from "@/lib/seo";
 
@@ -39,7 +39,7 @@ export function PickupBand() {
             <li key={r.slug} className="border-b border-line/70">
               <Link href={`/transfers/${r.slug}`} className="flex items-center justify-between gap-3 py-2.5 text-[14px] text-ink-2 hover:text-brand">
                 <span className="truncate">{routeTitle(r)}</span>
-                <span className="font-figure shrink-0 tabular-nums font-semibold text-ink">AED {routeFare(r)}</span>
+                <span className="font-figure shrink-0 tabular-nums font-semibold text-ink">{fromAed(routeFare(r))}</span>
               </Link>
             </li>
           ))}
@@ -66,7 +66,7 @@ export function AreaRides({ areaSlug, areaName }: { areaSlug?: string; areaName?
           url: `${SITE}${ridePath("airport-pickup", p)}`,
           areaServed: { "@type": "Place", name: p.name },
           provider: { "@type": "Organization", name: "Stayshay", url: SITE },
-          offers: ups.map((r) => ({ "@type": "Offer", name: `${r.from.short} to ${name}`, price: routeFare(r), priceCurrency: "AED" })),
+          offers: ups.map((r) => fromOffer(`${r.from.short} to ${name}`, routeFare(r))),
         }}
       />
       <div className="grid overflow-hidden rounded-[24px] bg-white ring-1 ring-line md:grid-cols-[0.9fr_1.1fr]">
@@ -75,7 +75,7 @@ export function AreaRides({ areaSlug, areaName }: { areaSlug?: string; areaName?
         </div>
         <div className="p-6 md:p-8">
           <p className="text-[11.5px] font-bold uppercase tracking-[0.14em] text-muted">Moving to {name}?</p>
-          <h2 className="font-display mt-2 text-[24px] leading-tight md:text-[30px]">Airport pick-up to {name}, fixed price</h2>
+          <h2 className="font-display mt-2 text-[24px] leading-tight md:text-[30px]">Airport pick-up to {name}, fixed before you fly</h2>
           <p className="mt-2 text-[14.5px] text-muted">Book the car before you fly. The driver meets you at arrivals and drops you at your room or your first viewing.</p>
           <ul className="mt-4">
             {ups.map((r) => (
@@ -84,7 +84,7 @@ export function AreaRides({ areaSlug, areaName }: { areaSlug?: string; areaName?
                   <span>
                     {r.from.short} <span className="text-muted">· {r.minutes} min</span>
                   </span>
-                  <span className="font-figure tabular-nums font-semibold">AED {routeFare(r)}</span>
+                  <span className="font-figure tabular-nums font-semibold">{fromAed(routeFare(r))}</span>
                 </Link>
               </li>
             ))}

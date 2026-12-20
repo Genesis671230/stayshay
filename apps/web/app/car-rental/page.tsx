@@ -14,14 +14,14 @@ import { RP } from "@/lib/ride-photos";
 import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Car rental Dubai from AED 80/day · monthly from AED 1,100 · car lift & chauffeur",
+  title: "Car rental Dubai from AED 200/day · monthly from AED 1,100 · car lift & chauffeur",
   description: "Rent a car in Dubai, Abu Dhabi or Sharjah by the day, week or month, book a monthly car lift to work, or a chauffeur and luxury car. Deposit and km in writing, delivered. Quotes on WhatsApp.",
   alternates: { canonical: "/car-rental" },
   keywords: ["car rental dubai", "monthly car rental dubai", "car rental dubai no deposit", "car lift dubai", "car with driver dubai", "luxury car rental dubai", "car rental abu dhabi", "car rental sharjah"],
 };
 
 const FAQ: [string, string][] = [
-  ["What is the cheapest way to have a car in Dubai?", "For a month or more, monthly rental is usually cheapest: economy cars cost about AED 1,100–1,600 a month with insurance and servicing included. If you only need to get to work, a shared monthly car lift seat (about AED 450–850 a month) costs even less."],
+  ["What is the cheapest way to have a car in Dubai?", "For a month or more, monthly rental is usually cheapest: economy cars start from AED 1,100 a month with insurance and servicing included. If you only need to get to work, a shared monthly car lift seat (starting from AED 450 a month) costs even less."],
   ["What do I need to rent a car in the UAE?", RENTAL_REQUIREMENTS.join("; ") + "."],
   ["How many kilometres are included?", "Most everyday rentals include about 250 km a day or 4,500 km a month. Extra kilometres are charged per km; your quote states the exact limit."],
   ...RENTAL_FAQ.slice(1),
@@ -35,14 +35,14 @@ export default function Page() {
         data={[
           faqLd(FAQ),
           breadcrumbLd([["Home", "/"], ["Car rental", "/car-rental"]]),
-          { "@context": "https://schema.org", "@type": "AutoRental", name: "Stayshay car rental", url: `${SITE}/car-rental`, areaServed: ["Dubai", "Abu Dhabi", "Sharjah", "Ajman"], priceRange: "AED 80–4,000 / day" },
+          { "@context": "https://schema.org", "@type": "AutoRental", name: "Stayshay car rental", url: `${SITE}/car-rental`, areaServed: ["Dubai", "Abu Dhabi", "Sharjah", "Ajman"], priceRange: "From AED 200 / day" },
         ]}
       />
       <Header />
       <main className="bg-[#f7faf8]">
         <RideHero
           eyebrow="Car rental · car lift · chauffeur"
-          h1="Any car you need in the UAE, from AED 80 a day"
+          h1="Any car you need in the UAE, starting from AED 200 a day"
           answer="Tell us the car and the dates once. We send quotes from licensed rental companies within minutes, with the deposit, insurance and kilometres spelled out. Commuting? Get a monthly car lift seat instead. Special day? A chauffeur or a Rolls-Royce."
           photo={RP.sedan}
           points={["Economy to supercar", "Deposit and km in writing", "Delivered to your door", "Monthly from about AED 1,100"]}
@@ -65,7 +65,7 @@ export default function Page() {
         </section>
         <section className="mx-auto max-w-[1180px] px-4 pb-6 md:px-8">
           <h2 className="font-display mb-6 text-[26px] leading-[1.1] md:text-[36px]">Only need to get to work? Do the maths.</h2>
-          <CommuteCalculator seatFrom={450} seatTo={850} />
+          <CommuteCalculator seatFrom={450} />
         </section>
         <Guarantee />
         <GuideSections
@@ -81,7 +81,7 @@ export default function Page() {
           <Faq faq={FAQ} />
         </section>
         <FinalCta title="Your car, sorted today." sub="Send the car and dates once. Live quotes from licensed companies, with deposit and km spelled out." wa={wa} photo={RP.night} />
-        <StickyRideBar label="Car rental" price="from AED 80 / day" wa={wa} />
+        <StickyRideBar label="Car rental" price="from AED 200 / day" wa={wa} />
       </main>
       <Footer />
     </MarketplaceProvider>

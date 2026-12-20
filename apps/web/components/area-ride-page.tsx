@@ -12,7 +12,7 @@ import { FinalCta, GuideSections, Guarantee, MoveBundle, TrustStrip } from "@/co
 import { StickyRideBar } from "@/components/ride-funnel-client";
 import { Icon } from "@/components/ui";
 import { RP } from "@/lib/ride-photos";
-import { routeFare, type Place } from "@/lib/rides";
+import { fromAed, fromOffer, routeFare, type Place } from "@/lib/rides";
 import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
 import {
   FAMILY_META,
@@ -104,10 +104,10 @@ export function AreaRidePage({ f, p }: { f: RideFamily; p: Place }) {
   const path = ridePath(f, p);
   const offers =
     f === "airport-pickup"
-      ? ups.map((r) => ({ "@type": "Offer", name: `${r.from.short} to ${p.short}, sedan`, price: routeFare(r), priceCurrency: "AED", url: `${SITE}/transfers/${r.slug}` }))
+      ? ups.map((r) => fromOffer(`${r.from.short} to ${p.short}, sedan`, routeFare(r), { url: `${SITE}/transfers/${r.slug}` }))
       : f === "car-lift"
-        ? lift.map((r) => ({ "@type": "Offer", name: `Shared seat ${p.short} to ${r.to.short}`, priceSpecification: { "@type": "UnitPriceSpecification", minPrice: r.low, maxPrice: r.high, priceCurrency: "AED", unitText: "MONTH" } }))
-        : trips.map((r) => ({ "@type": "Offer", name: `${p.short} to ${r.to.short}, sedan with driver`, price: r.sedan, priceCurrency: "AED" }));
+        ? lift.map((r) => ({ "@type": "Offer", name: `Shared seat ${p.short} to ${r.to.short}`, priceSpecification: { "@type": "UnitPriceSpecification", minPrice: r.low, priceCurrency: "AED", unitText: "MONTH" } }))
+        : trips.map((r) => fromOffer(`${p.short} to ${r.to.short}, sedan with driver`, r.sedan));
 
   return (
     <MarketplaceProvider>
@@ -153,24 +153,24 @@ export function AreaRidePage({ f, p }: { f: RideFamily; p: Place }) {
           <h2 className="font-display mt-2 text-[26px] md:text-[36px]">
             {f === "airport-pickup" ? `Every airport to ${p.short}` : f === "car-lift" ? `Monthly prices from ${p.short}` : `Trips from ${p.short}`}
           </h2>
-          <p className="mt-2 text-[15px] text-muted">From {aed(from)}. Fixed before you travel, tolls included.</p>
+          <p className="mt-2 text-[15px] text-muted">Starting from {aed(from)}. Your exact price is fixed before you travel, tolls included.</p>
           <div className="mt-6">
             {f === "airport-pickup" && (
               <SpecTable
-                head={["From", "Distance", "Time", "Sedan", "Van (7)", ""]}
-                rows={ups.map((r) => [r.from.short, `${r.km} km`, `${r.minutes} min`, aed(routeFare(r)), aed(routeFare(r, "van")), <Link key="l" href={`/transfers/${r.slug}`} className="font-sans font-semibold text-brand">Book →</Link>])}
+                head={["Airport", "Distance", "Time", "Sedan", "Van (7)", ""]}
+                rows={ups.map((r) => [r.from.short, `${r.km} km`, `${r.minutes} min`, fromAed(routeFare(r)), fromAed(routeFare(r, "van")), <Link key="l" href={`/transfers/${r.slug}`} className="font-sans font-semibold text-brand">Book →</Link>])}
               />
             )}
             {f === "car-lift" && (
               <SpecTable
                 head={["To work in", "Distance", "Drive", "Shared seat / month", "Booked car both ways"]}
-                rows={lift.map((r) => [r.to.short, `${r.km} km`, `${r.minutes} min`, `${aed(r.low)}–${r.high.toLocaleString("en")}`, `≈ ${aed(r.taxiMonth)}`])}
+                rows={lift.map((r) => [r.to.short, `${r.km} km`, `${r.minutes} min`, fromAed(r.low), `≈ ${aed(r.taxiMonth)}`])}
               />
             )}
             {f === "car-service" && (
               <SpecTable
                 head={["To", "Distance", "Time", "Sedan", "Van (7)"]}
-                rows={trips.map((r) => [r.href ? <Link key="l" href={r.href} className="text-brand">{r.to.short}</Link> : r.to.short, `${r.km} km`, `${r.minutes} min`, aed(r.sedan), aed(r.van)])}
+                rows={trips.map((r) => [r.href ? <Link key="l" href={r.href} className="text-brand">{r.to.short}</Link> : r.to.short, `${r.km} km`, `${r.minutes} min`, fromAed(r.sedan), fromAed(r.van)])}
               />
             )}
           </div>

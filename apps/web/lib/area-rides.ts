@@ -68,10 +68,10 @@ export function commuteRows(p: Place): CommuteRow[] {
 
 const DESTS = ["downtown-dubai", "dubai-marina", "palm-jumeirah", "business-bay", "deira", "dubai-hills", "jbr", "al-nahda-sharjah", "al-khalidiya", "international-city"];
 export const HOURLY: [string, string][] = [
-  ["Sedan with driver, per hour (minimum 3 hours)", "AED 80–120 / hour"],
-  ["Sedan with driver, full day (10 hours)", "AED 450–700"],
-  ["7-seat van with driver, full day", "AED 650–900"],
-  ["Mercedes S class with chauffeur, per hour", "From about AED 250 / hour"],
+  ["Sedan with driver, per hour (minimum 3 hours)", "Starting from AED 200 / hour"],
+  ["Sedan with driver, full day (10 hours)", "Starting from AED 450"],
+  ["7-seat van with driver, full day", "Starting from AED 650"],
+  ["Mercedes S class with chauffeur, per hour", "Starting from AED 250 / hour"],
 ];
 
 export interface TripRow { to: Place | { key: string; short: string; name: string }; km: number; minutes: number; sedan: number; van: number; href?: string }
@@ -94,8 +94,8 @@ export function pickupAnswer(p: Place): string {
   const ups = pickupsTo(p).filter((r) => !r.from.key.startsWith("dxb-t"));
   const best = nearestAirport(p);
   const dxb = ups.find((r) => r.from.key === "dxb");
-  const parts = ups.map((r) => `${r.from.short} AED ${routeFare(r)} (${r.minutes} min)`);
-  return `An airport pick-up to ${p.name} costs from AED ${Math.min(...ups.map((r) => routeFare(r)))} in a private sedan, fixed before you land: ${parts.join(", ")}.${best ? ` The closest airport is ${best.from.short}, about ${best.km} km away.` : ""}${dxb ? " The driver tracks your flight and waits at arrivals with your name for 60 minutes free." : ""}`;
+  const parts = ups.map((r) => `${r.from.short} from AED ${routeFare(r)} (${r.minutes} min)`);
+  return `An airport pick-up to ${p.name} starts from AED ${Math.min(...ups.map((r) => routeFare(r)))} in a private sedan, with the exact price fixed before you land: ${parts.join(", ")}.${best ? ` The closest airport is ${best.from.short}, about ${best.km} km away.` : ""}${dxb ? " The driver tracks your flight and waits at arrivals with your name for 60 minutes free." : ""}`;
 }
 
 export function liftAnswer(p: Place): string {
@@ -103,13 +103,13 @@ export function liftAnswer(p: Place): string {
   const r = rows[0];
   const lo = Math.min(...rows.map((x) => x.low));
   const hi = Math.max(...rows.map((x) => x.high));
-  return `A monthly car lift from ${p.name} costs about AED ${lo.toLocaleString("en")}–${hi.toLocaleString("en")} for a shared seat, depending on where you work. ${r ? `To ${r.to.short} (${r.km} km) it is about AED ${r.low.toLocaleString("en")}–${r.high.toLocaleString("en")} a month, against roughly AED ${r.taxiMonth.toLocaleString("en")} for a booked car both ways every working day.` : ""} Same driver, same time, one fixed monthly price confirmed on WhatsApp.`;
+  return `A monthly car lift from ${p.name} starts from AED ${lo.toLocaleString("en")} for a shared seat, depending on where you work. ${r ? `To ${r.to.short} (${r.km} km) it starts from AED ${r.low.toLocaleString("en")} a month, against roughly AED ${r.taxiMonth.toLocaleString("en")} for a booked car both ways every working day.` : ""} Same driver, same time, one fixed monthly price confirmed on WhatsApp.`;
 }
 
 export function serviceAnswer(p: Place): string {
   const t = tripRows(p);
   const first = t[0];
-  return `A car with a driver in ${p.name} costs about AED 80–120 an hour (3-hour minimum) or AED 450–700 for a full day in a sedan. One-way trips from ${p.short} start at AED ${Math.min(...t.map((x) => x.sedan))}${first ? `, for example ${first.to.short} for AED ${first.sedan}` : ""}. Fixed price before the ride, Salik included, driver details on WhatsApp.`;
+  return `A car with a driver in ${p.name} starts from AED 200 an hour (3-hour minimum) or from AED 450 for a full day in a sedan. One-way trips from ${p.short} start from AED ${Math.min(...t.map((x) => x.sedan))}${first ? `, for example ${first.to.short} from AED ${first.sedan}` : ""}. Fixed price before the ride, Salik included, driver details on WhatsApp.`;
 }
 
 export function pickupGuide(p: Place): GuideBlock[] {
@@ -120,14 +120,14 @@ export function pickupGuide(p: Place): GuideBlock[] {
     {
       h: `Which airport is closest to ${p.short}?`,
       p: [best ? `${best.from.name}, about ${best.km} km and ${best.minutes} minutes by car in normal traffic. At rush hour (7–9:30am, 5–8pm) allow up to half as long again.` : `Dubai International (DXB) is the main airport for ${p.short}.`],
-      table: ups.filter((r) => !r.from.key.startsWith("dxb-t")).map((r) => [`${r.from.short} · ${r.km} km · ${r.minutes} min`, `Sedan AED ${routeFare(r)} · Van AED ${routeFare(r, "van")}`]),
+      table: ups.filter((r) => !r.from.key.startsWith("dxb-t")).map((r) => [`${r.from.short} · ${r.km} km · ${r.minutes} min`, `Sedan from AED ${routeFare(r)} · Van from AED ${routeFare(r, "van")}`]),
     },
   ];
   if (terms.length)
     blocks.push({
       h: `Landing at DXB Terminal 1, 2 or 3?`,
       p: ["The terminal changes where the driver meets you, not the price. Terminal 3 is Emirates; Terminal 2 is mostly flydubai and sits on the other side of the airport; Terminal 1 is most other international airlines. Send your flight number and we send the driver to the right door."],
-      table: terms.map((r) => [r.from.short, `AED ${routeFare(r)} · ${r.minutes} min`]),
+      table: terms.map((r) => [r.from.short, `From AED ${routeFare(r)} · ${r.minutes} min`]),
     });
   blocks.push({
     h: `Arriving late at night in ${p.short}?`,
@@ -212,7 +212,7 @@ export const FAMILY_META: Record<RideFamily, { label: string; eyebrow: string; t
     eyebrow: "Airport pick-up",
     title: (p) => {
       const ups = pickupsTo(p).filter((r) => !r.from.key.startsWith("dxb-t"));
-      return `Airport pick-up to ${p.short}: from AED ${Math.min(...ups.map((r) => routeFare(r)))}, fixed price`;
+      return `Airport pick-up to ${p.short}: from AED ${Math.min(...ups.map((r) => routeFare(r)))}, fixed before you fly`;
     },
     h1: (p) => `Airport pick-up to ${p.short}, fixed price`,
   },
@@ -225,7 +225,7 @@ export const FAMILY_META: Record<RideFamily, { label: string; eyebrow: string; t
   "car-service": {
     label: "Car with driver",
     eyebrow: "Car with driver",
-    title: (p) => `Car with driver in ${p.short}: hourly from AED 80, trips from AED ${Math.min(...tripRows(p).map((r) => r.sedan))}`,
+    title: (p) => `Car with driver in ${p.short}: hourly from AED 200, trips from AED ${Math.min(...tripRows(p).map((r) => r.sedan))}`,
     h1: (p) => `Car with driver in ${p.short}`,
   },
 };

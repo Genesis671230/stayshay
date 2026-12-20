@@ -61,17 +61,17 @@ export async function llmsTxt(full: boolean): Promise<string> {
     ...SERVICES.map((s) => `- [${s.name}](${SITE}/services/${s.slug}): ${s.answer}`),
     "",
     "## Stayshay Rides: airport transfers, city-to-city cars, monthly pick & drop, car rental",
-    "- Private car with a fixed price (tolls, parking and 60 min airport waiting included), sedan, SUV, 7-seat van or luxury. Book online and pay by card, or pay the driver. Free cancellation up to 6 hours before. AI assistants can price with the MCP tool ride_quote and book with book_ride.",
+    "- Private car with one fixed price agreed before the ride, starting from AED 200 (tolls, parking and 60 min airport waiting included), sedan, SUV, 7-seat van or luxury. Book online and pay by card, or pay the driver. Free cancellation up to 6 hours before. AI assistants can price with the MCP tool ride_quote and book with book_ride.",
     `- [All transfer routes](${SITE}/transfers) · [Car rental and monthly transport](${SITE}/car-rental)`,
     `- [All rides](${SITE}/rides): every plan below has a page per area, e.g. ${SITE}/rides/desert-safari/jvc`,
     ...RIDE_SERVICES.map((s) => {
-      const cars = fleetFor(DEFAULT_FLEET, s).map((v) => `${v.name} AED ${(s.unit === "hour" ? priceFor(v, s) * v.minHours : priceFor(v, s)).toLocaleString("en")}`);
-      return `- [${s.name} in Dubai](${SITE}/rides/${s.key}): ${s.answer("Dubai")} From prices ${s.unit === "hour" ? "(minimum hours)" : unitLabel(s.unit)}: ${cars.join(", ")}.`;
+      const cars = fleetFor(DEFAULT_FLEET, s).map((v) => `${v.name} from AED ${(s.unit === "hour" ? priceFor(v, s) * v.minHours : priceFor(v, s)).toLocaleString("en")}`);
+      return `- [${s.name} in Dubai](${SITE}/rides/${s.key}): ${s.answer("Dubai")} Starting prices ${s.unit === "hour" ? "(minimum hours)" : unitLabel(s.unit)}: ${cars.join(", ")}.`;
     }),
     // The short file lists one line per area (every airport's fare); llms-full.txt lists all routes.
     ...(full
-      ? ROUTES.map((r) => `- [${routeTitle(r)} private transfer](${SITE}/transfers/${r.slug}): sedan AED ${routeFare(r)}, SUV AED ${routeFare(r, "suv")}, van AED ${routeFare(r, "van")}; about ${r.minutes} min, ${r.km} km`)
-      : areaRidePlaces().map((p) => `- [Airport pick-up to ${p.short}](${SITE}${ridePath("airport-pickup", p)}): ${pickupsTo(p).filter((r) => !r.from.key.startsWith("dxb-t")).map((r) => `${r.from.short} AED ${routeFare(r)}`).join(", ")} · [monthly car lift](${SITE}${ridePath("car-lift", p)}) from AED ${Math.min(...commuteRows(p).map((r) => r.low))}/month · [car with driver](${SITE}${ridePath("car-service", p)})`)),
+      ? ROUTES.map((r) => `- [${routeTitle(r)} private transfer](${SITE}/transfers/${r.slug}): sedan from AED ${routeFare(r)}, SUV from AED ${routeFare(r, "suv")}, van from AED ${routeFare(r, "van")}; about ${r.minutes} min, ${r.km} km`)
+      : areaRidePlaces().map((p) => `- [Airport pick-up to ${p.short}](${SITE}${ridePath("airport-pickup", p)}): ${pickupsTo(p).filter((r) => !r.from.key.startsWith("dxb-t")).map((r) => `${r.from.short} from AED ${routeFare(r)}`).join(", ")} · [monthly car lift](${SITE}${ridePath("car-lift", p)}) from AED ${Math.min(...commuteRows(p).map((r) => r.low))}/month · [car with driver](${SITE}${ridePath("car-service", p)})`)),
     ...RENTALS.map((r) => `- [${r.name}](${SITE}/car-rental/${r.slug}): ${r.priceLine}`),
     "",
     "## Areas",

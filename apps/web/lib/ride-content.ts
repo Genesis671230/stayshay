@@ -6,7 +6,7 @@
  * Honesty rules: no invented reviews, ratings or "X people booked". Fares are our fixed prices; competitor
  * prices are described, not quoted, unless they are public tariffs.
  */
-import { VEHICLES, routeFare, type Route, type Rental } from "./rides";
+import { VEHICLES, routeFare, startingAed, type Route, type Rental } from "./rides";
 
 export type GuideBlock = { h: string; p: string[]; list?: string[]; table?: [string, string][] };
 
@@ -71,10 +71,10 @@ export function routeGuide(r: Route): GuideBlock[] {
   blocks.push({
     h: `How much does ${r.from.short} to ${r.to.short} cost?`,
     p: [
-      `A private sedan costs AED ${sedan} one way with Stayshay, fixed before you travel. That price includes Salik road tolls${fromAir ? ", airport parking and 60 minutes of free waiting after landing" : " and waiting time at pick-up"}.`,
-      `Travelling as a group? A 7-seat van is AED ${van}, about AED ${Math.ceil(van / 7)} per person when full. For business travel or a special arrival, a luxury car (Mercedes E or S class or similar) is AED ${lux}.`,
+      `A private sedan starts from AED ${sedan} one way with Stayshay, and the exact fixed price is confirmed before you travel. It includes Salik road tolls${fromAir ? ", airport parking and 60 minutes of free waiting after landing" : " and waiting time at pick-up"}.`,
+      `Travelling as a group? A 7-seat van starts from AED ${van}, about AED ${Math.ceil(van / 7)} per person when full. For business travel or a special arrival, a luxury car (Mercedes E or S class or similar) starts from AED ${lux}.`,
     ],
-    table: VEHICLES.map((v) => [`${v.name} · ${v.seats}, ${v.bags}`, `AED ${routeFare(r, v.key)}`]),
+    table: VEHICLES.map((v) => [`${v.name} · ${v.seats}, ${v.bags}`, startingAed(routeFare(r, v.key))]),
   });
 
   if (fromAir) {
@@ -153,18 +153,18 @@ export interface RentalExtra {
 }
 
 const BUDGET_TABLE: [string, string][] = [
-  ["Economy (Nissan Sunny, Toyota Yaris or similar)", "AED 80–120 / day · AED 1,100–1,600 / month"],
-  ["Sedan (Toyota Camry, Nissan Altima or similar)", "AED 120–170 / day · AED 2,200–3,000 / month"],
-  ["Mid SUV (Kia Sportage, Nissan X-Trail or similar)", "AED 150–250 / day · AED 3,000–4,500 / month"],
-  ["7-seater (Toyota Innova, Mitsubishi Xpander or similar)", "AED 180–280 / day · AED 3,500–5,000 / month"],
+  ["Economy (Nissan Sunny, Toyota Yaris or similar)", "Starting from AED 200 / day · from AED 1,100 / month"],
+  ["Sedan (Toyota Camry, Nissan Altima or similar)", "Starting from AED 250 / day · from AED 2,200 / month"],
+  ["Mid SUV (Kia Sportage, Nissan X-Trail or similar)", "Starting from AED 300 / day · from AED 3,000 / month"],
+  ["7-seater (Toyota Innova, Mitsubishi Xpander or similar)", "Starting from AED 350 / day · from AED 3,500 / month"],
 ];
 
 const PREMIUM_TABLE: [string, string][] = [
-  ["Mercedes E class / BMW 5 series", "From about AED 600 / day"],
-  ["Range Rover Sport / Mercedes GLE", "From about AED 900 / day"],
-  ["Mercedes G 63 (G-Class)", "From about AED 1,200 / day"],
-  ["Rolls-Royce Ghost / Cullinan", "From about AED 1,800 / day (Ghost) · AED 2,500 (Cullinan)"],
-  ["Lamborghini Urus / Huracán", "From about AED 2,000 / day"],
+  ["Mercedes E class / BMW 5 series", "Starting from AED 600 / day"],
+  ["Range Rover Sport / Mercedes GLE", "Starting from AED 900 / day"],
+  ["Mercedes G 63 (G-Class)", "Starting from AED 1,200 / day"],
+  ["Rolls-Royce Ghost / Cullinan", "Starting from AED 1,800 / day (Ghost) · from AED 2,500 (Cullinan)"],
+  ["Lamborghini Urus / Huracán", "Starting from AED 2,000 / day"],
   ["Chauffeur in an S class", "Quoted per trip, per hour or per day"],
 ];
 
@@ -197,19 +197,19 @@ export const RENTAL_EXTRA: Record<string, RentalExtra> = {
   "car-rental-with-driver-dubai": {
     tier: "driver",
     table: [
-      ["Sedan with driver, per hour (min. 3–4 h)", "AED 80–120 / hour"],
-      ["Sedan with driver, full day (10 h)", "AED 450–700"],
-      ["7-seat van with driver, full day", "AED 650–900"],
-      ["Luxury (S class) with chauffeur, full day", "From about AED 1,500"],
+      ["Sedan with driver, per hour (min. 3–4 h)", "Starting from AED 200 / hour"],
+      ["Sedan with driver, full day (10 h)", "Starting from AED 450"],
+      ["7-seat van with driver, full day", "Starting from AED 650"],
+      ["Luxury (S class) with chauffeur, full day", "Starting from AED 1,500"],
     ],
   },
   "chauffeur-service-dubai": {
     tier: "premium",
     table: [
-      ["Mercedes E class with chauffeur, per hour", "From about AED 150 / hour"],
-      ["Mercedes S class with chauffeur, per hour", "From about AED 250 / hour"],
-      ["Mercedes V class (7 seats) with chauffeur, per hour", "From about AED 200 / hour"],
-      ["Full day (10 h) in an S class", "From about AED 1,800"],
+      ["Mercedes E class with chauffeur, per hour", "Starting from AED 200 / hour"],
+      ["Mercedes S class with chauffeur, per hour", "Starting from AED 250 / hour"],
+      ["Mercedes V class (7 seats) with chauffeur, per hour", "Starting from AED 200 / hour"],
+      ["Full day (10 h) in an S class", "Starting from AED 1,800"],
     ],
   },
   "luxury-car-rental-dubai": { tier: "premium", table: PREMIUM_TABLE },

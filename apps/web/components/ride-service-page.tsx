@@ -12,7 +12,7 @@ import { areaRidePlaces, nearbyPlaces, ridePath } from "@/lib/area-rides";
 import { RIDE_SERVICES, unitLabel, type RideService, type Vehicle } from "@/lib/fleet-data";
 import { legs, pricedCars, ridePagePath } from "@/lib/ride-pages";
 import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
-import type { Place } from "@/lib/rides";
+import { fromOffer, type Place } from "@/lib/rides";
 
 const wrap = "mx-auto max-w-[1180px] px-4 md:px-8";
 const aed = (n: number) => `AED ${n.toLocaleString("en")}`;
@@ -32,7 +32,7 @@ export function RideServicePage({ s, p, fleet }: { s: RideService; p?: Place; fl
   const hourly = s.unit === "hour";
   const lead = cars[0];
   const faq: [string, string][] = [
-    [`How much is ${s.name.toLowerCase()} from ${where}?`, lead ? `From ${aed(hourly ? lead.price * lead.minHours : lead.price)} ${hourly ? `for ${lead.minHours} hours in a ${lead.name}` : `${unit} in a ${lead.name}`}, up to ${aed(hourly ? cars[cars.length - 1].price * cars[cars.length - 1].minHours : cars[cars.length - 1].price)} in a ${cars[cars.length - 1].name}. The table above lists every car. The final price is confirmed in writing before you pay.` : "Send your date and group size and we quote in minutes."],
+    [`How much is ${s.name.toLowerCase()} from ${where}?`, lead ? `Starting from ${aed(hourly ? lead.price * lead.minHours : lead.price)} ${hourly ? `for ${lead.minHours} hours in a ${lead.name}` : `${unit} in a ${lead.name}`}. The table above lists the starting price of every car. The final price is confirmed in writing before you pay.` : "Send your date and group size and we quote in minutes."],
     ...s.faq(where),
     ["Who drives?", "Licensed partner operators with professional chauffeurs. You get the driver's name, the car plate and a photo before pickup. The model shown is the one we book, or a similar car of the same class."],
   ];
@@ -54,7 +54,7 @@ export function RideServicePage({ s, p, fleet }: { s: RideService; p?: Place; fl
             url: `${SITE}${ridePagePath(s, p)}`,
             areaServed: { "@type": "Place", name: p?.name ?? "Dubai" },
             provider: { "@type": "Organization", name: "Stayshay", url: SITE },
-            offers: cars.map((c) => ({ "@type": "Offer", name: `${c.name} · ${s.name}`, price: hourly ? c.price * c.minHours : c.price, priceCurrency: "AED", description: hourly ? `${c.minHours} hours minimum` : unit })),
+            offers: cars.map((c) => fromOffer(`${c.name} · ${s.name}`, hourly ? c.price * c.minHours : c.price, { description: hourly ? `${c.minHours} hours minimum` : unit })),
           },
           faqLd(faq),
           breadcrumbLd(crumbs),
@@ -133,7 +133,7 @@ export function RideServicePage({ s, p, fleet }: { s: RideService; p?: Place; fl
                     <td className="px-3 py-3 text-ink-2">
                       {c.seats} · {c.bags}
                     </td>
-                    <td className="font-figure px-5 py-3 text-right font-bold tabular-nums">{hourly ? `${aed(c.price)} · ${c.minHours} h (${aed(c.price * c.minHours)})` : aed(c.price)}</td>
+                    <td className="font-figure px-5 py-3 text-right font-bold tabular-nums">{hourly ? `from ${aed(c.price * c.minHours)} · ${c.minHours} h` : `from ${aed(c.price)}`}</td>
                   </tr>
                 ))}
               </tbody>

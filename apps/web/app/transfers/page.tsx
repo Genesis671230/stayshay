@@ -33,7 +33,7 @@ export default function Page() {
       />
       <Header />
       <main className="bg-[#f7faf8]">
-        <RideHero eyebrow="Airport & city rides" h1="Land in the UAE. Your driver is already waiting." answer={`Dubai, Abu Dhabi, Sharjah and Al Maktoum airports to your room, hotel or office, plus city-to-city rides across the Emirates. ${ROUTES.length} fixed-price routes from AED 120, flight tracking and a driver waiting with your name.`} photo={RP.arrivals}>
+        <RideHero eyebrow="Airport & city rides" h1="Land in the UAE. Your driver is already waiting." answer={`Dubai, Abu Dhabi, Sharjah and Al Maktoum airports to your room, hotel or office, plus city-to-city rides across the Emirates. ${ROUTES.length} fixed-price routes from AED 200, flight tracking and a driver waiting with your name.`} photo={RP.arrivals}>
           <RideBooking mode="transfer" />
         </RideHero>
         <TrustStrip />

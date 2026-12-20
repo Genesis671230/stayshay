@@ -57,7 +57,7 @@ export function VehicleShowcase({ r }: { r?: Route }) {
               <div className="mt-3 flex flex-wrap items-end justify-between gap-2">
                 {r ? (
                   <p className="font-figure text-[19px] font-bold leading-none text-brand md:text-[22px]">
-                    <span className="block text-[11px] font-semibold text-muted">fixed</span>AED {routeFare(r, v.key)}
+                    <span className="block text-[11px] font-semibold text-muted">starting from</span>AED {routeFare(r, v.key)}
                   </p>
                 ) : (
                   <p className="text-[13px] font-semibold text-ink-2">Priced per route</p>
@@ -131,7 +131,7 @@ export function OfferStack({ price, airport }: { price?: number; airport: boolea
       <div className={`${wrap} grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-center`}>
         <div>
           <p className="text-[12.5px] font-extrabold uppercase tracking-[0.14em] text-[#ff8a6b]">One price. Everything in it.</p>
-          <h2 className="font-display mt-2 text-[30px] leading-[1.08] md:text-[42px]">{price ? `AED ${price} and that's the whole bill` : "The price you see is the price you pay"}</h2>
+          <h2 className="font-display mt-2 text-[30px] leading-[1.08] md:text-[42px]">{price ? `From AED ${price}, and that's the whole bill` : "The price you agree is the price you pay"}</h2>
           <p className="mt-4 max-w-[440px] text-[15.5px] leading-relaxed text-white/75">No meter running in traffic, no airport surcharge, no toll added at the end, no surge at 2am.</p>
           <PickCar className="mt-7 inline-flex h-[52px] items-center gap-2 rounded-full bg-[#ff5a36] px-7 text-[16px] font-bold shadow-[0_14px_30px_-14px_rgb(255_90_54/0.9)] transition hover:brightness-105 active:scale-[.98]">
             Lock my price <Icon name="arrow-right" size={17} />

@@ -38,7 +38,7 @@ const WEEK: [string, string][] = [
 const FAQ: [string, string][] = [
   ["What is the cheapest way to arrive and live in Dubai?", "Book a bed space before you land (reservation is free on Stayshay), take a fixed-price airport pick-up straight to it, and use the metro or a shared monthly ride to work. Bed spaces are the cheapest monthly option in Dubai."],
   ["Can I book a room in Dubai before I arrive?", "Yes. Reserve on Stayshay before you fly: bed spaces are free to reserve, partitions and rooms cost AED 200 and studios 10% of one month's rent, all refunded if the place isn't as described. Do a video viewing on WhatsApp first."],
-  ["How much is an airport pick-up from DXB to my room?", "You get one fixed price before you fly, set by area and car, with flight tracking and the driver waiting in arrivals. The price depends on the area; see the exact fare on each route page."],
+  ["How much is an airport pick-up from DXB to my room?", "You get one fixed price before you fly, set by area and car, with flight tracking and the driver waiting in arrivals. The price depends on the area; each route page shows the starting price."],
   ["Do you charge commission?", "No. Stayshay charges renters AED 0 commission. The only payment before moving in is the small reservation fee where it applies, which counts toward your stay."],
   ["Is shared housing legal in Dubai?", "Yes, with a Dubai Municipality permit, under Law No. 4 of 2026. Read our guide to the six things to check before paying for a bed space or shared room."],
 ];
@@ -185,7 +185,7 @@ export default async function Page() {
             <p className="text-[12.5px] font-extrabold uppercase tracking-[0.14em] text-[#e0431f]">The trick most people miss</p>
             <h2 className="font-display mt-2 text-[30px] leading-[1.08] md:text-[40px]">Cheap room + monthly ride beats a pricey room near the office.</h2>
             <p className="mt-4 text-[15.5px] leading-relaxed text-ink-2">
-              A bed space or partition in Deira, Karama or Sharjah plus a shared monthly pick &amp; drop seat (usually AED 450–850) often costs less than a room next to a Business Bay or Media City office. Tell us both addresses and we&apos;ll price both options.
+              A bed space or partition in Deira, Karama or Sharjah plus a shared monthly pick &amp; drop seat (starting from AED 450) often costs less than a room next to a Business Bay or Media City office. Tell us both addresses and we&apos;ll price both options.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/car-rental/monthly-transport-dubai" className="inline-flex h-12 items-center rounded-full bg-brand px-6 text-[15px] font-bold text-white">Monthly pick &amp; drop</Link>

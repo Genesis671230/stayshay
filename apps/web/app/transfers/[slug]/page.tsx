@@ -13,7 +13,7 @@ import { StickyRideBar } from "@/components/ride-funnel-client";
 import { routeGuide } from "@/lib/ride-content";
 import { RP } from "@/lib/ride-photos";
 import { Icon } from "@/components/ui";
-import { RIDE_FAQ, ROUTES, ROUTE_BY_SLUG, VEHICLES, routeFare, isAirport, relatedRoutes, routeAnswer, routeH1, routeTitle } from "@/lib/rides";
+import { RIDE_FAQ, ROUTES, ROUTE_BY_SLUG, VEHICLES, routeFare, fromOffer, isAirport, relatedRoutes, routeAnswer, routeH1, routeTitle } from "@/lib/rides";
 import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
 
 /** Hero photo by route type: terminal, Abu Dhabi, departures, old town, Sharjah, or the city at night. */
@@ -51,7 +51,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const r = ROUTE_BY_SLUG.get((await params).slug);
   if (!r) notFound();
   const faq: [string, string][] = [
-    [`How much is a taxi from ${r.from.short} to ${r.to.short}?`, `A private sedan from ${r.from.name} to ${r.to.name} is about AED ${routeFare(r)}, an SUV about AED ${routeFare(r, "suv")} and a 7-seat van about AED ${routeFare(r, "van")}. You get one fixed price on WhatsApp before you travel.`],
+    [`How much is a taxi from ${r.from.short} to ${r.to.short}?`, `A private sedan from ${r.from.name} to ${r.to.name} starts from AED ${routeFare(r)}, an SUV from AED ${routeFare(r, "suv")} and a 7-seat van from AED ${routeFare(r, "van")}. You get your exact fixed price on WhatsApp before you travel.`],
     [`How long does it take from ${r.from.short} to ${r.to.short}?`, `About ${r.minutes} minutes for ${r.km} km, longer at rush hour (7–9am and 5–8pm).`],
     ...routeGuide(r).filter((b) => /cost|meet|leave|stop/i.test(b.h)).slice(1).map((b): [string, string] => [b.h, b.p.join(" ")]),
     ...RIDE_FAQ,
@@ -70,7 +70,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             url: `${SITE}/transfers/${r.slug}`,
             areaServed: [r.from.emirate, r.to.emirate],
             provider: { "@type": "Organization", name: "Stayshay", url: SITE },
-            offers: VEHICLES.map((v) => ({ "@type": "Offer", name: v.name, price: routeFare(r, v.key), priceCurrency: "AED" })),
+            offers: VEHICLES.map((v) => fromOffer(v.name, routeFare(r, v.key))),
           },
         ]}
       />

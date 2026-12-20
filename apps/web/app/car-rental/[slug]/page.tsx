@@ -56,10 +56,10 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const guide = rentalGuide(r);
   const emirate = r.city === "Abu Dhabi" ? "Abu Dhabi" : r.city === "Sharjah" || r.city === "Ajman" ? "Sharjah" : "Dubai";
   const routes = ROUTES.filter((y) => y.from.kind === "airport" && y.from.emirate === emirate).slice(0, 6);
-  const seat = r.priceLine.match(/AED ([\d,]+)–([\d,]+)/);
+  const seat = r.priceLine.match(/AED ([\d,]+)/);
   const faq: [string, string][] = [[`How much is ${phrase(r.name)}?`, r.answer], ...(x.faq ?? []), ...guide.slice(0, 3).map((b): [string, string] => [b.h, [...b.p, ...(b.list ? [b.list.join("; ") + "."] : [])].join(" ")]), ...(x.tier === "commute" ? [] : RENTAL_FAQ)];
   const wa = `Hi Patricia, I'm interested in ${phrase(r.name)}. Dates: `;
-  const priceRow = r.priceLine.replace(/^Typically /, "");
+  const priceRow = r.priceLine;
 
   return (
     <MarketplaceProvider>
@@ -102,7 +102,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
 
         {x.tier === "commute" && seat && (
           <section className="mx-auto max-w-[1180px] px-4 pb-14 md:px-8">
-            <CommuteCalculator seatFrom={Number(seat[1].replace(/,/g, ""))} seatTo={Number(seat[2].replace(/,/g, ""))} />
+            <CommuteCalculator seatFrom={Number(seat[1].replace(/,/g, ""))} />
           </section>
         )}
 

@@ -57,11 +57,12 @@ export function StickyRideBar({ label, price, wa, href = "#book", cta = "Book no
 }
 
 /** Commute savings calculator: the visitor types their own taxi fare, so every number is theirs. */
-export function CommuteCalculator({ seatFrom, seatTo }: { seatFrom: number; seatTo: number }) {
+export function CommuteCalculator({ seatFrom }: { seatFrom: number }) {
   const [fare, setFare] = useState(45);
   const [days, setDays] = useState(22);
   const taxi = fare * 2 * days;
-  const seat = Math.round((seatFrom + seatTo) / 2);
+  // Savings use a mid-range seat (starting price + 250), never the starting price, so they don't overpromise.
+  const seat = seatFrom + 250;
   const save = Math.max(0, taxi - seat);
   return (
     <div className="grid gap-5 rounded-[24px] bg-white p-5 ring-1 ring-line md:grid-cols-[1fr_1fr] md:p-7">
@@ -83,9 +84,9 @@ export function CommuteCalculator({ seatFrom, seatTo }: { seatFrom: number; seat
       <div className="rounded-[18px] bg-[#06190f] p-5 text-white">
         <p className="text-[13px] text-white/70">Taxi, twice a day</p>
         <p className="font-figure text-[26px] font-bold">AED {taxi.toLocaleString("en-US")} / month</p>
-        <p className="mt-3 text-[13px] text-white/70">Shared monthly seat (typical)</p>
+        <p className="mt-3 text-[13px] text-white/70">Shared monthly seat</p>
         <p className="font-figure text-[26px] font-bold text-[#6ee7b7]">
-          AED {seatFrom.toLocaleString("en-US")}–{seatTo.toLocaleString("en-US")}
+          Starting from AED {seatFrom.toLocaleString("en-US")}
         </p>
         <p className="mt-4 rounded-[12px] bg-white/10 px-3 py-2.5 text-[14px]">
           {save > 0 ? (
