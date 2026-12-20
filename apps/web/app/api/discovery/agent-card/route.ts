@@ -8,6 +8,7 @@ export function GET() {
       protocolVersion: "0.3.0",
       name: "Stayshay",
       description: "Finds monthly rooms, bed spaces, partitions, studios and family homes in the UAE, quotes private rides and airport pick-ups, and lists care-at-home services. For bookings, use the MCP server at /mcp (book_ride, request_viewing, reserve_place, book_service).",
+      supportedInterfaces: [{ url: `${SITE}/a2a`, protocolBinding: "JSONRPC", protocolVersion: "1.0" }],
       url: `${SITE}/a2a`,
       preferredTransport: "JSONRPC",
       version: "1.0.0",
