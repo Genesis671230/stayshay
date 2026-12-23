@@ -90,11 +90,20 @@ export function SeoLanding({
           <div className="mt-4 grid grid-cols-1 items-center gap-6 md:mt-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:gap-12">
             {/* real photos */}
             <div className="relative order-first grid h-[230px] grid-cols-[1.4fr_1fr] grid-rows-2 gap-2 md:order-last md:h-[400px]">
-              {(shots.length ? shots.map((l) => l.photos[0]) : [heroPhoto]).map((src, i, arr) => (
-                <div key={src + i} className={`relative overflow-hidden rounded-[22px] bg-surface ${i === 0 ? (arr.length === 1 ? "col-span-2 row-span-2" : "row-span-2") : arr.length === 2 ? "row-span-2" : ""}`}>
-                  <Image src={src} alt="" fill priority={i === 0} sizes="(min-width: 768px) 40vw, 70vw" className="object-cover" />
-                </div>
-              ))}
+              {(shots.length ? shots.map((l) => ({ src: l.photos[0], l })) : [{ src: heroPhoto, l: undefined }]).map(({ src, l }, i, arr) => {
+                const cls = `relative overflow-hidden rounded-[22px] bg-surface ${i === 0 ? (arr.length === 1 ? "col-span-2 row-span-2" : "row-span-2") : arr.length === 2 ? "row-span-2" : ""}`;
+                const img = <Image src={src} alt={l ? l.title : ""} fill priority={i === 0} sizes="(min-width: 768px) 40vw, 70vw" className="object-cover" />;
+                // People tap these photos (click map, Dec 2026), so each one opens its own place.
+                return l ? (
+                  <Link key={src + i} href={`/listing/${l.id.toLowerCase()}`} aria-label={`${l.title}, ${aed(l.priceAed)} a month`} className={cls}>
+                    {img}
+                  </Link>
+                ) : (
+                  <div key={src + i} className={cls}>
+                    {img}
+                  </div>
+                );
+              })}
               {cheapest && (
                 <Link href={`/listing/${cheapest.id.toLowerCase()}`} className="absolute bottom-3 left-3 rounded-[16px] bg-white/95 px-3.5 py-2.5 shadow-[0_10px_30px_rgb(0_0_0/0.15)] backdrop-blur">
                   <span className="block text-[11.5px] text-muted">Cheapest right now</span>

@@ -1,7 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
-import { AREA_BY_SLUG, LISTINGS, cleanTitle, normalizeRefCode, stripPhones, type Listing, type ListingStatus } from "@stayshay/core";
+import { AREA_BY_SLUG, LISTINGS, cleanTitle, normalizeRefCode, publicListerName, stripPhones, type Listing, type ListingStatus } from "@stayshay/core";
 import type { CloseReason } from "./followup";
 
 /**
@@ -145,6 +145,7 @@ function publicCopy(l: Listing): Listing {
   return {
     ...l,
     title: stripPhones(cleanTitle(l, l.areaName ?? AREA_BY_SLUG.get(l.areaSlug)?.name)),
+    listerName: publicListerName(l.listerName),
     description: stripPhones(l.description ?? ""),
     descriptionLines: l.descriptionLines?.map(stripPhones).filter(Boolean),
   };

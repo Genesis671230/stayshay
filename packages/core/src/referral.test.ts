@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { makeRefCode, normalizeRefCode, referralLink } from "./referral.ts";
-import { stripPhones } from "./text.ts";
+import { publicListerName, stripPhones } from "./text.ts";
 import { whatsappMessage } from "./inquiry.ts";
 import type { Listing } from "./types.ts";
 
@@ -19,6 +19,14 @@ test("phone numbers are removed from public text", () => {
   assert.equal(stripPhones("call +971 52 927 0189 now"), "call now");
   assert.equal(stripPhones("call 052-927-0189."), "call.");
   assert.equal(stripPhones("AED 1500 per month, 2 beds"), "AED 1500 per month, 2 beds");
+});
+
+test("a phone number is never shown as the lister's name", () => {
+  assert.equal(publicListerName("971501234567"), "Owner");
+  assert.equal(publicListerName("+971 50 123 4567"), "Owner");
+  assert.equal(publicListerName("Ahmed 0501234567"), "Ahmed");
+  assert.equal(publicListerName("Al Noor 24 Homes"), "Al Noor 24 Homes");
+  assert.equal(publicListerName(undefined), "Owner");
 });
 
 test("WhatsApp message carries link, ref and location", () => {
