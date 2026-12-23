@@ -1,38 +1,27 @@
 import { BRAND, whatsappLink } from "@stayshay/core/src/client.ts";
 
 /**
- * WhatsApp routing (founder, 2026-12-19):
- * - Homes (SS listings, HB ref listings, buy listings, area pages, home searches) are shared across five agents.
- *   Each listing always goes to the same agent (a stable hash of its ref), so a renter keeps one contact.
- *   The lead agent carries a double share and also takes every general home inquiry that has no listing or area.
- * - Rides and cars: 050 259 8096.
- * - Home services and care (salon, massage, spa, cleaning, repairs, interiors): 055 312 0046.
+ * WhatsApp routing (founder, 2026-12-21): ONE number for everything (homes, buying, selling, rides, care):
+ * +971 50 259 8096. The founder answers it and adds people to the "Stayshay Dubai" WhatsApp group.
+ * The per-agent split of 2026-12-19 is retired; the helpers below are kept so callers don't change.
  */
 type Agent = { number: string; display: string; weight: number; lead?: boolean };
 
-export const HOME_AGENTS: Agent[] = [
-  { number: "971543797054", display: "+971 54 379 7054", weight: 1 },
-  { number: "971527212472", display: "+971 52 721 2472", weight: 1 },
-  { number: "971589882110", display: "+971 58 988 2110", weight: 1 },
-  { number: "971545566952", display: "+971 54 556 6952", weight: 1 },
-  { number: "971507082411", display: "+971 50 708 2411", weight: 2, lead: true },
-];
+const ONE = { number: "971502598096", display: "+971 50 259 8096" };
 
-export const LEAD_AGENT = HOME_AGENTS.find((a) => a.lead)!;
-export const RIDES_LINE = { number: "971502598096", display: "+971 50 259 8096" };
-export const CARE_LINE = { number: "971553120046", display: "+971 55 312 0046" };
+export const HOME_AGENTS: Agent[] = [{ ...ONE, weight: 1, lead: true }];
 
-/** Main line for general questions: the lead home agent (BRAND.whatsapp), unless the env overrides it. */
+export const LEAD_AGENT = HOME_AGENTS[0];
+export const RIDES_LINE = ONE;
+export const CARE_LINE = ONE;
+
+/** Main line (BRAND.whatsapp), unless the env overrides it. */
 export const STAYSHAY_WHATSAPP = (process.env.NEXT_PUBLIC_STAYSHAY_WHATSAPP || BRAND.whatsapp).replace(/\D/g, "");
 
 export const hasWhatsapp = STAYSHAY_WHATSAPP.length >= 10;
 
-/** Footer / contact lists: one row per line. */
-export const WHATSAPP_LINES: { number: string; display: string; label: string }[] = [
-  { number: LEAD_AGENT.number, display: LEAD_AGENT.display, label: "Homes" },
-  { number: RIDES_LINE.number, display: RIDES_LINE.display, label: "Rides & cars" },
-  { number: CARE_LINE.number, display: CARE_LINE.display, label: "Home services & care" },
-];
+/** Footer / contact lists: one row. */
+export const WHATSAPP_LINES: { number: string; display: string; label: string }[] = [{ number: ONE.number, display: ONE.display, label: "WhatsApp" }];
 
 /** FNV-1a: small, stable and identical on server and client, so a listing never flips between agents. */
 function hash(s: string): number {

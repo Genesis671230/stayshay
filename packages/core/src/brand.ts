@@ -6,9 +6,9 @@ export const BRAND = {
   domain: "stayshay.com",
   tagline: "Monthly rooms, bed spaces and studios across the UAE.",
   supportEmail: "hello@stayshay.com",
-  /** Main WhatsApp (lead home agent). Rides and care have their own lines in apps/web/lib/contact.ts. */
-  whatsapp: "971507082411",
-  whatsappDisplay: "+971 50 708 2411",
+  /** The one public number, for homes, buying, rides and care. */
+  whatsapp: "971502598096",
+  whatsappDisplay: "+971 50 259 8096",
   /** Social profiles. Empty ones are hidden; fill them in when the accounts exist. */
   social: {
     facebook: "https://www.facebook.com/profile.php?id=61595901250428",

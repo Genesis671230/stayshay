@@ -349,7 +349,6 @@ export function ViewingFunnel({ listing }: { listing: Listing }) {
             <p className="text-[11.5px] font-bold uppercase tracking-[0.1em] text-fresh">Your viewing offer</p>
             <ul className="mt-1.5 grid gap-1 text-[13.5px] font-semibold text-ink">
               <li className="flex items-center gap-2"><Icon name="check" size={14} className="text-verified" /> Free viewing, booked for you</li>
-              {!listing.commission && <li className="flex items-center gap-2"><Icon name="check" size={14} className="text-verified" /> 0% commission on this place</li>}
               <li className="flex items-center gap-2"><Icon name="check" size={14} className="text-verified" /> Pay nothing before you see it</li>
             </ul>
           </div>

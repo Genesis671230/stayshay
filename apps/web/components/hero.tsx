@@ -55,24 +55,6 @@ export function Hero({ film, stats }: { film?: { src: string; poster: string; le
                 Real photos and the rent upfront on every home.<span className="hidden sm:inline"> Tell us who&rsquo;s moving and your budget, and our team sends you homes that fit, on WhatsApp.</span>
               </p>
 
-              {stats && (
-                <ul className="mt-5 flex flex-wrap gap-1.5 text-[12.5px] font-semibold md:gap-2 text-white md:mt-6 md:text-[13.5px]">
-                  {[
-                    `${stats.live} homes live now`,
-                    stats.studioFrom ? `Studios from AED ${stats.studioFrom.toLocaleString("en-US")} a month` : null,
-                    "0% agent commission",
-                  ]
-                    .filter(Boolean)
-                    .map((c) => (
-                      <li key={c} className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/15 backdrop-blur">
-                        <svg viewBox="0 0 24 24" className="size-3.5 text-[#6ee7b7]" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden>
-                          <path d="M5 12.5l4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                        {c}
-                      </li>
-                    ))}
-                </ul>
-              )}
 
               <div className="mt-7 flex flex-wrap items-center gap-3 md:mt-8">
                 <Link href="/rent/studios" onClick={() => trackClick("hero", "studios")} className="inline-flex h-[52px] items-center gap-2 rounded-full bg-white px-6 text-[15.5px] font-bold text-brand-deep shadow-[0_14px_34px_rgb(0_0_0/0.25)] transition hover:-translate-y-0.5">
