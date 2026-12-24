@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { AREAS } from "@stayshay/core/src/client.ts";
 import { PROPERTIES, SERVICES, type Property, type Service } from "@/lib/landlord";
-import { stayshayWhatsapp } from "@/lib/contact";
 import { track } from "./analytics";
+import { FormSuccess, WaInstead } from "./form-success";
 import { PhoneField } from "./phone-field";
 
 const field = "w-full rounded-[12px] border border-line bg-white px-3.5 py-3 text-[15px] focus:border-brand focus:outline-none";
@@ -41,13 +41,9 @@ export function LandlordForm({ initialService = "tenant" }: { initialService?: S
 
   if (sent)
     return (
-      <div className="rounded-[24px] bg-white p-6 ring-1 ring-line">
-        <p className="text-[20px] font-bold">Got it. We&apos;ll WhatsApp you within the hour.</p>
-        <p className="mt-2 text-[15px] text-ink-2">Send 4 to 8 photos of the place on WhatsApp so we can price it and start straight away.</p>
-        <a href={stayshayWhatsapp(`Hi Stayshay, I just asked for a landlord proposal (${SERVICES[service]}, ${PROPERTIES[property]}). Here are my photos:`)} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex h-11 items-center rounded-[12px] bg-whatsapp px-5 text-[15px] font-bold text-white">
-          Send photos on WhatsApp
-        </a>
-      </div>
+      <FormSuccess title="Request received" wa={`Hi Stayshay, I just asked for a landlord proposal (${SERVICES[service]}, ${PROPERTIES[property]}). Here are my photos:`} cta="Send photos on WhatsApp" kind="landlord" label={`${SERVICES[service]}, ${PROPERTIES[property]}`}>
+        We’ll WhatsApp you within the hour. Send 4 to 8 photos of the place so we can price it straight away.
+      </FormSuccess>
     );
 
   return (
@@ -127,6 +123,7 @@ export function LandlordForm({ initialService = "tenant" }: { initialService?: S
       <button disabled={busy} className="h-12 rounded-[14px] bg-brand text-[16px] font-bold text-white hover:bg-brand-deep disabled:opacity-60">
         {busy ? "Sending…" : "Get my proposal"}
       </button>
+      <WaInstead text={`Hi Stayshay, I'd like a landlord proposal: ${SERVICES[service]}, ${PROPERTIES[property]}${rent ? `, rent AED ${rent}` : ""}.`} kind="landlord" label={`form: ${PROPERTIES[property]}`} />
       <p className="text-center text-[12.5px] text-muted">Free, no obligation. You hear from a person on WhatsApp, usually within the hour.</p>
     </form>
   );

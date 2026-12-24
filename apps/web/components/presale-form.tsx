@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { PRESALE_PACKAGES, suggestPackage, type PresalePackageId } from "@/lib/presale-packages";
-import { stayshayWhatsapp } from "@/lib/contact";
 import { track } from "./analytics";
+import { FormSuccess, WaInstead } from "./form-success";
 
 const SITUATIONS = ["Already in the UAE", "Arriving in the next 30 days", "Relocating with family or company"];
 const NEEDS = ["Bed space", "Partition", "Private room", "Studio", "Apartment / 1BR"];
@@ -73,21 +73,12 @@ export function PresaleForm({ cancelled }: { cancelled?: boolean }) {
     setStep(3);
   }
 
+  const ask = `${need[0] ?? "A place"}${f.area ? ` near ${f.area}` : ""}${f.budget ? `, budget AED ${f.budget}` : ""}.`;
   if (step === 3)
     return (
-      <div className="rounded-[26px] bg-white p-6 text-center ring-1 ring-line md:p-8">
-        <p className="mx-auto grid size-14 place-items-center rounded-full bg-mint text-[26px] text-brand">✓</p>
-        <h3 className="font-display mt-4 text-[26px]">Got it{f.name ? `, ${f.name.split(" ")[0]}` : ""}. We&apos;re on it.</h3>
-        <p className="mt-2 text-[15px] text-ink-2">A real person will WhatsApp you options today. Ref <b>{doneId}</b>.</p>
-        <a
-          href={stayshayWhatsapp(`Hi Stayshay, I just asked for move-in options (ref ${doneId}). ${need[0] ?? ""}${f.area ? ` near ${f.area}` : ""}${f.budget ? `, budget AED ${f.budget}` : ""}.`)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-6 inline-flex h-12 items-center rounded-full bg-whatsapp px-6 text-[15px] font-bold text-white"
-        >
-          Say hi on WhatsApp now
-        </a>
-      </div>
+      <FormSuccess title={`Got it${f.name ? `, ${f.name.split(" ")[0]}` : ""}. We’re on it.`} refId={doneId || undefined} wa={`Hi Stayshay, I just asked for move-in options (ref ${doneId}). ${ask}`} cta="Say hi on WhatsApp now" kind="presale" label={`${doneId} ${ask}`}>
+        A real person will WhatsApp you options today.
+      </FormSuccess>
     );
 
   return (
@@ -180,6 +171,7 @@ export function PresaleForm({ cancelled }: { cancelled?: boolean }) {
               Not ready? Send me 3 free options first
             </button>
           </div>
+          <WaInstead text={`Hi Stayshay, I'm looking for: ${ask}`} kind="presale" label="form: move-in" />
           <p className="mt-3 text-[13px] text-muted">
             Card payment by Stripe. {PRESALE_PACKAGES.find((p) => p.id === pkg)?.guarantee} <button type="button" className="underline" onClick={() => setStep(1)}>Change answers</button>
           </p>

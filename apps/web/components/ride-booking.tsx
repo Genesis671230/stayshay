@@ -9,7 +9,7 @@ import { trackClick } from "./track";
 import Image from "next/image";
 import { TRIPS, airportPin } from "@/lib/trips";
 import { RIDE_OFFER, rideOfferLive } from "@/lib/ride-offer";
-import { Icon } from "./ui";
+import { FormSuccess } from "./form-success";
 import { PhoneField } from "./phone-field";
 import { PlaceInput, type Spot } from "./place-input";
 import { TripMap } from "./trip-map";
@@ -76,7 +76,7 @@ export function RideBooking(props: RideBookingProps) {
   const [miss, setMiss] = useState(false);
   const [who, setWho] = useState({ name: "", phone: "", website: "" });
   const [form, setForm] = useState(false);
-  const [state, setState] = useState<{ busy?: boolean; done?: string; errors?: Record<string, string>; error?: string }>({});
+  const [state, setState] = useState<{ busy?: boolean; done?: string; price?: number | null; errors?: Record<string, string>; error?: string }>({});
   const routed = mode === "transfer" || mode === "monthly";
   // A page that knows both ends starts with the price box in place, so the page never jumps when the price lands.
   const [pricing, setPricing] = useState(routed && !!from.ok && !!to.ok);
@@ -140,27 +140,37 @@ export function RideBooking(props: RideBookingProps) {
       page: location.pathname,
     };
     const r = await fetch("/api/ride", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
-    const j = (await r?.json().catch(() => null)) as { ok?: boolean; id?: string; errors?: Record<string, string>; error?: string } | null;
+    const j = (await r?.json().catch(() => null)) as { ok?: boolean; id?: string; price?: number | null; errors?: Record<string, string>; error?: string } | null;
     if (!j?.ok) return setState({ errors: j?.errors, error: j?.error ?? (j?.errors ? undefined : "That didn't send. Use the WhatsApp button and we'll take it from there.") });
     trackLead("ride", { ride_mode: mode });
-    setState({ done: j.id });
+    setState({ done: j.id, price: j.price });
     props.onSent?.();
   };
 
   const shell = bare ? "text-ink" : "scroll-mt-24 rounded-[24px] bg-white p-4 text-ink shadow-[0_24px_60px_-30px_rgb(18_61_46/0.45)] ring-1 ring-line sm:p-6";
-  if (state.done)
+  if (state.done) {
+    // The saved price, not the one on screen: the first-ride offer only counts once per number.
+    const saved = picked ? undefined : (state.price ?? fallback ?? price);
+    const priceText = saved ? `From AED ${saved.toLocaleString("en-US")}${mode === "monthly" ? " a month" : ""}` : "";
+    const same = (l: string) => (shown && l === shown ? priceText && `Price on the site: ${priceText.replace("From", "from")}${mode === "transfer" ? ", Salik included" : ""}` : l);
     return (
-      <div id={bare ? undefined : "book"} className={`ride-pop text-center ${shell}`} role="status">
-        <span className="mx-auto grid size-14 place-items-center rounded-full bg-[#e8f8ee] text-brand">
-          <Icon name="check" size={28} />
-        </span>
-        <p className="font-display mt-4 text-[26px] leading-tight">We have your trip</p>
-        <p className="mt-1 text-[15px] text-ink-2">Ref {state.done}. We&rsquo;ll message you on WhatsApp to agree the time and car.</p>
-        <a href={ridesWhatsapp(`${message}\nRef: ${state.done}`)} target="_blank" rel="noopener noreferrer" onClick={() => pingWa("ride", `${state.done} ${tag}`.slice(0, 80))} className="mt-5 flex h-[52px] items-center justify-center gap-2 rounded-full bg-whatsapp text-[16px] font-bold text-white">
-          <Icon name="whatsapp" size={19} /> Message us now
-        </a>
-      </div>
+      <FormSuccess
+        id={bare ? undefined : "book"}
+        title="Ride request received"
+        refId={state.done}
+        trip={from.name && to.name ? { from: from.name, to: to.name } : undefined}
+        rows={[...(from.name && !to.name ? [["Where", from.name] as [string, string]] : []), ...(priceText ? [["Price", priceText] as [string, string]] : [])]}
+        wa={`${message.split("\n").map(same).filter(Boolean).join("\n")}\nRef: ${state.done}`}
+        cta="Confirm faster on WhatsApp"
+        kind="ride"
+        label={`${state.done} ${tag}`}
+        line="rides"
+        className={shell}
+      >
+        Your confirmation comes on WhatsApp shortly, with the car and pick-up time.
+      </FormSuccess>
     );
+  }
 
   const deal = mode === "transfer" && rideOfferLive();
   const err = state.errors ?? {};

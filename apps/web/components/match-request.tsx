@@ -2,12 +2,11 @@
 
 import { useState } from "react";
 import { TYPE_LABEL, type ListingType } from "@stayshay/core/src/client.ts";
-import { stayshayWhatsapp } from "@/lib/contact";
 import { HELPER } from "@/lib/helper";
-import { pingWa } from "./wa-button";
 import { trackLead } from "./analytics";
 import { Icon } from "./ui";
 import { PhoneField } from "./phone-field";
+import { FormSuccess, WaInstead } from "./form-success";
 
 /**
  * The 24h matching request: the primary action on pages with little or no supply. Four fields, then a
@@ -37,18 +36,13 @@ export function MatchRequest({ type, area, areaName, compact = false, formId = "
     } else setState({ errors: j?.errors ?? { form: "Couldn’t send. WhatsApp us instead." } });
   };
 
-  if (state.done) {
-    const msg = `Hi Stayshay, I just asked for a ${TYPE_LABEL[f.type as ListingType].toLowerCase()}${where}. Budget AED ${f.budget}, move-in ${f.moveIn}. Name: ${f.name}.`;
+  const ask = `a ${TYPE_LABEL[f.type as ListingType].toLowerCase()}${where}. Budget AED ${f.budget}, move-in ${f.moveIn}.`;
+  if (state.done)
     return (
-      <div id={formId} className="ride-pop rounded-[24px] bg-[linear-gradient(160deg,#0f3426,#1f7a57)] p-6 text-white">
-        <p className="font-display text-[26px] leading-tight">Got it. Our team is on it.</p>
-        <p className="mt-2 text-[14.5px] text-white/85">You’ll get verified options on WhatsApp within 24 hours, usually much sooner. Say hi now and you jump the queue.</p>
-        <a href={stayshayWhatsapp(msg, area)} target="_blank" rel="noopener noreferrer" onClick={() => pingWa("match_24h", `${f.type} ${area ?? ""}`)} className="mt-5 flex h-12 items-center justify-center gap-2 rounded-full bg-whatsapp text-[15px] font-bold text-white">
-          <Icon name="whatsapp" size={18} /> Message our team
-        </a>
-      </div>
+      <FormSuccess id={formId} title="Request received" wa={`Hi Stayshay, I just asked for ${ask} Name: ${f.name}.`} cta="Message our team" kind="match_24h" label={`${f.type} ${area ?? ""}`}>
+        You’ll get verified options on WhatsApp within 24 hours, usually much sooner.
+      </FormSuccess>
     );
-  }
 
   const err = state.errors ?? {};
   return (
@@ -102,6 +96,7 @@ export function MatchRequest({ type, area, areaName, compact = false, formId = "
       <button disabled={state.busy} className="mt-5 flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-brand text-[16px] font-bold text-white transition hover:bg-brand-deep active:scale-[.98] disabled:opacity-60">
         {state.busy ? "Sending…" : <>Send me options in 24h <Icon name="arrow-right" size={17} /></>}
       </button>
+      <WaInstead text={`Hi Stayshay, I'm looking for ${ask}`} kind="match_24h" label={`form: ${f.type} ${area ?? ""}`} />
     </form>
   );
 }

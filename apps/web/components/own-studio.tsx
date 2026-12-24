@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Check, Lock } from "lucide-react";
 import { track } from "./analytics";
+import { FormSuccess, WaInstead } from "./form-success";
 
 const aed = (n: number) => `AED ${Math.round(n).toLocaleString("en-US")}`;
 
@@ -92,10 +93,9 @@ export function BuyerForm() {
   }
   if (done)
     return (
-      <div className="rounded-[22px] bg-[#dff6ea] p-6 text-[#0f3d2a]">
-        <p className="text-[20px] font-bold">You’re on the shortlist</p>
-        <p className="mt-1 text-[14.5px]">We’ll WhatsApp you studios that fit {f.monthly}/month, with the developer’s payment plan, location and handover date. No obligation.</p>
-      </div>
+      <FormSuccess title="You’re on the shortlist" wa={`Hi Stayshay, I'd like to own a studio. Monthly: ${f.monthly}. Down payment: ${f.down}. ${f.purpose}. ${f.when}.`} kind="buy" label={`own a studio ${f.monthly}`}>
+        We’ll WhatsApp you studios that fit {f.monthly} a month, with the payment plan, location and handover date. No obligation.
+      </FormSuccess>
     );
   return (
     <form onSubmit={submit} className="space-y-4 rounded-[24px] bg-white p-5 shadow-[0_20px_60px_-30px_rgb(0_0_0/0.4)] ring-1 ring-line sm:p-6">
@@ -124,6 +124,7 @@ export function BuyerForm() {
       <button disabled={busy} className="flex h-13 w-full items-center justify-center gap-2 rounded-[14px] bg-[#158256] py-3.5 text-[16px] font-bold text-white disabled:opacity-60">
         {busy ? "Sending…" : "Show me studios I can own"}
       </button>
+      <WaInstead text={`Hi Stayshay, I'd like to own a studio. Monthly: ${f.monthly}. Down payment: ${f.down}. ${f.purpose}. ${f.when}.`} kind="buy" label="form: own a studio" />
       <ul className="space-y-1 text-[12.5px] text-muted">
         {["Free, no obligation", "Projects from licensed Dubai developers and RERA-registered brokers", "We never share your number without asking"].map((t) => (
           <li key={t} className="flex items-center gap-2">

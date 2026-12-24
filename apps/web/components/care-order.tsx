@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { careWhatsapp as stayshayWhatsapp } from "@/lib/contact";
-import { pingWa } from "./wa-button";
 import { trackLead } from "./analytics";
 import { trackClick } from "./track";
-import { Icon } from "./ui";
+import { FormSuccess, WaInstead } from "./form-success";
 import { PhoneField } from "./phone-field";
 
 /**
@@ -45,19 +43,10 @@ export function CareOrder({ service, name, jobs }: { service: string; name: stri
   const summary = `${f.jobs.join(", ") || name} for ${f.people} ${f.people === 1 ? "person" : "people"} in ${f.area || "?"} on ${f.date}, ${f.time}${f.woman ? ", woman professional please" : ""}`;
 
   if (state.id) {
-    const msg = `Hi Stayshay, I just ordered ${summary}. Ref ${state.id}. Please confirm the professional and price.`;
     return (
-      <div id="order" className="ride-pop scroll-mt-24 rounded-[24px] bg-white p-6 text-center shadow-[0_24px_60px_-30px_rgb(18_61_46/0.45)] ring-1 ring-line">
-        <span className="mx-auto grid size-14 place-items-center rounded-full bg-[#e8f8ee] text-brand">
-          <Icon name="check" size={28} />
-        </span>
-        <p className="font-display mt-4 text-[26px] leading-tight">Order received</p>
-        <p className="mt-1 text-[14.5px] text-ink-2">Ref {state.id}. We confirm the professional, the price and the slot on WhatsApp.</p>
-        <p className="mt-3 rounded-[14px] bg-surface px-4 py-3 text-left text-[13.5px] text-ink-2">{summary}</p>
-        <a href={stayshayWhatsapp(msg)} target="_blank" rel="noopener noreferrer" onClick={() => pingWa("service", `${state.id} ${summary}`.slice(0, 80))} className="mt-5 flex h-12 items-center justify-center gap-2 rounded-full bg-whatsapp text-[15px] font-bold text-white">
-          <Icon name="whatsapp" size={18} /> Confirm faster on WhatsApp
-        </a>
-      </div>
+      <FormSuccess id="order" title="Order received" refId={state.id} rows={[["Visit", summary]]} wa={`Hi Stayshay, I just ordered ${summary}. Ref ${state.id}. Please confirm the professional and price.`} cta="Confirm faster on WhatsApp" kind="service" label={`${state.id} ${summary}`} line="care">
+        Your confirmation comes on WhatsApp shortly, with the professional, the price and the slot.
+      </FormSuccess>
     );
   }
 
@@ -138,6 +127,7 @@ export function CareOrder({ service, name, jobs }: { service: string; name: stri
       <button disabled={state.busy} className="mt-5 flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-brand text-[16px] font-bold text-white transition hover:brightness-110 active:scale-[.98] disabled:opacity-60">
         {state.busy ? "Sending…" : "Place order"}
       </button>
+      <WaInstead text={`Hi Stayshay, I'd like to book ${f.jobs.join(", ") || name}${f.area ? ` in ${f.area}` : ""}, ${f.date}, ${f.time}. What is the price?`} kind="service" label={`form: ${name}`} line="care" />
       <p className="mt-2.5 text-center text-[12px] text-muted">No payment now. You get the price and the professional’s details on WhatsApp before the visit.</p>
     </form>
   );

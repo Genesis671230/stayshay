@@ -83,5 +83,5 @@ export async function POST(req: Request) {
     const origin = new URL(req.url).origin.includes("localhost") ? new URL(req.url).origin : SITE;
     payUrl = (await createRidePayLink(rec.id, origin).catch((e) => (console.error("[ride] pay link", e), null)))?.checkoutUrl ?? null;
   }
-  return NextResponse.json({ ok: true, id: rec.id, payUrl });
+  return NextResponse.json({ ok: true, id: rec.id, price: rec.estimateAed ?? null, payUrl });
 }

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { stayshayWhatsapp, type WaRoute } from "@/lib/contact";
 import { pingWa } from "./wa-button";
 import { track } from "./analytics";
-import { Icon } from "./ui";
+import { FormSuccess } from "./form-success";
 
 const field = "h-12 w-full rounded-[14px] border border-line bg-white px-3.5 text-[15px] outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10";
 const label = "mb-1.5 block text-[12.5px] font-semibold text-ink-2";
@@ -28,18 +28,10 @@ export function CareersApply({ roles, role, hub, hubs, line, waText }: { roles: 
 
   const title = roles.find((r) => r.slug === f.role)?.title ?? "a role";
   if (state.id) {
-    const msg = `Hi Stayshay, I just applied for ${title} (ref ${state.id}). Here is my CV / portfolio:`;
     return (
-      <div id="apply" className="scroll-mt-24 rounded-[24px] bg-white p-6 text-center ring-1 ring-line">
-        <span className="mx-auto grid size-14 place-items-center rounded-full bg-[#e8f8ee] text-brand">
-          <Icon name="check" size={26} />
-        </span>
-        <p className="font-display mt-4 text-[24px]">Application received</p>
-        <p className="mt-2 text-[14.5px] text-muted">Ref {state.id}. Send your CV or portfolio on WhatsApp so we can call you sooner.</p>
-        <a href={stayshayWhatsapp(msg, { line })} target="_blank" rel="noopener noreferrer" onClick={() => pingWa("careers", title)} className="mt-5 flex h-12 items-center justify-center gap-2 rounded-full bg-whatsapp text-[15px] font-bold text-white">
-          <Icon name="whatsapp" size={18} /> Send CV on WhatsApp
-        </a>
-      </div>
+      <FormSuccess id="apply" title="Application received" refId={state.id} wa={`Hi Stayshay, I just applied for ${title} (ref ${state.id}). Here is my CV / portfolio:`} cta="Send CV on WhatsApp" kind="careers" label={title} line={line}>
+        Send your CV or portfolio on WhatsApp so we can call you sooner.
+      </FormSuccess>
     );
   }
 

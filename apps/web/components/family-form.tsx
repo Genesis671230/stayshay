@@ -8,6 +8,7 @@ import { track } from "./analytics";
 import { pingWa } from "./wa-button";
 import { Icon } from "./ui";
 import { PhoneField } from "./phone-field";
+import { FormSuccess } from "./form-success";
 
 const field = "w-full rounded-[12px] border border-line bg-white px-3.5 py-3 text-[15px] focus:border-brand focus:outline-none";
 const chip = (on: boolean) => `h-10 rounded-full border px-4 text-[14px] font-medium transition ${on ? "border-brand bg-brand text-white" : "border-line bg-white hover:border-brand"}`;
@@ -51,10 +52,12 @@ export function FamilyForm({ home: initialHome = "2bhk", area, metro: initialMet
     setErrors(check.errors);
     if (!check.ok || !check.value) return;
     setBusy(true);
-    track("generate_lead", { method: "family_home", home, budget });
-    await fetch("/api/lead", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...check.value, page: location.pathname }) }).catch(() => null);
-    trackLead("family");
+    const r = await fetch("/api/lead", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...check.value, page: location.pathname }) }).catch(() => null);
     setBusy(false);
+    // Only say "received" when it was: a failed save used to look like a success, and the request was lost.
+    if (!r?.ok) return setErrors({ form: "That didn’t send. Try again, or send it on WhatsApp." });
+    track("generate_lead", { method: "family_home", home, budget });
+    trackLead("family");
     setSent(leadMessage(check.value, areaName));
   };
 
@@ -72,13 +75,9 @@ export function FamilyForm({ home: initialHome = "2bhk", area, metro: initialMet
 
   if (sent)
     return (
-      <div id={id} className="not-prose scroll-mt-24 rounded-[22px] bg-mint p-6 md:p-8">
-        <p className="text-[20px] font-bold text-ink">Got it, {name.split(" ")[0]}. Your brief is with our team.</p>
-        <p className="mt-2 text-[15px] text-ink-2">Tap below to open WhatsApp with your brief typed out. We reply with real options, prices and viewing times, usually the same day.</p>
-        <a href={stayshayWhatsapp(sent)} target="_blank" rel="noopener noreferrer" onClick={() => track("whatsapp_click", { method: "family_home" })} className="mt-5 inline-flex h-12 items-center rounded-[12px] bg-brand px-6 text-[15px] font-semibold text-white hover:bg-brand-deep">
-          Open WhatsApp
-        </a>
-      </div>
+      <FormSuccess id={id} title={`Got it, ${name.split(" ")[0]}`} wa={sent} cta="Send my brief on WhatsApp too" kind="family_home" label={`${home} ${budget}`}>
+        Your brief is with our team. We reply on WhatsApp with real options, prices and viewing times, usually the same day.
+      </FormSuccess>
     );
 
   const err = (k: string) => errors[k] && <p className="mt-1 text-[13px] text-[#b42318]">{errors[k]}</p>;
@@ -194,6 +193,7 @@ export function FamilyForm({ home: initialHome = "2bhk", area, metro: initialMet
           </label>
         </div>
 
+        {err("form")}
         <button disabled={busy} className="mt-6 inline-flex h-12 w-full items-center justify-center rounded-[12px] bg-brand px-6 text-[15.5px] font-semibold text-white hover:bg-brand-deep disabled:opacity-60 sm:w-auto">
           {busy ? "Sending…" : "Send my brief"}
         </button>

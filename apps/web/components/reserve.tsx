@@ -6,6 +6,7 @@ import type { Listing } from "@stayshay/core/src/client.ts";
 import { Lock, ShieldCheck, X } from "lucide-react";
 import { useMe } from "./quick-signin";
 import { track } from "./analytics";
+import { FormSuccess, WaInstead } from "./form-success";
 import { FEE_TERMS, reservationFee } from "@/lib/reserve-fee";
 
 const field = "h-12 w-full rounded-[12px] border border-line-strong bg-white px-3.5 text-[15px] text-ink outline-none focus:border-ink";
@@ -87,10 +88,9 @@ function ReserveSheet({ listing, fee, onClose }: { listing: Listing; fee: number
           </button>
         </div>
         {done ? (
-          <div className="mt-5 rounded-[16px] bg-[#dff6ea] p-5 text-[14.5px] text-[#0f3d2a]">
-            <b className="block text-[17px]">Reserved. Ref {done}</b>
+          <FormSuccess className="mt-5" title="Reservation received" refId={done} wa={`Hi Stayshay, I just reserved ${listing.title}. Ref ${done}.`} kind="reserve" label={`${done} ${listing.title}`}>
             The team will WhatsApp you within a few hours to confirm the viewing and move-in.
-          </div>
+          </FormSuccess>
         ) : (
           <form onSubmit={submit} className="mt-4 space-y-3">
             <div className="flex items-center justify-between rounded-[14px] bg-surface px-4 py-3 text-[14px]">
@@ -122,6 +122,7 @@ function ReserveSheet({ listing, fee, onClose }: { listing: Listing; fee: number
             <button disabled={busy} className="flex h-13 w-full items-center justify-center gap-2 rounded-[14px] bg-[#158256] py-3.5 text-[16px] font-semibold text-white disabled:opacity-60">
               <Lock className="size-4" /> {busy ? "One moment…" : fee === 0 ? "Reserve now" : `Pay AED ${fee.toLocaleString("en-US")} & reserve`}
             </button>
+            <WaInstead text={`Hi Stayshay, I'd like to reserve ${listing.title} (ref ${listing.id}).`} kind="reserve" label={`form: ${listing.id}`} />
             <p className="flex items-start gap-2 text-[12.5px] leading-snug text-muted">
               <ShieldCheck className="mt-0.5 size-4 shrink-0 text-[#158256]" /> {fee === 0 ? "No payment needed. We confirm with the owner and WhatsApp you." : `${FEE_TERMS} Secure card payment by Stripe.`}
             </p>

@@ -66,8 +66,12 @@ export function FindFunnel() {
     setErrors(check.errors);
     if (!check.ok || !check.value) return;
     setBusy(true);
+    const r = await fetch("/api/lead", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(check.value) }).catch(() => null);
+    if (!r?.ok) {
+      setBusy(false);
+      return setErrors({ phone: "That didn’t send. Please try again, or WhatsApp us." });
+    }
     track("generate_lead", { method: "find_me_a_room" });
-    await fetch("/api/lead", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(check.value) }).catch(() => null);
     trackLead(check.value.kind, { place_type: "types" in check.value ? check.value.types[0] ?? "any" : "any", area: "areaSlugs" in check.value ? check.value.areaSlugs[0] ?? "" : "" });
     setBusy(false);
     setStep(6);

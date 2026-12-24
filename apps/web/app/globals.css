@@ -841,3 +841,16 @@ body:has(.ride-ticket, .sheet-up) .team-bubble { display: none; }
 .car-in { animation: car-in .5s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes car-in { from { opacity: 0; transform: translateX(46px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .deal-btn::after, .deal-tag, .ask-in, .ask-hint, .ask-spark, .car-in { animation: none !important; } }
+
+/* ---------- Form sent (components/form-success.tsx): the ring closes, the tick draws, the route fills. Once. ---------- */
+.ok-disc { fill: #e8f8ee; }
+.ok-ring { stroke: var(--brand); stroke-width: 3; stroke-dasharray: 1; transform: rotate(-90deg); transform-origin: center; animation: ok-draw .45s cubic-bezier(.5, 0, .3, 1) both; }
+.ok-tick { stroke: var(--brand); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: ok-draw .25s .4s ease-out both; }
+.ok-mark { animation: ok-land .25s .55s ease-out; }
+.ok-route { transform-origin: left; animation: ok-route .6s .6s cubic-bezier(.5, 0, .3, 1) both; }
+.ok-end { animation: ok-end .2s 1.15s ease-out both; }
+@keyframes ok-draw { from { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } to { stroke-dashoffset: 0; } }
+@keyframes ok-land { 50% { transform: scale(1.08); } }
+@keyframes ok-route { from { transform: scaleX(0); } }
+@keyframes ok-end { from { opacity: 0; transform: scale(.4); } }
+@media (prefers-reduced-motion: reduce) { .ok-mark, .ok-mark *, .ok-route, .ok-end { animation: none !important; } }

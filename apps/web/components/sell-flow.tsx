@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { track } from "./analytics";
 import { Icon } from "./ui";
+import { FormSuccess, WaInstead } from "./form-success";
 import { useMe } from "./quick-signin";
 import { PhoneField } from "./phone-field";
 
@@ -140,12 +141,9 @@ export function SellFlow({ areas }: { areas: string[] }) {
             )}
 
             {sent ? (
-              <div className="mt-5 rounded-[16px] bg-white p-4 ring-1 ring-line">
-                <p className="flex items-center gap-2 text-[15px] font-bold text-brand">
-                  <Icon name="check" size={17} /> Got it. We’ll WhatsApp you today.
-                </p>
-                <p className="mt-1 text-[13px] text-ink-2">A Stayshay advisor will confirm the value with recent Dubai Land Department sales and explain your options. Free, no obligation.</p>
-              </div>
+              <FormSuccess className="mt-5 rounded-[16px] bg-white p-5 ring-1 ring-line" title="Request received" wa={`Hi Stayshay, I just asked for a free valuation: ${beds ? `${beds} bed` : "studio"} ${type.toLowerCase()} in ${details.area}, ${details.sqft} sq ft.`} kind="sell" label={`${type} ${details.area}`}>
+                An advisor will WhatsApp you today with the value, checked against recent Dubai Land Department sales. Free, no obligation.
+              </FormSuccess>
             ) : (
               <form onSubmit={submit} className="mt-5 grid gap-3 rounded-[16px] bg-white p-4 ring-1 ring-line" data-lead>
                 <p className="text-[15px] font-bold text-ink">Get a free valuation from our team</p>
@@ -165,9 +163,10 @@ export function SellFlow({ areas }: { areas: string[] }) {
                 {!me?.name && <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" className={input} required autoComplete="name" />}
                 {!me?.phone && <PhoneField value={phone} onChange={setPhone} required />}
                 {err && <p className="text-[13px] text-[#b42318]">{err}</p>}
-                <button disabled={busy} className="h-12 rounded-full bg-whatsapp text-[15px] font-bold text-white disabled:opacity-50">
+                <button disabled={busy} className="h-12 rounded-full bg-brand text-[15px] font-bold text-white disabled:opacity-50">
                   {busy ? "Sending…" : "Send to the team"}
                 </button>
+                <WaInstead text={`Hi Stayshay, I'd like a free valuation: ${beds ? `${beds} bed` : "studio"} ${type.toLowerCase()} in ${details.area}, ${details.sqft} sq ft.`} kind="sell" label={`form: ${type} ${details.area}`} />
                 <p className="text-[11.5px] text-muted">We only use your number for this valuation.</p>
               </form>
             )}

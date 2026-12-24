@@ -9,6 +9,7 @@ import type { PublicSale } from "@/lib/sales";
 import { aed, aedShort, bedLabel, handoverLabel, place } from "@/lib/sales-format";
 export { place };
 import { Icon } from "./ui";
+import { FormSuccess } from "./form-success";
 
 export const SALES_EMAIL = "hello@stayshay.com";
 
@@ -461,10 +462,9 @@ export function SaleContact({ x, wa, waDisplay }: { x: PublicSale; wa: string; w
       </div>
       <div className="border-t border-line p-4">
         {sent ? (
-          <div className="rounded-[16px] bg-[#ecf8ee] p-4 text-[14px] text-brand-deep">
-            <p className="font-bold">Got it. An advisor will WhatsApp you shortly.</p>
-            <p className="mt-1 text-ink-2">We’ll confirm availability, the latest price and the payment plan for {x.title}.</p>
-          </div>
+          <FormSuccess className="py-2" title="Request received" wa={msg} kind="buy" label={`${ref} ${x.title}`}>
+            An advisor will WhatsApp you shortly with availability, the latest price and the payment plan for {x.title}.
+          </FormSuccess>
         ) : (
           <form onSubmit={submit} className="space-y-2.5">
             <p className="text-[14px] font-bold text-ink">Get the price list, floor plans and payment plan</p>
