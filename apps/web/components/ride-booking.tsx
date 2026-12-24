@@ -73,12 +73,13 @@ export function RideBooking(props: RideBookingProps) {
   const minHours = mode === "service" ? (props.minHours ?? 1) : 1;
   const [hours, setHours] = useState(minHours);
   const [quote, setQuote] = useState<RideQuote | null>(null);
-  const [pricing, setPricing] = useState(false);
   const [miss, setMiss] = useState(false);
   const [who, setWho] = useState({ name: "", phone: "", website: "" });
   const [form, setForm] = useState(false);
   const [state, setState] = useState<{ busy?: boolean; done?: string; errors?: Record<string, string>; error?: string }>({});
   const routed = mode === "transfer" || mode === "monthly";
+  // A page that knows both ends starts with the price box in place, so the page never jumps when the price lands.
+  const [pricing, setPricing] = useState(routed && !!from.ok && !!to.ok);
 
   // Both ends known: price it straight away. A changed end always clears the old price first.
   useEffect(() => {
@@ -288,7 +289,7 @@ export function RideBooking(props: RideBookingProps) {
       {miss && <p role="status" className="mt-3 text-[14px] text-ink-2">{same ? "Pick-up and drop-off are the same place. Change one to see your price." : fallback ? <><b className="block text-[20px] text-ink">From AED {fallback.toLocaleString("en-US")}</b> We&rsquo;ll confirm on WhatsApp in 10 minutes.</> : "We’ll send your price on WhatsApp."}</p>}
       {(price || pricing) && (
         <div className="quote-in mt-3.5 overflow-hidden rounded-[18px] border border-line" aria-live="polite">
-          {quote?.map && routed && <TripMap map={quote.map} />}
+          {routed && (quote?.map ? <TripMap map={quote.map} /> : !quote && <div className="aspect-[360/190] bg-[#e9f1ec]" aria-hidden />)}
           <div className="p-4">
             {price ? (
               <>
@@ -313,7 +314,7 @@ export function RideBooking(props: RideBookingProps) {
                 {was && <p className="mt-1 text-[13px] text-muted">First ride only, until {quote!.offer!.ends}. We confirm the final price before you book.</p>}
               </>
             ) : (
-              <p className="price-wait text-[15px] font-semibold text-ink-2">Working out your route</p>
+              <p className="price-wait min-h-[134px] text-[15px] font-semibold text-ink-2">Working out your route</p>
             )}
           </div>
         </div>
