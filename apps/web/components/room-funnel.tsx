@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PHOTOS, TYPE_LABEL, TYPE_LABEL_PLURAL, type Area, type Listing, type ListingType } from "@stayshay/core/src/client.ts";
 import { ROUTES, routeFare, routeTitle } from "@/lib/rides";
 import { RENT_TYPES, priceStats, rentPath } from "@/lib/seo";
+import { FACTS_CHECKED, leaseCost } from "@/lib/market-facts";
 import { RP } from "@/lib/ride-photos";
 import { WaButton } from "./wa-button";
 import { Icon, aed } from "./ui";
@@ -28,6 +29,7 @@ export function RoomFunnel({ all, listings, type, area }: { all: Listing[]; list
   const route = area ? ROUTES.find((r) => r.from.key === "dxb" && r.to.area === area.slug) ?? ROUTES.find((r) => r.to.area === area.slug) : undefined;
   const place = area?.name ?? "Dubai";
   const label = type ? TYPE_LABEL[type].toLowerCase() : "place";
+  const lease = type === "studio" ? leaseCost(place, area?.slug) : null;
   const wrap = "mt-14";
   const h2 = "font-display text-[26px] leading-[1.1] md:text-[34px]";
 
@@ -60,6 +62,29 @@ export function RoomFunnel({ all, listings, type, area }: { all: Listing[]; list
             ))}
           </div>
           <p className="mt-2 text-[12.5px] text-muted">The reservation fee counts toward your first month and is refunded if the place isn’t available.</p>
+        </section>
+      )}
+
+      {/* Studios: what a normal yearly lease asks for on day one, from published market figures */}
+      {lease && (
+        <section className={wrap}>
+          <h2 className={h2}>Monthly {lease.studio ? "studio" : "1BHK"} or a yearly lease in {place}?</h2>
+          <p className="mt-3 max-w-[760px] text-[15.5px] leading-relaxed text-ink-2">
+            A yearly lease is cheaper per month if you stay the full year. The catch is day one: with four cheques you need about <b>{aed(lease.total ?? 0)}</b> before you get the keys, and the place usually comes empty. Renting by the month suits you when you are new, between jobs or not sure of the area yet.
+          </p>
+          <div className="mt-5 max-w-[760px] overflow-hidden rounded-[18px] bg-white ring-1 ring-line">
+            {lease.rows.map(([k, v]) => (
+              <div key={k} className="flex items-baseline justify-between gap-4 border-b border-line px-4 py-3 text-[14.5px]">
+                <span className="text-ink-2">{k}</span>
+                <span className="font-figure shrink-0 font-bold">{v}</span>
+              </div>
+            ))}
+            <div className="flex items-baseline justify-between gap-4 bg-mint px-4 py-3 text-[15px] font-bold text-brand">
+              <span>Yearly lease, day one</span>
+              <span className="font-figure shrink-0">about {aed(lease.total ?? 0)}</span>
+            </div>
+          </div>
+          <p className="mt-2 max-w-[760px] text-[13px] text-muted">Rent figure: {lease.src}. Fees vary by landlord and agent. Checked {FACTS_CHECKED}.</p>
         </section>
       )}
 
@@ -133,7 +158,7 @@ export function RoomFunnel({ all, listings, type, area }: { all: Listing[]; list
             </p>
             <h2 className="font-display mt-3 text-[28px] leading-[1.1] md:text-[38px]">Room, airport pick-up and the ride to work, sorted on one chat</h2>
             <p className="mt-3 max-w-[520px] text-[15px] text-white/75">
-              Reserve your {label}, and we book the driver who meets you at arrivals{route ? ` (${routeTitle(route)}, fixed AED ${routeFare(route)})` : ""} and a monthly pick & drop seat to your office if you need one.
+              Reserve your {label}, and we book the driver who meets you at arrivals{route ? ` (${routeTitle(route)}, from AED ${routeFare(route)})` : ""} and a monthly pick & drop seat to your office if you need one.
             </p>
           </div>
           <div className="grid gap-2.5">
@@ -142,7 +167,7 @@ export function RoomFunnel({ all, listings, type, area }: { all: Listing[]; list
                 <span className="flex items-center gap-2">
                   <Icon name="car" size={16} /> {routeTitle(route)}
                 </span>
-                <span className="font-figure">AED {routeFare(route)}</span>
+                <span className="font-figure">from AED {routeFare(route)}</span>
               </Link>
             )}
             <Link href="/car-rental/monthly-transport-dubai" className="flex h-12 items-center justify-between rounded-full bg-white/10 px-5 text-[14.5px] font-semibold ring-1 ring-white/20 hover:bg-white/15">

@@ -13,15 +13,19 @@ export function RideHero({ eyebrow, h1, answer, photo, children, points, premium
   return (
     <section className="relative overflow-hidden text-white" style={{ background: bg }}>
       <Image src={photo} alt="" fill priority sizes="100vw" className="no-reveal object-cover opacity-50" />
-      <div className="absolute inset-0" style={{ background: premium ? "linear-gradient(90deg,#0b0b0c 35%,rgb(11 11 12/0.55) 70%,rgb(11 11 12/0.25))" : "linear-gradient(90deg,#06190f 35%,rgb(6 25 15/0.55) 70%,rgb(6 25 15/0.3))" }} />
-      <div className="relative mx-auto grid max-w-[1180px] gap-8 px-4 pb-12 pt-10 md:px-8 md:pb-16 md:pt-14 lg:grid-cols-[1fr_520px] lg:items-start">
-        <div className="lg:pt-6">
-          <p className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11.5px] font-extrabold uppercase tracking-[0.12em] ${premium ? "bg-[#e9cf98] text-[#0b0b0c]" : "bg-[#ff5a36]"}`}>
+      <div className="absolute inset-0" style={{ background: premium ? "linear-gradient(180deg,rgb(11 11 12/0.6),#0b0b0c 85%)" : "linear-gradient(180deg,rgb(6 25 15/0.6),#06190f 85%)" }} />
+      {/* Title, booking card, explanation: one centred column at every size, so the form is always the next thing. */}
+      <div className="relative mx-auto max-w-[760px] px-3 pb-10 pt-5 sm:px-4 md:pb-14 md:pt-10">
+        <div className="px-1 md:text-center">
+          <p className={`hidden items-center gap-2 rounded-full px-3 py-1 text-[12px] font-extrabold uppercase tracking-[0.12em] md:inline-flex ${premium ? "bg-[#e9cf98] text-[#0b0b0c]" : "bg-[#ff5a36]"}`}>
             <Icon name="car" size={13} /> {eyebrow}
           </p>
-          <h1 className="font-display mt-4 text-[34px] leading-[1.05] md:text-[52px]">{h1}</h1>
-          <p className="mt-4 max-w-[560px] text-[16px] leading-relaxed text-white/85">{answer}</p>
-          <ul className="mt-6 grid max-w-[520px] grid-cols-2 gap-2.5 text-[14px] text-white/90">
+          <h1 className="font-display text-[27px] leading-[1.08] text-balance md:mt-4 md:text-[42px]">{h1}</h1>
+        </div>
+        <div className="mt-4 min-w-0 text-ink md:mt-6">{children}</div>
+        <div className="px-1 pt-6">
+          <p className="text-[15.5px] leading-relaxed text-white/85 md:text-[16px]">{answer}</p>
+          <ul className="mt-5 grid grid-cols-2 gap-2.5 md:grid-cols-4 text-[14px] text-white/90">
             {(points ?? ["Fixed price, no meter", "Flight tracking", "60 min free waiting", "Pay cash or card"]).map((t) => (
               <li key={t} className="flex items-center gap-2">
                 <span className={`grid size-5 shrink-0 place-items-center rounded-full ${premium ? "bg-[#e9cf98]" : "bg-[#6ee7b7]"} text-[#06190f]`}>
@@ -32,7 +36,6 @@ export function RideHero({ eyebrow, h1, answer, photo, children, points, premium
             ))}
           </ul>
         </div>
-        <div className="text-ink">{children}</div>
       </div>
     </section>
   );

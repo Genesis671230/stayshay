@@ -7,6 +7,7 @@ import { pointIn } from "./util.ts";
 export * from "./types.ts";
 export * from "./brand.ts";
 export * from "./search.ts";
+export * from "./household.ts";
 export * from "./inquiry.ts";
 export * from "./lead.ts";
 export * from "./parse-message.ts";

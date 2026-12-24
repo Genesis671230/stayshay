@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AREA_BY_SLUG, TYPE_LABEL_PLURAL } from "@stayshay/core";
 import { SeoLanding } from "@/components/seo-landing";
+import { byPrice } from "@/lib/guide-homes";
 import { getAllListings } from "@/lib/store";
 import { COLLECTION_BY_SLUG, type Collection } from "@/lib/collections";
 import { DEMAND_AREAS, DEMAND_TYPES, TYPE_BY_SLUG, TYPE_KEYWORDS, ctrDescription, ctrTitle, landingFaq, placeName, priceStats, rentPath, typeTitle } from "@/lib/seo";
@@ -28,7 +29,7 @@ const named = (c: Collection, type: Parameters<typeof rentPath>[0]) => {
   return c.pattern.replace("{type}", t.toLowerCase()).replace("{Type}", t);
 };
 
-const collectionListings = async (type: string, c: Collection) => (await getAllListings()).filter((l) => l.type === type && c.match(l)).sort((a, b) => a.priceAed - b.priceAed);
+const collectionListings = async (type: string, c: Collection) => (await getAllListings()).filter((l) => l.type === type && c.match(l)).sort(byPrice);
 
 export async function generateMetadata({ params }: { params: Promise<{ type: string; area: string }> }): Promise<Metadata> {
   const col = await resolveCollection(params);
@@ -91,7 +92,7 @@ export default async function RentTypeAreaPage({ params }: { params: Promise<{ t
   if (!r) notFound();
   const { type, area } = r;
   const all = await getAllListings();
-  const listings = all.filter((l) => l.type === type && l.areaSlug === area.slug).sort((a, b) => a.priceAed - b.priceAed);
+  const listings = all.filter((l) => l.type === type && l.areaSlug === area.slug).sort(byPrice);
   const label = TYPE_LABEL_PLURAL[type];
   return (
     <SeoLanding

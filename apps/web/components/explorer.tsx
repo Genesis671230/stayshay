@@ -18,7 +18,7 @@ const MapView = dynamic(() => import("./map-view"), {
 });
 
 const PAGE = 12;
-const TYPES: ListingType[] = ["bed_space", "partition", "room", "studio"];
+const TYPES: ListingType[] = ["studio", "room", "partition", "bed_space"];
 
 type Toggle = { label: string; key: keyof ListingFilters; on: (f: ListingFilters) => boolean; patch: (on: boolean) => Partial<ListingFilters> };
 

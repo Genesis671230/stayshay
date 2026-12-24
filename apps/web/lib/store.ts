@@ -1,8 +1,9 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
-import { AREA_BY_SLUG, LISTINGS, cleanTitle, normalizeRefCode, publicListerName, stripPhones, type Listing, type ListingStatus } from "@stayshay/core";
+import { AREA_BY_SLUG, LISTINGS, cleanTitle, normalizeRefCode, publicListerName, honestType, stripPhones, whoLabel, type Listing, type ListingStatus } from "@stayshay/core";
 import type { CloseReason } from "./followup";
+import { withCover } from "./covers";
 
 /**
  * File-backed store for one server (pm2 on EC2): admin listings, leads, tenancies, availability
@@ -144,8 +145,10 @@ export async function getAllListings(): Promise<Listing[]> {
 function publicCopy(l: Listing): Listing {
   return {
     ...l,
+    type: honestType(l),
     title: stripPhones(cleanTitle(l, l.areaName ?? AREA_BY_SLUG.get(l.areaSlug)?.name)),
     listerName: publicListerName(l.listerName),
+    photos: withCover(l.id, l.photos),
     description: stripPhones(l.description ?? ""),
     descriptionLines: l.descriptionLines?.map(stripPhones).filter(Boolean),
   };
@@ -156,8 +159,9 @@ function publicCopy(l: Listing): Listing {
  * (the listing page loads its own full copy). Keeps the HTML light on phones.
  */
 export function slim(listings: Listing[]): Listing[] {
-  return listings.map(({ descriptionLines: _d, features: _f, preferredNationality: _n, preferredTenant: _t, description, photos, ...l }) => ({
+  return listings.map(({ descriptionLines: _d, features: _f, preferredNationality: _n, preferredTenant, description, photos, ...l }) => ({
     ...l,
+    fits: l.fits !== undefined ? l.fits : whoLabel({ ...l, preferredTenant, description }),
     description: description.slice(0, 140),
     photos: photos.slice(0, 4),
     ...(l.videos?.length ? { videos: l.videos.slice(0, 1) } : {}),

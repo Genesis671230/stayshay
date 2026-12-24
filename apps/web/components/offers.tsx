@@ -178,11 +178,11 @@ interface TypeTile {
 }
 
 const TILES: TypeTile[] = [
-  { key: "partition", title: "Partitions", line: "Your own private space with a door, at a shared price. Our most booked.", href: `/rent/${TYPE_SLUG.partition}`, photo: PHOTOS.categories.partition, badge: "MOST BOOKED", pick: (l) => l.type === "partition" },
-  { key: "ladies-partition", title: "Ladies partitions", line: "Female-only flats and rooms", href: `/rent/${TYPE_SLUG.partition}/ladies`, photo: "/photos/ladies.jpg", badge: "LADIES ONLY", pick: (l) => l.type === "partition" && ladies(l) },
-  { key: "studio", title: "Studios", line: "The whole place to yourself", href: `/rent/${TYPE_SLUG.studio}`, photo: PHOTOS.categories.studio, pick: (l) => l.type === "studio" },
-  { key: "room", title: "Private rooms", line: "Your own room in a shared flat", href: `/rent/${TYPE_SLUG.room}`, photo: PHOTOS.categories.room, pick: (l) => l.type === "room" },
+  { key: "studio", title: "Studios", line: "The whole place to yourself: own door, kitchen and bathroom, paid by the month.", href: `/rent/${TYPE_SLUG.studio}`, photo: PHOTOS.categories.studio, pick: (l) => l.type === "studio" },
   { key: "furnished", title: "Furnished apartments", line: "Monthly, bring a suitcase", href: `/rent/${TYPE_SLUG.studio}/furnished`, photo: "/photos/furnished-living.jpg", badge: "MONTHLY", pick: (l) => (l.type === "studio" || l.type === "room") && !!l.furnished },
+  { key: "room", title: "Private rooms", line: "Your own room in a shared flat", href: `/rent/${TYPE_SLUG.room}`, photo: PHOTOS.categories.room, pick: (l) => l.type === "room" },
+  { key: "partition", title: "Partitions", line: "Private space at a shared price", href: `/rent/${TYPE_SLUG.partition}`, photo: PHOTOS.categories.partition, pick: (l) => l.type === "partition" },
+  { key: "ladies-partition", title: "Ladies partitions", line: "Female-only flats and rooms", href: `/rent/${TYPE_SLUG.partition}/ladies`, photo: "/photos/ladies.jpg", badge: "LADIES ONLY", pick: (l) => l.type === "partition" && ladies(l) },
 ];
 
 function Tile({ t, ls, big }: { t: TypeTile; ls: Listing[]; big?: boolean }) {
@@ -205,7 +205,7 @@ function Tile({ t, ls, big }: { t: TypeTile; ls: Listing[]; big?: boolean }) {
         <span className="mt-3 flex items-center justify-between gap-2">
           <span className="font-figure text-[14px] font-bold text-[#bfeed6]">{p ? `from ${aed(p)}/mo` : "Ask Patricia"}</span>
           <span className={`inline-flex items-center gap-1.5 rounded-full bg-white font-bold text-brand-deep transition group-hover:bg-[#ff5a36] group-hover:text-white ${big ? "h-11 px-5 text-[14px]" : "size-8 justify-center"}`}>
-            {big && "See partitions"} <Icon name="arrow-right" size={big ? 16 : 14} />
+            {big && "See studios"} <Icon name="arrow-right" size={big ? 16 : 14} />
           </span>
         </span>
       </span>
@@ -221,7 +221,7 @@ export function FeaturedTypes() {
       <div className="flex items-end justify-between gap-4">
         <div>
           <p className="eyebrow">Find your kind of place</p>
-          <h2 className="font-display mt-2 text-[30px] leading-[1.08] md:text-[44px]">Partitions, studios, rooms</h2>
+          <h2 className="font-display mt-2 text-[30px] leading-[1.08] md:text-[44px]">Studios, apartments, rooms</h2>
         </div>
         <Link href="/search" className="hidden h-10 items-center gap-1.5 rounded-full border border-line px-4 text-[14px] font-semibold text-brand hover:border-brand md:inline-flex">
           <Icon name="grid" size={15} /> All places

@@ -18,7 +18,7 @@ const field = "h-12 w-full rounded-[14px] border border-line bg-white px-3.5 tex
 const inWeek = () => new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
 const BUDGET: Record<string, number> = { studio: 2500, room: 1800, partition: 1100, bed_space: 650 };
 
-export function MatchRequest({ type, area, areaName, compact = false }: { type?: ListingType; area?: string; areaName?: string; compact?: boolean }) {
+export function MatchRequest({ type, area, areaName, compact = false, formId = "match" }: { type?: ListingType; area?: string; areaName?: string; compact?: boolean; formId?: string }) {
   const noun = type ? TYPE_LABEL[type].toLowerCase() : "place";
   const [f, setF] = useState({ type: type ?? "studio", budget: String(BUDGET[type ?? "studio"] ?? 1500), moveIn: inWeek(), household: "any", name: "", phone: "" });
   const [state, setState] = useState<{ busy?: boolean; done?: boolean; errors?: Record<string, string> }>({});
@@ -40,7 +40,7 @@ export function MatchRequest({ type, area, areaName, compact = false }: { type?:
   if (state.done) {
     const msg = `Hi ${HELPER.name}, I just asked for a ${TYPE_LABEL[f.type as ListingType].toLowerCase()}${where}. Budget AED ${f.budget}, move-in ${f.moveIn}. Name: ${f.name}.`;
     return (
-      <div id="match" className="ride-pop rounded-[24px] bg-[linear-gradient(160deg,#0f3426,#1f7a57)] p-6 text-white">
+      <div id={formId} className="ride-pop rounded-[24px] bg-[linear-gradient(160deg,#0f3426,#1f7a57)] p-6 text-white">
         <p className="font-display text-[26px] leading-tight">Got it. {HELPER.name} is on it.</p>
         <p className="mt-2 text-[14.5px] text-white/85">You’ll get verified options on WhatsApp within 24 hours, usually much sooner. Say hi now and you jump the queue.</p>
         <a href={stayshayWhatsapp(msg, area)} target="_blank" rel="noopener noreferrer" onClick={() => pingWa("match_24h", `${f.type} ${area ?? ""}`)} className="mt-5 flex h-12 items-center justify-center gap-2 rounded-full bg-[#25D366] text-[15px] font-bold text-white">
@@ -52,7 +52,7 @@ export function MatchRequest({ type, area, areaName, compact = false }: { type?:
 
   const err = state.errors ?? {};
   return (
-    <form id="match" onSubmit={submit} className={`scroll-mt-28 rounded-[24px] bg-white ring-1 ring-line ${compact ? "p-5" : "p-5 shadow-[0_24px_60px_-34px_rgb(18_61_46/0.5)] md:p-7"}`}>
+    <form id={formId} onSubmit={submit} className={`scroll-mt-28 rounded-[24px] bg-white ring-1 ring-line ${compact ? "p-5" : "p-5 shadow-[0_24px_60px_-34px_rgb(18_61_46/0.5)] md:p-7"}`}>
       <div className="flex items-start gap-3">
         <span className="relative size-12 shrink-0 overflow-hidden rounded-full ring-2 ring-[#25D366]/60">
           {/* eslint-disable-next-line @next/next/no-img-element */}

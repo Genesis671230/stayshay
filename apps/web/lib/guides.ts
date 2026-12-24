@@ -253,8 +253,6 @@ const typePages: Guide[] = [
       { ul: ["A private room, ideally with an attached bathroom", "Shared kitchen (ask about cooking times and fridge space)", "Bills (DEWA, Wi-Fi) often included", "Monthly rent with one month's deposit and one month's notice"] },
       { h2: "Areas with the most family sharing" },
       { p: "[Al Karama](/family/family-apartments-al-karama), [Bur Dubai](/family/family-apartments-bur-dubai), [Al Nahda](/family/family-apartments-al-nahda-dubai), [Al Qusais](/family/family-apartments-al-qusais), [Deira](/family/family-apartments-deira) and [Al Nahda Sharjah](/family/family-apartments-al-nahda-sharjah)." },
-      { p: "Couples can also look at private rooms and couple partitions already live on Stayshay:" },
-      { listings: { type: "room", limit: 6 } },
       { h2: "Stay safe and legal" },
       { ul: [
         "Sharing is allowed only with the landlord's permission and without overcrowding. Ask whether the main tenant has the landlord's consent.",

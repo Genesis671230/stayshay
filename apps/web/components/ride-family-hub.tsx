@@ -8,7 +8,8 @@ import { JsonLd } from "@/components/json-ld";
 import { Faq } from "@/components/seo-blocks";
 import { RideBooking } from "@/components/ride-booking";
 import { RideHero } from "@/components/rides-ui";
-import { FinalCta, Guarantee, MoveBundle, TrustStrip } from "@/components/ride-funnel";
+import { AIRPORT_HUB_GUIDE, CAR_LIFT_HUB_GUIDE } from "@/lib/market-facts";
+import { FinalCta, GuideSections, Guarantee, MoveBundle, TrustStrip } from "@/components/ride-funnel";
 import { StickyRideBar } from "@/components/ride-funnel-client";
 import { RP } from "@/lib/ride-photos";
 import { PRICE_FLOOR, fromAed, routeFare, type Place } from "@/lib/rides";
@@ -124,8 +125,10 @@ export function RideFamilyHub({ f }: { f: RideFamily }) {
         <RideHero eyebrow={h.eyebrow} h1={h.h1} answer={h.answer} photo={h.photo} points={h.points}>
           {f === "airport-pickup" ? (
             <RideBooking mode="transfer" from="Dubai International Airport (DXB)" to="" airport />
+          ) : f === "car-lift" ? (
+            <RideBooking mode="monthly" what="Monthly car lift" city="UAE" />
           ) : (
-            <RideBooking mode="rental" what={f === "car-lift" ? "Monthly car lift" : "Car with driver"} city="UAE" driver />
+            <RideBooking mode="rental" what="Car with driver" city="UAE" driver />
           )}
         </RideHero>
         <TrustStrip />
@@ -191,6 +194,7 @@ export function RideFamilyHub({ f }: { f: RideFamily }) {
           </div>
         </section>
 
+        {f !== "car-service" && <GuideSections title={f === "car-lift" ? "Before you pay for a car lift" : "Landing in Dubai: what to know"} blocks={f === "car-lift" ? CAR_LIFT_HUB_GUIDE : AIRPORT_HUB_GUIDE} />}
         <Guarantee />
         <MoveBundle />
         <section className="mx-auto max-w-[860px] px-4 pb-16 md:px-8">

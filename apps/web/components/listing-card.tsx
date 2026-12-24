@@ -3,24 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { AREA_BY_SLUG, TYPE_LABEL, confirmedDaysAgo, isFeatured, isVerifiedCompliant, whatsappMessage, type Listing } from "@stayshay/core/src/client.ts";
-import { Badge, Icon, aed, availability } from "./ui";
+import { AREA_BY_SLUG, TYPE_LABEL, bedroomsIn, isVerifiedCompliant, whatsappMessage, whoLabel, type Listing } from "@stayshay/core/src/client.ts";
+import { Icon, aed } from "./ui";
 import { useMarketplace } from "./marketplace";
 import { stayshayWhatsapp } from "@/lib/contact";
 import { pingWa } from "./wa-button";
-import { DemandChips, shareTag } from "./demand-chips";
-import { featureBadge } from "@/lib/feature-badge";
-
-const GENDER_LABEL = { male: "Male only", female: "Female only", any: "Mixed" } as const;
-
-export function tagsFor(l: Listing): string[] {
-  const tags: string[] = [];
-  if (l.billsIncluded) tags.push("Bills included");
-  if (l.deposit === 0) tags.push("No deposit");
-  if (l.commission === 0) tags.push("No commission");
-  if (l.furnished) tags.push("Furnished");
-  return tags;
-}
 
 export function Gallery({ listing, sizes, rounded = true }: { listing: Listing; sizes: string; rounded?: boolean }) {
   const strip = useRef<HTMLDivElement>(null);
@@ -88,126 +75,70 @@ export function listingHref(l: Listing) {
   return `/listing/${l.id.toLowerCase()}`;
 }
 
-const VERIFIED_BADGE = (l: Listing) =>
-  isVerifiedCompliant(l) ? (
-    <Badge tone="verified">
-      <Icon name="shield" size={12} /> Verified compliant
-    </Badge>
-  ) : l.verifiedLister ? (
-    <Badge tone="verified">
-      <Icon name="check" size={12} /> Verified listing
-    </Badge>
-  ) : null;
+/** Short name for what you get, used on cards: "Studio", "2BHK", "Private room", "Partition", "Bed · 4 in room". */
+export function placeKind(l: Listing): string {
+  const beds = l.type === "studio" ? bedroomsIn(l) : null;
+  if (beds) return `${beds}BHK`;
+  if (l.type === "bed_space" && l.bedsInRoom > 1) return `Bed space, ${l.bedsInRoom} in the room`;
+  return TYPE_LABEL[l.type];
+}
 
-const BADGE_TONE = { deal: "bg-[#ff5a3c] text-white", limited: "bg-[#ffd84d] text-[#3d2c00]", exclusive: "bg-[#0d1f17] text-[#b7f5d6]" } as const;
-
+/**
+ * Photo first, then price, then where it is, then one quiet line. At most one badge on the photo: a video tour or a
+ * verified listing. Everything else (deposit, commission, demand, freshness) lives on the listing page.
+ */
 export function ListingCard({ listing, onHover }: { listing: Listing; onHover?: (id: string | null) => void }) {
-  const { saved, toggleSaved, all } = useMarketplace();
+  const { saved, toggleSaved } = useMarketplace();
   const area = AREA_BY_SLUG.get(listing.areaSlug);
-  const badge = featureBadge(listing, all);
   const isSaved = saved.has(listing.id);
-  const shared = listing.type === "bed_space" || listing.type === "partition";
-
-  const price = (
-    <>
-      {listing.priceMaxAed ? <span className="font-medium text-muted">From </span> : null}
-      <span className="font-extrabold tracking-[-0.02em] text-ink">{aed(listing.priceAed)}</span>
-      <span className="font-medium text-muted">/mo</span>
-    </>
-  );
+  const where = area?.name ?? listing.areaName ?? listing.areaSlug;
+  const who = listing.fits !== undefined ? listing.fits : whoLabel(listing);
+  const badge = listing.videos?.length ? "Video tour" : isVerifiedCompliant(listing) || listing.verifiedLister ? "Verified" : null;
+  const station = (listing.metro ?? area?.nearMetro ?? "").replace(/\s*\(.*\)$/, "");
+  const metro = listing.nearMetroMinutes != null && listing.nearMetroMinutes <= 15 ? `${listing.nearMetroMinutes} min to ${station ? `${station} ` : ""}metro` : null;
+  const quiet = [placeKind(listing), who, metro].filter(Boolean).join(" · ");
 
   return (
-    <Link
-      href={listingHref(listing)}
-      className="group/card press flex h-full flex-col rounded-[24px] border border-line bg-white p-2 transition-[box-shadow,border-color,transform] hover:border-line-strong hover:shadow-[0_14px_40px_rgb(20_92_70/0.10)]"
-      onMouseEnter={() => onHover?.(listing.id)}
-      onMouseLeave={() => onHover?.(null)}
-      aria-label={`${listing.title}, ${aed(listing.priceAed)} per month`}
-    >
-      <div className="relative">
-        <Gallery listing={listing} sizes="(min-width:1280px) 24vw, (min-width:1024px) 30vw, (min-width:640px) 45vw, 92vw" />
-        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5 pr-12">
-          {isFeatured(listing) && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[linear-gradient(90deg,#f5c542,#ffdf7e)] px-2.5 py-1 text-[11.5px] font-extrabold text-[#3d2c00] shadow-sm">★ Featured</span>
-          )}
+    <div className="group/card relative flex h-full flex-col" onMouseEnter={() => onHover?.(listing.id)} onMouseLeave={() => onHover?.(null)}>
+      <Link href={listingHref(listing)} className="press block flex-1" aria-label={`${placeKind(listing)} in ${where}, ${aed(listing.priceAed)} per month`}>
+        <div className="relative">
+          <Gallery listing={listing} sizes="(min-width:1280px) 24vw, (min-width:1024px) 30vw, (min-width:640px) 45vw, 92vw" />
           {badge && (
-            <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-bold shadow-sm ${BADGE_TONE[badge.kind]}`}>
-              {badge.kind === "deal" ? "🔥" : badge.kind === "limited" ? "⏳" : "✦"} {badge.text}
-            </span>
-          )}
-          <span className="rounded-full bg-white/95 px-2.5 py-1 text-[11.5px] font-semibold text-ink shadow-sm">{shareTag(listing)}</span>
-          {VERIFIED_BADGE(listing)}
-          {!!listing.videos?.length && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-brand px-2.5 py-1 text-[11.5px] font-semibold text-white shadow-sm">
-              <svg viewBox="0 0 24 24" className="size-2.5" fill="currentColor" aria-hidden>
-                <path d="M7 4.5v15l13-7.5Z" />
-              </svg>
-              Video tour
+            <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[12px] font-semibold text-ink shadow-sm">
+              <Icon name={badge === "Verified" ? "shield" : "video"} size={12} className="text-brand" /> {badge}
             </span>
           )}
         </div>
-        <button
-          aria-label={isSaved ? "Remove from saved" : "Save"}
-          aria-pressed={isSaved}
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            toggleSaved(listing.id);
-          }}
-          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 shadow-sm transition active:scale-90"
-        >
+        <div className="pr-14 pt-3">
+          <p className="whitespace-nowrap text-[17px] leading-tight text-ink">
+            {listing.priceMaxAed ? <span className="text-[14px] text-ink-2">From </span> : null}
+            <span className="font-figure font-extrabold tracking-[-0.02em]">{aed(listing.priceAed)}</span>
+            <span className="text-[14px] text-ink-2"> /mo{listing.billsIncluded ? ", bills incl." : ""}</span>
+          </p>
+          <h3 className="mt-1 line-clamp-1 text-[15px] font-bold text-ink">{where}</h3>
+          <p className="mt-0.5 line-clamp-2 text-[13.5px] leading-snug text-ink-2">{quiet}</p>
+        </div>
+      </Link>
+      <button
+        aria-label={isSaved ? "Remove from saved" : "Save"}
+        aria-pressed={isSaved}
+        onClick={() => toggleSaved(listing.id)}
+        className="absolute right-1.5 top-1.5 grid size-11 place-items-center rounded-full transition active:scale-90"
+      >
+        <span className="grid size-9 place-items-center rounded-full bg-white/95 shadow-sm">
           <Icon key={isSaved ? "on" : "off"} name="heart" size={17} className={isSaved ? "heart-pop fill-[#ff385c] text-[#ff385c]" : "text-ink"} />
-        </button>
-        <span className="absolute bottom-3 left-3 rounded-full bg-white px-3 py-1.5 text-[14px] shadow-md">{price}</span>
-      </div>
-
-      <div className="flex flex-1 flex-col px-2.5 pb-2 pt-3.5">
-        <h3 className="line-clamp-1 text-[15.5px] font-bold tracking-[-0.01em] text-ink">{listing.title}</h3>
-        <p className="mt-1 flex items-center gap-1.5 text-[13px] text-muted">
-          <Icon name="pin" size={14} className="shrink-0 text-brand" />
-          <span className="truncate">
-            {area?.name ?? listing.areaName ?? listing.areaSlug}
-            {listing.nearMetroMinutes != null ? ` · ${listing.nearMetroMinutes} min to ${listing.metro ?? area?.nearMetro ?? "metro"}` : ""}
-          </span>
-        </p>
-        <DemandChips listing={listing} className="mt-2.5" />
-        <div className="mb-3.5 mt-2.5 flex flex-wrap gap-1.5">
-          {tagsFor(listing)
-            .slice(0, 2)
-            .map((t) => (
-              <span key={t} className="rounded-full bg-mint px-2.5 py-1 text-[11.5px] font-semibold text-brand">
-                {t}
-              </span>
-            ))}
-          <span className="rounded-full bg-surface px-2.5 py-1 text-[11.5px] font-semibold text-ink-2">
-            {GENDER_LABEL[listing.gender]}
-            {shared && listing.bedsInRoom > 1 ? ` · ${listing.bedsAvailable}/${listing.bedsInRoom} beds` : ""}
-          </span>
-        </div>
-        <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-3">
-          <span className="text-[12.5px] text-muted">
-            {availability(listing.availableFrom)}
-            {(() => {
-              const d = confirmedDaysAgo(listing);
-              return d != null && d <= 7 ? <span className="text-verified"> · ✓ checked {d === 0 ? "today" : `${d}d ago`}</span> : null;
-            })()}
-          </span>
-          <span
-            role="link"
-            tabIndex={0}
-            aria-label="Ask on WhatsApp"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              pingWa("listing", `${listing.id} · ${listing.title}`);
-              window.open(stayshayWhatsapp(whatsappMessage(listing, {}), { listing: listing.id }), "_blank", "noopener,noreferrer");
-            }}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-whatsapp/10 px-3.5 text-[13px] font-semibold text-whatsapp hover:bg-whatsapp hover:text-white"
-          >
-            <Icon name="whatsapp" size={15} /> Ask
-          </span>
-        </div>
-      </div>
-    </Link>
+        </span>
+      </button>
+      <a
+        href={stayshayWhatsapp(whatsappMessage(listing, {}), { listing: listing.id })}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Ask about this ${placeKind(listing)} on WhatsApp`}
+        onClick={() => pingWa("listing", `${listing.id} · ${listing.title}`)}
+        className="absolute bottom-1 right-0 grid size-11 place-items-center rounded-full bg-whatsapp/10 text-whatsapp transition hover:bg-whatsapp hover:text-white"
+      >
+        <Icon name="whatsapp" size={20} />
+      </a>
+    </div>
   );
 }

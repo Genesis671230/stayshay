@@ -6,6 +6,7 @@
  * Honesty rules: no invented reviews, ratings or "X people booked". Fares are our fixed prices; competitor
  * prices are described, not quoted, unless they are public tariffs.
  */
+import { taxiBlock } from "./market-facts";
 import { VEHICLES, routeFare, startingAed, type Route, type Rental } from "./rides";
 
 export type GuideBlock = { h: string; p: string[]; list?: string[]; table?: [string, string][] };
@@ -93,6 +94,8 @@ export function routeGuide(r: Route): GuideBlock[] {
     });
   }
 
+  const taxi = taxiBlock(r);
+  if (taxi) blocks.push(taxi);
   blocks.push({
     h: `Taxi, ride app or a booked car: which is better for ${r.from.short} to ${r.to.short}?`,
     p: [

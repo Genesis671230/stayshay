@@ -1,8 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/ui";
 import { JsonLd } from "@/components/json-ld";
-import { RP } from "@/lib/ride-photos";
 import { ROUTES, ROUTE_BY_SLUG, fromAed, fromOffer, routeFare, routeTitle } from "@/lib/rides";
 import { pickupsTo, placeForSlug, ridePath } from "@/lib/area-rides";
 import { SITE } from "@/lib/seo";
@@ -17,34 +15,29 @@ export function PickupBand() {
   const routes = POPULAR.map((s) => ROUTE_BY_SLUG.get(s)).filter((r) => !!r);
   return (
     <section aria-label="Airport pick-up and car service" className="border-t border-line bg-[#f7faf8]">
-      <div className="mx-auto grid max-w-[1240px] gap-6 px-4 py-10 md:grid-cols-[1fr_1.6fr] md:items-center md:px-8">
-        <div>
-          <p className="text-[11.5px] font-bold uppercase tracking-[0.14em] text-muted">Airport pick-up · car service</p>
-          <p className="font-display mt-2 text-[24px] leading-tight md:text-[30px]">Land in the UAE. Your driver is already waiting.</p>
-          <p className="mt-2 text-[14.5px] text-muted">Fixed price agreed before you fly, tolls and parking included, flight tracking, 60 minutes free waiting. {ROUTES.length} routes across DXB, DWC, AUH and SHJ.</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Link href="/transfers" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-brand px-4 text-[14px] font-semibold text-white">
-              <Icon name="car" size={15} /> Book a pick-up
-            </Link>
-            <Link href="/car-rental/monthly-transport-dubai" className="inline-flex h-10 items-center rounded-full bg-white px-4 text-[14px] font-semibold text-ink ring-1 ring-line hover:text-brand">
-              Monthly car lift
-            </Link>
-            <Link href="/car-rental" className="inline-flex h-10 items-center rounded-full bg-white px-4 text-[14px] font-semibold text-ink ring-1 ring-line hover:text-brand">
-              Car rental
-            </Link>
-          </div>
-        </div>
-        <ul className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
+      <details className="group mx-auto max-w-[1240px] px-4 md:px-8">
+        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 text-[15px] font-bold text-ink">
+          <span className="flex items-center gap-2.5">
+            <Icon name="car" size={18} className="text-brand" /> Airport pick-up and car lift prices
+          </span>
+          <Icon name="chevron-down" size={18} className="shrink-0 transition group-open:rotate-180" />
+        </summary>
+        <ul className="grid grid-cols-1 gap-x-8 pb-3 sm:grid-cols-2">
           {routes.map((r) => (
-            <li key={r.slug} className="border-b border-line/70">
-              <Link href={`/transfers/${r.slug}`} className="flex items-center justify-between gap-3 py-2.5 text-[14px] text-ink-2 hover:text-brand">
+            <li key={r.slug} className="border-t border-line/70">
+              <Link href={`/transfers/${r.slug}`} className="flex min-h-11 items-center justify-between gap-3 py-2 text-[14.5px] text-ink-2 hover:text-brand">
                 <span className="truncate">{routeTitle(r)}</span>
                 <span className="font-figure shrink-0 tabular-nums font-semibold text-ink">{fromAed(routeFare(r))}</span>
               </Link>
             </li>
           ))}
         </ul>
-      </div>
+        <p className="flex flex-wrap gap-x-5 pb-5 text-[14.5px] font-semibold text-brand">
+          <Link href="/transfers" className="py-2 underline-offset-4 hover:underline">All {ROUTES.length} routes</Link>
+          <Link href="/car-rental/monthly-transport-dubai" className="py-2 underline-offset-4 hover:underline">Monthly car lift</Link>
+          <Link href="/car-rental" className="py-2 underline-offset-4 hover:underline">Car rental</Link>
+        </p>
+      </details>
     </section>
   );
 }
@@ -57,7 +50,7 @@ export function AreaRides({ areaSlug, areaName }: { areaSlug?: string; areaName?
   if (!ups.length) return null;
   const name = areaName ?? p.short;
   return (
-    <section className="mx-auto max-w-[1180px] px-4 py-12 md:px-8">
+    <section className="mx-auto max-w-[1240px] px-4 py-10 md:px-8">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -69,15 +62,11 @@ export function AreaRides({ areaSlug, areaName }: { areaSlug?: string; areaName?
           offers: ups.map((r) => fromOffer(`${r.from.short} to ${name}`, routeFare(r))),
         }}
       />
-      <div className="grid overflow-hidden rounded-[24px] bg-white ring-1 ring-line md:grid-cols-[0.9fr_1.1fr]">
-        <div className="relative min-h-[200px]">
-          <Image src={RP.doorPickup} alt={`Driver waiting to take a newcomer to ${name}`} fill sizes="(min-width: 768px) 45vw, 100vw" className="object-cover" />
-        </div>
-        <div className="p-6 md:p-8">
-          <p className="text-[11.5px] font-bold uppercase tracking-[0.14em] text-muted">Moving to {name}?</p>
-          <h2 className="font-display mt-2 text-[24px] leading-tight md:text-[30px]">Airport pick-up to {name}, fixed before you fly</h2>
-          <p className="mt-2 text-[14.5px] text-muted">Book the car before you fly. The driver meets you at arrivals and drops you at your room or your first viewing.</p>
-          <ul className="mt-4">
+      <div>
+        <div>
+          <h2 className="text-[20px] font-bold leading-tight text-ink md:text-[26px]">Airport pick-up to {name}</h2>
+          <p className="mt-1 text-[15px] text-ink-2">Price agreed before you fly. The driver meets you at arrivals.</p>
+          <ul className="mt-3 grid gap-x-8 md:grid-cols-2">
             {ups.map((r) => (
               <li key={r.slug} className="border-b border-line/70 last:border-0">
                 <Link href={`/transfers/${r.slug}`} className="flex items-center justify-between gap-3 py-2.5 text-[14px] hover:text-brand">

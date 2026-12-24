@@ -52,7 +52,8 @@ export const rideStatusLabel = (s: RideStatus) => STATUS_LABEL[s];
 
 export function rideSummary(b: Pick<RideBooking, "mode" | "from" | "to" | "what" | "date" | "time" | "vehicle" | "car" | "duration" | "driver" | "passengers" | "flight">): string {
   if (b.mode === "transfer") return `${b.from || "?"} → ${b.to || "?"} · ${b.date}${b.time ? ` ${b.time}` : ""} · ${b.vehicle || "sedan"}${b.passengers ? ` · ${b.passengers} pax` : ""}${b.flight ? ` · flight ${b.flight}` : ""}`;
-  return `${b.what || "Car"}${b.car ? ` · ${b.car}` : ""}${b.driver ? " with driver" : ""} · from ${b.date}${b.duration ? ` · ${b.duration}` : ""}`;
+  const trip = b.from && b.to ? ` · ${b.from} → ${b.to}` : b.from ? ` · ${b.from}` : "";
+  return `${b.what || "Car"}${trip}${b.car ? ` · ${b.car}` : ""}${b.driver ? " with driver" : ""} · from ${b.date}${b.time ? ` ${b.time}` : ""}${b.duration ? ` · ${b.duration}` : ""}`;
 }
 
 /** The WhatsApp text the team sends with the price and pay link. */

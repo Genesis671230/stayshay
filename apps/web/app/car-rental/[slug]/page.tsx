@@ -70,7 +70,11 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       <Header />
       <main className="bg-[#f7faf8]">
         <RideHero eyebrow={r.priceLine} h1={r.h1} answer={r.answer} photo={heroPhoto(r)} points={HERO_POINTS[x.tier]} premium={premium}>
-          <RideBooking mode="rental" what={r.name} city={r.city} car={premium ? "Luxury" : /suv|range-rover/.test(r.slug) ? "SUV" : /7-seater|school/.test(r.slug) ? "7-seater / van" : undefined} driver={x.tier === "driver" || /wedding|chauffeur/.test(r.slug)} />
+          {x.tier === "commute" ? (
+            <RideBooking mode="monthly" what={r.name} city={r.city} school={/school/.test(r.slug)} />
+          ) : (
+            <RideBooking mode="rental" what={r.name} city={r.city} car={premium ? "Luxury" : /suv|range-rover/.test(r.slug) ? "SUV" : /7-seater|school/.test(r.slug) ? "7-seater / van" : undefined} driver={x.tier === "driver" || /wedding|chauffeur/.test(r.slug)} />
+          )}
         </RideHero>
         <TrustStrip premium={premium} />
 

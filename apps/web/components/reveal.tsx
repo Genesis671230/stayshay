@@ -13,8 +13,9 @@ export function Reveal() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
     const els = Array.from(document.querySelectorAll<HTMLElement>("main section, [data-reveal]"));
     const vh = window.innerHeight;
-    // Whatever is already on screen shows straight away, so nothing flickers.
-    for (const el of els) if (el.getBoundingClientRect().top < vh * 0.95) el.classList.add("in");
+    // Whatever is already on screen shows straight away, so nothing flickers. Homes and other tracked sections never
+    // wait: someone scrolling fast must not meet blank space where photos should be.
+    for (const el of els) if (el.getBoundingClientRect().top < vh * 0.95 || el.closest("[data-track-section]")) el.classList.add("in");
     document.documentElement.classList.add("reveal-on");
     const io = new IntersectionObserver(
       (entries) => {

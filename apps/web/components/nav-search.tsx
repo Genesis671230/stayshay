@@ -6,6 +6,7 @@ import { AREAS, AREA_BY_SLUG, searchAreas, type Area } from "@stayshay/core/src/
 import { Icon } from "./ui";
 import { searchHref } from "./marketplace";
 import { trackClick } from "./track";
+import { openShay } from "./shay-chat";
 
 /** What people ask for most (beacon + leads, Dec 2026): studio/1BHK and family areas first. */
 const POPULAR = ["al-nahda-dubai", "al-barsha-1", "jvc", "international-city", "bur-dubai", "deira", "al-karama", "business-bay"]
@@ -147,6 +148,17 @@ export function NavSearch({ layout = "bar", autoFocus, onDone }: { layout?: "bar
         <button type="submit" className="flex h-[52px] w-full items-center justify-center gap-2 rounded-[16px] bg-brand text-[16px] font-bold text-white">
           <Icon name="search" size={18} /> Search homes
         </button>
+        <button
+          type="button"
+          onClick={() => {
+            trackClick("nav_search", "ask_shay");
+            onDone?.();
+            openShay();
+          }}
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-[16px] text-[15px] font-semibold text-brand"
+        >
+          <Icon name="sparkle" size={17} /> Or describe it to Shay, our AI helper
+        </button>
       </form>
     );
   }
@@ -189,7 +201,7 @@ export function NavSearchPill({ onOpen, wide = false, compact = false }: { onOpe
       {wide ? (
         <span className="min-w-0 flex-1">
           <span className="block text-[14px] font-bold leading-tight text-ink">Where are you moving?</span>
-          <span className="block truncate text-[12px] text-muted">Studio, 1BHK or family home · any budget</span>
+          <span className="block truncate text-[12px] text-muted">Area, home type, budget</span>
         </span>
       ) : (
         <>

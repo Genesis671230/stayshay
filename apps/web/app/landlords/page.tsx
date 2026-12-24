@@ -80,10 +80,10 @@ export default async function Landlords() {
       <JsonLd data={faqLd(FAQ)} />
       <main className="bg-[#f7faf8]">
         <section className="bg-[#06190f] text-white">
-          <div className="mx-auto grid max-w-[1180px] gap-10 px-4 pb-14 pt-12 md:px-8 md:pb-20 md:pt-16 lg:grid-cols-[1fr_520px]">
+          <div className="mx-auto max-w-[720px] space-y-8 px-4 pb-12 pt-6 md:px-8 md:pb-16 md:pt-12">
             <div>
               <span className="inline-flex rounded-full bg-white/10 px-3 py-1 text-[12px] font-bold uppercase tracking-[0.12em] text-[#b7f5d6] ring-1 ring-white/15">For landlords and owners in Dubai</span>
-              <h1 className="mt-4 text-[38px] font-extrabold leading-[1.05] tracking-[-0.03em] md:text-[52px]">
+              <h1 className="mt-4 text-[30px] font-extrabold leading-[1.08] tracking-[-0.03em] md:text-[44px]">
                 Your empty studio, rented. <span className="text-[#6ee7b7]">We find the tenant.</span>
               </h1>
               <p className="mt-4 max-w-[560px] text-[17px] text-white/75">

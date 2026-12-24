@@ -3,7 +3,7 @@ import { ListingLife } from "@/components/listing-life";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AREA_BY_SLUG, TYPE_LABEL, TYPE_LABEL_PLURAL, isVerifiedCompliant, similarListings } from "@stayshay/core";
+import { AREA_BY_SLUG, TYPE_LABEL, TYPE_LABEL_PLURAL, isVerifiedCompliant, whoLabel, similarListings } from "@stayshay/core";
 import { getAllListings, getListing, getListingsForAdmin, slim } from "@/lib/store";
 import { adminAllowed } from "@/lib/admin-guard";
 import { Header } from "@/components/header";
@@ -90,7 +90,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
             </a>
           </div>
         )}
-        <nav className="flex flex-wrap items-center gap-1.5 text-[13px] text-muted" aria-label="Breadcrumb">
+        <nav className="hidden flex-wrap items-center gap-1.5 text-[13px] text-ink-2 md:flex" aria-label="Breadcrumb">
           <Link href="/" className="hover:text-ink">Home</Link>
           <Icon name="chevron-right" size={12} />
           <Link href={rentPath(l.type)} className="hover:text-ink">{TYPE_LABEL_PLURAL[l.type]}</Link>
@@ -98,9 +98,14 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
           <Link href={rentPath(l.type, l.areaSlug)} className="hover:text-ink">{areaName}</Link>
         </nav>
 
+        {/* Phones see the photos first, then the title and price; from md up the title leads. */}
+        <div className="flex flex-col-reverse md:flex-col">
         <div className="mt-4 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
-            <h1 className="font-display text-[30px] leading-[1.1] md:text-[40px]">{l.title}</h1>
+            <h1 className="font-display text-[26px] leading-[1.12] md:text-[40px]">{l.title}</h1>
+            <p className="mt-2 text-[20px] font-extrabold text-ink lg:hidden">
+              <span className="font-figure">{aed(l.priceAed)}</span> <span className="text-[15px] font-normal text-ink-2">/month{l.billsIncluded ? ", bills included" : ""}</span>
+            </p>
             <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-ink-2">
               <span>{typeLabel} · {shareTag(l)}</span>
               <span className="flex items-center gap-1.5"><Icon name="pin" size={15} /> {areaName}{l.city && l.city !== areaName ? `, ${l.city}` : ""}</span>
@@ -115,11 +120,12 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
           <ShareSave listing={l} />
         </div>
 
-        <div className="mt-5">
+        <div className="md:mt-5">
           <PhotoGrid listing={l} />
         </div>
+        </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="mt-6 grid grid-cols-1 gap-12 md:mt-10 lg:grid-cols-[minmax(0,1fr)_380px]">
           <div className="min-w-0">
             <DemandChips listing={l} className="mb-3" />
             <div className="flex flex-wrap gap-2">
@@ -131,8 +137,8 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
               {l.billsIncluded && <Badge>Bills included</Badge>}
               {!l.deposit && <Badge>No deposit</Badge>}
               {!l.upfrontCost && <Badge>No upfront cost</Badge>}
-              {l.gender !== "any" && <Badge>{l.gender === "female" ? "Female only" : "Male only"}</Badge>}
-              {l.preferredTenant?.some((t) => /couple/i.test(t)) && <Badge>Couples welcome</Badge>}
+              {l.gender !== "any" && <Badge>{whoLabel(l)}</Badge>}
+              {l.gender === "any" && whoLabel(l) && <Badge>{whoLabel(l)}</Badge>}
             </div>
 
             <section className="mt-8 border-b border-line pb-8">

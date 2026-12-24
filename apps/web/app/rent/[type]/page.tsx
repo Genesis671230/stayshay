@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { TYPE_LABEL_PLURAL } from "@stayshay/core";
 import { SeoLanding } from "@/components/seo-landing";
+import { byPrice } from "@/lib/guide-homes";
 import { getAllListings } from "@/lib/store";
 import { TYPE_BY_SLUG, TYPE_KEYWORDS, ctrTitle, landingFaq, priceStats, rentPath, typeTitle } from "@/lib/seo";
 
@@ -20,7 +21,7 @@ export default async function RentTypePage({ params }: { params: Promise<{ type:
   const type = TYPE_BY_SLUG.get((await params).type);
   if (!type) notFound();
   const all = await getAllListings();
-  const listings = all.filter((l) => l.type === type).sort((a, b) => a.priceAed - b.priceAed);
+  const listings = all.filter((l) => l.type === type).sort(byPrice);
   const label = TYPE_LABEL_PLURAL[type];
   return (
     <SeoLanding
@@ -29,7 +30,7 @@ export default async function RentTypePage({ params }: { params: Promise<{ type:
       type={type}
       eyebrow={`${label} · Monthly`}
       h1={typeTitle(type)}
-      intro={`Compare every live ${label.toLowerCase()} on Stayshay: monthly rent, deposit, bills and who can live there, before you message anyone. Cheapest first.`}
+      intro={`Compare ${label.toLowerCase()} on Stayshay: monthly rent, deposit, bills and who can live there, before you message anyone. Cheapest first.`}
       crumbs={[["Home", "/"], [label, rentPath(type)]]}
       faq={landingFaq(listings, type)}
     />

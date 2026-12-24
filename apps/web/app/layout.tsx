@@ -17,11 +17,7 @@ import { WebMcp } from "@/components/webmcp";
 import { TOOLS as MCP_TOOLS } from "@/lib/mcp";
 import { DealAlerts } from "@/components/deal-alerts";
 import { SignInNudge } from "@/components/signin-nudge";
-import { OfferNudge } from "@/components/offer-nudge";
-import { TopMarquee } from "@/components/top-marquee";
-import { YearEndOffer } from "@/components/year-end-offer";
-import { activeAnnouncement, getAllListings } from "@/lib/store";
-import { listSales } from "@/lib/sales";
+import { activeAnnouncement } from "@/lib/store";
 import { GA_ID, SITE, organizationLd, websiteLd } from "@/lib/seo";
 
 // Brand pair: Fraunces (soft serif, headlines + wordmark) with Manrope (body, UI, numbers).
@@ -67,14 +63,13 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#123D2E", width: "device-width", initialScale: 1 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [a, live, sales] = await Promise.all([activeAnnouncement(), getAllListings().then((x) => x.length).catch(() => 0), listSales().then((x) => x.length).catch(() => 0)]);
+  const a = await activeAnnouncement();
   return (
     <html lang="en" className={`${jakarta.variable} ${display.variable}`}>
       <body>
         <JsonLd data={[organizationLd(), websiteLd()]} />
         <Analytics id={GA_ID} />
         <RefCapture />
-        <TopMarquee live={live} sales={sales} />
         <AnnouncementBar a={a && { id: a.id, title: a.title, message: a.message, link: a.link ?? null }} />
         {children}
         <MobileNav />
@@ -88,8 +83,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <DealAlerts />
         <GoogleOneTap />
         <SignInNudge />
-        <OfferNudge />
-        <YearEndOffer />
       </body>
     </html>
   );

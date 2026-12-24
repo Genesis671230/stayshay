@@ -134,6 +134,7 @@ export function BuyBrowser({ items, initial = {} }: { items: PublicSale[]; initi
   const [tab, setTab] = useState<Tab>((["all", "offplan", "projects", "ready"] as Tab[]).includes(initial.tab as Tab) ? (initial.tab as Tab) : "all");
   const [bed, setBed] = useState<number | null>(initial.bed ?? null);
   const [max, setMax] = useState<number | null>(initial.max ?? null);
+  const [n, setN] = useState(18);
   const shown = useMemo(
     () =>
       items.filter((x) => {
@@ -186,10 +187,17 @@ export function BuyBrowser({ items, initial = {} }: { items: PublicSale[]; initi
       </div>
       <p className="mt-4 text-[13px] text-muted">{shown.length} homes</p>
       <div className="mt-3 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {shown.map((x) => (
-          <SaleCard key={x.id} x={x} />
+        {shown.map((x, i) => (
+          <div key={x.id} className={i < n ? "contents" : "hidden"}>
+            <SaleCard x={x} />
+          </div>
         ))}
       </div>
+      {shown.length > n && (
+        <button type="button" onClick={() => setN(n + 18)} className="mt-8 flex h-12 w-full items-center justify-center rounded-full border border-line-strong bg-white text-[15px] font-bold text-ink hover:border-ink md:mx-auto md:w-auto md:px-8">
+          Show more homes ({shown.length - n} left)
+        </button>
+      )}
       {!shown.length && <p className="mt-10 rounded-[18px] bg-surface p-8 text-center text-muted">Nothing matches. Try fewer filters, or ask us on WhatsApp: we see more than what’s listed here.</p>}
     </div>
   );

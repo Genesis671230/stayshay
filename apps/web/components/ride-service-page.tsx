@@ -64,7 +64,7 @@ export function RideServicePage({ s, p, fleet }: { s: RideService; p?: Place; fl
         <section className="relative overflow-hidden text-white" style={{ background: bg }}>
           <Image src={s.photo} alt="" fill priority sizes="100vw" className="no-reveal object-cover opacity-45" />
           <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${bg}cc 0%, ${bg}66 40%, ${bg} 100%)` }} />
-          <div className={`${wrap} relative pb-28 pt-10 md:pb-36 md:pt-16`}>
+          <div className={`${wrap} relative pb-24 pt-5 md:pb-36 md:pt-16`}>
             <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-[12.5px] text-white/60">
               {crumbs.map(([n, h], i) => (
                 <span key={h} className="flex items-center gap-1.5">
@@ -73,12 +73,12 @@ export function RideServicePage({ s, p, fleet }: { s: RideService; p?: Place; fl
                 </span>
               ))}
             </nav>
-            <p className={`mt-6 inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11.5px] font-extrabold uppercase tracking-[0.12em] ${s.premium ? "bg-[#e9cf98] text-[#0b0b0c]" : "bg-white text-brand"}`}>
+            <p className={`mt-6 hidden items-center gap-2 rounded-full px-3 py-1 text-[11.5px] md:inline-flex font-extrabold uppercase tracking-[0.12em] ${s.premium ? "bg-[#e9cf98] text-[#0b0b0c]" : "bg-white text-brand"}`}>
               <Icon name="car" size={13} /> {s.eyebrow}
             </p>
-            <h1 className="font-display mt-4 max-w-[880px] text-[36px] leading-[1.03] md:text-[60px]">{s.h1(where)}</h1>
-            <p className="mt-4 max-w-[680px] text-[16px] leading-relaxed text-white/85 md:text-[17.5px]">{s.answer(where)}</p>
-            <ul className="mt-6 flex max-w-[820px] flex-wrap gap-2 text-[13px]">
+            <h1 className="font-display mt-3 max-w-[880px] text-[28px] leading-[1.06] md:mt-4 md:leading-[1.03] md:text-[60px]">{s.h1(where)}</h1>
+            <p className="mt-4 hidden max-w-[680px] text-[16px] leading-relaxed text-white/85 md:block md:text-[17.5px]">{s.answer(where)}</p>
+            <ul className="mt-6 hidden max-w-[820px] flex-wrap gap-2 text-[13px] md:flex">
               {s.included.slice(0, 4).map((t) => (
                 <li key={t} className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/15">
                   <Icon name="check" size={12} /> {t}
@@ -100,6 +100,10 @@ export function RideServicePage({ s, p, fleet }: { s: RideService; p?: Place; fl
             wa={s.wa(p?.name ?? "Dubai")}
             dark={s.premium}
           />
+        </section>
+        {/* Phones get the form first and the explanation right after it. */}
+        <section className={`${wrap} pt-6 md:hidden`}>
+          <p className="text-[15.5px] leading-relaxed text-ink-2">{s.answer(where)}</p>
         </section>
 
         <section className={`${wrap} mt-14`}>

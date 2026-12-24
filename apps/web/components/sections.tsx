@@ -170,10 +170,9 @@ const FAQ: [string, string][] = [
 
 export function Faq() {
   return (
-    <section id="faq" className="mx-auto max-w-[880px] px-4 py-12 md:px-8 md:py-24">
-      <p className="eyebrow text-center">Questions</p>
-      <h2 className={`${H2} text-center`}>Questions</h2>
-      <div className="mt-10 divide-y divide-line border-y border-line">
+    <section id="faq" className="mx-auto max-w-[1240px] px-4 pt-12 md:px-8 md:pt-16">
+      <h2 className="text-[20px] font-bold text-ink md:text-[26px]">Questions</h2>
+      <div className="mt-4 divide-y divide-line border-y border-line">
         {FAQ.map(([q, a],i) => (
           <details key={i} className="group py-5">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-[16px] font-medium">

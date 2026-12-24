@@ -64,7 +64,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       <JsonLd data={[breadcrumbLd(crumbs), service, faqLd(s.faq)]} />
       <Header />
       <main>
-        <section className="mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-8 px-4 pt-6 md:px-8 md:pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14">
+        <section className="mx-auto max-w-[820px] space-y-8 px-4 pt-4 md:px-8 md:pt-8">
           <div>
             <nav className="flex flex-wrap items-center gap-1.5 text-[13px] text-muted" aria-label="Breadcrumb">
               {crumbs.map(([name, href], i) => (
@@ -74,7 +74,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                 </span>
               ))}
             </nav>
-            <h1 className="font-display mt-5 text-[36px] leading-[1.04] md:text-[56px]">{s.h1}</h1>
+            <h1 className="font-display mt-4 text-[28px] leading-[1.1] md:text-[42px]">{s.h1}</h1>
             <p className="mt-4 text-[16px] leading-relaxed text-ink-2 md:text-[17.5px]">{s.answer}</p>
             {CARE.has(s.slug) ? (
               <div className="relative mt-7 aspect-[16/9] overflow-hidden rounded-[24px] bg-surface">
@@ -97,8 +97,8 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           {CARE.has(s.slug) ? (
             <CareOrder service={s.slug} name={s.name} jobs={s.jobs} />
           ) : (
-            <div className="relative aspect-[4/3.4] overflow-hidden rounded-[30px] bg-surface">
-              <Image src={s.photo} alt={s.name} fill priority sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
+            <div className="relative aspect-[16/9] overflow-hidden rounded-[24px] bg-surface">
+              <Image src={s.photo} alt={s.name} fill priority sizes="(max-width: 820px) 100vw, 820px" className="object-cover" />
             </div>
           )}
         </section>

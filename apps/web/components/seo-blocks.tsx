@@ -9,14 +9,14 @@ import { Icon, aed } from "./ui";
 
 /** "[text](/path)" links and "**bold**" inside plain strings. */
 export function Inline({ text }: { text: string }) {
-  const parts = text.split(/(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*)/g);
+  const parts = text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g);
   return (
     <>
       {parts.map((part, i) => {
         const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
         if (link) return /^https?:/.test(link[2]) ? <a key={i} href={link[2]} target="_blank" rel="noopener noreferrer">{link[1]}</a> : <Link key={i} href={link[2]}>{link[1]}</Link>;
         const bold = part.match(/^\*\*([^*]+)\*\*$/);
-        if (bold) return <strong key={i}>{bold[1]}</strong>;
+        if (bold) return <strong key={i}><Inline text={bold[1]} /></strong>;
         return part;
       })}
     </>

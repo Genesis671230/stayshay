@@ -207,6 +207,33 @@ const RETURNS: Route[] = FORWARD.filter((r) => r.from.kind === "airport")
 export const ROUTES: Route[] = [...FORWARD, ...RETURNS];
 export const ROUTE_BY_SLUG = new Map(ROUTES.map((r) => [r.slug, r]));
 
+const PLACE_BY_NAME = new Map(Object.values(PLACES).flatMap((p) => [[p.name.toLowerCase(), p], [p.short.toLowerCase(), p]] as [string, Place][]));
+/** A place exactly as the booking form names it ("Dubai Marina", "Dubai International Airport (DXB)"). */
+export const placeByName = (name: string) => PLACE_BY_NAME.get(name.trim().toLowerCase());
+/** Names offered as suggestions in the booking forms. */
+export const PLACE_NAMES = Object.values(PLACES).map((p) => p.name);
+
+/**
+ * The fare for two typed places, or undefined when we don't know both exactly. The form and the server both use this,
+ * so an edited address never keeps another route's price and the browser never decides what a card is charged.
+ */
+export function quoteFare(from: string, to: string, v: Vehicle = "sedan"): number | undefined {
+  const a = placeByName(from);
+  const b = placeByName(to);
+  if (!a || !b || a.key === b.key) return undefined;
+  const r = ROUTES.find((x) => x.from.key === a.key && x.to.key === b.key);
+  if (r) return routeFare(r, v);
+  if (a.lat == null || b.lat == null) return undefined;
+  return fare(roadKm(a, b), v, `${a.key}>${b.key}`);
+}
+
+/** A shared seat, monthly: about AED 400 + 6/km, the range widening with distance. */
+export function commuteRange(km: number): [number, number] {
+  const to50 = (n: number) => Math.round(n / 50) * 50;
+  const low = Math.max(450, to50(400 + 6 * km));
+  return [low, to50(low + 250 + 3 * km)];
+}
+
 export const routeTitle = (r: Route) => `${r.from.short} to ${r.to.short}`;
 export const isAirport = (r: Route) => r.from.kind === "airport" || r.to.kind === "airport";
 

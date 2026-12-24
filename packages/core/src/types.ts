@@ -111,6 +111,8 @@ export interface Listing {
   bathroom?: string | null;
   balcony?: string | null;
   preferredTenant?: string[];
+  /** Card line worked out on the server from the tenant list (`whoLabel`), so the list itself never ships to the browser. */
+  fits?: string | null;
   preferredNationality?: string[];
   features?: string[];
   descriptionLines?: string[];

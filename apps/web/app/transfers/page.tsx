@@ -42,9 +42,12 @@ export default function Page() {
           <RouteDirectory />
         </section>
         <section className="mx-auto max-w-[1180px] px-4 pb-14 md:px-8">
-          <h2 className="font-display text-[24px] md:text-[30px]">Airport pick-up, car lift and driver by area</h2>
-          <p className="mt-2 text-[15px] text-muted">Every airport&apos;s fare to your area on one page, plus monthly transport to work and a car with driver.</p>
-          <ul className="mt-5 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+          <details className="group rounded-[18px] bg-white px-4 ring-1 ring-line md:px-6">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3">
+            <h2 className="text-[17px] font-bold text-ink">Prices by area: airport, car lift, driver</h2>
+            <span aria-hidden className="text-[22px] leading-none text-brand transition group-open:rotate-45">+</span>
+          </summary>
+          <ul className="grid pb-3 gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
             {areaRidePlaces()
               .sort((a, b) => a.short.localeCompare(b.short))
               .map((p) => (
@@ -59,6 +62,7 @@ export default function Page() {
                 </li>
               ))}
           </ul>
+          </details>
         </section>
         <OfferStack airport />
         <CompareTable airport />

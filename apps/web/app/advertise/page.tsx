@@ -74,7 +74,7 @@ export default function Advertise() {
           })}
         </section>
         <section className="mx-auto max-w-[1180px] px-4 pb-12 md:px-8">
-          <div className="grid gap-6 rounded-[26px] bg-white p-6 ring-1 ring-line md:grid-cols-[1.3fr_1fr] md:p-8">
+          <div className="grid gap-6 rounded-[26px] bg-white p-6 ring-1 ring-line md:p-8">
             <div>
               <p className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-[#e0431f]">For brands</p>
               <h2 className="font-display mt-2 text-[26px] leading-tight md:text-[32px]">Reach people the week they move in</h2>

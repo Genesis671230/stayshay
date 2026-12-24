@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Flame, Handshake, ShieldCheck, Wallet } from "lucide-react";
+import { Flame } from "lucide-react";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/sections";
 import { MarketplaceProvider } from "@/components/marketplace";
@@ -48,41 +48,25 @@ export default async function BuyPage({ searchParams }: { searchParams: Promise<
         ]}
       />
       <main className="bg-[#f7faf8]">
-        <section className="relative overflow-hidden bg-[#06190f] text-white">
-          <div className="absolute inset-0 bg-[radial-gradient(80%_120%_at_0%_0%,rgb(31_158_108/0.45),transparent_60%),radial-gradient(60%_90%_at_100%_100%,rgb(255_90_54/0.22),transparent_60%)]" />
-          <div className="relative mx-auto max-w-[1240px] px-4 pb-12 pt-10 md:px-8 md:pb-16 md:pt-14">
-            <h1 className="max-w-[760px] text-[38px] font-extrabold leading-[1.04] tracking-[-0.03em] sm:text-[54px]">
-              Own in Dubai. <span className="bg-[linear-gradient(90deg,#b7f5d6,#6ee7b7)] bg-clip-text text-transparent">We do the chasing.</span>
-            </h1>
-            <p className="mt-4 max-w-[620px] text-[17px] leading-relaxed text-white/80">
-              New launches, off-plan resales and ready homes. One message to Stayshay and we get the latest price, availability and payment plan from the developer or agent, free for buyers.
-            </p>
-            <div className="mt-7 grid max-w-[720px] gap-3 sm:grid-cols-3">
-              {[
-                [Handshake, "One contact", "We talk to agents and developers for you"],
-                [Wallet, "Every fee upfront", "DLD 4%, agency, trustee, mortgage"],
-                [ShieldCheck, "Checked listings", "RERA-licensed sources only"],
-              ].map(([I, t, d]) => {
-                const Ico = I as typeof Handshake;
-                return (
-                  <div key={t as string} className="rounded-[16px] bg-white/[0.07] p-3.5 ring-1 ring-white/10">
-                    <Ico size={18} className="text-lime" />
-                    <p className="mt-1.5 text-[14px] font-bold">{t as string}</p>
-                    <p className="text-[12.5px] text-white/65">{d as string}</p>
-                  </div>
-                );
-              })}
-            </div>
-            <div className="mt-6 flex flex-wrap gap-2.5">
-              <a href="/mortgage-calculator" className="rounded-full bg-white px-4 py-2.5 text-[14px] font-bold text-[#06190f] hover:bg-lime">Mortgage calculator</a>
-              <a href="/sell" className="rounded-full px-4 py-2.5 text-[14px] font-semibold text-white ring-1 ring-white/30 hover:ring-white">What’s my home worth?</a>
-              <a href="/news?topic=property" className="rounded-full px-4 py-2.5 text-[14px] font-semibold text-white ring-1 ring-white/30 hover:ring-white">Property news</a>
-            </div>
-          </div>
+        <section className="mx-auto max-w-[1240px] px-4 pt-5 md:px-8 md:pt-8">
+          <h1 className="font-display text-[27px] leading-[1.1] md:text-[40px]">Homes for sale in Dubai</h1>
+          <p className="mt-1 text-[15px] text-ink-2">{items.length ? `${items.length} live now. ` : ""}New projects, off-plan and ready homes.</p>
+          <p className="mt-2 flex flex-wrap gap-x-5 text-[14.5px] font-semibold text-brand">
+            <a href="/mortgage-calculator" className="py-2 underline-offset-4 hover:underline">Mortgage calculator</a>
+            <a href="/sell" className="py-2 underline-offset-4 hover:underline">What’s my home worth?</a>
+          </p>
+        </section>
+
+        <section className="mx-auto max-w-[1240px] px-4 pb-10 pt-4 md:px-8">
+          {items.length ? (
+            <BuyBrowser items={items} initial={initial} />
+          ) : (
+            <p className="rounded-[20px] bg-white p-10 text-center text-ink-2 ring-1 ring-line">New listings are on the way. Tell us what you want to buy on WhatsApp and we’ll send matches today.</p>
+          )}
         </section>
 
         {hot.length > 0 && (
-          <section className="mx-auto max-w-[1240px] px-4 pt-10 md:px-8">
+          <section className="mx-auto max-w-[1240px] px-4 pb-12 md:px-8">
             <h2 className="flex items-center gap-2 text-[22px] font-extrabold tracking-tight text-ink">
               <Flame className="text-[#ff5a36]" /> Hot right now
             </h2>
@@ -108,14 +92,6 @@ export default async function BuyPage({ searchParams }: { searchParams: Promise<
             </div>
           </section>
         )}
-
-        <section className="mx-auto max-w-[1240px] px-4 py-10 md:px-8">
-          {items.length ? (
-            <BuyBrowser items={items} initial={initial} />
-          ) : (
-            <p className="rounded-[20px] bg-white p-10 text-center text-ink-2 ring-1 ring-line">New listings are on the way. Tell us what you want to buy on WhatsApp and we’ll send matches today.</p>
-          )}
-        </section>
 
         <section className="mx-auto max-w-[900px] px-4 pb-16 md:px-8">
           <h2 className="text-[26px] font-extrabold tracking-tight text-ink">Buying in Dubai: the short answers</h2>

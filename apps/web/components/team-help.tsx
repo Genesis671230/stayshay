@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { stayshayWhatsapp } from "@/lib/contact";
-import { hidesMobileNav } from "./mobile-nav";
+import { hidesMobileNav, isRidePath } from "./mobile-nav";
 import { pingWa } from "./wa-button";
 import { Icon, type IconName } from "./ui";
 import { Cards, Text, getSavedLocation, type Card } from "./shay-chat";
@@ -153,7 +153,10 @@ export function TeamHelp() {
 
   // Glide in once per visit, ~6 s after arrival (later on listing/search pages, where people are busy reading).
   useEffect(() => {
-    if (SKIP.test(path)) return;
+    // Someone on a ride page already told us what they want: don't open over the booking form.
+    if (SKIP.test(path) || isRidePath(path)) return;
+    // Phones: the panel would cover the homes, and Help is always one tap away in the tab bar.
+    if (matchMedia("(max-width: 767px)").matches) return;
     try {
       if (sessionStorage.getItem(OPENED_KEY)) return;
     } catch {
@@ -177,6 +180,15 @@ export function TeamHelp() {
     };
     t = setTimeout(attempt, /^\/(listing|search|buy\/)/.test(path) ? 12000 : 6000);
     return () => clearTimeout(t);
+  }, [path]);
+
+  useEffect(() => {
+    const on = () => {
+      setOpen((v) => !v);
+      track("helper_open", { path, from: "tab" });
+    };
+    window.addEventListener("team:open", on);
+    return () => window.removeEventListener("team:open", on);
   }, [path]);
 
   if (SKIP.test(path)) return null;
@@ -238,12 +250,12 @@ export function TeamHelp() {
   };
 
   // Above the phone tab bar / the listing page's action bar.
-  const lift = /^\/(listing|find|buy\/|transfers|car-rental)/.test(path) || !hidesMobileNav(path) ? "bottom-[88px] md:bottom-6" : "bottom-4 md:bottom-6";
+  const lift = /^\/(listing|find|buy\/|transfers|car-rental)/.test(path) || !hidesMobileNav(path) ? "bottom-[76px] md:bottom-6" : "bottom-4 md:bottom-6";
   const chatting = msgs.length > 0;
 
   return (
     // Desktop search shows Patricia in the right rail already.
-    <div className={`fixed right-3 z-[60] flex flex-col items-end gap-2 md:right-6 ${lift} ${path.startsWith("/search") && !open ? "lg:hidden" : ""}`}>
+    <div className={`fixed right-3 z-[60] flex flex-col items-end gap-2 md:right-6 ${lift} ${path.startsWith("/search") && !open ? "lg:hidden" : ""} ${(isRidePath(path) || !hidesMobileNav(path)) && !open ? "max-md:hidden" : ""}`}>
       {open && (
         <div
           role="dialog"

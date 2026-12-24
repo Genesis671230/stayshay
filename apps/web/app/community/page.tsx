@@ -39,10 +39,10 @@ export default async function Page() {
           <div className="relative overflow-hidden rounded-[30px] bg-brand-deep">
             <Image src="/photos/roommates.jpg" alt="" fill priority sizes="100vw" className="object-cover opacity-40" />
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgb(211_240_185/0.25),transparent_55%)]" />
-            <div className="relative mx-auto grid max-w-[1240px] grid-cols-1 gap-10 px-5 py-14 md:px-10 md:py-20 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+            <div className="relative mx-auto max-w-[1240px] space-y-8 px-5 py-8 md:px-10 md:py-14">
               <div className="text-white">
                 <p className="text-[12.5px] font-bold uppercase tracking-[0.16em] text-lime">Stayshay communities</p>
-                <h1 className="font-display mt-3 text-[40px] leading-[1.0] md:text-[68px]">Know the neighbourhood before you move in.</h1>
+                <h1 className="font-display mt-3 max-w-[760px] text-[30px] leading-[1.06] md:text-[48px]">Know the neighbourhood before you move in.</h1>
                 <p className="mt-5 max-w-[560px] text-[16.5px] leading-relaxed text-white/85">
                   Every area has its own community: the people looking for roommates, the residents who know the buildings, and a group chat where anyone can answer.
                 </p>
@@ -53,7 +53,7 @@ export default async function Page() {
                   <span className="text-[14px] text-white/75">AED 25/month · cancel any time</span>
                 </div>
               </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 {PASS_PERKS.slice(0, 4).map((p) => (
                   <div key={p.t} className="rounded-[20px] bg-white/10 p-4 text-white ring-1 ring-white/15 backdrop-blur">
                     <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-lime/90 text-brand-deep"><Icon name={p.icon} size={18} /></span>

@@ -7,10 +7,10 @@ import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { Icon, Logo } from "./ui";
 import { GROUP_LABEL, SERVICES } from "@/lib/services";
-import { HotBadge } from "./sales";
 import { trackClick } from "./track";
 import { NavSearch, NavSearchPill } from "./nav-search";
 import { CategoryStrip, showsCategories } from "./category-strip";
+import { isRidePath } from "./mobile-nav";
 
 type Tile = { label: string; href: string; hint: string; photo: string };
 
@@ -465,7 +465,7 @@ export function Header() {
         aria-hidden
         className="h-[3px] bg-[linear-gradient(90deg,#123d2e,#2f8f6b_40%,#d3f0b9_70%,#123d2e)]"
       />
-      <div className="mx-auto grid h-[72px] max-w-[1240px] grid-cols-[auto_1fr_auto] items-center gap-3 px-4 md:px-8 lg:h-[80px] lg:grid-cols-[1fr_auto_1fr]">
+      <div className="mx-auto grid h-[60px] max-w-[1240px] grid-cols-[auto_1fr_auto] items-center gap-3 px-4 md:px-8 lg:h-[80px] lg:grid-cols-[1fr_auto_1fr]">
         <Link href="/" aria-label="Stayshay home" className="shrink-0 justify-self-start text-ink transition-opacity hover:opacity-80">
           <Logo />
         </Link>
@@ -561,7 +561,7 @@ export function Header() {
         </div>
       )}
       {/* Phone: one search pill that opens the full search. */}
-      <div className="px-4 pb-3 lg:hidden">
+      <div className={`px-4 pb-1.5 lg:hidden ${isRidePath(path) ? "hidden" : ""}`}>
         <NavSearchPill wide onOpen={() => setSearchOpen(true)} />
       </div>
       {strip && (
@@ -784,7 +784,6 @@ export function Header() {
           </div>,
           document.body,
         )}
-      <HotBadge mobile />
     </header>
     </>
   );

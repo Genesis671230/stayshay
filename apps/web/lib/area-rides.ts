@@ -4,8 +4,9 @@
  * stay consistent across the site. Monthly car-lift prices are market ranges, confirmed on WhatsApp.
  */
 import { liftBrief } from "./car-lift-briefs";
-import { AREA_PLACES, PLACES, PLACE_BY_AREA, ROUTES, driveMinutes, fare, roadKm, routeFare, type Place, type Route } from "./rides";
+import { AREA_PLACES, PLACES, PLACE_BY_AREA, ROUTES, commuteRange, driveMinutes, fare, roadKm, routeFare, type Place, type Route } from "./rides";
 import type { GuideBlock } from "./ride-content";
+import { taxiBlock } from "./market-facts";
 
 export type RideFamily = "airport-pickup" | "car-lift" | "car-service";
 export const RIDE_FAMILIES: RideFamily[] = ["airport-pickup", "car-lift", "car-service"];
@@ -43,12 +44,6 @@ export function nearbyPlaces(p: Place, n = 8): Place[] {
 const WORK_HUBS = ["business-bay", "downtown-dubai", "deira", "bur-dubai", "al-quoz", "al-barsha-1", "jlt", "dubai-marina", "dso", "dubai-investments-park", "jebel-ali", "al-nahda-sharjah", "al-khalidiya"];
 
 export interface CommuteRow { to: Place; km: number; minutes: number; low: number; high: number; taxiMonth: number }
-
-/** A shared seat, monthly: about AED 400 + 6/km, the range widening with distance. */
-export function commuteRange(km: number): [number, number] {
-  const low = Math.max(450, round(400 + 6 * km, 50));
-  return [low, round(low + 250 + 3 * km, 50)];
-}
 
 export function commuteRows(p: Place): CommuteRow[] {
   return WORK_HUBS.map((s) => PLACE_BY_AREA.get(s))
@@ -129,6 +124,9 @@ export function pickupGuide(p: Place): GuideBlock[] {
       p: ["The terminal changes where the driver meets you, not the price. Terminal 3 is Emirates; Terminal 2 is mostly flydubai and sits on the other side of the airport; Terminal 1 is most other international airlines. Send your flight number and we send the driver to the right door."],
       table: terms.map((r) => [r.from.short, `From AED ${routeFare(r)} · ${r.minutes} min`]),
     });
+  const dxb = ups.find((r) => r.from.key === "dxb");
+  const taxi = dxb && taxiBlock(dxb);
+  if (taxi) blocks.push(taxi);
   blocks.push({
     h: `Arriving late at night in ${p.short}?`,
     p: [`Most flights from South Asia, Africa and Europe land between midnight and 6am. A booked car costs the same at 3am as at noon, and the driver waits if immigration is slow. Send your building name or a map pin and the driver takes you to the door, not the main road.`],

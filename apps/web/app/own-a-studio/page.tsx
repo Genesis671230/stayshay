@@ -43,12 +43,12 @@ export default function OwnAStudio() {
         <section className="relative overflow-hidden bg-[#06190f] text-white">
           <Image src="/photos/furnished-studio.jpg" alt="" fill priority sizes="100vw" className="object-cover opacity-35" />
           <div className="absolute inset-0 bg-[radial-gradient(90%_120%_at_0%_0%,rgb(31_158_108/0.55),transparent_60%),linear-gradient(180deg,rgb(6_25_15/0.2),rgb(6_25_15/0.95))]" />
-          <div className="relative mx-auto grid max-w-[1180px] items-center gap-10 px-4 pb-16 pt-12 lg:grid-cols-[1.1fr_1fr] lg:pb-24 lg:pt-20">
+          <div className="relative mx-auto max-w-[720px] space-y-9 px-4 pb-14 pt-8 md:pt-14">
             <div>
               <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-[12.5px] font-bold uppercase tracking-[0.1em] text-[#b7f5d6] ring-1 ring-white/20">
                 <span className="size-1.5 rounded-full bg-[#6ee7b7] shadow-[0_0_8px_#6ee7b7]" /> Stop renting. Start owning.
               </span>
-              <h1 className="mt-5 text-[44px] font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-[60px]">
+              <h1 className="mt-5 text-[32px] font-extrabold leading-[1.06] tracking-[-0.035em] sm:text-[46px]">
                 Own a studio in Dubai from <span className="bg-[linear-gradient(90deg,#b7f5d6,#6ee7b7)] bg-clip-text text-transparent">AED 4,500</span> a month.
               </h1>
               <p className="mt-5 max-w-[540px] text-[17px] leading-relaxed text-white/80">
@@ -96,7 +96,7 @@ export default function OwnAStudio() {
         </section>
 
         <section id="shortlist" className="scroll-mt-20 bg-surface">
-          <div className="mx-auto grid max-w-[1180px] gap-10 px-4 py-14 lg:grid-cols-[1fr_1.1fr]">
+          <div className="mx-auto max-w-[720px] space-y-8 px-4 py-14">
             <div>
               <h2 className="text-[30px] font-extrabold leading-tight tracking-[-0.03em]">Get studios you can own, matched to your monthly</h2>
               <p className="mt-3 text-[16px] text-muted">Tell us what you can pay each month and what you have for a down payment. We send you a shortlist on WhatsApp with each project’s full payment schedule.</p>

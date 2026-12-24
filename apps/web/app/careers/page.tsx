@@ -32,10 +32,10 @@ export default function Page() {
       <JsonLd data={[breadcrumbLd(crumbs), faqLd(FAQ), { "@context": "https://schema.org", "@type": "ItemList", name: "Stayshay careers", itemListElement: ROLES.map((r, i) => ({ "@type": "ListItem", position: i + 1, name: r.title, url: `${SITE}/careers/${r.slug}` })) }]} />
       <Header />
       <main className="pb-16" data-track-section="careers_index">
-        <section className="mx-auto grid max-w-[1240px] grid-cols-1 gap-8 px-4 pt-10 md:px-8 md:pt-16 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-12">
+        <section className="mx-auto max-w-[720px] space-y-8 px-4 pt-6 md:px-8 md:pt-12">
           <div>
             <p className="eyebrow">Careers</p>
-            <h1 className="font-display mt-2 text-[38px] leading-[1.03] md:text-[60px]">Grow with Stayshay.</h1>
+            <h1 className="font-display mt-2 text-[30px] leading-[1.06] md:text-[44px]">Grow with Stayshay.</h1>
             <p className="mt-4 max-w-[620px] text-[16.5px] text-muted">We bring renters, buyers and bookings every day. We&apos;re looking for leasing agents with a strong landlord network, beauty and wellness professionals, technicians and drivers who reply fast and do great work.</p>
             <div className="mt-6 flex flex-wrap gap-2">
               {HUBS.map((h) => (

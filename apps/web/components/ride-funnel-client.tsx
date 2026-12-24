@@ -26,7 +26,11 @@ export function PickCar({ vehicle, className, children }: { vehicle?: string; cl
 export function StickyRideBar({ label, price, wa, href = "#book", cta = "Book now" }: { label: string; price?: string; wa: string; href?: string; cta?: string }) {
   const [show, setShow] = useState(false);
   useEffect(() => {
-    const on = () => setShow(window.scrollY > 900 && window.innerHeight + window.scrollY < document.body.scrollHeight - 500);
+    const on = () => {
+      const form = document.getElementById("book");
+      const past = form ? form.getBoundingClientRect().bottom < 80 : window.scrollY > 900;
+      setShow(past && window.innerHeight + window.scrollY < document.body.scrollHeight - 500);
+    };
     on();
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);

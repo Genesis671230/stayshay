@@ -137,9 +137,9 @@ export function AreaRidePage({ f, p }: { f: RideFamily; p: Place }) {
           points={f === "car-lift" ? ["Same driver every day", "One monthly price", "Shared or private", "Ladies-only on request"] : f === "car-service" ? ["Hourly or full day", "Driver waits for you", "Salik included", "Pay cash or card"] : undefined}
         >
           {f === "car-lift" ? (
-            <RideBooking mode="rental" what={`Monthly transport from ${p.short}`} city={p.emirate} driver />
+            <RideBooking mode="monthly" what={`Monthly transport from ${p.short}`} city={p.emirate} home={p.name} />
           ) : f === "car-service" ? (
-            <RideBooking mode="rental" what={`Car with driver in ${p.short}`} city={p.emirate} driver />
+            <RideBooking mode="rental" what={`Car with driver in ${p.short}`} city={p.emirate} area={p.name} driver />
           ) : (
             <RideBooking mode="transfer" from="Dubai International Airport (DXB)" to={p.name} km={ups.find((r) => r.from.key === "dxb")?.km} fareKey={`dxb>${p.key}`} airport />
           )}

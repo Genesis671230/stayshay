@@ -3,6 +3,7 @@ import { normalizePhone } from "@stayshay/core";
 import { createRideBooking, createRidePayLink } from "@/lib/ride-bookings";
 import { stripeEnabled } from "@/lib/stripe";
 import { SITE } from "@/lib/seo";
+import { VEHICLES, quoteFare } from "@/lib/rides";
 import { currentUser } from "@/lib/auth";
 import { appendEvent } from "@/lib/events";
 
@@ -25,19 +26,22 @@ export async function POST(req: Request) {
   const errors: Record<string, string> = {};
   const name = s("name", 60);
   const phone = normalizePhone(s("phone", 30)) ?? "";
-  const mode = s("mode") === "rental" ? "rental" : "transfer";
+  const mode = s("mode") === "rental" ? "rental" : s("mode") === "monthly" ? "monthly" : "transfer";
   const date = s("date", 10);
   if (name.length < 2) errors.name = "Your name";
   if (phone.replace(/\D/g, "").length < 9) errors.phone = "A WhatsApp number we can reach";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) errors.date = "Pick a date";
-  if (mode === "transfer" && (!s("from") || !s("to"))) errors.from = "Pick-up and drop-off";
+  if (mode !== "rental" && (!s("from") || !s("to"))) errors.from = mode === "monthly" ? "Home and work areas" : "Pick-up and drop-off";
   if (Object.keys(errors).length) return NextResponse.json({ ok: false, errors }, { status: 422 });
 
   const u = await currentUser().catch(() => null);
   const email = s("email", 200).toLowerCase();
-  const estimate = Number(b.estimate) > 0 ? Math.round(Number(b.estimate)) : undefined;
+  const vehicle = s("vehicle", 20);
+  // Transfers are priced here, never by the browser: this number is what a card payment charges.
+  const known = VEHICLES.find((v) => v.key === (vehicle || "sedan"))?.key;
+  const estimate = mode === "transfer" ? (known ? quoteFare(s("from"), s("to"), known) : undefined) : Number(b.estimate) > 0 ? Math.round(Number(b.estimate)) : undefined;
   const rec = await createRideBooking({
-    mode: mode === "rental" ? (/month|transport|pick/i.test(s("what")) && !/rental/i.test(s("what")) ? "monthly" : "rental") : "transfer",
+    mode: mode === "monthly" ? "monthly" : mode === "rental" ? (/month|transport|pick/i.test(s("what")) && !/rental/i.test(s("what")) ? "monthly" : "rental") : "transfer",
     name,
     phone,
     email: /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email) ? email : (u?.email ?? null),
@@ -46,7 +50,7 @@ export async function POST(req: Request) {
     time: s("time", 5),
     from: s("from"),
     to: s("to"),
-    vehicle: s("vehicle", 20),
+    vehicle,
     passengers: Math.min(20, Math.max(1, Number(b.passengers) || 1)),
     bags: Math.min(20, Math.max(0, Number(b.bags) || 0)),
     flight: s("flight", 12).toUpperCase(),
@@ -59,7 +63,7 @@ export async function POST(req: Request) {
     page: s("page", 160),
     channel: b.channel === "api" ? "api" : "web",
   });
-  void appendEvent({ t: now, ev: "click", slot: "ride_booked", label: mode === "rental" ? `rental:${rec.what}` : `${rec.from} → ${rec.to}`, page: String(rec.page) }).catch(() => {});
+  void appendEvent({ t: now, ev: "click", slot: "ride_booked", label: mode !== "transfer" ? `rental:${rec.what}` : `${rec.from} → ${rec.to}`, page: String(rec.page) }).catch(() => {});
 
   // Pay now: a fixed-fare transfer can be paid by card right away (the cash-flow path).
   let payUrl: string | null = null;

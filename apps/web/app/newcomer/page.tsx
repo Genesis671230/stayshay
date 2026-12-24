@@ -177,7 +177,7 @@ export default async function Page() {
           <p className="mt-4 text-[13px] text-muted">Rents are live &quot;from&quot; prices on Stayshay today. Rides are fixed per route and car; see <Link href="/transfers" className="underline">all routes</Link>.</p>
         </section>
 
-        <section className="mx-auto grid max-w-[1180px] gap-8 px-4 pb-14 md:px-8 lg:grid-cols-2 lg:items-center">
+        <section className="mx-auto grid max-w-[820px] gap-6 px-4 pb-14 md:px-8">
           <div className="relative aspect-[16/10] overflow-hidden rounded-[26px]">
             <Image src="/visuals/gen/office-commute.webp" alt="Commuters getting into a car for their morning ride to work" fill sizes="(min-width:1024px) 560px, 100vw" className="object-cover" />
           </div>

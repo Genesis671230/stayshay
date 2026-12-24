@@ -46,7 +46,8 @@ export type IconName =
   | "gift"
   | "plus"
   | "book"
-  | "tag";
+  | "tag"
+  | "video";
 
 const PATHS: Record<Exclude<IconName, "whatsapp">, string> = {
   search: "M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16Zm10 2-4.35-4.35",
@@ -80,6 +81,7 @@ const PATHS: Record<Exclude<IconName, "whatsapp">, string> = {
   gift: "M4 11h16v9H4v-9Zm-1-4h18v4H3V7Zm9 0v13M12 7S10.5 3 8 3.8C6 4.5 7.5 7 12 7Zm0 0s1.5-4 4-3.2C18 4.5 16.5 7 12 7Z",
   plus: "M12 5v14M5 12h14",
   book: "M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Zm0 13a3 3 0 0 1 3-3h10",
+  video: "M8 5.5v13l10.5-6.5L8 5.5Z",
   tag: "M3 12V4h8l9 9-8 8-9-9Zm4.5-4.5h.01",
   chat: "M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1Zm4 5h8m-8 3h5",
 };

@@ -1,3 +1,4 @@
+import { SHARED_HOUSING_FAQ, leaseFaq } from "./market-facts";
 import { AREAS, AREA_BY_SLUG, BRAND, TYPE_LABEL, TYPE_LABEL_PLURAL, TYPE_SLUG, type Area, type Listing, type ListingType } from "@stayshay/core";
 
 /** Canonical origin for links, sitemaps, JSON-LD, the MCP server and llms.txt. */
@@ -160,6 +161,8 @@ export function landingFaq(listings: Listing[], type?: ListingType, area?: Area)
     [`How do I book a viewing?`, `Open a listing and tap Book a viewing, or message Shay, our assistant. We'll WhatsApp you to fix a time. Never pay before you've seen the place.`],
     [`Is Stayshay free for renters?`, `Searching, asking and booking a viewing are free, and Stayshay charges no commission. Reserving online is optional: bed spaces are free to reserve, partitions and rooms have an AED 200 admin fee, and studios 10% of one month's rent. The fee counts toward your first month and is refunded in full if the place isn't available.`],
   );
+  if (type === "studio") faq.splice(1, 0, ...leaseFaq(area ? area.name : "Dubai", area?.slug));
+  if ((type === "bed_space" || type === "partition") && (!area || area.emirate === "Dubai")) faq.push(SHARED_HOUSING_FAQ);
   if (type === "partition") faq.push([`Are partitions allowed?`, `Partitions need landlord consent and a permit, and flats must not be overcrowded. Look for the Verified badge, which shows the lister provided both.`]);
   return faq;
 }
