@@ -12,6 +12,9 @@ if [[ "${1:-}" == "--data" ]]; then
   rsync -az --delete "$ROOT/apps/web/public/hb/" "$HOST:workspace/stayshay/apps/web/public/hb/"
 fi
 
+# Every ride page must be able to price itself.
+node "$ROOT/scripts/check-ride-prices.mjs" || { echo "a ride page has no price, not deploying"; exit 1; }
+
 # Type-check here, not on the 2 GB server (it ran out of memory doing it mid-build).
 (cd "$ROOT" && npm run typecheck > /dev/null) || { echo "typecheck failed, not deploying"; exit 1; }
 

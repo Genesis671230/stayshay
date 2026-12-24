@@ -7,7 +7,7 @@ import { pingWa } from "./wa-button";
 import { trackLead } from "./analytics";
 import { trackClick } from "./track";
 import Image from "next/image";
-import { TRIPS } from "@/lib/trips";
+import { TRIPS, airportPin } from "@/lib/trips";
 import { RIDE_OFFER, rideOfferLive } from "@/lib/ride-offer";
 import { Icon } from "./ui";
 import { PhoneField } from "./phone-field";
@@ -22,21 +22,21 @@ import { Choice, Stepper, WaQuote, rideField as field, rideLabel as label } from
  *   service → pick-up (and where to, if it varies), priced by the page it is on
  */
 export type RideBookingProps = { onSent?: () => void; bare?: boolean } & (
-  | { mode: "transfer"; car?: string; from?: string | Spot; to?: string | Spot; km?: number; fareKey?: string; airport?: boolean }
-  | { mode: "monthly"; what: string; city: string; home?: string; work?: string; school?: boolean }
+  | { mode: "transfer"; car?: string; from?: string | Spot; to?: string | Spot; /** The price this page prints, shown if the live quote fails. */ pageFare?: number }
+  | { mode: "monthly"; what: string; city: string; home?: string | Spot; work?: string | Spot; school?: boolean }
   | { mode: "rental"; what: string; city: string; car?: string; driver?: boolean; area?: string }
   | { mode: "service"; what: string; area: string; destinations: string[]; price: number; unitLabel: string; hourly?: boolean; minHours?: number; wa: string }
 );
 
 const LENGTHS = ["A day", "A week", "A month", "Longer"];
 const LANDING: [string, Spot][] = [
-  ["Dubai T3", { name: "DXB Terminal 3", lat: 25.2457, lng: 55.3587 }],
-  ["Dubai T1", { name: "DXB Terminal 1", lat: 25.2487, lng: 55.3528 }],
-  ["Dubai T2", { name: "DXB Terminal 2", lat: 25.2636, lng: 55.3489 }],
-  ["Abu Dhabi", { name: "Zayed International Airport, Abu Dhabi (AUH)", lat: 24.4431, lng: 54.6511 }],
-  ["Sharjah", { name: "Sharjah International Airport (SHJ)", lat: 25.3214, lng: 55.5203 }],
+  ["Dubai T3", airportPin("dxb-t3")],
+  ["Dubai T1", airportPin("dxb-t1")],
+  ["Dubai T2", airportPin("dxb-t2")],
+  ["Abu Dhabi", airportPin("auh")],
+  ["Sharjah", airportPin("shj")],
 ];
-const spot = (v?: string | Spot): Spot => (typeof v === "string" ? { name: v, ok: !!v } : (v ?? { name: "" }));
+const spot = (v?: string | Spot): Spot => (typeof v === "string" ? { name: v, ok: !!v } : v ? { ...v, ok: v.ok ?? v.lat != null } : { name: "" });
 const pinLink = (s: Spot) => (s.lat != null ? `https://maps.google.com/?q=${s.lat},${s.lng}` : "");
 const lines = (rows: (string | false | undefined)[]) => rows.filter(Boolean).join("\n");
 const isAir = (s: Spot) => /airport|terminal|\b(dxb|dwc|auh|shj)\b/i.test(s.name);
@@ -109,7 +109,11 @@ export function RideBooking(props: RideBookingProps) {
   const trip = `${from.name || "?"} → ${to.name || "?"}`;
   // A car picked from the line-up has its own price, so the standard fare is not quoted for it.
   const picked = mode === "transfer" ? props.car : undefined;
-  const shown = price && !picked ? `Price on the site: from AED ${price}${was ? ` (first ride, ${quote!.offer!.pct}% off AED ${was})` : ""}${mode === "transfer" ? ", Salik included" : mode === "monthly" ? " a month, shared seat" : ""}` : "";
+  // The quote failed (no answer, or a place we can't measure). The page's own fare stands in while its two places are unchanged.
+  const same = !!from.name && from.name === to.name;
+  const sameTrip = mode === "transfer" && from.name === spot(props.from).name && to.name === spot(props.to).name;
+  const fallback = miss && !same && sameTrip && !picked ? props.pageFare : undefined;
+  const shown = fallback ? `Price on the site: from AED ${fallback}, Salik included` : price && !picked ? `Price on the site: from AED ${price}${was ? ` (first ride, ${quote!.offer!.pct}% off AED ${was})` : ""}${mode === "transfer" ? ", Salik included" : mode === "monthly" ? " a month, shared seat" : ""}` : "";
   const message =
     mode === "transfer"
       ? lines(["Hi Stayshay, I'd like to book this ride:", `Pick-up: ${from.name}`, pinLink(from), `Drop-off: ${to.name}`, pinLink(to), quote ? `${quote.km} km, about ${quote.minutes} min` : "", picked && `Car: ${picked} (or similar), please send the price`, shown, isAir(from) ? "Flight and landing time: " : "Day and time: "])
@@ -281,7 +285,7 @@ export function RideBooking(props: RideBookingProps) {
         </>
       )}
 
-      {miss && <p role="status" className="mt-3 text-[14px] text-ink-2">{from.name === to.name ? "Pick-up and drop-off are the same place. Change one to see your price." : "We couldn’t price this one here. Check both places, or ask us on WhatsApp."}</p>}
+      {miss && <p role="status" className="mt-3 text-[14px] text-ink-2">{same ? "Pick-up and drop-off are the same place. Change one to see your price." : fallback ? <><b className="block text-[20px] text-ink">From AED {fallback.toLocaleString("en-US")}</b> We&rsquo;ll confirm on WhatsApp in 10 minutes.</> : "We’ll send your price on WhatsApp."}</p>}
       {(price || pricing) && (
         <div className="quote-in mt-3.5 overflow-hidden rounded-[18px] border border-line" aria-live="polite">
           {quote?.map && routed && <TripMap map={quote.map} />}
@@ -316,7 +320,7 @@ export function RideBooking(props: RideBookingProps) {
       )}
 
       <WaQuote href={ridesWhatsapp(message)} onTap={() => (pingWa("ride", tag), trackClick("ride_whatsapp_now", tag))}>
-        {mode === "transfer" ? (picked ? "Ask for this car" : price ? "Book this ride" : "Ask on WhatsApp") : mode === "monthly" ? "Get my monthly price" : mode === "rental" ? "See cars and prices" : "Book on WhatsApp"}
+        {mode === "transfer" ? (picked ? "Ask for this car" : price || (miss && !same) ? "Book this ride" : "Ask on WhatsApp") : mode === "monthly" ? "Get my monthly price" : mode === "rental" ? "See cars and prices" : "Book on WhatsApp"}
       </WaQuote>
 
       {!form ? (

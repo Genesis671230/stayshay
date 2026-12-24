@@ -1,6 +1,6 @@
 import { crow, drive, tripMap, type GeoPlace, type TripMap } from "./geo";
 import { RIDE_OFFER, rideOfferLive, withRideOffer } from "./ride-offer";
-import { commuteRange, driveMinutes, fare, quoteFare } from "./rides";
+import { PLACES, commuteRange, driveMinutes, fare, placeByName, quoteFare } from "./rides";
 
 export interface RideQuote {
   km: number;
@@ -18,7 +18,10 @@ export interface RideQuote {
 }
 
 /** Our route pages are written for the airport as a whole, so every DXB terminal uses the airport's own price. */
-const routeName = (p: GeoPlace) => (/^DXB Terminal/.test(p.name) ? "Dubai International Airport (DXB)" : p.name);
+const routeName = (p: GeoPlace) => {
+  const own = p.id ? PLACES[p.id] : placeByName(p.name);
+  return own?.key.startsWith("dxb-t") ? PLACES.dxb!.name : (own?.name ?? p.name);
+};
 
 /** One pricing rule for the form, the booking and card payments. The browser never decides a price. */
 export function quoteTrip(a: GeoPlace, b: GeoPlace): RideQuote | null {

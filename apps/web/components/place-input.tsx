@@ -2,10 +2,11 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { GeoKind, GeoPlace } from "@/lib/geo";
+import { AIRPORT_PINS } from "@/lib/trips";
 import { Icon, type IconName } from "./ui";
 
 /** One end of a trip. `lat` is set once a real place was chosen; plain typed text still books, it just has no price. */
-export type Spot = { name: string; lat?: number; lng?: number; ok?: boolean };
+export type Spot = { id?: string; name: string; lat?: number; lng?: number; ok?: boolean };
 
 const ICON: Record<GeoKind, IconName> = { airport: "arrow-right", area: "map", mall: "tag", hotel: "bed", metro: "train", hospital: "plus", school: "book", landmark: "star", building: "home", place: "pin" };
 const RECENT = "ss_places";
@@ -16,13 +17,7 @@ const recents = (): GeoPlace[] => {
     return [];
   }
 };
-const START: GeoPlace[] = [
-  { name: "DXB Terminal 3", where: "Dubai Airport, Emirates", kind: "airport", lat: 25.2457, lng: 55.3587 },
-  { name: "DXB Terminal 1", where: "Dubai Airport", kind: "airport", lat: 25.2487, lng: 55.3528 },
-  { name: "DXB Terminal 2", where: "Dubai Airport, Al Qusais side", kind: "airport", lat: 25.2636, lng: 55.3489 },
-  { name: "Zayed International Airport, Abu Dhabi (AUH)", where: "Abu Dhabi", kind: "airport", lat: 24.4431, lng: 54.6511 },
-  { name: "Sharjah International Airport (SHJ)", where: "Sharjah", kind: "airport", lat: 25.3214, lng: 55.5203 },
-];
+const START: GeoPlace[] = (["dxb-t3", "dxb-t1", "dxb-t2", "auh", "shj"] as const).map((id) => ({ id, ...AIRPORT_PINS[id], kind: "airport" }));
 
 const post = (body: unknown, signal?: AbortSignal) => fetch("/api/places", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal }).then((r) => r.json());
 
@@ -68,7 +63,7 @@ export function PlaceInput({ label, value, onChange, near, placeholder, locate =
   }, [open, typed, near?.lat, near?.lng]);
 
   const pick = (p: GeoPlace) => {
-    onChange({ name: p.name, lat: p.lat, lng: p.lng, ok: true });
+    onChange({ ...(p.id ? { id: p.id } : {}), name: p.name, lat: p.lat, lng: p.lng, ok: true });
     setOpen(false);
     box.current?.blur();
     try {

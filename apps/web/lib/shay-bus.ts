@@ -2,7 +2,7 @@
  * How any button opens a panel that isn't loaded yet. The panels (components/late.tsx) arrive after the page is ready;
  * a request made before that waits here and is delivered as soon as its panel starts listening.
  */
-export type RidePlace = { name: string; lat?: number; lng?: number };
+export type RidePlace = { id?: string; name: string; lat?: number; lng?: number };
 type Panel = "shay:open" | "team:open" | "ride:open";
 const ready = new Set<Panel>();
 const waiting = new Map<Panel, unknown>();

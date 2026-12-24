@@ -14,7 +14,7 @@ import { StickyRideBar } from "@/components/ride-funnel-client";
 import { routeGuide } from "@/lib/ride-content";
 import { RP } from "@/lib/ride-photos";
 import { Icon } from "@/components/ui";
-import { RIDE_FAQ, ROUTES, ROUTE_BY_SLUG, VEHICLES, routeFare, fromOffer, isAirport, relatedRoutes, routeAnswer, routeH1, routeTitle } from "@/lib/rides";
+import { RIDE_FAQ, ROUTES, ROUTE_BY_SLUG, VEHICLES, routeFare, fromOffer, isAirport, relatedRoutes, spotFor, routeAnswer, routeH1, routeTitle } from "@/lib/rides";
 import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
 
 /** Hero photo by route type: terminal, Abu Dhabi, departures, old town, Sharjah, or the city at night. */
@@ -78,7 +78,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       <Header />
       <main className="bg-[#f7faf8]">
         <RideHero eyebrow={isAirport(r) ? "Airport transfer" : "City to city"} h1={routeH1(r)} answer={routeAnswer(r)} photo={routePhoto(r)}>
-          <RideBooking mode="transfer" from={r.from.name} to={r.to.name} km={r.km} fareKey={`${r.from.key}>${r.to.key}`} airport={r.from.kind === "airport"} />
+          <RideBooking mode="transfer" from={spotFor(r.from)} to={spotFor(r.to)} pageFare={routeFare(r)} />
         </RideHero>
         <CarLine />
         <TrustStrip />

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { PLACES } from "./rides";
+import { PLACES, placeByName, pointOf, type Place } from "./rides";
+import { AIRPORT_PINS, type AirportId } from "./trips";
 
 /**
  * Our own address search and road distances for the ride forms. Both files are built from OpenStreetMap by
@@ -8,6 +9,8 @@ import { PLACES } from "./rides";
  */
 export type GeoKind = "area" | "airport" | "mall" | "hotel" | "metro" | "hospital" | "school" | "landmark" | "building" | "place";
 export interface GeoPlace {
+  /** Set for places in our own list (lib/rides.ts PLACES). */
+  id?: string;
   name: string;
   where: string;
   kind: GeoKind;
@@ -25,16 +28,16 @@ export interface Trip {
 const DIR = join(process.cwd(), "data", "geo");
 const norm = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 
-/** What people type first, with every name they use for it. Terminals are separate because drivers wait at different doors. */
-const AIRPORTS: [string, string, number, number, string][] = [
-  ["Dubai International Airport (DXB)", "Dubai", 25.2486, 55.3525, "dxb dubai airport"],
-  ["DXB Terminal 1", "Dubai Airport", 25.2487, 55.3528, "t1 terminal 1 dubai airport dxb"],
-  ["DXB Terminal 2", "Dubai Airport, Al Qusais side", 25.2636, 55.3489, "t2 terminal 2 dubai airport dxb flydubai"],
-  ["DXB Terminal 3", "Dubai Airport, Emirates", 25.2457, 55.3587, "t3 terminal 3 dubai airport dxb emirates"],
-  ["Al Maktoum International Airport (DWC)", "Dubai South", 24.8857, 55.1583, "dwc al maktoum airport dubai south"],
-  ["Zayed International Airport, Abu Dhabi (AUH)", "Abu Dhabi", 24.4431, 54.6511, "auh abu dhabi airport terminal a"],
-  ["Sharjah International Airport (SHJ)", "Sharjah", 25.3214, 55.5203, "shj sharjah airport"],
-];
+/** Words people type for each airport, on top of its name. Terminals are separate because drivers wait at different doors. */
+const AIRPORT_WORDS: Record<AirportId, string> = {
+  dxb: "dxb dubai airport",
+  "dxb-t1": "t1 terminal 1 dubai airport dxb",
+  "dxb-t2": "t2 terminal 2 dubai airport dxb flydubai",
+  "dxb-t3": "t3 terminal 3 dubai airport dxb emirates",
+  dwc: "dwc al maktoum airport dubai south",
+  auh: "auh abu dhabi airport terminal a",
+  shj: "shj sharjah airport",
+};
 const RANK: Record<GeoKind, number> = { airport: 26, area: 22, mall: 18, metro: 12, hotel: 12, landmark: 9, hospital: 6, building: 8, school: 2, place: -6 };
 
 type Row = GeoPlace & { n: string; words: string[]; own: string[]; main: boolean };
@@ -47,9 +50,9 @@ function index(): Row[] {
     const n = norm(p.name);
     return { ...p, n, main: extra !== undefined, own: n.replace(/^(al|the) /, "").split(" "), words: [...new Set(norm(`${p.name} ${p.where} ${extra ?? ""}`).split(" "))] };
   };
-  const out = AIRPORTS.map(([name, where, lat, lng, extra]) => row({ name, where, kind: "airport", lat, lng }, extra));
+  const out = (Object.keys(AIRPORT_PINS) as AirportId[]).map((id) => row({ id, ...AIRPORT_PINS[id], kind: "airport" }, AIRPORT_WORDS[id]));
   // The areas our own ride pages use, under the same names, so a price here matches the price on that page.
-  for (const p of Object.values(PLACES)) if (p.kind === "area" && p.lat != null && p.lng != null) out.push(row({ name: p.name, where: p.emirate, kind: "area", lat: p.lat, lng: p.lng }, p.short));
+  for (const p of Object.values(PLACES)) if (p.kind === "area" && p.lat != null && p.lng != null) out.push(row({ id: p.key, name: p.name, where: p.emirate, kind: "area", lat: p.lat, lng: p.lng }, p.short));
   const have = new Set(out.map((r) => r.n));
   for (const [name, where, kind, lat, lng] of JSON.parse(readFileSync(join(DIR, "places.json"), "utf8")) as [string, string, GeoKind, number, number][]) {
     if (kind === "airport" || (kind === "area" && have.has(norm(name)))) continue;
@@ -57,7 +60,7 @@ function index(): Row[] {
   }
   return (rows = out);
 }
-const pub = ({ name, where, kind, lat, lng }: Row): GeoPlace => ({ name, where, kind, lat, lng });
+const pub = ({ id, name, where, kind, lat, lng }: Row): GeoPlace => ({ ...(id ? { id } : {}), name, where, kind, lat, lng });
 
 /** Every typed word must start a word of the place (or be one slip away from it, for longer words). */
 export function searchPlaces(q: string, near?: { lat: number; lng: number }, max = 6): GeoPlace[] {
@@ -244,8 +247,14 @@ export function drive(a: { lat: number; lng: number }, b: { lat: number; lng: nu
   return { km: Math.max(1, Math.round(m / 1000)), minutes: Math.max(5, Math.round((total + 120) / 300) * 5), gates, line: line.reverse() };
 }
 
-/** A place named by one of our own pages ("Dubai Marina"), found again with its coordinates. */
+const ours = (p: Place): GeoPlace | null => {
+  const at = pointOf(p);
+  return at && { id: p.key, name: p.name, where: p.emirate, kind: p.kind === "airport" ? "airport" : "area", ...at };
+};
+/** A place by any name our pages or people use for it ("Dubai Marina", "DXB T1"), with its coordinates. */
 export function placeNamed(name: string): GeoPlace | null {
+  const known = placeByName(name);
+  if (known) return ours(known);
   const n = norm(name);
   const r = n ? index().find((x) => x.n === n) : undefined;
   return r ? pub(r) : null;
@@ -257,6 +266,10 @@ export function readPoint(v: unknown): GeoPlace | null {
   if (!v || typeof v !== "object") return null;
   const o = v as Record<string, unknown>;
   const name = typeof o.name === "string" ? o.name.trim().slice(0, 120) : "";
+  if (typeof o.id === "string" && Object.hasOwn(PLACES, o.id)) {
+    const p = ours(PLACES[o.id]!);
+    if (p) return p;
+  }
   const lat = Number(o.lat);
   const lng = Number(o.lng);
   if (o.lat != null && o.lng != null && lat > 22.5 && lat < 26.3 && lng > 51 && lng < 56.6) return { name: name || "Pinned location", where: "", kind: "place", lat, lng };

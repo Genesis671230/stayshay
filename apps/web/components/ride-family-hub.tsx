@@ -14,6 +14,7 @@ import { FinalCta, GuideSections, Guarantee, MoveBundle, TrustStrip } from "@/co
 import { StickyRideBar } from "@/components/ride-funnel-client";
 import { RP } from "@/lib/ride-photos";
 import { PRICE_FLOOR, fromAed, routeFare, type Place } from "@/lib/rides";
+import { airportPin } from "@/lib/trips";
 import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
 import { FAMILY_META, areaRidePlaces, commuteRows, pickupsTo, ridePath, tripRows, type RideFamily } from "@/lib/area-rides";
 
@@ -125,7 +126,7 @@ export function RideFamilyHub({ f }: { f: RideFamily }) {
       <main className="bg-[#f7faf8]">
         <RideHero eyebrow={h.eyebrow} h1={h.h1} answer={h.answer} photo={h.photo} points={h.points}>
           {f === "airport-pickup" ? (
-            <RideBooking mode="transfer" from="Dubai International Airport (DXB)" to="" airport />
+            <RideBooking mode="transfer" from={airportPin("dxb")} />
           ) : f === "car-lift" ? (
             <RideBooking mode="monthly" what="Monthly car lift" city="UAE" />
           ) : (

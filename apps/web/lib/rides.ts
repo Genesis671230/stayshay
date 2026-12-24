@@ -8,6 +8,7 @@
  */
 
 import areasJson from "@stayshay/core/src/data/areas.json";
+import { AIRPORT_PINS, type Pin } from "./trips";
 
 export type PlaceKind = "airport" | "area" | "city";
 export interface Place {
@@ -26,24 +27,28 @@ export interface Place {
   /** Coordinates, for distances on generated routes. */
   lat?: number;
   lng?: number;
+  /** Where the car really stops, when that is not lat/lng: airport doors and city centres. Prices on pages never read it. */
+  at?: [number, number];
+  /** Other names people and our own links use for it. */
+  aliases?: string[];
 }
 
 export const PLACES: Record<string, Place> = {
-  dxb: { key: "dxb", name: "Dubai International Airport (DXB)", short: "Dubai Airport (DXB)", kind: "airport", emirate: "Dubai" },
-  dwc: { key: "dwc", name: "Al Maktoum International Airport (DWC)", short: "Al Maktoum Airport (DWC)", kind: "airport", emirate: "Dubai" },
-  auh: { key: "auh", name: "Zayed International Airport, Abu Dhabi (AUH)", short: "Abu Dhabi Airport (AUH)", kind: "airport", emirate: "Abu Dhabi" },
-  shj: { key: "shj", name: "Sharjah International Airport (SHJ)", short: "Sharjah Airport (SHJ)", kind: "airport", emirate: "Sharjah" },
-  dubai: { key: "dubai", name: "Dubai", short: "Dubai", kind: "city", emirate: "Dubai" },
-  "abu-dhabi": { key: "abu-dhabi", name: "Abu Dhabi city", short: "Abu Dhabi", kind: "city", emirate: "Abu Dhabi" },
-  sharjah: { key: "sharjah", name: "Sharjah", short: "Sharjah", kind: "city", emirate: "Sharjah" },
-  ajman: { key: "ajman", name: "Ajman", short: "Ajman", kind: "city", emirate: "Ajman" },
-  "al-ain": { key: "al-ain", name: "Al Ain", short: "Al Ain", kind: "city", emirate: "Abu Dhabi" },
-  rak: { key: "rak", name: "Ras Al Khaimah", short: "Ras Al Khaimah", kind: "city", emirate: "Ras Al Khaimah" },
-  fujairah: { key: "fujairah", name: "Fujairah", short: "Fujairah", kind: "city", emirate: "Fujairah" },
-  uaq: { key: "uaq", name: "Umm Al Quwain", short: "Umm Al Quwain", kind: "city", emirate: "Umm Al Quwain" },
-  hatta: { key: "hatta", name: "Hatta", short: "Hatta", kind: "city", emirate: "Dubai" },
-  "yas-island": { key: "yas-island", name: "Yas Island", short: "Yas Island", kind: "area", emirate: "Abu Dhabi" },
-  saadiyat: { key: "saadiyat", name: "Saadiyat Island", short: "Saadiyat", kind: "area", emirate: "Abu Dhabi" },
+  dxb: { key: "dxb", name: "Dubai International Airport (DXB)", short: "Dubai Airport (DXB)", kind: "airport", emirate: "Dubai", aliases: ["Dubai Airport", "DXB"] },
+  dwc: { key: "dwc", name: "Al Maktoum International Airport (DWC)", short: "Al Maktoum Airport (DWC)", kind: "airport", emirate: "Dubai", aliases: ["Al Maktoum Airport", "DWC"] },
+  auh: { key: "auh", name: "Zayed International Airport, Abu Dhabi (AUH)", short: "Abu Dhabi Airport (AUH)", kind: "airport", emirate: "Abu Dhabi", aliases: ["Abu Dhabi Airport", "AUH", "Zayed International Airport"] },
+  shj: { key: "shj", name: "Sharjah International Airport (SHJ)", short: "Sharjah Airport (SHJ)", kind: "airport", emirate: "Sharjah", aliases: ["Sharjah Airport", "SHJ"] },
+  dubai: { key: "dubai", name: "Dubai", short: "Dubai", kind: "city", emirate: "Dubai", at: [25.2647, 55.2924] },
+  "abu-dhabi": { key: "abu-dhabi", name: "Abu Dhabi city", short: "Abu Dhabi", kind: "city", emirate: "Abu Dhabi", at: [24.4538, 54.3774] },
+  sharjah: { key: "sharjah", name: "Sharjah", short: "Sharjah", kind: "city", emirate: "Sharjah", at: [25.3462, 55.4211] },
+  ajman: { key: "ajman", name: "Ajman", short: "Ajman", kind: "city", emirate: "Ajman", at: [25.3937, 55.4451] },
+  "al-ain": { key: "al-ain", name: "Al Ain", short: "Al Ain", kind: "city", emirate: "Abu Dhabi", at: [24.2249, 55.7452] },
+  rak: { key: "rak", name: "Ras Al Khaimah", short: "Ras Al Khaimah", kind: "city", emirate: "Ras Al Khaimah", at: [25.7738, 55.9382] },
+  fujairah: { key: "fujairah", name: "Fujairah", short: "Fujairah", kind: "city", emirate: "Fujairah", at: [25.1245, 56.3355] },
+  uaq: { key: "uaq", name: "Umm Al Quwain", short: "Umm Al Quwain", kind: "city", emirate: "Umm Al Quwain", at: [25.552, 55.5475] },
+  hatta: { key: "hatta", name: "Hatta", short: "Hatta", kind: "city", emirate: "Dubai", at: [24.7976, 56.1206] },
+  "yas-island": { key: "yas-island", name: "Yas Island", short: "Yas Island", kind: "area", emirate: "Abu Dhabi", at: [24.4911, 54.5986], aliases: ["Yas Island, Abu Dhabi"] },
+  saadiyat: { key: "saadiyat", name: "Saadiyat Island", short: "Saadiyat", kind: "area", emirate: "Abu Dhabi", at: [24.5457, 54.4353], aliases: ["Saadiyat Island, Abu Dhabi"] },
   "al-reem": { key: "al-reem", name: "Al Reem Island", short: "Al Reem Island", kind: "area", emirate: "Abu Dhabi", area: "al-reem-island" },
   deira: { key: "deira", name: "Deira", short: "Deira", kind: "area", emirate: "Dubai", area: "deira" },
   "al-nahda": { key: "al-nahda", name: "Al Nahda, Dubai", short: "Al Nahda", kind: "area", emirate: "Dubai", area: "al-nahda-dubai" },
@@ -53,19 +58,20 @@ export const PLACES: Record<string, Place> = {
   downtown: { key: "downtown", name: "Downtown Dubai", short: "Downtown Dubai", kind: "area", emirate: "Dubai", area: "downtown-dubai" },
   "business-bay": { key: "business-bay", name: "Business Bay", short: "Business Bay", kind: "area", emirate: "Dubai", area: "business-bay" },
   "al-barsha": { key: "al-barsha", name: "Al Barsha", short: "Al Barsha", kind: "area", emirate: "Dubai", area: "al-barsha-1" },
-  jvc: { key: "jvc", name: "Jumeirah Village Circle (JVC)", short: "JVC", kind: "area", emirate: "Dubai", area: "jvc" },
-  jlt: { key: "jlt", name: "Jumeirah Lakes Towers (JLT)", short: "JLT", kind: "area", emirate: "Dubai", area: "jlt" },
+  jvc: { key: "jvc", name: "Jumeirah Village Circle (JVC)", short: "JVC", kind: "area", emirate: "Dubai", area: "jvc", aliases: ["Jumeirah Village Circle"] },
+  jlt: { key: "jlt", name: "Jumeirah Lakes Towers (JLT)", short: "JLT", kind: "area", emirate: "Dubai", area: "jlt", aliases: ["Jumeirah Lakes Towers", "Jumeirah Lake Towers"] },
   marina: { key: "marina", name: "Dubai Marina", short: "Dubai Marina", kind: "area", emirate: "Dubai", area: "dubai-marina" },
   palm: { key: "palm", name: "Palm Jumeirah", short: "Palm Jumeirah", kind: "area", emirate: "Dubai", area: "palm-jumeirah" },
   // DXB terminals: people search "terminal 3 to marina", and each terminal has its own meeting point and airlines.
-  "dxb-t1": { key: "dxb-t1", slug: "dxb-terminal-1", name: "Dubai Airport Terminal 1 (DXB T1)", short: "DXB Terminal 1", kind: "airport", emirate: "Dubai", lat: 25.2486, lng: 55.3523 },
-  "dxb-t2": { key: "dxb-t2", slug: "dxb-terminal-2", name: "Dubai Airport Terminal 2 (DXB T2)", short: "DXB Terminal 2", kind: "airport", emirate: "Dubai", lat: 25.264, lng: 55.375 },
-  "dxb-t3": { key: "dxb-t3", slug: "dxb-terminal-3", name: "Dubai Airport Terminal 3 (DXB T3, Emirates)", short: "DXB Terminal 3", kind: "airport", emirate: "Dubai", lat: 25.2441, lng: 55.364 },
+  "dxb-t1": { key: "dxb-t1", slug: "dxb-terminal-1", name: "Dubai Airport Terminal 1 (DXB T1)", short: "DXB Terminal 1", kind: "airport", emirate: "Dubai", lat: 25.2486, lng: 55.3523, aliases: ["DXB T1", "Dubai Airport Terminal 1"] },
+  "dxb-t2": { key: "dxb-t2", slug: "dxb-terminal-2", name: "Dubai Airport Terminal 2 (DXB T2)", short: "DXB Terminal 2", kind: "airport", emirate: "Dubai", lat: 25.264, lng: 55.375, aliases: ["DXB T2", "Dubai Airport Terminal 2"] },
+  "dxb-t3": { key: "dxb-t3", slug: "dxb-terminal-3", name: "Dubai Airport Terminal 3 (DXB T3, Emirates)", short: "DXB Terminal 3", kind: "airport", emirate: "Dubai", lat: 25.2441, lng: 55.364, aliases: ["DXB T3", "Dubai Airport Terminal 3"] },
 };
 
 /** Airport coordinates for generated routes. */
 const AIRPORT_AT: Record<string, [number, number]> = { dxb: [25.2532, 55.3657], dwc: [24.8963, 55.1614], auh: [24.433, 54.6511], shj: [25.3286, 55.5172] };
 for (const [k, [lat, lng]] of Object.entries(AIRPORT_AT)) Object.assign(PLACES[k]!, { lat, lng });
+for (const [k, p] of Object.entries(AIRPORT_PINS)) PLACES[k]!.at = [p.lat, p.lng];
 
 /* ---------- Every Stayshay area becomes a pick-up / drop-off point ---------- */
 
@@ -207,9 +213,17 @@ const RETURNS: Route[] = FORWARD.filter((r) => r.from.kind === "airport")
 export const ROUTES: Route[] = [...FORWARD, ...RETURNS];
 export const ROUTE_BY_SLUG = new Map(ROUTES.map((r) => [r.slug, r]));
 
-const PLACE_BY_NAME = new Map(Object.values(PLACES).flatMap((p) => [[p.name.toLowerCase(), p], [p.short.toLowerCase(), p]] as [string, Place][]));
+const PLACE_BY_NAME = new Map(Object.values(PLACES).flatMap((p) => [p.name, p.short, ...(p.aliases ?? [])].map((n): [string, Place] => [n.toLowerCase(), p])));
 /** A place exactly as the booking form names it ("Dubai Marina", "Dubai International Airport (DXB)"). */
 export const placeByName = (name: string) => PLACE_BY_NAME.get(name.trim().toLowerCase());
+/** The point a trip to or from this place is measured from. */
+export const pointOf = (p: Place): { lat: number; lng: number } | null => (p.at ? { lat: p.at[0], lng: p.at[1] } : p.lat != null && p.lng != null ? { lat: p.lat, lng: p.lng } : null);
+/** What a page hands its booking form: the place id and its point, so the price never depends on matching a name. */
+export function spotFor(p: Place): Pin & { ok: true } {
+  const at = pointOf(p);
+  if (!at) throw new Error(`Place without coordinates: ${p.key}`);
+  return { id: p.key, name: p.name, ...at, ok: true };
+}
 /** Names offered as suggestions in the booking forms. */
 export const PLACE_NAMES = Object.values(PLACES).map((p) => p.name);
 
