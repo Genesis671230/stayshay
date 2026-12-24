@@ -130,3 +130,10 @@ test("parseSearchText reads type, area, budget and household from free text", as
   assert.deepEqual(parseSearchText(areas, "partition in nahda sharjah").areaSlugs, ["al-nahda-sharjah"]);
   assert.equal(parseSearchText(areas, "room in sharjah").emirate, "Sharjah");
 });
+
+test("JVC finds homes filed under the import's Jumeirah Village Circle, and the other way round", () => {
+  const jvc = { ...base, areaSlug: "jumeirah-village-circle" };
+  assert.equal(filterListings([jvc], areas, { areaSlugs: ["jvc"] }).length, 1);
+  assert.equal(filterListings([{ ...base, areaSlug: "jvc" }], areas, { areaSlugs: ["jumeirah-village-circle"] }).length, 1);
+  assert.equal(filterListings([jvc], areas, { areaSlugs: ["jlt"] }).length, 0);
+});

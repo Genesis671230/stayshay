@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AREA_BY_SLUG, type Listing } from "@stayshay/core/src/client.ts";
+import { AREA_BY_SLUG, samePlace, type Listing } from "@stayshay/core/src/client.ts";
 import { ListingCard } from "./listing-card";
 import { trackClick } from "./track";
 import { Icon } from "./ui";
@@ -34,7 +34,7 @@ export function HomesList({ groups, showArea = true }: { groups: HomesGroup[]; s
   const budgets = BUDGETS.filter((b) => all.some((l) => l.priceAed <= b) && all.some((l) => l.priceAed > b));
 
   const on = !!area || !!max || bills;
-  const keep = (l: Listing) => (!area || l.areaSlug === area) && (!max || l.priceAed <= max) && (!bills || l.billsIncluded);
+  const keep = (l: Listing) => (!area || samePlace(l.areaSlug, area)) && (!max || l.priceAed <= max) && (!bills || l.billsIncluded);
   const found = groups.map((g) => ({ ...g, homes: g.homes.filter(keep) })).filter((g) => g.homes.length);
   const total = found.reduce((n, g) => n + g.homes.length, 0);
   const clear = () => {

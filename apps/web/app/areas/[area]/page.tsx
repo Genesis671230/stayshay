@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { AREA_BY_SLUG } from "@stayshay/core";
+import { AREA_BY_SLUG, samePlace } from "@stayshay/core";
 import { SeoLanding } from "@/components/seo-landing";
 import { getAllListings } from "@/lib/store";
 import { ctrDescription, ctrTitle, landingFaq, placeName, priceStats } from "@/lib/seo";
@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ area: string }> }): Promise<Metadata> {
   const area = AREA_BY_SLUG.get((await params).area);
   if (!area) return {};
-  const listings = (await getAllListings()).filter((l) => l.areaSlug === area.slug);
+  const listings = (await getAllListings()).filter((l) => samePlace(l.areaSlug, area.slug));
   const s = priceStats(listings);
   const title = ctrTitle(placeName(area), s);
   const description = ctrDescription(placeName(area), s) + (area.nearMetro ? ` Near ${area.nearMetro} metro.` : "");
@@ -28,7 +28,7 @@ export default async function AreaPage({ params }: { params: Promise<{ area: str
   const area = AREA_BY_SLUG.get((await params).area);
   if (!area) notFound();
   const all = await getAllListings();
-  const listings = all.filter((l) => l.areaSlug === area.slug).sort((a, b) => a.priceAed - b.priceAed);
+  const listings = all.filter((l) => samePlace(l.areaSlug, area.slug)).sort((a, b) => a.priceAed - b.priceAed);
   return (
     <SeoLanding
       all={all}

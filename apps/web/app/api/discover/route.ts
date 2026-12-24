@@ -1,4 +1,4 @@
-import { AREA_BY_SLUG, type Listing } from "@stayshay/core";
+import { AREA_BY_SLUG, samePlace, type Listing } from "@stayshay/core";
 import { getAllListings } from "@/lib/store";
 import { liveDeals } from "@/lib/deals-config";
 import { CARE_TREATMENTS } from "@/lib/services";
@@ -36,7 +36,7 @@ export async function GET(req: Request) {
   const headers = { "cache-control": "public, max-age=120" };
   if (u.size) {
     const [area, type, gender, max] = [u.get("area"), u.get("type"), u.get("gender"), Number(u.get("max")) || Infinity];
-    const hits = all.filter((l) => (!area || l.areaSlug === area) && (!type || l.type === type) && l.priceAed <= max && (!gender || l.gender === gender || l.gender === "any") && (!u.get("bills") || l.billsIncluded));
+    const hits = all.filter((l) => (!area || samePlace(l.areaSlug, area)) && (!type || l.type === type) && l.priceAed <= max && (!gender || l.gender === gender || l.gender === "any") && (!u.get("bills") || l.billsIncluded));
     return Response.json({ count: hits.length, homes: hits.sort((a, b) => saving(b) - saving(a) || a.priceAed - b.priceAed).slice(0, 4).map(card) }, { headers });
   }
   // Studios and apartments first: real savings, then the lowest rents. Rooms only fill what is left.
@@ -44,7 +44,7 @@ export async function GET(req: Request) {
   return Response.json(
     {
       areas: TOP.map(([slug, name, photo]) => {
-        const here = all.filter((l) => l.areaSlug === slug);
+        const here = all.filter((l) => samePlace(l.areaSlug, slug));
         return { slug, name, photo, count: here.length, from: here.length ? Math.min(...here.map((l) => l.priceAed)) : 0 };
       }),
       homes: [...new Map(pool.map((l) => [l.photos[0], l])).values()].slice(0, 6).map(card),

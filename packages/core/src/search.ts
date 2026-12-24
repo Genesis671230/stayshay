@@ -71,6 +71,14 @@ export function searchAreas(areas: Area[], raw: string, limit = 8): AreaMatch[] 
 
 export type SortKey = "recommended" | "price_asc" | "price_desc" | "newest";
 
+/**
+ * One place listed under two slugs: ours and the import's ("jvc" and "jumeirah-village-circle"). Both have live pages,
+ * so both stay, but asking for either must find the homes of both.
+ */
+const SAME_PLACE: [string, string][] = [["jvc", "jumeirah-village-circle"], ["jlt", "jumeirah-lakes-towers-jlt"], ["dso", "dubai-silicon-oasis-dso"], ["al-qasimia", "al-qasimia-sharjah"]];
+const PLACE = new Map(SAME_PLACE.map(([ours, theirs]) => [theirs, ours]));
+export const samePlace = (a: string, b: string) => a === b || (PLACE.get(a) ?? a) === (PLACE.get(b) ?? b);
+
 export interface ListingFilters {
   areaSlugs?: string[];
   emirate?: string;
@@ -97,7 +105,7 @@ export function isVerifiedCompliant(l: Listing): boolean {
 export function filterListings(listings: Listing[], areas: Area[], f: ListingFilters): Listing[] {
   const areaBySlug = new Map(areas.map((a) => [a.slug, a]));
   const out = listings.filter((l) => {
-    if (f.areaSlugs?.length && !f.areaSlugs.includes(l.areaSlug)) return false;
+    if (f.areaSlugs?.length && !f.areaSlugs.some((a) => samePlace(a, l.areaSlug))) return false;
     if (f.emirate && areaBySlug.get(l.areaSlug)?.emirate !== f.emirate) return false;
     if (f.types?.length && !f.types.includes(l.type)) return false;
     if (f.maxPrice != null && l.priceAed > f.maxPrice) return false;
