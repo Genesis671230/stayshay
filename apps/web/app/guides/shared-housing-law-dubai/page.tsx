@@ -49,7 +49,7 @@ const FAQ: [string, string][] = [
   ["What are the fines under Dubai's shared housing law?", "Fines range from AED 500 to AED 500,000, and a repeat violation within a year can be doubled up to AED 1 million. Authorities can also suspend activity for up to six months, cancel permits, cut services and evict residents from non-compliant units."],
   ["When do existing bed spaces have to comply?", "Existing owners and operators have one year from the law taking effect to comply, with a possible one-time extension. The National reports the deadline as September 2027; Khaleej Times reports the law came into effect on 27 August 2026."],
   ["Will legal shared housing be cheaper than a studio?", "Experts quoted by Khaleej Times expect a compliant room at about AED 2,000–3,000 a month, against about AED 3,500–5,000 for a studio or one-bedroom in the same areas, though legal shared housing may cost more than informal bed spaces."],
-  ["How does Stayshay handle permits?", "From now on we ask every shared-housing operator for their permit number, and we can ask for it for you before a viewing. Message Patricia on WhatsApp with the listing and we'll check what the operator can show."],
+  ["How does Stayshay handle permits?", "From now on we ask every shared-housing operator for their permit number, and we can ask for it for you before a viewing. Message us on WhatsApp with the listing and we'll check what the operator can show."],
 ];
 
 export default function Page() {
@@ -113,8 +113,8 @@ export default function Page() {
             </li>
           ))}
         </ol>
-        <WaButton text="Hi Patricia, can you check the shared-housing permit for this listing before I view it? " kind="help" label="law_permit_check" className="mt-6 inline-flex h-12 items-center rounded-full bg-[#25d366] px-6 text-[15px] font-bold text-white">
-          Ask Patricia to check a permit for me
+        <WaButton text="Hi Stayshay, can you check the shared-housing permit for this listing before I view it? " kind="help" label="law_permit_check" className="mt-6 inline-flex h-12 items-center rounded-full bg-whatsapp px-6 text-[15px] font-bold text-white">
+          Ask us to check a permit for me
         </WaButton>
       </div>
 
@@ -132,7 +132,7 @@ export default function Page() {
 
       <h2>How Stayshay handles it</h2>
       <p>
-        Every listing is reviewed by our team before it goes live, and we now ask shared-housing operators for their permit number. If you've found a bed space or room (on Stayshay or anywhere else), send it to Patricia on WhatsApp and we'll ask the operator for the permit before your viewing. Browse <Link href="/rent/bed-space">bed spaces</Link>, <Link href="/rent/partitions">partitions</Link> and <Link href="/rent/rooms">private rooms</Link>, or <Link href="/rent/studios">studios</Link> if you'd rather have your own place.
+        Every listing is reviewed by our team before it goes live, and we now ask shared-housing operators for their permit number. If you've found a bed space or room (on Stayshay or anywhere else), send it to our team on WhatsApp and we'll ask the operator for the permit before your viewing. Browse <Link href="/rent/bed-space">bed spaces</Link>, <Link href="/rent/partitions">partitions</Link> and <Link href="/rent/rooms">private rooms</Link>, or <Link href="/rent/studios">studios</Link> if you'd rather have your own place.
       </p>
 
       <Cta kind="find" />

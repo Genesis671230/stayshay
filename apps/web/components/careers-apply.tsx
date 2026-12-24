@@ -36,7 +36,7 @@ export function CareersApply({ roles, role, hub, hubs, line, waText }: { roles: 
         </span>
         <p className="font-display mt-4 text-[24px]">Application received</p>
         <p className="mt-2 text-[14.5px] text-muted">Ref {state.id}. Send your CV or portfolio on WhatsApp so we can call you sooner.</p>
-        <a href={stayshayWhatsapp(msg, { line })} target="_blank" rel="noopener noreferrer" onClick={() => pingWa("careers", title)} className="mt-5 flex h-12 items-center justify-center gap-2 rounded-full bg-[#25d366] text-[15px] font-bold text-white">
+        <a href={stayshayWhatsapp(msg, { line })} target="_blank" rel="noopener noreferrer" onClick={() => pingWa("careers", title)} className="mt-5 flex h-12 items-center justify-center gap-2 rounded-full bg-whatsapp text-[15px] font-bold text-white">
           <Icon name="whatsapp" size={18} /> Send CV on WhatsApp
         </a>
       </div>

@@ -427,7 +427,7 @@ export function CommunityRoom(props: {
                 href={stayshayWhatsapp(`Hi Stayshay, I'm a ${area.name} Pass member. Please introduce me to tenants / roommates who match me.\nI'm looking for: …\nBudget: …\nMove-in: …`)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-6 flex h-12 items-center justify-center gap-2 rounded-[14px] bg-[#25d366] text-[15px] font-semibold text-white hover:brightness-95"
+                className="mt-6 flex h-12 items-center justify-center gap-2 rounded-[14px] bg-whatsapp text-[15px] font-semibold text-white"
               >
                 <Icon name="whatsapp" size={18} /> Request an introduction
               </a>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CarLine } from "@/components/car-line";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/sections";
 import { MarketplaceProvider } from "@/components/marketplace";
@@ -28,7 +29,7 @@ const FAQ: [string, string][] = [
 ];
 
 export default function Page() {
-  const wa = "Hi Patricia, I need a car. Type, dates and area: ";
+  const wa = "Hi Stayshay, I need a car. Type, dates and area: ";
   return (
     <MarketplaceProvider>
       <JsonLd
@@ -49,6 +50,7 @@ export default function Page() {
         >
           <RideBooking mode="rental" what="Car rental" city="UAE" />
         </RideHero>
+        <CarLine rental />
         <TrustStrip />
         <section className="mx-auto max-w-[1180px] px-4 py-14 md:px-8">
           <p className="text-[12.5px] font-extrabold uppercase tracking-[0.14em] text-[#e0431f]">Pick what fits</p>

@@ -66,7 +66,7 @@ export function rideSummary(b: Pick<RideBooking, "mode" | "from" | "to" | "what"
 export function rideQuoteMessage(b: RideBooking): string {
   const first = b.name.split(" ")[0] || "there";
   const lines = [`Hi ${first}, this is Patricia from Stayshay Rides.`, `Your booking ${b.id}: ${rideSummary(b)}.`];
-  if (b.priceAed) lines.push(`Fixed price: AED ${b.priceAed}, tolls and parking included.`);
+  if (b.priceAed) lines.push(`Your price: AED ${b.priceAed}, tolls and parking included.`);
   if (b.checkoutUrl) lines.push(`Pay securely by card to lock it in: ${b.checkoutUrl}`);
   else lines.push("You can pay the driver in cash or by card.");
   if (b.driverName) lines.push(`Your driver: ${b.driverName}${b.driverPhone ? `, ${b.driverPhone}` : ""}.`);

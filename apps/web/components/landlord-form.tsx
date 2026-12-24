@@ -44,7 +44,7 @@ export function LandlordForm({ initialService = "tenant" }: { initialService?: S
       <div className="rounded-[24px] bg-white p-6 ring-1 ring-line">
         <p className="text-[20px] font-bold">Got it. We&apos;ll WhatsApp you within the hour.</p>
         <p className="mt-2 text-[15px] text-ink-2">Send 4 to 8 photos of the place on WhatsApp so we can price it and start straight away.</p>
-        <a href={stayshayWhatsapp(`Hi Stayshay, I just asked for a landlord proposal (${SERVICES[service]}, ${PROPERTIES[property]}). Here are my photos:`)} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex h-11 items-center rounded-[12px] bg-[#25d366] px-5 text-[15px] font-bold text-[#06190f]">
+        <a href={stayshayWhatsapp(`Hi Stayshay, I just asked for a landlord proposal (${SERVICES[service]}, ${PROPERTIES[property]}). Here are my photos:`)} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex h-11 items-center rounded-[12px] bg-whatsapp px-5 text-[15px] font-bold text-white">
           Send photos on WhatsApp
         </a>
       </div>

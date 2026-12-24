@@ -6,6 +6,9 @@ import { ridesWhatsapp } from "@/lib/contact";
 import { pingWa } from "./wa-button";
 import { trackLead } from "./analytics";
 import { trackClick } from "./track";
+import Image from "next/image";
+import { TRIPS } from "@/lib/trips";
+import { RIDE_OFFER, rideOfferLive } from "@/lib/ride-offer";
 import { Icon } from "./ui";
 import { PhoneField } from "./phone-field";
 import { PlaceInput, type Spot } from "./place-input";
@@ -19,7 +22,7 @@ import { Choice, Stepper, WaQuote, rideField as field, rideLabel as label } from
  *   service → pick-up (and where to, if it varies), priced by the page it is on
  */
 export type RideBookingProps = { onSent?: () => void; bare?: boolean } & (
-  | { mode: "transfer"; from?: string | Spot; to?: string | Spot; km?: number; fareKey?: string; airport?: boolean }
+  | { mode: "transfer"; car?: string; from?: string | Spot; to?: string | Spot; km?: number; fareKey?: string; airport?: boolean }
   | { mode: "monthly"; what: string; city: string; home?: string; work?: string; school?: boolean }
   | { mode: "rental"; what: string; city: string; car?: string; driver?: boolean; area?: string }
   | { mode: "service"; what: string; area: string; destinations: string[]; price: number; unitLabel: string; hourly?: boolean; minHours?: number; wa: string }
@@ -104,10 +107,12 @@ export function RideBooking(props: RideBookingProps) {
   const price = mode === "service" ? props.price * (props.hourly ? hours : 1) : mode === "monthly" ? quote?.monthly : (quote?.offer?.price ?? quote?.price);
   const was = mode === "transfer" && quote?.offer ? quote.price : undefined;
   const trip = `${from.name || "?"} → ${to.name || "?"}`;
-  const shown = price ? `Price on the site: from AED ${price}${was ? ` (first ride, ${quote!.offer!.pct}% off AED ${was})` : ""}${mode === "transfer" ? ", Salik included" : mode === "monthly" ? " a month, shared seat" : ""}` : "";
+  // A car picked from the line-up has its own price, so the standard fare is not quoted for it.
+  const picked = mode === "transfer" ? props.car : undefined;
+  const shown = price && !picked ? `Price on the site: from AED ${price}${was ? ` (first ride, ${quote!.offer!.pct}% off AED ${was})` : ""}${mode === "transfer" ? ", Salik included" : mode === "monthly" ? " a month, shared seat" : ""}` : "";
   const message =
     mode === "transfer"
-      ? lines(["Hi Stayshay, I'd like to book this ride:", `Pick-up: ${from.name}`, pinLink(from), `Drop-off: ${to.name}`, pinLink(to), quote ? `${quote.km} km, about ${quote.minutes} min` : "", shown, isAir(from) ? "Flight and landing time: " : "Day and time: "])
+      ? lines(["Hi Stayshay, I'd like to book this ride:", `Pick-up: ${from.name}`, pinLink(from), `Drop-off: ${to.name}`, pinLink(to), quote ? `${quote.km} km, about ${quote.minutes} min` : "", picked && `Car: ${picked} (or similar), please send the price`, shown, isAir(from) ? "Flight and landing time: " : "Day and time: "])
       : mode === "monthly"
         ? lines([`Hi Stayshay, please send me a monthly price (${what}):`, `Home: ${from.name}`, pinLink(from), `${school ? "School" : "Work"}: ${to.name}`, pinLink(to), shown, "Start and finish times: "])
         : mode === "rental"
@@ -146,12 +151,13 @@ export function RideBooking(props: RideBookingProps) {
         </span>
         <p className="font-display mt-4 text-[26px] leading-tight">We have your trip</p>
         <p className="mt-1 text-[15px] text-ink-2">Ref {state.done}. We&rsquo;ll message you on WhatsApp to agree the time and car.</p>
-        <a href={ridesWhatsapp(`${message}\nRef: ${state.done}`)} target="_blank" rel="noopener noreferrer" onClick={() => pingWa("ride", `${state.done} ${tag}`.slice(0, 80))} className="mt-5 flex h-[52px] items-center justify-center gap-2 rounded-full bg-[#25D366] text-[16px] font-bold text-white">
+        <a href={ridesWhatsapp(`${message}\nRef: ${state.done}`)} target="_blank" rel="noopener noreferrer" onClick={() => pingWa("ride", `${state.done} ${tag}`.slice(0, 80))} className="mt-5 flex h-[52px] items-center justify-center gap-2 rounded-full bg-whatsapp text-[16px] font-bold text-white">
           <Icon name="whatsapp" size={19} /> Message us now
         </a>
       </div>
     );
 
+  const deal = mode === "transfer" && rideOfferLive();
   const err = state.errors ?? {};
   const title = mode === "transfer" ? "Where are you going?" : mode === "monthly" ? (school ? "Your school run" : "Your daily route") : mode === "rental" ? "Where do you need the car?" : "Where should we pick you up?";
   const choices = mode === "service" && props.destinations.length > 1;
@@ -168,7 +174,12 @@ export function RideBooking(props: RideBookingProps) {
       }}
       className={shell}
     >
-      {!bare && <p className="text-[20px] font-bold leading-tight">{title}</p>}
+      {!bare && (
+        <div className="flex items-start justify-between gap-3">
+          <p className="text-[21px] font-bold leading-tight md:text-[24px]">{title}</p>
+          {deal && <span className="shrink-0 rounded-full bg-[#fff0eb] px-3 py-1.5 text-[13px] font-bold text-[#c93414]">{RIDE_OFFER.pct}% off your first ride</span>}
+        </div>
+      )}
       <input type="text" name="website" value={who.website} onChange={(e) => setWho({ ...who, website: e.target.value })} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden />
 
       <div className={`relative ${bare ? "" : "mt-3.5"} rounded-[18px] border border-line-strong bg-white transition focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/10 ${two ? "pl-9" : ""}`}>
@@ -206,6 +217,33 @@ export function RideBooking(props: RideBookingProps) {
               <Choice key={short} on={false} onClick={() => (setFrom({ ...s, ok: true }), trackClick("ride_terminal", short))}>
                 {short}
               </Choice>
+            ))}
+          </div>
+        </div>
+      )}
+      {mode === "transfer" && !to.name && (
+        <div className="mt-4">
+          <p className="text-[13px] font-semibold text-muted">Or tap a popular trip for its price</p>
+          <div className="no-scrollbar -mx-4 mt-1.5 flex gap-2.5 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6">
+            {TRIPS.map((t, i) => (
+              <button
+                key={t.label}
+                type="button"
+                style={{ animationDelay: `${i * 60}ms` }}
+                onClick={() => {
+                  setFrom(from.ok ? from : { ...t.from, ok: true });
+                  setTo({ ...t.to, ok: true });
+                  trackClick("ride_popular", t.label);
+                }}
+                className="car-in group relative h-[104px] w-[124px] shrink-0 overflow-hidden rounded-[16px] bg-brand-deep text-left text-white transition active:scale-[.97]"
+              >
+                <Image src={t.photo} alt="" fill sizes="124px" className="no-reveal object-cover transition duration-500 group-hover:scale-110" />
+                <span className="absolute inset-0 bg-[linear-gradient(180deg,rgb(6_25_15/0)_25%,rgb(6_25_15/.88))]" />
+                <span className="absolute inset-x-2.5 bottom-2 leading-tight">
+                  <span className="block text-[14.5px] font-bold">{t.label}</span>
+                  <span className="block text-[13px] text-white/85">{from.ok ? "from here" : t.note}</span>
+                </span>
+              </button>
             ))}
           </div>
         </div>
@@ -252,7 +290,7 @@ export function RideBooking(props: RideBookingProps) {
               <>
                 <div className="flex items-end justify-between gap-3">
                   <p className="leading-none">
-                    <span className="block text-[13px] font-semibold text-muted">{mode === "monthly" ? "Shared seat, from" : "Your price, from"}</span>
+                    <span className="block text-[13px] font-semibold text-muted">{mode === "monthly" ? "Shared seat, from" : picked ? "Standard car, from" : "Your estimate, from"}</span>
                     <span className="mt-1.5 flex flex-wrap items-baseline gap-x-2 text-[30px] font-extrabold tracking-[-0.02em] text-ink">
                       <Money n={price} />
                       {was && <s className="font-figure text-[17px] font-semibold text-muted">AED {was}</s>}
@@ -264,10 +302,11 @@ export function RideBooking(props: RideBookingProps) {
                 <p className="mt-2.5 text-[14px] leading-snug text-ink-2">
                   {quote && `${quote.km} km, about ${quote.minutes} min without traffic. `}
                   {mode === "transfer" && (!quote?.gates ? "Salik included." : quote.gates.length ? `Salik included: ${quote.gates.join(", ")}.` : "No Salik gates on this route.")}
-                  {mode === "service" && `${props.hourly ? `For ${hours} hours. ` : ""}Written price before you pay.`}
+                  {mode === "service" && `${props.hourly ? `For ${hours} hours. ` : ""}We confirm the price before you pay.`}
                   {mode === "monthly" && "Two trips a day, your exact seat confirmed on WhatsApp."}
                 </p>
-                {was && <p className="mt-1 text-[13px] text-muted">First ride only, until {quote!.offer!.ends}. A bigger car for groups costs more.</p>}
+                {picked && <p className="mt-1 text-[14px] font-semibold text-ink">We send the {picked} price on WhatsApp.</p>}
+                {was && <p className="mt-1 text-[13px] text-muted">First ride only, until {quote!.offer!.ends}. We confirm the final price before you book.</p>}
               </>
             ) : (
               <p className="price-wait text-[15px] font-semibold text-ink-2">Working out your route</p>
@@ -277,7 +316,7 @@ export function RideBooking(props: RideBookingProps) {
       )}
 
       <WaQuote href={ridesWhatsapp(message)} onTap={() => (pingWa("ride", tag), trackClick("ride_whatsapp_now", tag))}>
-        {mode === "transfer" ? (price ? "Book this ride" : "Ask on WhatsApp") : mode === "monthly" ? "Get my monthly price" : mode === "rental" ? "See cars and prices" : "Book on WhatsApp"}
+        {mode === "transfer" ? (picked ? "Ask for this car" : price ? "Book this ride" : "Ask on WhatsApp") : mode === "monthly" ? "Get my monthly price" : mode === "rental" ? "See cars and prices" : "Book on WhatsApp"}
       </WaQuote>
 
       {!form ? (

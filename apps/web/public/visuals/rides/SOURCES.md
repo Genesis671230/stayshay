@@ -24,3 +24,7 @@ Free-licence photos (Pexels License / Unsplash License), downloaded 2026-12-14, 
 ## Generated fleet photos (representative, not a specific car we own)
 
 Made with Higgsfield (nano_banana_3) on 2026-12-17 for the fleet cards: fleet-ghost.webp (white Rolls-Royce Ghost, wedding ribbons), fleet-landcruiser.webp (white Land Cruiser on red dunes), fleet-stretch.webp (black Escalade stretch limousine at night), fleet-vclass.webp (black V-Class, door open, airport curb). Shown with "Representative photo · model or similar".
+
+## Generated line-up (24 Dec 2026)
+
+Made with Google Gemini, one matching set, blank plates: line-e-class, line-s-class, line-v-class, line-g63, line-bmw-7, line-bmw-x5, line-yukon, line-land-cruiser, line-lexus-es, line-range-rover, line-escalade, line-hiace (.webp). Representative only: pages say "this one or similar".

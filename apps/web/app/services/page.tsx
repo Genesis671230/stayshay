@@ -43,7 +43,7 @@ export default function Page() {
               <p className="mt-4 max-w-[600px] text-[16px] leading-relaxed text-white/85 md:text-[18px]">
                 From a leaking tap to a full interior makeover. Tap the job, WhatsApp opens with it typed out, and you get a quote before anyone comes.
               </p>
-              <WaButton text="Hi Stayshay, I need help at home: … Area: … Best time: …" kind="service" label="Services hub" className="mt-7 inline-flex h-12 items-center gap-2 rounded-[14px] bg-[#25d366] px-6 text-[15.5px] font-semibold text-white hover:brightness-95">
+              <WaButton text="Hi Stayshay, I need help at home: … Area: … Best time: …" kind="service" label="Services hub" className="mt-7 inline-flex h-12 items-center gap-2 rounded-[14px] bg-whatsapp px-6 text-[15.5px] font-semibold text-white">
                 <Icon name="whatsapp" size={18} /> WhatsApp us the job
               </WaButton>
             </div>

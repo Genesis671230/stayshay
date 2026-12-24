@@ -12,7 +12,7 @@ import { useEffect, useState } from "react";
 
 /** Move-in add-ons: real Stayshay services, each one tap to its page (quote on WhatsApp). */
 export const UPSELLS = [
-  { slug: "pick-and-drop", href: "/transfers", title: "Airport pick-up & drop", line: "Fixed price, DXB & AUH", photo: "/visuals/pickdrop.webp", icon: "car" as const },
+  { slug: "pick-and-drop", href: "/transfers", title: "Airport pick-up & drop", line: "DXB, AUH, SHJ and DWC", photo: "/visuals/pickdrop.webp", icon: "car" as const },
   { slug: "monthly-transport", href: "/car-rental/monthly-transport-dubai", title: "Monthly transport to work", line: "Daily pick & drop, about AED 450/month", photo: "/visuals/ride-car.webp", icon: "car" as const },
   { slug: "deep-cleaning", title: "Move-in deep clean", line: "Room or flat, same or next day", photo: "/photos/living.jpg", icon: "sparkle" as const },
   { slug: "salon-at-home", title: "Manicure & pedicure at home", line: "Salon services at your door", photo: "/photos/salon-at-home.jpg", icon: "scissors" as const },
@@ -26,22 +26,22 @@ const GUIDES: [string, string][] = [
 ];
 
 function HelpCard({ want, area }: { want: string; area?: string }) {
-  const msg = `Hi ${HELPER.name}, I'm looking for ${want}. Can you send me what's available?`;
+  const msg = `Hi Stayshay, I'm looking for ${want}. Can you send me what's available?`;
   return (
     <div className="rounded-[22px] bg-[linear-gradient(160deg,#0f3426,#1f7a57)] p-5 text-white">
       <div className="flex items-center gap-3">
         <span className="relative size-12 shrink-0">
-          <Image src={HELPER.photo} alt={HELPER.name} fill sizes="48px" className="rounded-full object-cover ring-2 ring-white/70" />
-          <span className="absolute bottom-0 right-0 size-3 rounded-full bg-[#25D366] ring-2 ring-[#164f3a]" aria-hidden />
+          <Image src={HELPER.photo} alt="" fill sizes="48px" className="rounded-full object-cover ring-2 ring-white/70" />
+          <span className="absolute bottom-0 right-0 size-3 rounded-full bg-[#3ddc97] ring-2 ring-[#164f3a]" aria-hidden />
         </span>
         <span className="leading-tight">
           <span className="block text-[15px] font-bold">
-            {HELPER.name} <span className="team-wave inline-block">👋</span>
+            Can’t find it?
           </span>
-          <span className="block text-[12px] text-white/75">Stayshay team · online now</span>
+          <span className="block text-[12px] text-white/75">Stayshay team, on WhatsApp</span>
         </span>
       </div>
-      <p className="mt-3 text-[14px] leading-snug text-white/90">Most good rooms go before they’re listed. Tell me your budget and I’ll send you what fits today.</p>
+      <p className="mt-3 text-[14px] leading-snug text-white/90">Most good rooms go before they’re listed. Tell us your budget and we’ll send you what fits today.</p>
       <a
         href={stayshayWhatsapp(msg, area)}
         target="_blank"
@@ -50,9 +50,9 @@ function HelpCard({ want, area }: { want: string; area?: string }) {
           pingWa("rail_help", want);
           trackClick("rail_help", "patricia");
         }}
-        className="mt-4 flex h-11 items-center justify-center gap-2 rounded-full bg-[#25D366] text-[14.5px] font-bold text-white hover:brightness-105"
+        className="mt-4 flex h-11 items-center justify-center gap-2 rounded-full bg-whatsapp text-[14.5px] font-bold text-white"
       >
-        <Icon name="whatsapp" size={17} /> Ask {HELPER.name}
+        <Icon name="whatsapp" size={17} /> Ask our team
       </a>
     </div>
   );

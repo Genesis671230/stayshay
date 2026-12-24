@@ -102,7 +102,7 @@ export default async function Landlords() {
                   </li>
                 ) : null}
               </ul>
-              <a href={stayshayWhatsapp("Hi Stayshay, I'm a landlord and want a tenant for my place.")} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex h-12 items-center rounded-[14px] bg-[#25d366] px-5 text-[15px] font-bold text-[#06190f]">
+              <a href={stayshayWhatsapp("Hi Stayshay, I'm a landlord and want a tenant for my place.")} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex h-12 items-center rounded-[14px] bg-whatsapp px-5 text-[15px] font-bold text-white">
                 Or talk on WhatsApp
               </a>
             </div>

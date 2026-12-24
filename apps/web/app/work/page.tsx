@@ -57,7 +57,7 @@ export default function Page() {
               <h1 className="font-display mt-3 max-w-[920px] text-[42px] leading-[0.98] text-white md:text-[86px]">Spaces we design, and build.</h1>
               <p className="mt-5 max-w-[640px] text-[16px] leading-relaxed text-white/85 md:text-[18px]">Villas, penthouses, apartments, offices, restaurants and hotels across Dubai. One team from the first sketch to the last cushion.</p>
               <div className="mt-7 flex flex-wrap gap-3">
-                <WaButton text={"Hi Stayshay, I'd like to talk about a design / fit-out project.\nProperty: …\nArea: …\nSize: …\nBudget: …"} kind="service" label="Work: hero" className="inline-flex h-13 items-center gap-2 rounded-[14px] bg-[#25d366] px-7 py-3.5 text-[16px] font-semibold text-white hover:brightness-95">
+                <WaButton text={"Hi Stayshay, I'd like to talk about a design / fit-out project.\nProperty: …\nArea: …\nSize: …\nBudget: …"} kind="service" label="Work: hero" className="inline-flex h-13 items-center gap-2 rounded-[14px] bg-whatsapp px-7 py-3.5 text-[16px] font-semibold text-white">
                   <Icon name="whatsapp" size={20} /> Start your project
                 </WaButton>
                 <a href="#projects" className="inline-flex h-13 items-center rounded-[14px] border border-white/40 px-7 py-3.5 text-[16px] font-semibold text-white hover:bg-white/10">
@@ -131,7 +131,7 @@ export default function Page() {
             <div className="relative">
               <h2 className="font-display mx-auto max-w-[760px] text-[34px] leading-[1.05] md:text-[56px]">Have a space in mind? Let’s make it yours.</h2>
               <p className="mx-auto mt-4 max-w-[560px] text-[16px] text-white/85">Send a few photos on WhatsApp. You get a design approach and a clear quote, with no obligation.</p>
-              <WaButton text="Hi Stayshay, I'd like a quote for a design / fit-out project. Photos attached." kind="service" label="Work: footer" className="mt-7 inline-flex h-13 items-center gap-2 rounded-[14px] bg-[#25d366] px-7 py-3.5 text-[16px] font-semibold text-white hover:brightness-95">
+              <WaButton text="Hi Stayshay, I'd like a quote for a design / fit-out project. Photos attached." kind="service" label="Work: footer" className="mt-7 inline-flex h-13 items-center gap-2 rounded-[14px] bg-whatsapp px-7 py-3.5 text-[16px] font-semibold text-white">
                 <Icon name="whatsapp" size={20} /> WhatsApp the design team
               </WaButton>
             </div>

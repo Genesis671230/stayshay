@@ -92,7 +92,7 @@ export const LIFT_BRIEFS: Record<string, LiftBrief> = {
     faq: ["How long is the car lift from Ajman to Dubai?", "Usually 45 to 75 minutes in the morning, depending on where you work and when you leave. The ride home is longer, often 75 to 100 minutes between 5 and 8pm."],
   },
   "al-rashidiya-ajman": {
-    lead: "Al Rashidiya in Ajman is close to the Sharjah border, which saves a few minutes on every trip into Dubai. Monthly car lift with one fixed price.",
+    lead: "Al Rashidiya in Ajman is close to the Sharjah border, which saves a few minutes on every trip into Dubai. Paid once a month.",
     pickup: "Collected on Al Rashidiya's main roads near the towers. Tell us your building and we agree a corner where the car can stop safely.",
     roads: "From Al Rashidiya the car enters Sharjah almost at once and joins Al Ittihad Road (Al Mamzar gates, one charge) for Deira, or E311 for southern Dubai, which has no Salik gates.",
     leave: "6:15 for Deira, 6:00 for Business Bay and Downtown, 5:45 for Jebel Ali.",

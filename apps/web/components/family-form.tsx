@@ -147,7 +147,7 @@ export function FamilyForm({ home: initialHome = "2bhk", area, metro: initialMet
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => pingWa("family", `${SHORT[home]} up to AED ${budget}`)}
-        className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[#25d366] px-6 text-[15.5px] font-semibold text-white hover:brightness-95"
+        className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-whatsapp px-6 text-[15.5px] font-semibold text-white"
       >
         <Icon name="whatsapp" size={18} /> Send on WhatsApp now
       </a>

@@ -114,7 +114,7 @@ export function SplitRent() {
         <p className="mt-2 text-[12px] text-white/50">
           {method === "fair" ? "35% of the rent covers shared space (kitchen, hall) and is split per person; the rest follows room size, plus 15% for an own bathroom and 5% for a balcony." : "Rent split equally by person."} Adds up to AED {out.check.toLocaleString("en-US")}.
         </p>
-        <button type="button" onClick={share} className="mt-4 flex h-11 w-full items-center justify-center rounded-[12px] bg-[#25d366] text-[14.5px] font-bold text-[#06190f]">
+        <button type="button" onClick={share} className="mt-4 flex h-11 w-full items-center justify-center rounded-[12px] bg-whatsapp text-[14.5px] font-bold text-white">
           Share in the flat’s WhatsApp group
         </button>
         <a href="/roommates" className="mt-2 flex h-11 w-full items-center justify-center rounded-[12px] bg-white/10 text-[14.5px] font-semibold ring-1 ring-white/20">

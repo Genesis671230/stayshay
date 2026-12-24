@@ -19,7 +19,7 @@ const h2 = "font-display text-[26px] leading-[1.1] md:text-[36px]";
 export function TrustStrip({ premium = false }: { premium?: boolean }) {
   const items: [Parameters<typeof Icon>[0]["name"], string][] = premium
     ? [["shield", "Fully insured, licensed companies"], ["key", "Exact car confirmed in writing"], ["calendar", "Delivered to your door"], ["chat", "One WhatsApp, a real person"]]
-    : [["lock", "Fixed price before you go"], ["shield", "Full refund if no car is confirmed"], ["calendar", "Free cancellation up to 6 h"], ["chat", "WhatsApp, a real person replies"]];
+    : [["lock", "Price before you book"], ["shield", "Full refund if no car is confirmed"], ["calendar", "Free cancellation up to 6 h"], ["chat", "WhatsApp, a real person replies"]];
   return (
     <div className="border-b border-line bg-white">
       <div className={`${wrap} grid grid-cols-2 gap-x-4 gap-y-3 py-4 md:grid-cols-4`}>
@@ -40,7 +40,7 @@ export function TrustStrip({ premium = false }: { premium?: boolean }) {
 export function CompareTable({ airport }: { airport: boolean }) {
   const rows: [string, boolean | string, boolean | string, boolean | string][] = [
     ["Price known before you travel", true, false, "Changes with demand"],
-    ["Price stays the same in traffic", true, false, false],
+    ["Salik included in the price", true, false, false],
     [airport ? "Driver waits at arrivals with your name" : "Driver confirmed in advance", true, false, false],
     [airport ? "Flight tracked, waits if you're late" : "Waiting time included", true, false, false],
     ["7-seat van or luxury car on request", true, "Sometimes", "Sometimes"],
@@ -83,7 +83,7 @@ export function OfferStack({ price, airport }: { price?: number; airport: boolea
   const items: [string, string][] = [
     [airport ? "Meet & greet at arrivals" : "Door-to-door pick-up", airport ? "A driver with your name on a sign, who helps with your bags." : "From your building lobby to the exact door you're going to."],
     [airport ? "Flight tracking + 60 free minutes" : "Waiting time included", airport ? "Delayed? The driver adjusts. The clock starts when you land." : "15 minutes of free waiting at pick-up."],
-    ["Salik tolls and parking", "Already in the price. Nothing extra at the end."],
+    ["Salik tolls and parking", "Already in the price."],
     ["Child seat on request", "Free. Tell us the child's age in the note."],
     ["Driver details on WhatsApp", "Name, car and plate before pick-up, and a real person if anything changes."],
     ["Pay how you like", "Card now by secure link, or pay the driver in cash or by card."],
@@ -92,11 +92,11 @@ export function OfferStack({ price, airport }: { price?: number; airport: boolea
     <section className="bg-[#06190f] py-16 text-white">
       <div className={`${wrap} grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-center`}>
         <div>
-          <p className="text-[12.5px] font-extrabold uppercase tracking-[0.14em] text-[#ff8a6b]">One price. Everything in it.</p>
-          <h2 className="font-display mt-2 text-[30px] leading-[1.08] md:text-[42px]">{price ? `From AED ${price}, and that's the whole bill` : "The price you agree is the price you pay"}</h2>
-          <p className="mt-4 max-w-[440px] text-[15.5px] leading-relaxed text-white/75">No meter running in traffic, no airport surcharge, no toll added at the end, no surge at 2am.</p>
+          <p className="text-[12.5px] font-extrabold uppercase tracking-[0.14em] text-[#ff8a6b]">Included</p>
+          <h2 className="font-display mt-2 text-[30px] leading-[1.08] md:text-[42px]">{price ? `From AED ${price}, with everything below` : "What comes with every ride"}</h2>
+          <p className="mt-4 max-w-[440px] text-[15.5px] leading-relaxed text-white/75">You see an estimate here. We confirm the final price on WhatsApp before you book.</p>
           <PickCar className="mt-7 inline-flex h-[52px] items-center gap-2 rounded-full bg-[#ff5a36] px-7 text-[16px] font-bold shadow-[0_14px_30px_-14px_rgb(255_90_54/0.9)] transition hover:brightness-105 active:scale-[.98]">
-            Lock my price <Icon name="arrow-right" size={17} />
+            See my price <Icon name="arrow-right" size={17} />
           </PickCar>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -125,7 +125,7 @@ export function Guarantee({ premium = false }: { premium?: boolean }) {
         ["One person on WhatsApp", "One contact from quote to return, not a call centre."],
       ]
     : [
-        ["Price locked", "The fixed price we confirm is the price you pay. Traffic, delays and tolls are our problem."],
+        ["Price before you book", "You see an estimate here and get the final price on WhatsApp before you say yes. Salik is included."],
         ["Car confirmed or money back", "Paid by card and we can't confirm a car? Full refund, no questions."],
         ["Free cancellation", "Plans change. Cancel up to 6 hours before pick-up and pay nothing."],
       ];
@@ -214,10 +214,10 @@ export function MoveBundle({ areaSlug, areaName }: { areaSlug?: string; areaName
               <Icon name="bed" size={18} /> {areaName ? `See rooms in ${areaName}` : "See rooms and studios"}
             </Link>
             <WaButton
-              text={`Hi Patricia, I'm moving to the UAE${areaName ? ` (${areaName})` : ""}. I need a room and an airport pick-up.`}
+              text={`Hi Stayshay, I'm moving to the UAE${areaName ? ` (${areaName})` : ""}. I need a room and an airport pick-up.`}
               kind="ride"
               label={`bundle ${areaName ?? ""}`}
-              className="flex h-[52px] items-center justify-center gap-2 rounded-full bg-[#25D366] text-[15.5px] font-bold text-white"
+              className="flex h-[52px] items-center justify-center gap-2 rounded-full bg-whatsapp text-[15.5px] font-bold text-white"
             >
               <Icon name="whatsapp" size={18} /> Plan my move on WhatsApp
             </WaButton>

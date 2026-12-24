@@ -14,7 +14,7 @@ const rideReply = (b: RideBooking) => {
   const fare = b.priceAed ?? b.estimateAed;
   return [
     `Hi ${first}, this is Stayshay Rides about your request: ${rideSummary(b)}.`,
-    fare ? `The fixed price is AED ${fare}, including tolls and parking.` : "I'm checking the driver and the fixed price for you now.",
+    fare ? `The price is AED ${fare}, including tolls and parking.` : "I'm checking the driver and the price for you now.",
     "Shall I confirm it for you?",
   ].join(" ");
 };

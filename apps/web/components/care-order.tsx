@@ -45,7 +45,7 @@ export function CareOrder({ service, name, jobs }: { service: string; name: stri
   const summary = `${f.jobs.join(", ") || name} for ${f.people} ${f.people === 1 ? "person" : "people"} in ${f.area || "?"} on ${f.date}, ${f.time}${f.woman ? ", woman professional please" : ""}`;
 
   if (state.id) {
-    const msg = `Hi Patricia, I just ordered ${summary}. Ref ${state.id}. Please confirm the professional and price.`;
+    const msg = `Hi Stayshay, I just ordered ${summary}. Ref ${state.id}. Please confirm the professional and price.`;
     return (
       <div id="order" className="ride-pop scroll-mt-24 rounded-[24px] bg-white p-6 text-center shadow-[0_24px_60px_-30px_rgb(18_61_46/0.45)] ring-1 ring-line">
         <span className="mx-auto grid size-14 place-items-center rounded-full bg-[#e8f8ee] text-brand">
@@ -54,7 +54,7 @@ export function CareOrder({ service, name, jobs }: { service: string; name: stri
         <p className="font-display mt-4 text-[26px] leading-tight">Order received</p>
         <p className="mt-1 text-[14.5px] text-ink-2">Ref {state.id}. We confirm the professional, the price and the slot on WhatsApp.</p>
         <p className="mt-3 rounded-[14px] bg-surface px-4 py-3 text-left text-[13.5px] text-ink-2">{summary}</p>
-        <a href={stayshayWhatsapp(msg)} target="_blank" rel="noopener noreferrer" onClick={() => pingWa("service", `${state.id} ${summary}`.slice(0, 80))} className="mt-5 flex h-12 items-center justify-center gap-2 rounded-full bg-[#25D366] text-[15px] font-bold text-white hover:brightness-105">
+        <a href={stayshayWhatsapp(msg)} target="_blank" rel="noopener noreferrer" onClick={() => pingWa("service", `${state.id} ${summary}`.slice(0, 80))} className="mt-5 flex h-12 items-center justify-center gap-2 rounded-full bg-whatsapp text-[15px] font-bold text-white">
           <Icon name="whatsapp" size={18} /> Confirm faster on WhatsApp
         </a>
       </div>

@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { RideBooking } from "@/components/ride-booking";
+import { CarLine } from "@/components/car-line";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/sections";
 import { MarketplaceProvider } from "@/components/marketplace";
@@ -34,20 +35,27 @@ export default async function Page() {
     <MarketplaceProvider listings={[]}>
       <Header />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "ItemList", name: "Stayshay rides in Dubai", itemListElement: items.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x.name, url: `${SITE}${x.href}` })) }} />
-      <main className="mx-auto max-w-[1240px] px-4 pb-20 pt-5 md:px-8 md:pt-16" data-track-section="rides_index">
-        <p className="eyebrow">Stayshay rides</p>
-        <h1 className="font-display mt-2 max-w-[860px] text-[29px] leading-[1.06] md:text-[60px]">Book a ride anywhere in the UAE</h1>
-        <p className="mt-2 max-w-[640px] text-[15.5px] md:text-[16.5px] text-muted">Tell us where and when. You get one price for the car, tolls included, before you go.</p>
-        <nav aria-label="Other rides" className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
-          {[["Monthly car lift", "/car-lift"], ["Car with driver", "/car-service"], ["Rent a car", "/car-rental"], ["Safari, tours & weddings", "#plans"]].map(([n, h]) => (
-            <Link key={h} href={h} className="inline-flex h-10 shrink-0 items-center rounded-full border border-line bg-white px-4 text-[14px] font-semibold text-ink-2 hover:border-ink">
+      <main className="pb-20" data-track-section="rides_index">
+        <section className="relative overflow-hidden bg-[#06190f] px-3 pb-10 pt-6 md:pb-14 md:pt-10">
+          <Image src="/visuals/rides/marina.webp" alt="" fill priority sizes="100vw" className="no-reveal object-cover opacity-60" />
+          <span className="absolute inset-0 bg-[linear-gradient(180deg,rgb(6_25_15/.55),rgb(6_25_15/.25)_45%,rgb(6_25_15/.85))]" aria-hidden />
+          <div className="relative mx-auto max-w-[620px]">
+            <h1 className="font-display text-center text-[30px] leading-[1.08] text-balance text-white md:text-[46px]">Book a ride anywhere in the UAE</h1>
+            <p className="mt-2 text-center text-[16px] text-white/90">Add two places and see your estimate, Salik included.</p>
+            <div className="mt-5">
+              <RideBooking mode="transfer" />
+            </div>
+          </div>
+        </section>
+        <CarLine />
+        <div className="mx-auto max-w-[1240px] px-4 md:px-8">
+        <nav aria-label="Other rides" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
+          {[["Monthly car lift", "/car-lift"], ["Car with driver", "/car-service"], ["Rent a car", "/car-rental"], ["Safari, tours and weddings", "#plans"]].map(([n, h]) => (
+            <Link key={h} href={h} className="inline-flex h-11 shrink-0 items-center rounded-full border border-line-strong bg-white px-4 text-[14.5px] font-semibold text-ink-2 hover:border-ink">
               {n}
             </Link>
           ))}
         </nav>
-        <div className="-mx-1 mt-4 max-w-[560px] md:mx-0 md:mt-6">
-          <RideBooking mode="transfer" />
-        </div>
         <h2 id="plans" className="font-display mt-12 scroll-mt-24 text-[26px] leading-[1.1] md:text-[36px]">Safari, tours, weddings and more</h2>
         <div className="mt-5 grid grid-cols-2 gap-2.5 md:mt-10 md:gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((x, i) => (
@@ -64,6 +72,7 @@ export default async function Page() {
               </span>
             </Link>
           ))}
+        </div>
         </div>
       </main>
       <Footer />

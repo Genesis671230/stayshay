@@ -33,7 +33,7 @@ export async function createRideBooking(i: RideInput): Promise<RideBooking> {
       esc(rideSummary(b)),
       b.fromAt ? `Pick-up pin: https://maps.google.com/?q=${b.fromAt.lat},${b.fromAt.lng}` : "",
       b.toAt ? `Drop-off pin: https://maps.google.com/?q=${b.toAt.lat},${b.toAt.lng}` : "",
-      b.estimateAed ? `Site fare: from AED ${b.estimateAed}${b.offerPct ? ` (first ride, ${b.offerPct}% off)` : ""}` : "No fixed fare: quote it",
+      b.estimateAed ? `Site fare: from AED ${b.estimateAed}${b.offerPct ? ` (first ride, ${b.offerPct}% off)` : ""}` : "No estimate: quote it",
       b.note ? `Note: ${esc(b.note)}` : "",
       "Find a driver, set the price in admin, send the pay link.",
     ].filter(Boolean).join("\n"),
@@ -64,7 +64,7 @@ export async function createRidePayLink(id: string, origin = SITE): Promise<Ride
   const title = b.mode === "transfer" ? `Private transfer · ${b.from} → ${b.to}` : `${b.what || "Car rental"}${b.car ? ` · ${b.car}` : ""}`;
   const s = await stripeCall<CheckoutSession>("POST", "checkout/sessions", {
     mode: "payment",
-    line_items: [{ quantity: 1, price_data: { currency: "aed", unit_amount: amount * 100, product_data: { name: `Stayshay Rides · ${title}`.slice(0, 250), description: `${rideSummary(b)} · ref ${b.id}. Fixed price incl. tolls and parking. Full refund if we cannot confirm your car, free cancellation up to 6 hours before.`.slice(0, 500) } } }],
+    line_items: [{ quantity: 1, price_data: { currency: "aed", unit_amount: amount * 100, product_data: { name: `Stayshay Rides · ${title}`.slice(0, 250), description: `${rideSummary(b)} · ref ${b.id}. Price incl. tolls and parking. Full refund if we cannot confirm your car, free cancellation up to 6 hours before.`.slice(0, 500) } } }],
     ...(b.email ? { customer_email: b.email } : {}),
     client_reference_id: b.id,
     metadata: { product: "stayshay_ride", rideId: b.id },

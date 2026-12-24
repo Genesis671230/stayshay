@@ -9,16 +9,16 @@ import { track } from "./analytics";
 
 /** Shay takes rides: pick-up, drop-off, price. A sheet from the bottom on phones, a card on the right on desktop. */
 export function RideSheet() {
-  const [trip, setTrip] = useState<{ from?: RidePlace; to?: RidePlace; n: number } | null>(null);
+  const [trip, setTrip] = useState<{ from?: RidePlace; to?: RidePlace; car?: string; n: number } | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLElement | null>(null);
 
   useEffect(
     () =>
       listenPanel("ride:open", (d) => {
-        const { from, to, src } = (d ?? {}) as { from?: RidePlace; to?: RidePlace; src?: string };
+        const { from, to, car, src } = (d ?? {}) as { from?: RidePlace; to?: RidePlace; car?: string; src?: string };
         back.current = document.activeElement as HTMLElement | null;
-        setTrip({ from, to, n: Date.now() });
+        setTrip({ from, to, car, n: Date.now() });
         track("shay_ride_open", { src: src ?? "" });
       }),
     [],
@@ -47,14 +47,14 @@ export function RideSheet() {
           <Shay size={46} mood="happy" glow={false} />
           <p className="min-w-0 flex-1 leading-tight">
             <span className="block text-[19px] font-bold text-ink">Where to?</span>
-            <span className="block text-[14px] text-ink-2">I&rsquo;m Shay. Two places and you have a price.</span>
+            <span className="block text-[14px] text-ink-2">{trip.car ? `${trip.car}, or similar` : "Two places and you have a price."}</span>
           </p>
           <button type="button" onClick={() => setTrip(null)} aria-label="Close" className="grid size-11 shrink-0 place-items-center rounded-full bg-surface text-ink">
             <Icon name="close" size={16} />
           </button>
         </div>
         <div className="min-h-[430px] overflow-y-auto overscroll-contain px-4 pb-[max(16px,env(safe-area-inset-bottom))]">
-          <RideBooking key={trip.n} mode="transfer" bare from={pin(trip.from)} to={pin(trip.to)} />
+          <RideBooking key={trip.n} mode="transfer" bare car={trip.car} from={pin(trip.from)} to={pin(trip.to)} />
         </div>
       </div>
     </div>

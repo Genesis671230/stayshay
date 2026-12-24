@@ -90,7 +90,7 @@ export function pickupAnswer(p: Place): string {
   const best = nearestAirport(p);
   const dxb = ups.find((r) => r.from.key === "dxb");
   const parts = ups.map((r) => `${r.from.short} from AED ${routeFare(r)} (${r.minutes} min)`);
-  return `An airport pick-up to ${p.name} starts from AED ${Math.min(...ups.map((r) => routeFare(r)))} in a private sedan, with the exact price fixed before you land: ${parts.join(", ")}.${best ? ` The closest airport is ${best.from.short}, about ${best.km} km away.` : ""}${dxb ? " The driver tracks your flight and waits at arrivals with your name for 60 minutes free." : ""}`;
+  return `An airport pick-up to ${p.name} starts from AED ${Math.min(...ups.map((r) => routeFare(r)))} in a private sedan, with the final price confirmed before you land: ${parts.join(", ")}.${best ? ` The closest airport is ${best.from.short}, about ${best.km} km away.` : ""}${dxb ? " The driver tracks your flight and waits at arrivals with your name for 60 minutes free." : ""}`;
 }
 
 export function liftAnswer(p: Place): string {
@@ -98,13 +98,13 @@ export function liftAnswer(p: Place): string {
   const r = rows[0];
   const lo = Math.min(...rows.map((x) => x.low));
   const hi = Math.max(...rows.map((x) => x.high));
-  return `A monthly car lift from ${p.name} starts from AED ${lo.toLocaleString("en")} for a shared seat, depending on where you work. ${r ? `To ${r.to.short} (${r.km} km) it starts from AED ${r.low.toLocaleString("en")} a month, against roughly AED ${r.taxiMonth.toLocaleString("en")} for a booked car both ways every working day.` : ""} Same driver, same time, one fixed monthly price confirmed on WhatsApp.`;
+  return `A monthly car lift from ${p.name} starts from AED ${lo.toLocaleString("en")} for a shared seat, depending on where you work. ${r ? `To ${r.to.short} (${r.km} km) it starts from AED ${r.low.toLocaleString("en")} a month, against roughly AED ${r.taxiMonth.toLocaleString("en")} for a booked car both ways every working day.` : ""} Same driver, same time, one monthly payment confirmed on WhatsApp.`;
 }
 
 export function serviceAnswer(p: Place): string {
   const t = tripRows(p);
   const first = t[0];
-  return `A car with a driver in ${p.name} starts from AED 200 an hour (3-hour minimum) or from AED 450 for a full day in a sedan. One-way trips from ${p.short} start from AED ${Math.min(...t.map((x) => x.sedan))}${first ? `, for example ${first.to.short} from AED ${first.sedan}` : ""}. Fixed price before the ride, Salik included, driver details on WhatsApp.`;
+  return `A car with a driver in ${p.name} starts from AED 200 an hour (3-hour minimum) or from AED 450 for a full day in a sedan. One-way trips from ${p.short} start from AED ${Math.min(...t.map((x) => x.sedan))}${first ? `, for example ${first.to.short} from AED ${first.sedan}` : ""}. Price confirmed before the ride, Salik included, driver details on WhatsApp.`;
 }
 
 export function pickupGuide(p: Place): GuideBlock[] {
@@ -198,8 +198,8 @@ export function familyFaq(f: RideFamily, p: Place): [string, string][] {
     ];
   return [
     [`How much is a car with a driver in ${p.short}?`, serviceAnswer(p)],
-    ["Is there a minimum?", "Usually 3 hours for hourly bookings. Single one-way trips have a fixed price instead."],
-    ["Is Salik included?", "Yes, tolls are included in the fixed price we confirm before the ride."],
+    ["Is there a minimum?", "Usually 3 hours for hourly bookings. Single one-way trips are priced per trip instead."],
+    ["Is Salik included?", "Yes, tolls are included in the price we confirm before the ride."],
     ["Can the driver wait while I view rooms?", "Yes, that is what hourly booking is for. Many newcomers book an afternoon to view three or four rooms."],
   ];
 }
@@ -210,9 +210,9 @@ export const FAMILY_META: Record<RideFamily, { label: string; eyebrow: string; t
     eyebrow: "Airport pick-up",
     title: (p) => {
       const ups = pickupsTo(p).filter((r) => !r.from.key.startsWith("dxb-t"));
-      return `Airport pick-up to ${p.short}: from AED ${Math.min(...ups.map((r) => routeFare(r)))}, fixed before you fly`;
+      return `Airport pick-up to ${p.short}: from AED ${Math.min(...ups.map((r) => routeFare(r)))}`;
     },
-    h1: (p) => `Airport pick-up to ${p.short}, fixed price`,
+    h1: (p) => `Airport pick-up to ${p.short}`,
   },
   "car-lift": {
     label: "Monthly car lift",

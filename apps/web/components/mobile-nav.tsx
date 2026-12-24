@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { openHelp } from "@/lib/shay-bus";
@@ -9,7 +8,7 @@ import { Icon, type IconName } from "./ui";
 const ITEMS: { label: string; href?: string; icon?: IconName; match?: (p: string) => boolean }[] = [
   { label: "Homes", href: "/", icon: "home", match: (p) => p === "/" || /^\/(search|rent|areas|deals|family|metro|move)\b/.test(p) },
   { label: "Rides", href: "/rides", icon: "car", match: (p) => isRidePath(p) },
-  { label: "Help" },
+  { label: "Ask" },
   { label: "Buy", href: "/buy", icon: "key", match: (p) => p.startsWith("/buy") },
   { label: "Account", href: "/account", icon: "users", match: (p) => /^\/(account|login|refer)/.test(p) },
 ];
@@ -38,8 +37,8 @@ export function MobileNav() {
                   {it.label}
                 </Link>
               ) : (
-                <button type="button" onClick={openHelp} aria-label="Get help from Patricia" className={`${tab} text-ink-2`}>
-                  <Image src="/team/patricia.jpg" alt="" width={26} height={26} className="size-[26px] rounded-full object-cover" />
+                <button type="button" onClick={openHelp} aria-label="Search or ask anything" className={`${tab} text-ink-2`}>
+                  <span className="grid size-[26px] place-items-center rounded-full bg-brand text-white"><Icon name="sparkle" size={15} /></span>
                   {it.label}
                 </button>
               )}

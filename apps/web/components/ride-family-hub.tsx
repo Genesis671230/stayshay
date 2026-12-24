@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { CarLine } from "@/components/car-line";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/sections";
 import { MarketplaceProvider } from "@/components/marketplace";
@@ -46,15 +47,15 @@ const HUBS: Record<RideFamily, Hub> = {
     description: "Private airport pick-up from DXB, DWC, SHJ or AUH to your building in any UAE area. Driver waits in arrivals with your name, flight tracking, tolls included. Starting prices for every area.",
     h1: "Airport pick-up to any area in the UAE",
     eyebrow: "Airport pick-up",
-    answer: `Book a private car from Dubai (DXB), Al Maktoum (DWC), Sharjah (SHJ) or Abu Dhabi (AUH) airport straight to your building. Pick-ups start from AED ${PRICE_FLOOR}; your exact fixed price is confirmed on WhatsApp before you land, with Salik, parking and 60 minutes of waiting included.`,
+    answer: `Book a private car from Dubai (DXB), Al Maktoum (DWC), Sharjah (SHJ) or Abu Dhabi (AUH) airport straight to your building. Pick-ups start from AED ${PRICE_FLOOR}; we confirm the final price on WhatsApp before you land, with Salik, parking and 60 minutes of waiting included.`,
     photo: RP.terminal,
-    points: ["Driver in arrivals with your name", "Flight tracking, 60 min free wait", "Any group size, just tell us", "Fixed before you fly"],
+    points: ["Driver in arrivals with your name", "Flight tracking, 60 min free wait", "Any group size, just tell us", "Price before you fly"],
     faq: [
-      ["How much is an airport pick-up in Dubai?", `Private pick-ups start from AED ${PRICE_FLOOR}. The starting price for your area is listed below; the exact fixed price is confirmed on WhatsApp before you fly.`],
+      ["How much is an airport pick-up in Dubai?", `Private pick-ups start from AED ${PRICE_FLOOR}. The starting price for your area is listed below; we confirm the final price on WhatsApp before you fly.`],
       ["Where does the driver meet me?", "In the arrivals hall after customs, holding a sign with your name. Send the flight number and the driver tracks delays."],
       ["Can I book for a late-night arrival?", "Yes. A booked car costs the same at 3am as at noon, and the driver waits if immigration is slow."],
     ],
-    wa: "Hi Patricia, I need an airport pick-up. Flight, date and area: ",
+    wa: "Hi Stayshay, I need an airport pick-up. Flight, date and area: ",
     cardPhoto: (p) => (p.emirate === "Abu Dhabi" ? RP.auhArrivals : p.emirate === "Sharjah" || p.emirate === "Ajman" ? RP.nightArrival : RP.terminal),
   },
   "car-lift": {
@@ -64,13 +65,13 @@ const HUBS: Record<RideFamily, Hub> = {
     eyebrow: "Monthly car lift",
     answer: "A car lift is a fixed seat in a licensed shared car or van that picks you up at the same time every working day and brings you home. Shared seats start from AED 450 a month, depending on the distance to your office. Pick your area below for routes, commute times and the starting price.",
     photo: RP.commute,
-    points: ["Same driver, same time", "Licensed transport operators", "Shared seat or private car", "One fixed monthly price"],
+    points: ["Same driver, same time", "Licensed transport operators", "Shared seat or private car", "One simple monthly payment"],
     faq: [
       ["How much is a monthly car lift in Dubai?", "Shared seats start from AED 450 a month for short routes inside Dubai, and from AED 550 a month for Sharjah to Dubai. Your exact monthly price depends on pick-up, office and hours."],
       ["Is a car lift legal in the UAE?", "Only with a licensed operator. Carrying paying passengers in a private car is illegal, so Stayshay works only with licensed transport companies."],
       ["Can I start next week?", "Usually yes. Send your building, office and hours; most routes start within a few working days."],
     ],
-    wa: "Hi Patricia, I need a monthly car lift. My area, office and hours: ",
+    wa: "Hi Stayshay, I need a monthly car lift. My area, office and hours: ",
     cardPhoto: (p) => (p.emirate === "Sharjah" || p.emirate === "Ajman" ? RP.sharjahCommute : p.metro ? RP.metroPickup : RP.commute),
   },
   "car-service": {
@@ -80,13 +81,13 @@ const HUBS: Record<RideFamily, Hub> = {
     eyebrow: "Car with driver",
     answer: `Hire a private car with a professional driver by the hour (3-hour minimum), the full day or the trip. Prices start from AED ${PRICE_FLOOR}, with Salik included and the driver's details on WhatsApp before pick-up. Choose your area for trip prices and times.`,
     photo: RP.chauffeur,
-    points: ["Hourly, full day or per trip", "Any group size, just tell us", "Driver details before pick-up", "Fixed price, Salik included"],
+    points: ["Hourly, full day or per trip", "Any group size, just tell us", "Driver details before pick-up", "Salik included"],
     faq: [
       ["How much is a car with driver in Dubai?", `From AED ${PRICE_FLOOR} an hour with a 3-hour minimum, or from AED 450 for a full day in a sedan. One-way trips are priced per route; each area page lists its starting prices.`],
       ["Can the driver wait while I view rooms?", "Yes. Many newcomers book an afternoon to view three or four rooms with the same driver."],
       ["Do you have child seats?", "Yes, on request at no extra charge."],
     ],
-    wa: "Hi Patricia, I need a car with driver. Area, date and hours: ",
+    wa: "Hi Stayshay, I need a car with driver. Area, date and hours: ",
     cardPhoto: (p) => (p.metro ? RP.metroPickup : RP.doorPickup),
   },
 };
@@ -131,6 +132,7 @@ export function RideFamilyHub({ f }: { f: RideFamily }) {
             <RideBooking mode="rental" what="Car with driver" city="UAE" driver />
           )}
         </RideHero>
+        <CarLine />
         <TrustStrip />
 
         <section className={`${wrap} py-14`} data-track-section={`hub_${f}_featured`}>
@@ -200,7 +202,7 @@ export function RideFamilyHub({ f }: { f: RideFamily }) {
         <section className="mx-auto max-w-[860px] px-4 pb-16 md:px-8">
           <Faq faq={h.faq} />
         </section>
-        <FinalCta title={`${h.h1}, sorted.`} sub="One fixed price agreed up front, a professional driver and a real person on WhatsApp." wa={h.wa} photo={h.photo} />
+        <FinalCta title={`${h.h1}, sorted.`} sub="An estimate now, the final price on WhatsApp, a professional driver and a real person on WhatsApp." wa={h.wa} photo={h.photo} />
         <StickyRideBar label={m.label} price={f === "car-lift" ? "from AED 450 / month" : `from AED ${PRICE_FLOOR}`} wa={h.wa} />
       </main>
       <Footer />

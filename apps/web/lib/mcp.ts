@@ -148,7 +148,7 @@ export const TOOLS = [
     name: "ride_quote",
     title: "Price a private transfer or car (Stayshay Rides)",
     description:
-      "Fixed prices for private airport transfers and city-to-city rides in the UAE (Dubai Airport DXB, Al Maktoum DWC, Abu Dhabi AUH, Sharjah SHJ, Dubai, Abu Dhabi, Al Ain, Sharjah, Ajman, RAK, Fujairah, Hatta, Marina, Downtown, JVC…) in sedan, SUV, 7-seat van or luxury car, plus monthly office pick & drop and car rental price ranges. Tolls and parking included.",
+      "Starting prices for private airport transfers and city-to-city rides in the UAE (Dubai Airport DXB, Al Maktoum DWC, Abu Dhabi AUH, Sharjah SHJ, Dubai, Abu Dhabi, Al Ain, Sharjah, Ajman, RAK, Fujairah, Hatta, Marina, Downtown, JVC…) in sedan, SUV, 7-seat van or luxury car, plus monthly office pick & drop and car rental price ranges. Tolls and parking included.",
     inputSchema: {
       type: "object",
       properties: {
@@ -163,7 +163,7 @@ export const TOOLS = [
     name: "book_ride",
     title: "Book a private transfer or car (Stayshay Rides)",
     description:
-      "Book a private transfer, monthly pick & drop or car rental. First get and confirm: full name, WhatsApp number, date (YYYY-MM-DD), time, pick-up and drop-off (or what car / route for monthly and rental), passengers, flight number for airport pick-ups. For transfers with a fixed price it returns a secure Stripe card payment link to share (fully refunded if no car can be confirmed); otherwise the team WhatsApps a fixed price within minutes.",
+      "Book a private transfer, monthly pick & drop or car rental. First get and confirm: full name, WhatsApp number, date (YYYY-MM-DD), time, pick-up and drop-off (or what car / route for monthly and rental), passengers, flight number for airport pick-ups. For transfers with a price on file it returns a secure Stripe card payment link to share (fully refunded if no car can be confirmed); otherwise the team sends the price on WhatsApp.",
     inputSchema: {
       type: "object",
       properties: {
@@ -179,7 +179,7 @@ export const TOOLS = [
         vehicle: { type: "string", enum: ["sedan", "suv", "van", "luxury"] },
         passengers: { type: "number" },
         flight: { type: "string" },
-        pay_now: { type: "boolean", description: "true = return a card payment link (transfers with a fixed price)" },
+        pay_now: { type: "boolean", description: "true = return a card payment link (transfers with a price on file)" },
         note: { type: "string" },
       },
       required: ["name", "whatsapp", "date"],
@@ -559,15 +559,15 @@ export async function callTool(name: string, args: Record<string, unknown>, ip: 
     const kind = String(args.kind ?? "transfer");
     if (kind !== "transfer") {
       const list = RENTALS.filter((r) => (kind === "monthly_transport" ? r.period === "month" && /transport/i.test(r.slug) : !/transport/i.test(r.slug)));
-      const out = { options: list.map((r) => ({ name: r.name, price: r.priceLine, url: `${SITE}/car-rental/${r.slug}` })), how_to_book: "Use book_ride, or the page form; the team confirms one fixed price on WhatsApp." };
+      const out = { options: list.map((r) => ({ name: r.name, price: r.priceLine, url: `${SITE}/car-rental/${r.slug}` })), how_to_book: "Use book_ride, or the page form; the team confirms the final price on WhatsApp." };
       return text(out, out);
     }
     const r = findRoute(String(args.from ?? ""), String(args.to ?? ""));
     if (!r) {
-      const out = { found: false, message: "No fixed route on file for that pair: book_ride anyway and the team quotes a fixed price within minutes.", popular: ROUTES.slice(0, 12).map((x) => ({ route: routeTitle(x), from_aed: routeFare(x), url: `${SITE}/transfers/${x.slug}` })) };
+      const out = { found: false, message: "No route on file for that pair: book_ride anyway and the team sends a price on WhatsApp.", popular: ROUTES.slice(0, 12).map((x) => ({ route: routeTitle(x), from_aed: routeFare(x), url: `${SITE}/transfers/${x.slug}` })) };
       return text(out, out);
     }
-    const out = { route: routeTitle(r), km: r.km, minutes: r.minutes, starting_from_aed: Object.fromEntries(VEHICLES.map((v) => [v.key, routeFare(r, v.key)])), price_note: "Starting prices. Quote them as \"from AED …\"; the exact fixed price is confirmed on WhatsApp before the ride.", includes: "Tolls (Salik), airport parking, 60 min free waiting, flight tracking", cancel: "Free up to 6 hours before", url: `${SITE}/transfers/${r.slug}` };
+    const out = { route: routeTitle(r), km: r.km, minutes: r.minutes, starting_from_aed: Object.fromEntries(VEHICLES.map((v) => [v.key, routeFare(r, v.key)])), price_note: "Starting prices. Quote them as \"from AED …\"; it is an estimate and the final price is confirmed on WhatsApp before the ride.", includes: "Tolls (Salik), airport parking, 60 min free waiting, flight tracking", cancel: "Free up to 6 hours before", url: `${SITE}/transfers/${r.slug}` };
     return text(out, out);
   }
 
@@ -596,7 +596,7 @@ export async function callTool(name: string, args: Record<string, unknown>, ip: 
       payment_url: payUrl,
       message: payUrl
         ? `Booked ${b.id}. Pay AED ${estimate} securely here to lock it in: ${payUrl} (valid 23 hours; full refund if we can't confirm the car). The driver's details come on WhatsApp before pick-up.`
-        : `Booked ${b.id}. Stayshay Rides will WhatsApp ${b.name} on +${phone} within minutes with ${estimate ? `the AED ${estimate} fixed price` : "a fixed price"} and the driver details. They can pay by card link or pay the driver.`,
+        : `Booked ${b.id}. Stayshay Rides will WhatsApp ${b.name} on +${phone} within minutes with ${estimate ? `the final price (estimate from AED ${estimate})` : "a price"} and the driver details. They can pay by card link or pay the driver.`,
     });
   }
 

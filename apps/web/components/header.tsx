@@ -8,7 +8,8 @@ import { usePathname } from "next/navigation";
 import { Icon, Logo } from "./ui";
 import { GROUP_LABEL, SERVICES } from "@/lib/services";
 import { trackClick } from "./track";
-import { NavSearch, NavSearchPill } from "./nav-search";
+import { AskPanel } from "./ask-panel";
+import { NavSearchPill } from "./nav-search";
 import { CategoryStrip, showsCategories } from "./category-strip";
 import { isRidePath } from "./mobile-nav";
 
@@ -383,7 +384,8 @@ export function Header() {
     });
 
   /** Big search under the tabs: homepage before scrolling, or wherever the pill was opened. */
-  const expanded = (path === "/" && !scrolled) || searchOpen;
+  const top = path === "/" && !scrolled;
+  const expanded = top || searchOpen;
   const strip = showsCategories(path);
 
   const homesPanel = (
@@ -472,7 +474,7 @@ export function Header() {
 
         {/* Desktop centre: Homes · Rides · Care tabs (Airbnb style) when the big search shows, else the folded pill. */}
         <div className="hidden justify-self-center lg:block">
-          {expanded ? (
+          {top ? (
             <nav className="flex items-end gap-2" aria-label="Primary">
               {tabLinks(false)}
             </nav>
@@ -481,7 +483,9 @@ export function Header() {
               <nav className="flex items-center" aria-label="Primary">
                 {tabLinks(true)}
               </nav>
-              <NavSearchPill compact onOpen={() => setSearchOpen(true)} />
+              <span className={searchOpen ? "invisible" : ""}>
+                <NavSearchPill onOpen={() => { setMenu(null); setSearchOpen(true); }} />
+              </span>
             </div>
           )}
         </div>
@@ -493,9 +497,9 @@ export function Header() {
           <Link
             href="/deals"
             onClick={() => trackClick("header", "deals")}
-            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#ff5a36] px-3 text-[13px] font-bold text-white transition hover:brightness-105 lg:h-10 lg:px-3.5 lg:text-[14px]"
+            className="deal-btn inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[14px] font-extrabold text-white transition active:scale-95 lg:px-4"
           >
-            <Icon name="tag" size={14} /> Deals
+            <Icon name="tag" size={16} className="deal-tag" /> Deals
           </Link>
           {/* Desktop account menu: one pill (menu + you), like Airbnb. */}
           <div ref={acctRef} className="relative hidden lg:block">
@@ -557,7 +561,7 @@ export function Header() {
       {/* Desktop: the big search under the tabs (homepage top, or when the pill is opened). */}
       {expanded && (
         <div className="hidden px-8 pb-5 lg:block">
-          <NavSearch autoFocus={searchOpen} onDone={() => setSearchOpen(false)} />
+          <AskPanel autoFocus={searchOpen} onDone={() => setSearchOpen(false)} />
         </div>
       )}
       {/* Phone: one search pill that opens the full search. */}
@@ -573,15 +577,15 @@ export function Header() {
         createPortal(
           <>
             <button aria-label="Close search" onClick={() => setSearchOpen(false)} className="fixed inset-0 z-30 hidden animate-[fadeIn_.2s_ease] bg-black/25 lg:block" />
-            <div className="fixed inset-0 z-[200] flex animate-[sheetUp_.25s_ease] flex-col bg-surface lg:hidden" role="dialog" aria-modal="true" aria-label="Search homes">
+            <div className="fixed inset-0 z-[200] flex animate-[sheetUp_.25s_ease] flex-col bg-surface lg:hidden" role="dialog" aria-modal="true" aria-label="Search">
               <div className="flex items-center justify-between px-5 pb-2 pt-4">
-                <span className="text-[18px] font-bold text-ink">Find your home</span>
+                <span className="text-[18px] font-bold text-ink">What are you looking for?</span>
                 <button onClick={() => setSearchOpen(false)} aria-label="Close search" className="grid size-10 place-items-center rounded-full bg-white ring-1 ring-line">
                   <Icon name="close" size={18} />
                 </button>
               </div>
               <div className="flex-1 overflow-y-auto px-5 pb-8 pt-2">
-                <NavSearch layout="stack" autoFocus onDone={() => setSearchOpen(false)} />
+                <AskPanel sheet autoFocus onDone={() => setSearchOpen(false)} />
               </div>
             </div>
           </>,

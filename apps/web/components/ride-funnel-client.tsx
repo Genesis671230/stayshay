@@ -45,7 +45,7 @@ export function StickyRideBar({ label, price, wa, href = "#book", cta = "Book no
           rel="noopener noreferrer"
           aria-label="WhatsApp"
           onClick={() => pingWa("ride", `sticky ${label}`.slice(0, 80))}
-          className="grid size-11 shrink-0 place-items-center rounded-full bg-[#25D366] text-white"
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-whatsapp text-white"
         >
           <Icon name="whatsapp" size={20} />
         </a>
@@ -99,7 +99,7 @@ export function CommuteCalculator({ seatFrom }: { seatFrom: number }) {
           )}
         </p>
         <a href="#book" onClick={() => trackClick("ride_calc", `save ${save}`)} className="mt-4 flex h-11 items-center justify-center rounded-full bg-[#ff5a36] text-[14.5px] font-bold">
-          Get my fixed monthly price
+          Get my monthly price
         </a>
       </div>
     </div>

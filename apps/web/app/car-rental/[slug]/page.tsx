@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { CarLine } from "@/components/car-line";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/sections";
 import { MarketplaceProvider } from "@/components/marketplace";
@@ -33,7 +34,7 @@ const HERO_POINTS: Record<string, string[]> = {
   commute: ["Same driver, same time", "One monthly price", "No car, no parking, no Salik", "Cancel with a month's notice"],
   monthly: ["Insurance and service included", "About 4,500 km a month", "Delivered to your building", "Low-deposit options"],
   budget: ["Licensed rental companies", "Deposit and km in writing", "Free delivery in most areas", "Quotes in minutes"],
-  driver: ["Licensed, professional drivers", "Hourly, daily or monthly", "Waits between stops", "One fixed price"],
+  driver: ["Licensed, professional drivers", "Hourly, daily or monthly", "Waits between stops", "Salik included"],
   premium: ["Exact car and year in writing", "Delivered to your hotel or villa", "Chauffeur on request", "Fully insured"],
 };
 
@@ -47,7 +48,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const routes = ROUTES.filter((y) => y.from.kind === "airport" && y.from.emirate === emirate).slice(0, 6);
   const seat = r.priceLine.match(/AED ([\d,]+)/);
   const faq: [string, string][] = [[`How much is ${phrase(r.name)}?`, r.answer], ...(x.faq ?? []), ...guide.slice(0, 3).map((b): [string, string] => [b.h, [...b.p, ...(b.list ? [b.list.join("; ") + "."] : [])].join(" ")]), ...(x.tier === "commute" ? [] : RENTAL_FAQ)];
-  const wa = `Hi Patricia, I'm interested in ${phrase(r.name)}. Dates: `;
+  const wa = `Hi Stayshay, I'm interested in ${phrase(r.name)}. Dates: `;
   const priceRow = r.priceLine;
 
   return (
@@ -76,6 +77,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             <RideBooking mode="rental" what={r.name} city={r.city} car={premium ? "Luxury" : /suv|range-rover/.test(r.slug) ? "SUV" : /7-seater|school/.test(r.slug) ? "7-seater / van" : undefined} driver={x.tier === "driver" || /wedding|chauffeur/.test(r.slug)} />
           )}
         </RideHero>
+        <CarLine rental />
         <TrustStrip premium={premium} />
 
         <section className="mx-auto max-w-[1180px] px-4 py-14 md:px-8">
@@ -114,7 +116,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             <div className="rounded-[28px] bg-[#0b0b0c] p-6 text-white md:p-10">
               <p className="text-[12.5px] font-extrabold uppercase tracking-[0.14em] text-[#e9cf98]">Arriving in style</p>
               <h2 className="font-display mt-2 text-[28px] leading-[1.1] md:text-[38px]">Start with a luxury airport pick-up</h2>
-              <p className="mt-3 max-w-[560px] text-[15.5px] text-white/75">A chauffeur in a Mercedes S class waiting at arrivals with your name, a fixed price, and the car you rented delivered to your hotel the same day.</p>
+              <p className="mt-3 max-w-[560px] text-[15.5px] text-white/75">A chauffeur in a Mercedes S class waiting at arrivals with your name, and the car you rented delivered to your hotel the same day.</p>
               <div className="mt-6 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                 {routes.slice(0, 3).map((y) => (
                   <RouteCard key={y.slug} r={y} />
@@ -138,7 +140,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         </section>
         <FinalCta
           title={premium ? "Tell us the car. We'll make it happen." : x.tier === "commute" ? "Stop paying taxi prices to get to work." : "Your car, sorted today."}
-          sub={premium ? "Exact car, exact price, delivered where you are. One person on WhatsApp from quote to return." : x.tier === "commute" ? "Send your building, office and hours. One fixed monthly price on WhatsApp, usually the same day." : "Send the car and the dates once. Live quotes from licensed companies, with deposit and km spelled out."}
+          sub={premium ? "The exact car, delivered where you are. One person on WhatsApp from quote to return." : x.tier === "commute" ? "Send your building, office and hours. One monthly payment on WhatsApp, usually the same day." : "Send the car and the dates once. Live quotes from licensed companies, with deposit and km spelled out."}
           wa={wa}
           photo={heroPhoto(r)}
         />

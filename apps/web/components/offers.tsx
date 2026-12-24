@@ -47,7 +47,7 @@ export function useOffers(): Offer[] {
       { key: "bills-in", tag: "BILLS IN", title: "Bills & Wi-Fi included", line: "DEWA, Wi-Fi and gas in one rent", href: "/search?bills=1", icon: "sparkle", photo: "/photos/furnished-studio.jpg", count: bills.length },
       { key: "ladies", tag: "LADIES ONLY", title: "Ladies partitions & rooms", line: "Female-only flats, safe areas", href: `/rent/${TYPE_SLUG.partition}/ladies`, icon: "heart", photo: "/photos/ladies.jpg", count: lady.length },
       { key: "monthly-transport", tag: "MONTHLY", title: "Transport to work, monthly", line: "Same driver, same time, every working day", href: "/car-rental/monthly-transport-dubai", icon: "car", photo: "/visuals/ride-car.webp" },
-      { key: "pickup", tag: "FIXED PRICE", title: "Airport pick-up, fixed price", line: "DXB, AUH, DWC, SHJ to your door", href: "/transfers", icon: "car", photo: "/visuals/pickdrop.webp" },
+      { key: "pickup", tag: "SALIK INCLUDED", title: "Airport pick-up", line: "DXB, AUH, DWC, SHJ to your door", href: "/transfers", icon: "car", photo: "/visuals/pickdrop.webp" },
     ];
     return list.filter((o) => o.count === undefined || o.count > 0);
   }, [all]);
@@ -203,7 +203,7 @@ function Tile({ t, ls, big }: { t: TypeTile; ls: Listing[]; big?: boolean }) {
         <span className={`block font-bold tracking-[-0.01em] ${big ? "font-display text-[30px] leading-tight md:text-[42px]" : "text-[17px]"}`}>{t.title}</span>
         <span className={`mt-1 block text-white/80 ${big ? "max-w-[420px] text-[15px]" : "line-clamp-1 text-[12.5px]"}`}>{t.line}</span>
         <span className="mt-3 flex items-center justify-between gap-2">
-          <span className="font-figure text-[14px] font-bold text-[#bfeed6]">{p ? `from ${aed(p)}/mo` : "Ask Patricia"}</span>
+          <span className="font-figure text-[14px] font-bold text-[#bfeed6]">{p ? `from ${aed(p)}/mo` : "Ask for a price"}</span>
           <span className={`inline-flex items-center gap-1.5 rounded-full bg-white font-bold text-brand-deep transition group-hover:bg-[#ff5a36] group-hover:text-white ${big ? "h-11 px-5 text-[14px]" : "size-8 justify-center"}`}>
             {big && "See studios"} <Icon name="arrow-right" size={big ? 16 : 14} />
           </span>

@@ -177,11 +177,11 @@ export function RoomFunnel({ all, listings, type, area }: { all: Listing[]; list
               <span className="font-figure">from AED 450</span>
             </Link>
             <WaButton
-              text={`Hi Patricia, I'm moving${area ? ` to ${area.name}` : ""}. I need a ${label}, an airport pick-up and maybe monthly transport. Budget: … Move-in: …`}
+              text={`Hi Stayshay, I'm moving${area ? ` to ${area.name}` : ""}. I need a ${label}, an airport pick-up and maybe monthly transport. Budget: … Move-in: …`}
               kind="ask"
               label={`bundle ${place}`}
               areaSlug={area?.slug}
-              className="flex h-12 items-center justify-center gap-2 rounded-full bg-[#25D366] text-[15px] font-bold text-white"
+              className="flex h-12 items-center justify-center gap-2 rounded-full bg-whatsapp text-[15px] font-bold text-white"
             >
               <Icon name="whatsapp" size={18} /> Plan my move
             </WaButton>
@@ -196,7 +196,7 @@ export function RoomFunnel({ all, listings, type, area }: { all: Listing[]; list
             [
               ["See it before you pay rent", "Book a viewing on WhatsApp first. Never pay an owner before you've seen the place."],
               ["Reservation refunded", "If the place isn't available, your reservation fee comes back in full."],
-              ["A real person", "Patricia answers on WhatsApp, not a bot or a call centre."],
+              ["A real person", "Our team answers on WhatsApp, not a bot or a call centre."],
             ] as [string, string][]
           ).map(([t, d]) => (
             <div key={t}>

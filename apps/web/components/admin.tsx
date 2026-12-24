@@ -341,7 +341,7 @@ function ConsentBox({ d, setD }: { d: Draft; setD: React.Dispatch<React.SetState
       {d.sourceUrl && (
         <div className="mt-3 space-y-2">
           {wa ? (
-            <a href={wa} target="_blank" rel="noopener noreferrer" className="flex h-10 w-full items-center justify-center gap-2 rounded-[12px] bg-[#25D366] text-[14px] font-semibold text-white">
+            <a href={wa} target="_blank" rel="noopener noreferrer" className="flex h-10 w-full items-center justify-center gap-2 rounded-[12px] bg-whatsapp text-[14px] font-semibold text-white">
               <Icon name="whatsapp" size={16} /> Ask the poster for permission
             </a>
           ) : (

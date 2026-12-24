@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 const PATH = "/newcomer";
 export const metadata: Metadata = {
   title: "Moving to Dubai? Room + airport pick-up + ride to work, sorted on one WhatsApp",
-  description: "New to Dubai: get a bed space, room or studio, a fixed-price airport pick-up and a monthly ride to work in one go. No commission, free bed space reservation, a real person on WhatsApp.",
+  description: "New to Dubai: get a bed space, room or studio, an airport pick-up and a monthly ride to work in one go. No commission, free bed space reservation, a real person on WhatsApp.",
   alternates: { canonical: PATH },
   openGraph: { images: ["/visuals/gen/chauffeur-arrivals.webp"] },
 };
@@ -36,9 +36,9 @@ const WEEK: [string, string][] = [
 ];
 
 const FAQ: [string, string][] = [
-  ["What is the cheapest way to arrive and live in Dubai?", "Book a bed space before you land (reservation is free on Stayshay), take a fixed-price airport pick-up straight to it, and use the metro or a shared monthly ride to work. Bed spaces are the cheapest monthly option in Dubai."],
+  ["What is the cheapest way to arrive and live in Dubai?", "Book a bed space before you land (reservation is free on Stayshay), take an airport pick-up straight to it, and use the metro or a shared monthly ride to work. Bed spaces are the cheapest monthly option in Dubai."],
   ["Can I book a room in Dubai before I arrive?", "Yes. Reserve on Stayshay before you fly: bed spaces are free to reserve, partitions and rooms cost AED 200 and studios 10% of one month's rent, all refunded if the place isn't as described. Do a video viewing on WhatsApp first."],
-  ["How much is an airport pick-up from DXB to my room?", "You get one fixed price before you fly, set by area and car, with flight tracking and the driver waiting in arrivals. The price depends on the area; each route page shows the starting price."],
+  ["How much is an airport pick-up from DXB to my room?", "You get the price before you fly, set by area and car, with flight tracking and the driver waiting in arrivals. The price depends on the area; each route page shows the starting price."],
   ["Do you charge commission?", "No. Stayshay charges renters AED 0 commission. The only payment before moving in is the small reservation fee where it applies, which counts toward your stay."],
   ["Is shared housing legal in Dubai?", "Yes, with a Dubai Municipality permit, under Law No. 4 of 2026. Read our guide to the six things to check before paying for a bed space or shared room."],
 ];
@@ -57,8 +57,8 @@ export default async function Page() {
       icon: "bed",
       who: "Arriving on a budget, job-hunting or starting a new job",
       price: from.bed_space ? `${aed(from.bed_space)}/mo` : "Lowest rents",
-      items: [`Bed space${from.bed_space ? ` from ${aed(from.bed_space)}/month` : ""}, reservation free`, `DXB pick-up in a sedan from ${aed(pick)}`, "Metro and Nol card guide for your area", "Patricia on WhatsApp for your first week"],
-      wa: "Hi Patricia, I'm moving to Dubai. I'd like the Starter bundle: a bed space + airport pick-up. Arrival date: ",
+      items: [`Bed space${from.bed_space ? ` from ${aed(from.bed_space)}/month` : ""}, reservation free`, `DXB pick-up in a sedan from ${aed(pick)}`, "Metro and Nol card guide for your area", "Our team on WhatsApp for your first week"],
+      wa: "Hi Stayshay, I'm moving to Dubai. I'd like the Starter bundle: a bed space + airport pick-up. Arrival date: ",
       dark: false,
     },
     {
@@ -68,7 +68,7 @@ export default async function Page() {
       who: "Working professionals who want privacy without studio rent",
       price: from.partition || from.room ? `${aed(Math.min(from.partition ?? Infinity, from.room ?? Infinity))}/mo` : "Private space",
       items: ["Partition or private room, reservation AED 200 (refundable)", `DXB pick-up from ${aed(pick)}`, "Monthly pick & drop to your office, same driver", "Viewing by video before you fly"],
-      wa: "Hi Patricia, I'm moving to Dubai. I'd like the Private bundle: a room or partition + airport pick-up + monthly ride to work. Office area: ",
+      wa: "Hi Stayshay, I'm moving to Dubai. I'd like the Private bundle: a room or partition + airport pick-up + monthly ride to work. Office area: ",
       dark: false,
     },
     {
@@ -78,7 +78,7 @@ export default async function Page() {
       who: "Executives, families and relocations who want it done",
       price: from.studio ? `${aed(from.studio)}/mo` : "Furnished studios",
       items: ["Furnished studio or 1BR, all bills shown upfront", `Luxury car pick-up (S-Class or similar) from ${aed(pickLux)}`, "Chauffeur or monthly car rental on request", "One person handling it all, one invoice"],
-      wa: "Hi Patricia, I'm relocating to Dubai and want the Land-ready bundle: furnished studio + luxury airport pick-up. Dates and budget: ",
+      wa: "Hi Stayshay, I'm relocating to Dubai and want the Land-ready bundle: furnished studio + luxury airport pick-up. Dates and budget: ",
       dark: true,
     },
   ];
@@ -107,10 +107,10 @@ export default async function Page() {
               <p className="inline-flex items-center gap-2 rounded-full bg-[#ff5a36] px-3 py-1 text-[11.5px] font-extrabold uppercase tracking-[0.12em]">New to Dubai</p>
               <h1 className="font-display mt-4 max-w-[640px] text-[38px] leading-[1.04] md:text-[60px]">Land with a bed, a driver and a person who answers.</h1>
               <p className="mt-4 max-w-[560px] text-[17px] leading-relaxed text-white/85">
-                Your room reserved before you fly, a fixed-price pick-up waiting in arrivals, and a monthly ride to work if you need one. One WhatsApp, AED 0 commission, bed spaces free to reserve.
+                Your room reserved before you fly, a driver waiting in arrivals, and a monthly ride to work if you need one. One WhatsApp, AED 0 commission, bed spaces free to reserve.
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
-                <WaButton text="Hi Patricia, I'm moving to Dubai. Arrival date, budget and office area: " kind="help" label="newcomer_hero" className="inline-flex h-13 items-center rounded-full bg-[#25d366] px-7 py-3.5 text-[16px] font-bold text-white shadow-lg">
+                <WaButton text="Hi Stayshay, I'm moving to Dubai. Arrival date, budget and office area: " kind="help" label="newcomer_hero" className="inline-flex h-13 items-center rounded-full bg-whatsapp px-7 py-3.5 text-[16px] font-bold text-white shadow-lg">
                   Plan my move on WhatsApp
                 </WaButton>
                 <Link href="/move-in" className="inline-flex items-center rounded-full bg-[#ff5a36] px-6 py-3.5 text-[15px] font-bold text-white hover:brightness-105">
@@ -131,7 +131,7 @@ export default async function Page() {
           <div className="mt-6 grid gap-3 md:grid-cols-3">
             {[
               ["Fake or bait listings", "Deposits paid on WhatsApp to people who don't own the room. We review every listing and you view before paying."],
-              ["Airport taxi surprises", "Long queues and meters at midnight. Ours is a fixed price agreed before you fly."],
+              ["Airport taxi surprises", "Long queues and meters at midnight. Ours is priced with you before you fly."],
               ["Rooms far from work", "Cheap rent, then AED 50 a day in taxis. We match the room to your commute, or add a monthly ride."],
             ].map(([t, d]) => (
               <div key={t} className="rounded-[22px] bg-white p-5 ring-1 ring-line">
@@ -174,7 +174,7 @@ export default async function Page() {
             <p className="flex-1 text-[15px] text-ink-2"><b className="text-ink">Don&apos;t want to search at all?</b> Move-in Match: a person shortlists checked places in 24 hours, books viewings and checks the contract. No place, no fee.</p>
             <Link href="/move-in" className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-[#ff5a36] px-5 text-[14.5px] font-bold text-white">Start my search</Link>
           </div>
-          <p className="mt-4 text-[13px] text-muted">Rents are live &quot;from&quot; prices on Stayshay today. Rides are fixed per route and car; see <Link href="/transfers" className="underline">all routes</Link>.</p>
+          <p className="mt-4 text-[13px] text-muted">Rents are live &quot;from&quot; prices on Stayshay today. Ride prices are starting estimates; see <Link href="/transfers" className="underline">all routes</Link>.</p>
         </section>
 
         <section className="mx-auto grid max-w-[820px] gap-6 px-4 pb-14 md:px-8">

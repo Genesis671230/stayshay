@@ -40,7 +40,7 @@ export default function Page() {
           <p className="eyebrow">Care at home</p>
           <h1 className="font-display mt-2 max-w-[900px] text-[38px] leading-[1.03] md:text-[60px]">Salon, spa and wellness, in your own room.</h1>
           <p className="mt-4 max-w-[660px] text-[16.5px] text-muted">Pick the treatment, a slot and whether you want a woman professional. You get the price on WhatsApp before anyone comes.</p>
-          <WaButton text="Hi Stayshay, I'd like to book care at home: … Area: … Time: …" kind="care" label="Care hub" className="mt-6 inline-flex h-12 items-center gap-2 rounded-[14px] bg-[#25d366] px-6 text-[15.5px] font-semibold text-white hover:brightness-95">
+          <WaButton text="Hi Stayshay, I'd like to book care at home: … Area: … Time: …" kind="care" label="Care hub" className="mt-6 inline-flex h-12 items-center gap-2 rounded-[14px] bg-whatsapp px-6 text-[15.5px] font-semibold text-white">
             <Icon name="whatsapp" size={18} /> WhatsApp {CARE_LINE.display}
           </WaButton>
         </section>

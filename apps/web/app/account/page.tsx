@@ -176,7 +176,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                         Move-in {r.moveIn} · {RES[r.status]} · {day(r.createdAt)}
                       </span>
                     </span>
-                    <a href={`https://wa.me/${r.phone}`} target="_blank" rel="noopener noreferrer" className="h-9 shrink-0 rounded-full bg-[#25d366] px-3.5 text-[13px] font-semibold leading-9 text-white">
+                    <a href={`https://wa.me/${r.phone}`} target="_blank" rel="noopener noreferrer" className="h-9 shrink-0 rounded-full bg-whatsapp px-3.5 text-[13px] font-semibold leading-9 text-white">
                       WhatsApp
                     </a>
                   </li>
@@ -193,7 +193,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                       </span>
                     </span>
                     {r.phone && (
-                      <a href={`https://wa.me/${r.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="h-9 shrink-0 rounded-full bg-[#25d366] px-3.5 text-[13px] font-semibold leading-9 text-white">
+                      <a href={`https://wa.me/${r.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="h-9 shrink-0 rounded-full bg-whatsapp px-3.5 text-[13px] font-semibold leading-9 text-white">
                         Reply
                       </a>
                     )}

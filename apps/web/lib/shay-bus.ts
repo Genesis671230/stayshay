@@ -29,7 +29,7 @@ export function listenPanel(name: Panel, fn: (detail: unknown) => void): () => v
 
 /** Open Shay, optionally with a first message. */
 export const openShay = (message?: string) => openPanel("shay:open", { message });
-/** Open Patricia's panel. */
+/** Open the search panel (AI chat inside). */
 export const openHelp = () => openPanel("team:open");
 /** Open Shay's ride planner, with either end already filled in. */
-export const openRide = (d: { from?: RidePlace; to?: RidePlace; src?: string } = {}) => openPanel("ride:open", d);
+export const openRide = (d: { from?: RidePlace; to?: RidePlace; car?: string; src?: string } = {}) => openPanel("ride:open", d);

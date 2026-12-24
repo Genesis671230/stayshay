@@ -83,7 +83,7 @@ export function PresaleForm({ cancelled }: { cancelled?: boolean }) {
           href={stayshayWhatsapp(`Hi Stayshay, I just asked for move-in options (ref ${doneId}). ${need[0] ?? ""}${f.area ? ` near ${f.area}` : ""}${f.budget ? `, budget AED ${f.budget}` : ""}.`)}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-6 inline-flex h-12 items-center rounded-full bg-[#25D366] px-6 text-[15px] font-bold text-white"
+          className="mt-6 inline-flex h-12 items-center rounded-full bg-whatsapp px-6 text-[15px] font-bold text-white"
         >
           Say hi on WhatsApp now
         </a>

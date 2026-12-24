@@ -46,7 +46,7 @@ export function Stepper({ value, min, max, onChange, noun }: { value: number; mi
 /** The main button of every ride form: opens WhatsApp with the whole request typed out. */
 export function WaQuote({ href, onTap, children }: { href: string; onTap: () => void; children: React.ReactNode }) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" data-track="ride_whatsapp_now" onClick={onTap} className="mt-5 flex h-[54px] w-full items-center justify-center gap-2.5 rounded-full bg-[#25D366] text-[16.5px] font-bold text-white transition hover:brightness-105 active:scale-[.98]">
+    <a href={href} target="_blank" rel="noopener noreferrer" data-track="ride_whatsapp_now" onClick={onTap} className="mt-5 flex h-[54px] w-full items-center justify-center gap-2.5 rounded-full bg-whatsapp text-[16.5px] font-bold text-white transition active:scale-[.98]">
       <Icon name="whatsapp" size={21} /> {children}
     </a>
   );

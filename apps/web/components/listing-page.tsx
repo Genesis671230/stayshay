@@ -322,7 +322,7 @@ export function ViewingFunnel({ listing }: { listing: Listing }) {
           pingWa("listing", `${listing.id} · ${listing.title}`);
           track("generate_lead", { method: "whatsapp_direct", listing_id: listing.id, value: listing.priceAed, currency: "AED" });
         }}
-        className="mt-3 flex h-13 w-full items-center justify-center gap-2 rounded-[14px] bg-[#25d366] py-3.5 text-[16px] font-semibold text-white hover:brightness-95"
+        className="mt-3 flex h-13 w-full items-center justify-center gap-2 rounded-[14px] bg-whatsapp py-3.5 text-[16px] font-semibold text-white"
       >
         <Icon name="whatsapp" size={20} /> WhatsApp about this place
       </a>
@@ -507,7 +507,7 @@ export function MobileBookingBar({ listing }: { listing: Listing }) {
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => pingWa("listing", `${listing.id} · ${listing.title}`)}
-            className="inline-flex h-11 items-center gap-1.5 rounded-[12px] bg-[#25d366] px-4 text-[14.5px] font-semibold text-white"
+            className="inline-flex h-11 items-center gap-1.5 rounded-[12px] bg-whatsapp px-4 text-[14.5px] font-semibold text-white"
           >
             <Icon name="whatsapp" size={17} /> WhatsApp
           </a>

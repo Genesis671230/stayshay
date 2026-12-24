@@ -518,6 +518,7 @@
       "Al Muwaileh"
     ]
   },
+  { "slug": "yas-island", "name": "Yas Island", "nameAr": "جزيرة ياس", "emirate": "Abu Dhabi", "lat": 24.4988, "lng": 54.6054, "nearMetro": null, "aliases": ["Yas Island Abu Dhabi", "Yas Marina"] },
   {
     "slug": "al-reem-island",
     "name": "Al Reem Island",

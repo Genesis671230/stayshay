@@ -233,7 +233,7 @@ export const SERVICES: Service[] = [
     hint: "Move-out paint, rooms, villas",
     photo: "/photos/svc-painting.jpg",
     h1: "Painting services in Dubai (move-out and refresh)",
-    answer: "Most Dubai tenancies ask for the flat to be painted at move-out. Send the size (studio, 1BHK, 2BHK, villa) and colour on WhatsApp and we reply with a fixed quote.",
+    answer: "Most Dubai tenancies ask for the flat to be painted at move-out. Send the size (studio, 1BHK, 2BHK, villa) and colour on WhatsApp and we reply with a quote.",
     includes: ["Move-out painting for deposit return", "Single room or full apartment", "Villa interior and exterior", "Wall repair, cracks and patching", "Feature walls and wallpaper"],
     jobs: ["Move-out painting", "Paint 1 room", "Paint 2BHK / 3BHK", "Villa painting", "Wall crack repair"],
     faq: [["Do I need to paint when I move out?", "Many Dubai tenancy contracts require it, or the landlord deducts it from your deposit. A quote from us is usually cheaper than the landlord's deduction. Check your contract first."], ...COMMON_FAQ],

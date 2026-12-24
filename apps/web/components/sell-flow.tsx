@@ -165,7 +165,7 @@ export function SellFlow({ areas }: { areas: string[] }) {
                 {!me?.name && <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" className={input} required autoComplete="name" />}
                 {!me?.phone && <PhoneField value={phone} onChange={setPhone} required />}
                 {err && <p className="text-[13px] text-[#b42318]">{err}</p>}
-                <button disabled={busy} className="h-12 rounded-full bg-[#25D366] text-[15px] font-bold text-white disabled:opacity-50">
+                <button disabled={busy} className="h-12 rounded-full bg-whatsapp text-[15px] font-bold text-white disabled:opacity-50">
                   {busy ? "Sending…" : "Send to the team"}
                 </button>
                 <p className="text-[11.5px] text-muted">We only use your number for this valuation.</p>

@@ -38,13 +38,13 @@ export function MatchRequest({ type, area, areaName, compact = false, formId = "
   };
 
   if (state.done) {
-    const msg = `Hi ${HELPER.name}, I just asked for a ${TYPE_LABEL[f.type as ListingType].toLowerCase()}${where}. Budget AED ${f.budget}, move-in ${f.moveIn}. Name: ${f.name}.`;
+    const msg = `Hi Stayshay, I just asked for a ${TYPE_LABEL[f.type as ListingType].toLowerCase()}${where}. Budget AED ${f.budget}, move-in ${f.moveIn}. Name: ${f.name}.`;
     return (
       <div id={formId} className="ride-pop rounded-[24px] bg-[linear-gradient(160deg,#0f3426,#1f7a57)] p-6 text-white">
-        <p className="font-display text-[26px] leading-tight">Got it. {HELPER.name} is on it.</p>
+        <p className="font-display text-[26px] leading-tight">Got it. Our team is on it.</p>
         <p className="mt-2 text-[14.5px] text-white/85">You’ll get verified options on WhatsApp within 24 hours, usually much sooner. Say hi now and you jump the queue.</p>
-        <a href={stayshayWhatsapp(msg, area)} target="_blank" rel="noopener noreferrer" onClick={() => pingWa("match_24h", `${f.type} ${area ?? ""}`)} className="mt-5 flex h-12 items-center justify-center gap-2 rounded-full bg-[#25D366] text-[15px] font-bold text-white">
-          <Icon name="whatsapp" size={18} /> Say hi to {HELPER.name}
+        <a href={stayshayWhatsapp(msg, area)} target="_blank" rel="noopener noreferrer" onClick={() => pingWa("match_24h", `${f.type} ${area ?? ""}`)} className="mt-5 flex h-12 items-center justify-center gap-2 rounded-full bg-whatsapp text-[15px] font-bold text-white">
+          <Icon name="whatsapp" size={18} /> Message our team
         </a>
       </div>
     );
@@ -54,7 +54,7 @@ export function MatchRequest({ type, area, areaName, compact = false, formId = "
   return (
     <form id={formId} onSubmit={submit} className={`scroll-mt-28 rounded-[24px] bg-white ring-1 ring-line ${compact ? "p-5" : "p-5 shadow-[0_24px_60px_-34px_rgb(18_61_46/0.5)] md:p-7"}`}>
       <div className="flex items-start gap-3">
-        <span className="relative size-12 shrink-0 overflow-hidden rounded-full ring-2 ring-[#25D366]/60">
+        <span className="relative size-12 shrink-0 overflow-hidden rounded-full ring-2 ring-brand/40">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={HELPER.photo} alt="" className="size-full object-cover" />
         </span>

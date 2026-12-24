@@ -76,7 +76,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
               <h1 className="font-display mt-3 text-[54px] leading-[0.95] text-white md:text-[112px]">{x.name}</h1>
               <p className="mt-4 max-w-[640px] text-[17px] text-white/90 md:text-[21px]">{x.tagline}</p>
               <div className="mt-7 flex flex-wrap gap-3">
-                <WaButton text={workMessage(x)} kind="service" label={`Work: ${x.name}`} className="inline-flex h-13 items-center gap-2 rounded-[14px] bg-[#25d366] px-7 py-3.5 text-[16px] font-semibold text-white hover:brightness-95">
+                <WaButton text={workMessage(x)} kind="service" label={`Work: ${x.name}`} className="inline-flex h-13 items-center gap-2 rounded-[14px] bg-whatsapp px-7 py-3.5 text-[16px] font-semibold text-white">
                   <Icon name="whatsapp" size={20} /> Start a project like this
                 </WaButton>
                 <a href="#story" className="inline-flex h-13 items-center rounded-[14px] border border-white/40 px-7 py-3.5 text-[16px] font-semibold text-white hover:bg-white/10">

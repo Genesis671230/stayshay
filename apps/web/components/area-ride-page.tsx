@@ -1,6 +1,7 @@
 import { liftBrief } from "@/lib/car-lift-briefs";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { CarLine } from "@/components/car-line";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/sections";
 import { MarketplaceProvider } from "@/components/marketplace";
@@ -97,10 +98,10 @@ export function AreaRidePage({ f, p }: { f: RideFamily; p: Place }) {
   const from = Math.min(...(f === "airport-pickup" ? ups.map((r) => routeFare(r)) : f === "car-lift" ? lift.map((r) => r.low) : trips.map((r) => r.sedan)));
   const wa =
     f === "airport-pickup"
-      ? `Hi Patricia, I need an airport pick-up to ${p.short}. Flight and date: `
+      ? `Hi Stayshay, I need an airport pick-up to ${p.short}. Flight and date: `
       : f === "car-lift"
-        ? `Hi Patricia, I need monthly transport from ${p.short} to `
-        : `Hi Patricia, I need a car with driver in ${p.short}. Date and hours: `;
+        ? `Hi Stayshay, I need monthly transport from ${p.short} to `
+        : `Hi Stayshay, I need a car with driver in ${p.short}. Date and hours: `;
   const path = ridePath(f, p);
   const offers =
     f === "airport-pickup"
@@ -144,6 +145,7 @@ export function AreaRidePage({ f, p }: { f: RideFamily; p: Place }) {
             <RideBooking mode="transfer" from="Dubai International Airport (DXB)" to={p.name} km={ups.find((r) => r.from.key === "dxb")?.km} fareKey={`dxb>${p.key}`} airport />
           )}
         </RideHero>
+        <CarLine />
         <TrustStrip />
 
         <section className={`${wrap} pt-14`}>
@@ -153,7 +155,7 @@ export function AreaRidePage({ f, p }: { f: RideFamily; p: Place }) {
           <h2 className="font-display mt-2 text-[26px] md:text-[36px]">
             {f === "airport-pickup" ? `Every airport to ${p.short}` : f === "car-lift" ? `Monthly prices from ${p.short}` : `Trips from ${p.short}`}
           </h2>
-          <p className="mt-2 text-[15px] text-muted">Starting from {aed(from)}. Your exact price is fixed before you travel, tolls included.</p>
+          <p className="mt-2 text-[15px] text-muted">Starting from {aed(from)}. We confirm the final price before you book, tolls included.</p>
           <div className="mt-6">
             {f === "airport-pickup" && (
               <SpecTable
@@ -182,7 +184,7 @@ export function AreaRidePage({ f, p }: { f: RideFamily; p: Place }) {
           <p className="mt-3 text-[12.5px] text-muted">
             {f === "car-lift"
               ? "Shared-seat prices are typical market ranges for 22 working days; the booked-car column is our one-way fare × 2 × 22. Your quote gives the exact monthly price."
-              : "Distances are road estimates. The fixed price is confirmed on WhatsApp before the ride and does not change with traffic."}
+              : "Distances are road estimates. We confirm the final price on WhatsApp before the ride."}
           </p>
         </section>
 
@@ -234,8 +236,8 @@ export function AreaRidePage({ f, p }: { f: RideFamily; p: Place }) {
         <section className="mx-auto max-w-[860px] px-4 pb-16 md:px-8">
           <Faq faq={faq} />
         </section>
-        <FinalCta title={`${m.h1(p)}, sorted.`} sub="One fixed price agreed up front, a professional driver and a real person on WhatsApp." wa={wa} photo={photoFor(f, p)} />
-        <StickyRideBar label={m.h1(p)} price="Fixed price" wa={wa} />
+        <FinalCta title={`${m.h1(p)}, sorted.`} sub="An estimate now, the final price on WhatsApp, a professional driver and a real person on WhatsApp." wa={wa} photo={photoFor(f, p)} />
+        <StickyRideBar label={m.h1(p)} price="See your estimate" wa={wa} />
       </main>
       <Footer />
     </MarketplaceProvider>

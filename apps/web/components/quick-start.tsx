@@ -10,7 +10,7 @@ export const QUICK: { icon: string; title: string; line: string; href: string }[
   { icon: "bed", title: "Bed spaces", line: "From the cheapest beds", href: "/rent/bed-space" },
   { icon: "sofa", title: "Rooms & partitions", line: "Your own door", href: "/rent/rooms" },
   { icon: "key", title: "Studios", line: "A place that's all yours", href: "/rent/studios" },
-  { icon: "airport", title: "Airport pick-up", line: "Fixed price, driver in arrivals", href: "/transfers" },
+  { icon: "airport", title: "Airport pick-up", line: "Driver waiting in arrivals", href: "/transfers" },
   { icon: "monthly", title: "Monthly pick & drop", line: "Same driver every day", href: "/car-rental/monthly-transport-dubai" },
   { icon: "chauffeur", title: "Chauffeur & luxury", line: "S-Class, G63, Rolls-Royce", href: "/car-rental/chauffeur-service-dubai" },
   { icon: "verified", title: "Shared housing law", line: "What's legal in 2026", href: "/guides/shared-housing-law-dubai" },
@@ -30,9 +30,9 @@ export function QuickStart({ title = "Everything for your move, in one place", e
             <span className="mt-1 text-[12px] leading-snug text-muted">{q.line}</span>
           </Link>
         ))}
-        <WaButton text="Hi Patricia, I'm moving to Dubai and need help with " kind="help" label="quick_start" className={tile}>
+        <WaButton text="Hi Stayshay, I'm moving to Dubai and need help with " kind="help" label="quick_start" className={tile}>
           <Image src={ic("chat")} alt="" width={112} height={112} className="size-[92px] object-contain transition duration-500 group-hover:scale-110 md:size-[104px]" />
-          <span className="mt-1 text-[14px] font-bold leading-tight tracking-[-0.01em] text-ink">Ask Patricia</span>
+          <span className="mt-1 text-[14px] font-bold leading-tight tracking-[-0.01em] text-ink">Ask our team</span>
           <span className="mt-1 text-[12px] leading-snug text-muted">A real person on WhatsApp</span>
         </WaButton>
       </div>

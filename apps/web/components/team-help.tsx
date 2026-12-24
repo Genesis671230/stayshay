@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { stayshayWhatsapp } from "@/lib/contact";
@@ -11,8 +10,8 @@ import { Cards, Text, getSavedLocation, type Card } from "./shay-chat";
 import { oneTapShowing } from "./google-one-tap";
 import { useMe } from "./quick-signin";
 import { track } from "./analytics";
-import { HELPER } from "@/lib/helper";
-import { listenPanel, openRide } from "@/lib/shay-bus";
+import { AskPanel } from "./ask-panel";
+import { listenPanel } from "@/lib/shay-bus";
 
 const SKIP = /^\/(admin|login|manager|list|swipe|messages|reserve|still-available|account|wallet|signup)\b/;
 const OPENED_KEY = "ss_help_auto"; // auto-opened once this visit
@@ -34,15 +33,15 @@ export function helpText(intent: "view" | "find" | "list" | "services" | "chat",
   const link = ref ? ` https://stayshay.com/listing/${ref.toLowerCase()}` : "";
   switch (intent) {
     case "view":
-      return ref ? `Hi ${HELPER.name}, I'd like to view ${ref}.${link} When can I see it?` : `Hi ${HELPER.name}, I'd like to book a viewing. Area: … Budget: …`;
+      return ref ? `Hi Stayshay, I'd like to view ${ref}.${link} When can I see it?` : `Hi Stayshay, I'd like to book a viewing. Area: … Budget: …`;
     case "find":
-      return `Hi ${HELPER.name}, please find me a place. Type (bed space / partition / room / studio): … Area: … Budget: … Move-in: …`;
+      return `Hi Stayshay, please find me a place. Type (bed space / partition / room / studio): … Area: … Budget: … Move-in: …`;
     case "list":
-      return `Hi ${HELPER.name}, I want to rent out my property. Type: … Area: … Rent: …`;
+      return `Hi Stayshay, I want to rent out my property. Type: … Area: … Rent: …`;
     case "services":
-      return `Hi ${HELPER.name}, I need a home service (cleaning / salon at home / pick & drop / movers). Area: … Date: …`;
+      return `Hi Stayshay, I need a home service (cleaning / salon at home / pick & drop / movers). Area: … Date: …`;
     default:
-      return ref ? `Hi ${HELPER.name}, I have a question about ${ref}.${link}` : `Hi ${HELPER.name}, I need help finding a place.`;
+      return ref ? `Hi Stayshay, I have a question about ${ref}.${link}` : `Hi Stayshay, I need help finding a place.`;
   }
 }
 
@@ -64,7 +63,7 @@ const CHOICES: { id: Intent; label: string; hint: string; icon: IconName; ask: s
     hint: "Bed space to 2BHK",
     icon: "key",
     ask: "I want to rent a place.",
-    wa: `Hi ${HELPER.name}, I want to rent. Type: … Area: … Budget: … Move-in: …`,
+    wa: `Hi Stayshay, I want to rent. Type: … Area: … Budget: … Move-in: …`,
     line: "home",
     links: [["Search all places", "/search"], ["This week's deals", "/deals"], ["Find it for me in 24h", "/move-in"]],
   },
@@ -74,7 +73,7 @@ const CHOICES: { id: Intent; label: string; hint: string; icon: IconName; ask: s
     hint: "Off-plan & ready homes",
     icon: "home",
     ask: "I want to buy a home in Dubai.",
-    wa: `Hi ${HELPER.name}, I want to buy a home. Budget: … Bedrooms: … Area: … Cash / mortgage / payment plan: …`,
+    wa: `Hi Stayshay, I want to buy a home. Budget: … Bedrooms: … Area: … Cash / mortgage / payment plan: …`,
     line: "home",
     links: [["Homes for sale", "/buy"], ["Own at the cost of rent", "/own-a-studio"]],
   },
@@ -108,10 +107,8 @@ function readJourney(): { path: string; title: string }[] {
 }
 
 /**
- * Patricia's helper (Dec 21, founder): a few seconds in, her card glides up once per visit and asks
- * "What would you like help with?" — Buy · Rent · Ride · Care. A tap starts a chat with Shay (Claude, the AI on her
- * team), who already knows the pages this visitor looked at. WhatsApp with the real Patricia is always one tap away.
- * When the AI is off, each choice falls back to the right pages and a pre-written WhatsApp message.
+ * The floating search (Dec 24, founder: an AI search, not "Patricia's help"). It opens on neighbourhoods, best-value
+ * homes, rides and offers (ask-panel.tsx); a question it can't turn into a search is answered in the chat right here.
  */
 export function TeamHelp() {
   const path = usePathname() ?? "/";
@@ -197,7 +194,7 @@ export function TeamHelp() {
   const choice = CHOICES.find((c) => c.id === intent);
 
   const openWa = (text: string, line: "home" | "rides" | "care", tag: string) => {
-    pingWa("team", `${HELPER.name} ${tag}${ref ? ` ${ref}` : ""}`);
+    pingWa("team", `Team ${tag}${ref ? ` ${ref}` : ""}`);
     window.open(stayshayWhatsapp(text, { listing: ref, area, line }), "_blank", "noopener");
   };
 
@@ -221,28 +218,16 @@ export function TeamHelp() {
       if (j.error === "unavailable" || j.error === "offline") {
         setAiOff(true);
         track("helper_ai_off", { intent: it });
-        setMsgs((m) => [...m, { role: "assistant", text: `${HELPER.name} can take this on WhatsApp right now, or jump straight to the right page below.` }]);
+        setMsgs((m) => [...m, { role: "assistant", text: `Our team can take this on WhatsApp right now, or jump straight to the right page below.` }]);
         return;
       }
-      const fallback = res.status === 429 ? "You're quick! Give me a few seconds and try again." : `Sorry, I didn't catch that. ${HELPER.name} is on WhatsApp too.`;
+      const fallback = res.status === 429 ? "You're quick! Give me a few seconds and try again." : `Sorry, I didn't catch that. Our team is on WhatsApp too.`;
       setMsgs((m) => [...m, { role: "assistant", text: j.reply ?? fallback, cards: j.cards ?? [] }]);
     } catch {
-      setMsgs((m) => [...m, { role: "assistant", text: `I lost the connection for a second. ${HELPER.name} is on WhatsApp if you prefer.` }]);
+      setMsgs((m) => [...m, { role: "assistant", text: `I lost the connection for a second. Our team is on WhatsApp if you prefer.` }]);
     } finally {
       setBusy(false);
     }
-  };
-
-  const pick = (c: (typeof CHOICES)[number]) => {
-    setIntent(c.id);
-    track("helper_intent", { intent: c.id, path });
-    // Rides are Shay's: two places and a price, no chat needed.
-    if (c.id === "ride") {
-      setOpen(false);
-      setIntent(null);
-      return openRide({ src: "patricia" });
-    }
-    void send(c.ask, c.id);
   };
 
   const restart = () => {
@@ -265,61 +250,36 @@ export function TeamHelp() {
       {open && (
         <div
           role="dialog"
-          aria-label={`Help from ${HELPER.name}`}
-          className="helper-3d relative flex max-h-[min(640px,calc(100dvh-120px))] w-[360px] max-w-[calc(100vw-24px)] flex-col rounded-[26px] bg-white shadow-[0_28px_70px_rgb(9_44_34/0.28)] ring-1 ring-line"
+          aria-label="Search or ask"
+          className="helper-3d relative flex max-h-[min(720px,calc(100dvh-110px))] w-[440px] max-w-[calc(100vw-24px)] flex-col rounded-[26px] bg-white shadow-[0_28px_70px_rgb(9_44_34/0.28)] ring-1 ring-line"
         >
-          <div className={`relative flex shrink-0 items-center gap-3 rounded-t-[26px] bg-brand text-white ${chatting ? "px-4 py-3.5" : "min-h-[104px] py-4 pl-[136px] pr-4"}`}>
-            <span className={chatting ? "relative size-12 shrink-0" : "helper-face absolute -top-9 left-4 h-[124px] w-[104px]"}>
-              <Image src={HELPER.photo} alt={HELPER.name} fill sizes="104px" className={`object-cover ring-[3px] ring-white ${chatting ? "rounded-full" : "rounded-[24px]"}`} />
-              <span className="absolute bottom-0 right-0 size-3.5 rounded-full bg-[#25D366] ring-2 ring-[#1a5f45]" aria-hidden />
+          <div className="flex shrink-0 items-center gap-3 px-4 pb-3 pt-4">
+            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-white">
+              <Icon name="sparkle" size={20} className="ask-spark" />
             </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[15.5px] font-bold">
-                Hi, I’m {HELPER.name} <span className="team-wave inline-block">👋</span>
-              </span>
-              <span className="block text-[13px] text-white/80">{chatting ? "Shay, our AI, answers instantly · I’m on WhatsApp" : `${HELPER.role} · online now`}</span>
+            <span className="min-w-0 flex-1 leading-tight">
+              <span className="block text-[19px] font-bold text-ink">{chatting ? "Stayshay AI" : "What do you need?"}</span>
+              <span className="block text-[14px] text-ink-2">{chatting ? "Answers from live homes and rides" : ref ? `Or ask anything about ${ref}` : "Say it in your own words"}</span>
             </span>
             {chatting && (
-              <button onClick={restart} aria-label="Start over" className="grid size-8 place-items-center rounded-full bg-white/15 text-[13px] font-bold hover:bg-white/25">
+              <button onClick={restart} aria-label="Start over" className="grid size-11 place-items-center rounded-full bg-surface text-ink">
                 <Icon name="chevron-left" size={15} />
               </button>
             )}
-            <button onClick={() => setOpen(false)} aria-label="Close" className="grid size-8 place-items-center rounded-full bg-white/15 hover:bg-white/25">
+            <button onClick={() => setOpen(false)} aria-label="Close" className="grid size-11 place-items-center rounded-full bg-surface text-ink">
               <Icon name="close" size={14} />
             </button>
           </div>
 
           {!chatting ? (
-            <div className="overflow-y-auto rounded-b-[26px]">
-              <p className="px-4 pt-7 text-[19px] font-bold leading-snug text-ink">What would you like help with?</p>
-              <p className="px-4 pt-0.5 text-[13px] text-muted">{ref ? `Or ask me anything about ${ref}.` : "Pick one, I’ll take it from there."}</p>
-              <div className="helper-deck grid grid-cols-2 gap-2 p-3">
-                {CHOICES.map((c, i) => (
-                  <button
-                    key={c.id}
-                    onClick={() => pick(c)}
-                    style={{ animationDelay: `${260 + i * 80}ms` }}
-                    className="helper-tile group flex flex-col items-start gap-2 rounded-[18px] border border-line p-3 text-left transition hover:-translate-y-0.5 hover:border-brand hover:bg-[#f2faf5] hover:shadow-[0_10px_24px_-14px_rgb(18_61_46/0.5)]"
-                  >
-                    <span className="grid size-10 place-items-center rounded-full bg-mint text-brand transition group-hover:bg-brand group-hover:text-white">
-                      <Icon name={c.icon} size={19} />
-                    </span>
-                    <span>
-                      <span className="block text-[15px] font-bold text-ink">{c.label}</span>
-                      <span className="block text-[13px] leading-tight text-muted">{c.hint}</span>
-                    </span>
-                  </button>
-                ))}
-              </div>
-              <div className="px-3 pb-3">
-                <button
-                  onClick={() => openWa(helpText(ref ? "view" : "chat", path), "home", "chat")}
-                  className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] text-[14.5px] font-bold text-white shadow-[0_10px_24px_-10px_rgb(37_211_102/0.9)] hover:brightness-105"
-                >
-                  <Icon name="whatsapp" size={17} /> Chat with {HELPER.name} on WhatsApp
-                </button>
-                <p className="mt-2 text-center text-[13px] text-muted">Free · never pay before viewing</p>
-              </div>
+            <div className="overflow-y-auto overscroll-contain rounded-b-[26px] px-4 pb-4 pt-2">
+              <AskPanel sheet onDone={() => setOpen(false)} onAsk={(q) => (setIntent("rent"), setOpen(true), track("helper_ask", { path }), void send(q, "rent"))} />
+              <button
+                onClick={() => openWa(helpText(ref ? "view" : "chat", path), "home", "chat")}
+                className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-full border border-line-strong bg-white text-[15px] font-bold text-ink transition hover:border-brand"
+              >
+                <Icon name="whatsapp" size={18} className="text-brand" /> Chat with our team on WhatsApp
+              </button>
             </div>
           ) : (
             <>
@@ -383,8 +343,8 @@ export function TeamHelp() {
                   </form>
                 )}
                 <div className="mt-2 flex items-center justify-between gap-2 px-1 text-[13px]">
-                  <button onClick={() => choice && openWa(choice.wa, choice.line, choice.id)} className="flex items-center gap-1.5 font-semibold text-[#128C4A] hover:underline">
-                    <Icon name="whatsapp" size={14} /> {choice?.line === "rides" ? "Rides team" : choice?.line === "care" ? "Care team" : HELPER.name} on WhatsApp
+                  <button onClick={() => choice && openWa(choice.wa, choice.line, choice.id)} className="flex items-center gap-1.5 font-semibold text-brand hover:underline">
+                    <Icon name="whatsapp" size={14} /> Our team on WhatsApp
                   </button>
                   {!me && (
                     <a href={`/api/auth/google?soft=1&next=${encodeURIComponent(path)}`} onClick={() => track("helper_google", {})} className="text-muted hover:text-ink hover:underline">
@@ -404,22 +364,16 @@ export function TeamHelp() {
             setOpen(true);
             track("helper_open", { path });
           }}
-          aria-label={`Help from ${HELPER.name} of the Stayshay team`}
+          aria-label="Search or ask for a home, ride or care"
           aria-expanded={open}
-          className="team-bubble group flex h-[62px] items-center gap-2.5 rounded-full bg-white py-1.5 pl-1.5 pr-1.5 shadow-[0_14px_36px_rgb(9_44_34/0.28)] ring-1 ring-line transition hover:-translate-y-0.5 md:pr-5"
+          className="team-bubble flex h-[58px] items-center gap-3 rounded-full bg-brand-deep p-1.5 text-white shadow-[0_14px_36px_rgb(9_44_34/0.35)] transition hover:-translate-y-0.5 md:pr-6"
         >
-          <span className="relative size-[50px] shrink-0">
-            <Image src={HELPER.photo} alt="" fill sizes="50px" className="rounded-full object-cover" priority={false} />
-            <span className="absolute bottom-0 right-0 size-3.5 rounded-full bg-[#25D366] ring-2 ring-white" aria-hidden />
-            <span className="team-wave absolute -left-1.5 -top-1.5 grid size-6 place-items-center rounded-full bg-white text-[14px] shadow-md" aria-hidden>
-              👋
-            </span>
+          <span className="grid size-[46px] shrink-0 place-items-center rounded-full bg-lime text-brand-deep">
+            <Icon name="sparkle" size={22} className="ask-spark" />
           </span>
           <span className="hidden text-left leading-tight md:block">
-            <span className="block text-[14px] font-bold text-ink">{chatting ? "Back to chat" : "Need help?"}</span>
-            <span className="flex items-center gap-1 text-[13px] text-ink-2">
-              <Icon name="chat" size={12} className="text-brand" /> {HELPER.name} · online
-            </span>
+            <span className="block text-[15px] font-bold">{chatting ? "Back to your chat" : "Ask or search"}</span>
+            <span className="block text-[13px] text-white/80">Homes, rides, care</span>
           </span>
         </button>
       )}

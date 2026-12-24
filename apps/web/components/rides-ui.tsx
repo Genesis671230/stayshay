@@ -26,7 +26,7 @@ export function RideHero({ eyebrow, h1, answer, photo, children, points, premium
         <div className="px-1 pt-6">
           <p className="text-[15.5px] leading-relaxed text-white/85 md:text-[16px]">{answer}</p>
           <ul className="mt-5 grid grid-cols-2 gap-2.5 md:grid-cols-4 text-[14px] text-white/90">
-            {(points ?? ["Fixed price, no meter", "Flight tracking", "60 min free waiting", "Pay cash or card"]).map((t) => (
+            {(points ?? ["Price before you go", "Flight tracking", "60 min free waiting", "Pay cash or card"]).map((t) => (
               <li key={t} className="flex items-center gap-2">
                 <span className={`grid size-5 shrink-0 place-items-center rounded-full ${premium ? "bg-[#e9cf98]" : "bg-[#6ee7b7]"} text-[#06190f]`}>
                   <Icon name="check" size={12} />
@@ -114,7 +114,7 @@ export function RentalLinks({ except }: { except?: string }) {
 export function RideSteps() {
   const steps: [string, string][] = [
     ["Book in 30 seconds", "Pick-up and drop-off. The price shows straight away, Salik included."],
-    ["Agree on WhatsApp", "We confirm the time, the car, the driver and one fixed price."],
+    ["Agree on WhatsApp", "We confirm the time, the car, the driver and your final price."],
     ["Ride", "Your driver waits with your name. Pay cash or card, or by link before the ride."],
   ];
   return (
@@ -142,7 +142,7 @@ export function HomeRides() {
         <div className="relative grid gap-8 lg:grid-cols-[1fr_1.15fr] lg:items-center">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full bg-[#ff5a36] px-3 py-1 text-[11.5px] font-extrabold uppercase tracking-[0.12em]">
-              <Icon name="car" size={13} /> Fixed price rides
+              <Icon name="car" size={13} /> Rides
             </p>
             <h2 className="font-display mt-3 text-[30px] leading-[1.08] md:text-[44px]">Landing in the UAE? Your driver is waiting.</h2>
             <p className="mt-3 max-w-[460px] text-[15px] text-white/80">DXB, Abu Dhabi, Al Maktoum and Sharjah airports to your room, Dubai ↔ Abu Dhabi, and car rental by the day or month.</p>

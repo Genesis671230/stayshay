@@ -28,7 +28,7 @@ export default async function RidePaid({ searchParams }: { searchParams: Promise
           <p className="mt-4 rounded-[14px] bg-surface p-4 text-left text-[13.5px] text-ink-2">
             <b>What happens next:</b> we WhatsApp you the driver’s name, number and car before pick-up. Free cancellation up to 6 hours before; full refund if we can’t confirm your car.
           </p>
-          <a href={stayshayWhatsapp(`Hi Patricia, I paid for ride ${b?.id ?? ""}. Please send the driver details.`)} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex h-12 items-center rounded-full bg-[#25D366] px-6 text-[15px] font-semibold text-white">
+          <a href={stayshayWhatsapp(`Hi Stayshay, I paid for ride ${b?.id ?? ""}. Please send the driver details.`)} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex h-12 items-center rounded-full bg-whatsapp px-6 text-[15px] font-semibold text-white">
             Message us on WhatsApp
           </a>
           <p className="mt-4 text-[13px]">

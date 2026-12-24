@@ -167,7 +167,7 @@ function Row({ b, err, save, payLink }: { b: RideBooking; err?: string; save: (p
             <CreditCard size={14} /> {b.checkoutUrl ? "New pay link" : "Create pay link"}
           </button>
         )}
-        <a href={wa(b.phone, rideQuoteMessage(b))} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center gap-1 rounded-full bg-[#25D366] px-3 text-[12.5px] font-semibold text-white">
+        <a href={wa(b.phone, rideQuoteMessage(b))} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center gap-1 rounded-full bg-whatsapp px-3 text-[12.5px] font-semibold text-white">
           <MessageCircle size={14} /> Send {b.checkoutUrl ? "price + pay link" : "price"}
         </a>
         {b.driverPhone && (

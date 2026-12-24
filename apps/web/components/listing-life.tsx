@@ -64,11 +64,11 @@ export function ListingLife({ areaSlug, areaName, type }: { areaSlug: string; ar
                 </li>
               ))}
               {!air && !hubs.length && (
-                <li className="py-2.5 text-white/80">Airport pick-up at a fixed price and a monthly pick &amp; drop to work, from about AED 450 a month.</li>
+                <li className="py-2.5 text-white/80">Airport pick-up and a monthly pick &amp; drop to work, from about AED 450 a month.</li>
               )}
             </ul>
             <div className="mt-auto flex gap-2 pt-4">
-              <WaButton text={rideMsg} kind="ride" label={`listing_life ${areaName}`} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[#25D366] text-[14px] font-bold text-white hover:brightness-105">
+              <WaButton text={rideMsg} kind="ride" label={`listing_life ${areaName}`} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-whatsapp text-[14px] font-bold text-white">
                 <Icon name="whatsapp" size={17} /> Book now
               </WaButton>
               <Link href={p ? ridePath("airport-pickup", p) : "/transfers"} className="flex h-11 items-center justify-center gap-1 rounded-full px-4 text-[13.5px] font-semibold text-white ring-1 ring-white/25 hover:bg-white/10">

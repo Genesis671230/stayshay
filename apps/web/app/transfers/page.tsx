@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { areaRidePlaces, ridePath } from "@/lib/area-rides";
+import { CarLine } from "@/components/car-line";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/sections";
 import { MarketplaceProvider } from "@/components/marketplace";
@@ -15,8 +16,8 @@ import { RIDE_FAQ, ROUTES } from "@/lib/rides";
 import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Dubai airport transfer at a fixed price | DXB, AUH, Dubai to Abu Dhabi",
-  description: "Book a private airport pick-up or city-to-city car in Dubai, Abu Dhabi and Sharjah. Fixed price, flight tracking, 60 min free waiting. DXB, AUH, DWC and SHJ.",
+  title: "Dubai airport transfer: price in seconds | DXB, AUH, Dubai to Abu Dhabi",
+  description: "Book a private airport pick-up or city-to-city car in Dubai, Abu Dhabi and Sharjah. Instant estimate, Salik included, flight tracking, 60 min free waiting. DXB, AUH, DWC and SHJ.",
   alternates: { canonical: "/transfers" },
   keywords: ["dubai airport transfer", "abu dhabi airport to dubai taxi", "dubai to abu dhabi car service", "dxb airport pick up", "private driver dubai"],
 };
@@ -33,9 +34,10 @@ export default function Page() {
       />
       <Header />
       <main className="bg-[#f7faf8]">
-        <RideHero eyebrow="Airport & city rides" h1="Land in the UAE. Your driver is already waiting." answer={`Dubai, Abu Dhabi, Sharjah and Al Maktoum airports to your room, hotel or office, plus city-to-city rides across the Emirates. ${ROUTES.length} fixed-price routes from AED 200, flight tracking and a driver waiting with your name.`} photo={RP.arrivals}>
+        <RideHero eyebrow="Airport & city rides" h1="Land in the UAE. Your driver is already waiting." answer={`Dubai, Abu Dhabi, Sharjah and Al Maktoum airports to your room, hotel or office, plus city-to-city rides across the Emirates. ${ROUTES.length} routes from AED 200, flight tracking and a driver waiting with your name.`} photo={RP.arrivals}>
           <RideBooking mode="transfer" />
         </RideHero>
+        <CarLine />
         <TrustStrip />
         <div className="h-10" />
         <section className="mx-auto max-w-[1180px] px-4 pb-14 md:px-8">
@@ -80,8 +82,8 @@ export default function Page() {
         <section className="mx-auto max-w-[860px] px-4 pb-16 md:px-8">
           <Faq faq={RIDE_FAQ} />
         </section>
-        <FinalCta title="Book the ride before you board." sub="One fixed price, tolls and parking included, a driver at arrivals and a real person on WhatsApp." wa="Hi Patricia, I need an airport pick-up. Flight and date: " />
-        <StickyRideBar label="Airport & city transfers" price="Fixed price" wa="Hi Patricia, I need an airport pick-up. Flight and date: " />
+        <FinalCta title="Book the ride before you board." sub="Tolls and parking included, a driver at arrivals and a real person on WhatsApp." wa="Hi Stayshay, I need an airport pick-up. Flight and date: " />
+        <StickyRideBar label="Airport & city transfers" price="See your estimate" wa="Hi Stayshay, I need an airport pick-up. Flight and date: " />
       </main>
       <Footer />
     </MarketplaceProvider>

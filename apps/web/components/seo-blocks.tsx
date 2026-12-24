@@ -78,10 +78,7 @@ export function DealList({ listings, n }: { listings: Listing[]; n: number }) {
   return (
     <div className="not-prose my-8 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
       {deals.map((d) => (
-        <div key={d.listing.id}>
-          <ListingCard listing={d.listing} />
-          {!!d.reasons.length && <p className="mt-2 text-[13px] font-medium text-fresh">{d.reasons.slice(0, 3).join(" · ")}</p>}
-        </div>
+        <ListingCard key={d.listing.id} listing={d.listing} />
       ))}
     </div>
   );

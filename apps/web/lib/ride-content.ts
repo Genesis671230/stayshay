@@ -72,7 +72,7 @@ export function routeGuide(r: Route): GuideBlock[] {
   blocks.push({
     h: `How much does ${r.from.short} to ${r.to.short} cost?`,
     p: [
-      `A private sedan starts from AED ${sedan} one way with Stayshay, and the exact fixed price is confirmed before you travel. It includes Salik road tolls${fromAir ? ", airport parking and 60 minutes of free waiting after landing" : " and waiting time at pick-up"}.`,
+      `A private sedan starts from AED ${sedan} one way with Stayshay, and we confirm the final price before you travel. It includes Salik road tolls${fromAir ? ", airport parking and 60 minutes of free waiting after landing" : " and waiting time at pick-up"}.`,
       `Travelling as a group? A 7-seat van starts from AED ${van}, about AED ${Math.ceil(van / 7)} per person when full. For business travel or a special arrival, a luxury car (Mercedes E or S class or similar) starts from AED ${lux}.`,
     ],
     table: VEHICLES.map((v) => [`${v.name} · ${v.seats}, ${v.bags}`, startingAed(routeFare(r, v.key))]),
@@ -100,10 +100,10 @@ export function routeGuide(r: Route): GuideBlock[] {
     h: `Taxi, ride app or a booked car: which is better for ${r.from.short} to ${r.to.short}?`,
     p: [
       `A metered taxi or a ride app is fine for short hops when you travel light. A booked private car is better when ${fromAir ? "you land tired with luggage, arrive late at night, or don't want to queue at the taxi rank" : "you travel with luggage or family, need to be somewhere on time, or want to know the price before you go"}.`,
-      `With a booked car the price is fixed before you travel and does not change with traffic, the driver ${fromAir ? "tracks your flight" : "is confirmed in advance"}, and you can choose a van for 7 people or a luxury car.`,
+      `With a booked car you know the price before you travel, the driver ${fromAir ? "tracks your flight" : "is confirmed in advance"}, and you can choose a van for 7 people or a luxury car.`,
     ],
     list: [
-      "Fixed price agreed before you travel: no meter, no surge",
+      "Final price confirmed before you travel, Salik included",
       "Salik tolls and airport parking already included",
       "Driver's name and car sent on WhatsApp before pick-up",
       "Child seats free on request",
@@ -237,7 +237,7 @@ export function rentalGuide(r: Rental): GuideBlock[] {
         h: `How does ${phrase(r.name)} work?`,
         p: [
           `You get a fixed seat in a van or car that collects you at the same time every working day and brings you home in the evening. You pay once a month. No car to buy, no insurance, no parking or Salik to pay, and no fighting for a taxi at 7am.`,
-          `Send your pick-up building, your office, your working days and hours. We match you with a route that already runs past you, or set up a new one, and send one fixed monthly price on WhatsApp.`,
+          `Send your pick-up building, your office, your working days and hours. We match you with a route that already runs past you, or set up a new one, and send one monthly payment on WhatsApp.`,
         ],
         list: ["Same driver and same time each day", "Shared seat (cheapest) or a private car", "Pay monthly, cancel with one month's notice", "Air-conditioned, licensed vehicles"],
       },
