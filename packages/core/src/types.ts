@@ -124,6 +124,8 @@ export interface Listing {
   confirmedAt?: string | null;
   /** Paid featuring (set in admin): shown first and badged until this time. */
   featuredUntil?: string | null;
+  /** Middle price of the same type in the same area on Stayshay (5+ homes), only when this home is clearly below it. */
+  usualAed?: number;
   /** Admin-only: the lister's WhatsApp. Stripped before anything reaches renters. */
   listerPhone?: string;
   /** Admin-only: where the listing was found (e.g. a Facebook group post). Never public. */

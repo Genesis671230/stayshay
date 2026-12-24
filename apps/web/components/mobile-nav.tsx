@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { openHelp } from "@/lib/shay-bus";
 import { Icon, type IconName } from "./ui";
 
 const ITEMS: { label: string; href?: string; icon?: IconName; match?: (p: string) => boolean }[] = [
@@ -12,9 +13,6 @@ const ITEMS: { label: string; href?: string; icon?: IconName; match?: (p: string
   { label: "Buy", href: "/buy", icon: "key", match: (p) => p.startsWith("/buy") },
   { label: "Account", href: "/account", icon: "users", match: (p) => /^\/(account|login|refer)/.test(p) },
 ];
-
-/** The one help entry point on phones: Patricia's panel, opened from the tab bar instead of a bubble over the photos. */
-export const openHelp = () => window.dispatchEvent(new CustomEvent("team:open"));
 
 /** Ride pages: the booking form is the page, so home search and tabs stay out of its way on phones. */
 export const isRidePath = (p: string) => /^\/(rides|transfers|car-rental|airport-pickup|car-lift|car-service)\b/.test(p);

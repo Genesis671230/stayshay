@@ -1,183 +1,187 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { RideQuote } from "@/lib/ride-quote";
 import { ridesWhatsapp } from "@/lib/contact";
-import { PLACE_NAMES, VEHICLES, commuteRange, placeByName, quoteFare, roadKm, type Vehicle } from "@/lib/rides";
 import { pingWa } from "./wa-button";
 import { trackLead } from "./analytics";
 import { trackClick } from "./track";
 import { Icon } from "./ui";
 import { PhoneField } from "./phone-field";
-import { Choice, DayPicker, Stepper, WaQuote, dayIso, rideField as field, rideLabel as label, type Day } from "./ride-form-parts";
+import { PlaceInput, type Spot } from "./place-input";
+import { TripMap } from "./trip-map";
+import { Choice, Stepper, WaQuote, rideField as field, rideLabel as label } from "./ride-form-parts";
 
 /**
- * One booking card for every ride page, phone first. The trip comes first and nothing personal is asked for it:
- *   transfer → from, to, when, people, car     monthly → home, work, hours, days, seat     rental → car, how long, when
- * Then two ways to finish: one tap to WhatsApp with the whole trip typed out (the main button), or leave a name and
- * number and the team writes first. Prices shown are always "from"; the server prices a card payment itself.
+ * One form for every ride page, and it only asks where. Two places in, and the price is there: road distance, Salik
+ * included. Day, people and car are agreed on WhatsApp, where the whole trip arrives already typed out.
+ *   transfer → pick-up, drop-off     monthly → home, work     rental → where, for how long
+ *   service → pick-up (and where to, if it varies), priced by the page it is on
  */
-
-type Props =
-  | { mode: "transfer"; from?: string; to?: string; km?: number; fareKey?: string; airport?: boolean }
+export type RideBookingProps = { onSent?: () => void; bare?: boolean } & (
+  | { mode: "transfer"; from?: string | Spot; to?: string | Spot; km?: number; fareKey?: string; airport?: boolean }
   | { mode: "monthly"; what: string; city: string; home?: string; work?: string; school?: boolean }
-  | { mode: "rental"; what: string; city: string; car?: string; driver?: boolean; area?: string };
+  | { mode: "rental"; what: string; city: string; car?: string; driver?: boolean; area?: string }
+  | { mode: "service"; what: string; area: string; destinations: string[]; price: number; unitLabel: string; hourly?: boolean; minHours?: number; wa: string }
+);
 
-const AIRPORTS: [string, string][] = [
-  ["DXB", "Dubai International Airport (DXB)"],
-  ["DWC", "Al Maktoum International Airport (DWC)"],
-  ["Abu Dhabi", "Zayed International Airport, Abu Dhabi (AUH)"],
-  ["Sharjah", "Sharjah International Airport (SHJ)"],
+const LENGTHS = ["A day", "A week", "A month", "Longer"];
+const LANDING: [string, Spot][] = [
+  ["Dubai T3", { name: "DXB Terminal 3", lat: 25.2457, lng: 55.3587 }],
+  ["Dubai T1", { name: "DXB Terminal 1", lat: 25.2487, lng: 55.3528 }],
+  ["Dubai T2", { name: "DXB Terminal 2", lat: 25.2636, lng: 55.3489 }],
+  ["Abu Dhabi", { name: "Zayed International Airport, Abu Dhabi (AUH)", lat: 24.4431, lng: 54.6511 }],
+  ["Sharjah", { name: "Sharjah International Airport (SHJ)", lat: 25.3214, lng: 55.5203 }],
 ];
-const CARS = ["Economy", "Sedan", "SUV", "7-seater / van", "Luxury"];
-const LENGTHS = ["1 day", "2–3 days", "1 week", "1 month", "3 months+"];
-const HOURS = ["3 hours", "5 hours", "Full day", "Several days", "Monthly"];
-const isAirport = (x: string) => placeByName(x)?.kind === "airport" || /airport|\b(dxb|dwc|auh|shj)\b/i.test(x);
+const spot = (v?: string | Spot): Spot => (typeof v === "string" ? { name: v, ok: !!v } : (v ?? { name: "" }));
+const pinLink = (s: Spot) => (s.lat != null ? `https://maps.google.com/?q=${s.lat},${s.lng}` : "");
 const lines = (rows: (string | false | undefined)[]) => rows.filter(Boolean).join("\n");
+const isAir = (s: Spot) => /airport|terminal|\b(dxb|dwc|auh|shj)\b/i.test(s.name);
 
-export function RideBooking(props: Props) {
-  const { mode } = props;
-  const [from, setFrom] = useState(mode === "transfer" ? props.from ?? "" : mode === "monthly" ? props.home ?? "" : props.area ?? "");
-  const [to, setTo] = useState(mode === "transfer" ? props.to ?? "" : mode === "monthly" ? props.work ?? "" : "");
-  const [day, setDay] = useState<Day>({ pick: "tomorrow", date: "" });
-  const [time, setTime] = useState("");
-  const [back, setBack] = useState("");
-  const [week, setWeek] = useState("Mon–Fri");
-  const [seat, setSeat] = useState("Shared seat");
-  const [v, setV] = useState<Vehicle>("sedan");
-  const [pax, setPaxRaw] = useState(1);
-  const [flight, setFlight] = useState("");
-  const [car, setCar] = useState((mode === "rental" && props.car) || "Economy");
-  const withDriver = mode === "rental" && !!props.driver;
-  const [length, setLength] = useState(withDriver ? "5 hours" : "1 month");
-  const [driver, setDriver] = useState(withDriver);
-  const [who, setWho] = useState({ name: "", phone: "", note: "", website: "" });
+/** Counts up to the price, so the moment it lands is noticed. */
+function Money({ n }: { n: number }) {
+  const [v, setV] = useState(n);
+  const last = useRef(0);
+  useEffect(() => {
+    const a = last.current;
+    last.current = n;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setV(n);
+    const t0 = performance.now();
+    let id = requestAnimationFrame(function step(t) {
+      const p = Math.min(1, (t - t0) / 550);
+      setV(Math.round(a + (n - a) * (1 - (1 - p) ** 3)));
+      if (p < 1) id = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [n]);
+  return (
+    <span className="font-figure tabular-nums" aria-label={`AED ${n}`}>
+      AED {v.toLocaleString("en-US")}
+    </span>
+  );
+}
+
+export function RideBooking(props: RideBookingProps) {
+  const { mode, bare = false } = props;
+  const [from, setFrom] = useState<Spot>(() => spot(mode === "transfer" ? props.from : mode === "monthly" ? props.home : props.area === "Dubai" ? "" : props.area));
+  const [to, setTo] = useState<Spot>(() => spot(mode === "transfer" ? props.to : mode === "monthly" ? props.work : mode === "service" ? props.destinations[0] : ""));
+  const [driver, setDriver] = useState(mode === "rental" && !!props.driver);
+  const [length, setLength] = useState("");
+  const minHours = mode === "service" ? (props.minHours ?? 1) : 1;
+  const [hours, setHours] = useState(minHours);
+  const [quote, setQuote] = useState<RideQuote | null>(null);
+  const [pricing, setPricing] = useState(false);
+  const [who, setWho] = useState({ name: "", phone: "", website: "" });
   const [form, setForm] = useState(false);
-  const [state, setState] = useState<{ busy?: "send" | "pay"; done?: string; errors?: Record<string, string>; error?: string }>({});
-  const nameRef = useRef<HTMLInputElement>(null);
+  const [state, setState] = useState<{ busy?: boolean; done?: string; errors?: Record<string, string>; error?: string }>({});
+  const routed = mode === "transfer" || mode === "monthly";
 
-  // A bigger group needs a bigger car: move up on its own, never down.
-  const setPax = (n: number) => {
-    setPaxRaw(n);
-    if (n > 4) setV("van");
-    else if (n > 3) setV((x) => (x === "van" ? x : "suv"));
-  };
+  // Both ends known: price it straight away. A changed end always clears the old price first.
   useEffect(() => {
-    const on = (e: Event) => {
-      const k = (e as CustomEvent<string>).detail;
-      if (VEHICLES.some((x) => x.key === k)) setV(k as Vehicle);
-    };
-    window.addEventListener("ride:pick", on);
-    return () => window.removeEventListener("ride:pick", on);
-  }, []);
-  useEffect(() => {
-    if (form) nameRef.current?.focus({ preventScroll: false });
-  }, [form]);
+    setQuote(null);
+    if (!routed || !from.ok || !to.ok) return setPricing(false);
+    setPricing(true);
+    const stop = new AbortController();
+    fetch("/api/ride/quote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ from, to }), signal: stop.signal })
+      .then((r) => r.json())
+      .then((j: { ok: boolean; quote?: RideQuote; from?: Spot; to?: Spot }) => {
+        setPricing(false);
+        if (!j.ok || !j.quote) return;
+        setQuote(j.quote);
+        // Pages start with a name only ("Dubai Marina"): remember its point so the WhatsApp message carries its pin.
+        if (from.lat == null && j.from) from.lat = j.from.lat, (from.lng = j.from.lng);
+        if (to.lat == null && j.to) to.lat = j.to.lat, (to.lng = j.to.lng);
+        trackClick("ride_quote", `${from.name} → ${to.name}`.slice(0, 80));
+      })
+      .catch((e: Error) => e.name !== "AbortError" && setPricing(false));
+    return () => stop.abort();
+  }, [routed, from, to]);
 
-  const est = useMemo(() => (mode === "transfer" ? quoteFare(from, to, v) : undefined), [mode, from, to, v]);
-  const seatFrom = useMemo(() => {
-    // School seats are priced differently from office commutes, so no figure is shown there.
-    if (mode !== "monthly" || props.school) return undefined;
-    const a = placeByName(from);
-    const b = placeByName(to);
-    return a?.lat != null && b?.lat != null && a.key !== b.key ? commuteRange(roadKm(a, b))[0] : undefined;
-  }, [mode, props, from, to]);
-  const vehicle = VEHICLES.find((x) => x.key === v)!;
-  const airportPickup = mode === "transfer" && isAirport(from);
   const school = mode === "monthly" && !!props.school;
   const what = mode === "transfer" ? "" : props.what;
-
-  const when = `${day.pick === "date" && day.date ? day.date : day.pick}${time ? `, ${time}` : ""}`;
+  const price = mode === "service" ? props.price * (props.hourly ? hours : 1) : mode === "monthly" ? quote?.monthly : (quote?.offer?.price ?? quote?.price);
+  const was = mode === "transfer" && quote?.offer ? quote.price : undefined;
+  const trip = `${from.name || "?"} → ${to.name || "?"}`;
+  const shown = price ? `Price on the site: from AED ${price}${was ? ` (first ride, ${quote!.offer!.pct}% off AED ${was})` : ""}${mode === "transfer" ? ", Salik included" : mode === "monthly" ? " a month, shared seat" : ""}` : "";
   const message =
     mode === "transfer"
-      ? lines(["Hi Stayshay, please send me a price for this ride:", `From: ${from}`, `To: ${to}`, `${airportPickup ? "Landing" : "Pick-up"}: ${when}`, `Car: ${vehicle.name}, ${pax} ${pax === 1 ? "person" : "people"}`, airportPickup && `Flight number: ${flight.toUpperCase()}`])
+      ? lines(["Hi Stayshay, I'd like to book this ride:", `Pick-up: ${from.name}`, pinLink(from), `Drop-off: ${to.name}`, pinLink(to), quote ? `${quote.km} km, about ${quote.minutes} min` : "", shown, isAir(from) ? "Flight and landing time: " : "Day and time: "])
       : mode === "monthly"
-        ? lines([`Hi Stayshay, please send me a monthly price (${what}):`, `Home: ${from}`, `${school ? "School" : "Work"}: ${to}`, `Arrive by: ${time}`, back && `Finish: ${back}`, `Days: ${week}`, `${seat}, ${pax} ${pax === 1 ? "person" : "people"}`, `Start: ${day.pick === "date" && day.date ? day.date : day.pick}`])
-        : lines([`Hi Stayshay, please send me a price (${what}):`, `Car: ${car}${driver ? " with driver" : ""}`, `For: ${length}`, `Start: ${when}`, `Where: ${from}`]);
-  const label80 = (mode === "transfer" ? `${from || "?"} → ${to || "?"}` : mode === "monthly" ? `${what}: ${from || "?"} → ${to || "?"}` : `${what}: ${car}, ${length}`).slice(0, 80);
+        ? lines([`Hi Stayshay, please send me a monthly price (${what}):`, `Home: ${from.name}`, pinLink(from), `${school ? "School" : "Work"}: ${to.name}`, pinLink(to), shown, "Start and finish times: "])
+        : mode === "rental"
+          ? lines([`Hi Stayshay, please send me options (${what}):`, `${driver ? "With a driver" : "I'll drive"}${length ? `, ${length.toLowerCase()}` : ""}`, from.name && `Where: ${from.name}`, pinLink(from), props.car && `Car: ${props.car}`, "Start day: "])
+          : lines([`${props.wa}${what}`, `Pick-up: ${from.name}`, pinLink(from), to.name && `To: ${to.name}`, props.hourly && `Hours: ${hours}`, shown, "Day and time: "]);
+  const tag = (routed ? `${what ? `${what}: ` : ""}${trip}` : `${what}: ${from.name}`).slice(0, 80);
 
-  const send = async (pay: boolean) => {
-    setState({ busy: pay ? "pay" : "send" });
-    trackClick("ride_form", label80);
-    const base = { ...who, date: dayIso(day), time, from, to, page: location.pathname };
-    const body =
-      mode === "transfer"
-        ? { ...base, mode, vehicle: v, passengers: pax, flight, pay }
-        : mode === "monthly"
-          ? { ...base, mode, what, passengers: pax, car: seat, duration: `monthly, ${week}`, driver: true, note: [back && `Finish ${back}`, who.note].filter(Boolean).join(" · ") }
-          : { ...base, mode, what, car, driver, duration: length };
+  const send = async () => {
+    setState({ busy: true });
+    trackClick("ride_form", tag);
+    const body = {
+      ...who,
+      mode: mode === "service" ? "rental" : mode,
+      what,
+      from: from.name,
+      to: to.name,
+      ...(from.lat != null ? { fromAt: { lat: from.lat, lng: from.lng } } : {}),
+      ...(to.lat != null ? { toAt: { lat: to.lat, lng: to.lng } } : {}),
+      ...(mode === "rental" ? { driver, duration: length, car: props.car } : mode === "service" ? { estimate: price, duration: props.hourly ? `${hours} hours` : props.unitLabel } : mode === "monthly" ? { duration: "monthly", driver: true } : {}),
+      page: location.pathname,
+    };
     const r = await fetch("/api/ride", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
-    const j = (await r?.json().catch(() => null)) as { ok?: boolean; id?: string; payUrl?: string | null; errors?: Record<string, string>; error?: string } | null;
-    if (!j?.ok) return setState({ errors: j?.errors, error: j?.error ?? (j?.errors ? undefined : "That didn't send. Use the WhatsApp button above and we'll take it from there.") });
+    const j = (await r?.json().catch(() => null)) as { ok?: boolean; id?: string; errors?: Record<string, string>; error?: string } | null;
+    if (!j?.ok) return setState({ errors: j?.errors, error: j?.error ?? (j?.errors ? undefined : "That didn't send. Use the WhatsApp button and we'll take it from there.") });
     trackLead("ride", { ride_mode: mode });
-    if (j.payUrl) {
-      trackClick("ride_pay", `${j.id}`);
-      location.href = j.payUrl;
-      return;
-    }
     setState({ done: j.id });
+    props.onSent?.();
   };
 
+  const shell = bare ? "text-ink" : "scroll-mt-24 rounded-[24px] bg-white p-4 text-ink shadow-[0_24px_60px_-30px_rgb(18_61_46/0.45)] ring-1 ring-line sm:p-6";
   if (state.done)
     return (
-      <div id="book" className="ride-pop scroll-mt-24 rounded-[24px] bg-white p-6 text-center shadow-[0_24px_60px_-30px_rgb(18_61_46/0.45)] ring-1 ring-line" role="status">
+      <div id={bare ? undefined : "book"} className={`ride-pop text-center ${shell}`} role="status">
         <span className="mx-auto grid size-14 place-items-center rounded-full bg-[#e8f8ee] text-brand">
           <Icon name="check" size={28} />
         </span>
-        <p className="font-display mt-4 text-[26px] leading-tight">We have your request</p>
-        <p className="mt-1 text-[15px] text-ink-2">Ref {state.done}. We&rsquo;ll send the car and your price on WhatsApp.</p>
-        <a href={ridesWhatsapp(`${message}\nRef: ${state.done}`)} target="_blank" rel="noopener noreferrer" onClick={() => pingWa("ride", `${state.done} ${label80}`.slice(0, 80))} className="mt-5 flex h-[52px] items-center justify-center gap-2 rounded-full bg-[#25D366] text-[16px] font-bold text-white">
-          <Icon name="whatsapp" size={19} /> Get the price faster on WhatsApp
+        <p className="font-display mt-4 text-[26px] leading-tight">We have your trip</p>
+        <p className="mt-1 text-[15px] text-ink-2">Ref {state.done}. We&rsquo;ll message you on WhatsApp to agree the time and car.</p>
+        <a href={ridesWhatsapp(`${message}\nRef: ${state.done}`)} target="_blank" rel="noopener noreferrer" onClick={() => pingWa("ride", `${state.done} ${tag}`.slice(0, 80))} className="mt-5 flex h-[52px] items-center justify-center gap-2 rounded-full bg-[#25D366] text-[16px] font-bold text-white">
+          <Icon name="whatsapp" size={19} /> Message us now
         </a>
       </div>
     );
 
   const err = state.errors ?? {};
-  const title = mode === "transfer" ? (airportPickup ? "Book your airport pick-up" : "Where are you going?") : mode === "monthly" ? (school ? "Your school run" : "Your daily route") : driver ? "Book a car with driver" : "Which car, and for how long?";
-  const price = mode === "transfer" ? (est ? `from AED ${est}` : "") : seatFrom && seat === "Shared seat" ? `from AED ${seatFrom} / month` : "";
+  const title = mode === "transfer" ? "Where are you going?" : mode === "monthly" ? (school ? "Your school run" : "Your daily route") : mode === "rental" ? "Where do you need the car?" : "Where should we pick you up?";
+  const choices = mode === "service" && props.destinations.length > 1;
+  const two = routed;
 
   return (
     <form
-      id="book"
+      id={bare ? undefined : "book"}
       data-track-section={`ride_form_${mode}`}
       onSubmit={(e) => {
         e.preventDefault();
-        if (!form) return setForm(true);
-        void send((e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "pay");
+        if (form) void send();
+        else setForm(true);
       }}
-      className="scroll-mt-24 rounded-[24px] bg-white p-4 text-ink shadow-[0_24px_60px_-30px_rgb(18_61_46/0.45)] ring-1 ring-line sm:p-6"
+      className={shell}
     >
-      <datalist id="ride-places">
-        {PLACE_NAMES.map((p) => (
-          <option key={p} value={p} />
-        ))}
-      </datalist>
+      {!bare && <p className="text-[20px] font-bold leading-tight">{title}</p>}
       <input type="text" name="website" value={who.website} onChange={(e) => setWho({ ...who, website: e.target.value })} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden />
 
-      <div className="flex min-h-7 items-baseline justify-between gap-3">
-        <p className="text-[18px] font-bold leading-tight">{title}</p>
-        {price && <p className="font-figure shrink-0 text-[15px] font-bold text-brand">{price}</p>}
-      </div>
-
-      {mode !== "rental" && (
-        <div className="relative mt-3 grid gap-2">
-          <label className="block">
-            <span className={label}>{mode === "monthly" ? "Home" : "From"}</span>
-            <input className={field} list="ride-places" value={from} onChange={(e) => setFrom(e.target.value)} placeholder={mode === "monthly" ? "Area or building" : "Airport, area or hotel"} required={form} autoComplete="off" enterKeyHint="next" />
-          </label>
-          {mode === "transfer" && (!from || airportPickup) && (
-            <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
-              {AIRPORTS.map(([s, full]) => (
-                <Choice key={s} small on={from === full} onClick={() => setFrom(full)}>
-                  {s}
-                </Choice>
-              ))}
-            </div>
-          )}
-          <label className="block">
-            <span className={label}>{mode === "transfer" ? "To" : school ? "School" : "Work"}</span>
-            <input className={field} list="ride-places" value={to} onChange={(e) => setTo(e.target.value)} placeholder={mode === "transfer" ? "Area, building or hotel" : school ? "School name or area" : "Office area or building"} required={form} autoComplete="off" enterKeyHint="next" />
-          </label>
-          {mode === "transfer" && (
+      <div className={`relative ${bare ? "" : "mt-3.5"} rounded-[18px] border border-line-strong bg-white transition focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/10 ${two ? "pl-9" : ""}`}>
+        {two && (
+          <span className="pointer-events-none absolute bottom-[34px] left-[17px] top-[34px] w-3" aria-hidden>
+            <span className="absolute left-0 top-0 size-3 rounded-full border-[3px] border-brand bg-white" />
+            <span className={`trip-rail absolute bottom-3.5 left-[5px] top-3.5 w-0.5 ${from.ok && to.ok ? "trip-rail-on" : ""}`} />
+            <span className="absolute bottom-0 left-0 size-3 rounded-[3px] bg-[#e0431f]" />
+          </span>
+        )}
+        <PlaceInput label={mode === "monthly" ? "Home" : mode === "rental" ? (driver ? "Pick-up" : "Deliver to") : "Pick-up"} value={from} onChange={setFrom} near={to} locate placeholder="Building, hotel, mall or area" />
+        {two && (
+          <>
+            <span className="mx-3.5 block h-px bg-line" />
+            <PlaceInput label={mode === "transfer" ? "Drop-off" : school ? "School" : "Work"} value={to} onChange={setTo} near={from} placeholder={mode === "transfer" ? "Building, hotel, mall or area" : school ? "School name" : "Office, building or area"} />
             <button
               type="button"
               aria-label="Swap pick-up and drop-off"
@@ -185,138 +189,104 @@ export function RideBooking(props: Props) {
                 setFrom(to);
                 setTo(from);
               }}
-              className="absolute right-1 top-[-6px] flex h-8 items-center rounded-full px-2.5 text-[13px] font-semibold text-brand hover:bg-mint"
+              className="absolute right-2.5 top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-white text-[17px] font-bold text-brand shadow-sm transition hover:border-brand active:rotate-180"
             >
-              ⇅ Swap
+              ⇅
             </button>
-          )}
-          {err.from && <span className="block text-[13px] text-[#c2410c]">{err.from}</span>}
+          </>
+        )}
+      </div>
+      {mode === "transfer" && !from.name && (
+        <div className="mt-2.5">
+          <p className="text-[13px] font-semibold text-muted">Landing soon? Tap your terminal</p>
+          <div className="no-scrollbar -mx-4 mt-1.5 flex gap-1.5 overflow-x-auto px-4">
+            {LANDING.map(([short, s]) => (
+              <Choice key={short} on={false} onClick={() => (setFrom({ ...s, ok: true }), trackClick("ride_terminal", short))}>
+                {short}
+              </Choice>
+            ))}
+          </div>
         </div>
       )}
+      {err.from && <span className="mt-1.5 block text-[13px] text-[#c2410c]">{err.from}</span>}
 
+      {choices && (
+        <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Where to">
+          {props.destinations.map((d) => (
+            <Choice key={d} on={to.name === d} onClick={() => setTo({ name: d })}>
+              {d}
+            </Choice>
+          ))}
+        </div>
+      )}
+      {mode === "service" && props.hourly && (
+        <div className="mt-3">
+          <span className={label}>Hours</span>
+          <Stepper value={hours} min={minHours} max={12} onChange={setHours} noun="hours" />
+        </div>
+      )}
       {mode === "rental" && (
         <>
-          <p className={`${label} mt-4`}>Car</p>
-          <div className="flex flex-wrap gap-1.5">
-            {CARS.map((c) => (
-              <Choice key={c} on={car === c} onClick={() => setCar(c)}>
-                {c}
-              </Choice>
-            ))}
-          </div>
-          <p className={`${label} mt-4`}>For how long</p>
-          <div className="flex flex-wrap gap-1.5">
-            {(driver ? HOURS : LENGTHS).map((c) => (
-              <Choice key={c} on={length === c} onClick={() => setLength(c)}>
-                {c}
-              </Choice>
-            ))}
-          </div>
-          <div className="mt-4 grid grid-cols-2 gap-1.5">
-            <Choice
-              on={!driver}
-              onClick={() => {
-                setDriver(false);
-                if (!LENGTHS.includes(length)) setLength("1 month");
-              }}
-            >
-              I&rsquo;ll drive
-            </Choice>
-            <Choice
-              on={driver}
-              onClick={() => {
-                setDriver(true);
-                if (!HOURS.includes(length)) setLength("5 hours");
-              }}
-            >
-              With a driver
-            </Choice>
-          </div>
-          <label className="mt-4 block">
-            <span className={label}>{driver ? "Pick-up area" : "Deliver to"}</span>
-            <input className={field} list="ride-places" value={from} onChange={(e) => setFrom(e.target.value)} placeholder="Area, building or hotel" autoComplete="off" />
-          </label>
-        </>
-      )}
-
-      <div className="mt-4">
-        <p className={label}>{mode === "monthly" ? "Start" : "When"}</p>
-        <DayPicker value={day} onChange={setDay} />
-        {err.date && <span className="mt-1 block text-[13px] text-[#c2410c]">{err.date}</span>}
-      </div>
-
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <label className="block min-w-0">
-          <span className={label}>{mode === "monthly" ? "Arrive by" : airportPickup ? "Landing time" : "Time"}</span>
-          <input type="time" className={field} value={time} onChange={(e) => setTime(e.target.value)} />
-        </label>
-        {mode === "monthly" ? (
-          <label className="block min-w-0">
-            <span className={label}>Finish at</span>
-            <input type="time" className={field} value={back} onChange={(e) => setBack(e.target.value)} />
-          </label>
-        ) : mode === "transfer" ? (
-          <div className="min-w-0">
-            <span className={label}>People</span>
-            <Stepper value={pax} min={1} max={14} onChange={setPax} noun="people" />
-          </div>
-        ) : null}
-      </div>
-
-      {mode === "monthly" && (
-        <>
-          <p className={`${label} mt-4`}>Days</p>
-          <div className="flex flex-wrap gap-1.5">
-            {["Mon–Fri", "Mon–Sat", "Shifts change"].map((c) => (
-              <Choice key={c} on={week === c} onClick={() => setWeek(c)}>
-                {c}
-              </Choice>
-            ))}
-          </div>
           <div className="mt-3 grid grid-cols-2 gap-1.5">
-            {["Shared seat", "Private car"].map((c) => (
-              <Choice key={c} on={seat === c} onClick={() => setSeat(c)}>
-                {c}
-              </Choice>
-            ))}
+            <Choice on={!driver} onClick={() => setDriver(false)}>I&rsquo;ll drive</Choice>
+            <Choice on={driver} onClick={() => setDriver(true)}>With a driver</Choice>
           </div>
-        </>
-      )}
-
-      {mode === "transfer" && (
-        <>
-          <p className={`${label} mt-4`}>Car</p>
-          <div className="grid grid-cols-4 gap-1.5">
-            {VEHICLES.map((x) => (
-              <button
-                type="button"
-                key={x.key}
-                aria-pressed={v === x.key}
-                onClick={() => setV(x.key)}
-                className={`min-w-0 rounded-[14px] border px-1 py-2.5 text-center transition active:scale-[.97] ${v === x.key ? "border-brand bg-[#f0faf4] ring-2 ring-brand/20" : "border-line hover:border-brand/40"}`}
-              >
-                <span className="block text-[14px] font-bold">{x.key === "van" ? "Van" : x.name}</span>
-                <span className="block text-[12px] text-muted">{x.seats.replace("Up to ", "1–")} seats</span>
+          <div className="mt-1.5 grid grid-cols-4 gap-1.5" role="group" aria-label="For how long">
+            {LENGTHS.map((c) => (
+              <button type="button" key={c} aria-pressed={length === c} onClick={() => setLength(length === c ? "" : c)} className={`h-11 rounded-[12px] border text-[14px] font-semibold transition active:scale-[.97] ${length === c ? "border-brand bg-brand text-white" : "border-line text-ink-2 hover:border-brand/40"}`}>
+                {c}
               </button>
             ))}
           </div>
         </>
       )}
 
-      <WaQuote href={ridesWhatsapp(message)} onTap={() => (pingWa("ride", label80), trackClick("ride_whatsapp_now", label80))}>
-        {mode === "monthly" ? "Get my monthly price" : "Get my price on WhatsApp"}
+      {(price || pricing) && (
+        <div className="quote-in mt-3.5 overflow-hidden rounded-[18px] border border-line" aria-live="polite">
+          {quote?.map && routed && <TripMap map={quote.map} />}
+          <div className="p-4">
+            {price ? (
+              <>
+                <div className="flex items-end justify-between gap-3">
+                  <p className="leading-none">
+                    <span className="block text-[13px] font-semibold text-muted">{mode === "monthly" ? "Shared seat, from" : "Your price, from"}</span>
+                    <span className="mt-1.5 flex flex-wrap items-baseline gap-x-2 text-[30px] font-extrabold tracking-[-0.02em] text-ink">
+                      <Money n={price} />
+                      {was && <s className="font-figure text-[17px] font-semibold text-muted">AED {was}</s>}
+                      {mode === "monthly" && <span className="text-[15px] font-semibold text-muted">a month</span>}
+                    </span>
+                  </p>
+                  {was && <span className="offer-stamp shrink-0 rounded-[10px] bg-[#e0431f] px-2.5 py-1.5 text-[14px] font-extrabold text-white">{quote!.offer!.pct}% off</span>}
+                </div>
+                <p className="mt-2.5 text-[14px] leading-snug text-ink-2">
+                  {quote && `${quote.km} km, about ${quote.minutes} min without traffic. `}
+                  {mode === "transfer" && (!quote?.gates ? "Salik included." : quote.gates.length ? `Salik included: ${quote.gates.join(", ")}.` : "No Salik gates on this route.")}
+                  {mode === "service" && `${props.hourly ? `For ${hours} hours. ` : ""}Written price before you pay.`}
+                  {mode === "monthly" && "Two trips a day, your exact seat confirmed on WhatsApp."}
+                </p>
+                {was && <p className="mt-1 text-[13px] text-muted">First ride only, until {quote!.offer!.ends}. A bigger car for groups costs more.</p>}
+              </>
+            ) : (
+              <p className="price-wait text-[15px] font-semibold text-ink-2">Working out your route</p>
+            )}
+          </div>
+        </div>
+      )}
+
+      <WaQuote href={ridesWhatsapp(message)} onTap={() => (pingWa("ride", tag), trackClick("ride_whatsapp_now", tag))}>
+        {mode === "transfer" ? (price ? "Book this ride" : "Ask on WhatsApp") : mode === "monthly" ? "Get my monthly price" : mode === "rental" ? "See cars and prices" : "Book on WhatsApp"}
       </WaQuote>
 
       {!form ? (
-        <button type="submit" className="mt-2 flex h-12 w-full items-center justify-center rounded-full border border-line-strong text-[15px] font-semibold text-ink transition hover:border-ink active:scale-[.98]">
-          Or leave your number, we&rsquo;ll message you
+        <button type="submit" className="mt-1 flex h-11 w-full items-center justify-center text-[14.5px] font-semibold text-ink underline-offset-4 hover:underline">
+          Or leave your number and we&rsquo;ll message you
         </button>
       ) : (
-        <div className="mt-4 border-t border-line pt-4">
+        <div className="step-in mt-4 border-t border-line pt-4">
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
               <span className={label}>Your name</span>
-              <input ref={nameRef} className={field} value={who.name} onChange={(e) => setWho({ ...who, name: e.target.value })} autoComplete="name" required />
+              <input className={field} value={who.name} onChange={(e) => setWho({ ...who, name: e.target.value })} autoComplete="name" autoFocus required />
               {err.name && <span className="mt-1 block text-[13px] text-[#c2410c]">{err.name}</span>}
             </label>
             <div>
@@ -325,28 +295,13 @@ export function RideBooking(props: Props) {
               {err.phone && <span className="mt-1 block text-[13px] text-[#c2410c]">{err.phone}</span>}
             </div>
           </div>
-          {airportPickup && (
-            <label className="mt-3 block">
-              <span className={label}>Flight number (optional)</span>
-              <input className={`${field} uppercase placeholder:normal-case`} value={flight} onChange={(e) => setFlight(e.target.value)} placeholder="EK 501" maxLength={12} autoComplete="off" />
-            </label>
-          )}
-          <label className="mt-3 block">
-            <span className={label}>Anything we should know? (optional)</span>
-            <input className={field} value={who.note} onChange={(e) => setWho({ ...who, note: e.target.value })} placeholder={mode === "transfer" ? "Child seat, extra bags, map pin" : "Exact building, extra stop"} />
-          </label>
-          <button type="submit" disabled={!!state.busy} className="mt-4 flex h-[52px] w-full items-center justify-center rounded-full bg-brand text-[16px] font-bold text-white transition hover:brightness-110 active:scale-[.98] disabled:opacity-60">
-            {state.busy === "send" ? "Sending…" : "Send my request"}
+          <button type="submit" disabled={state.busy} className="mt-4 flex h-[52px] w-full items-center justify-center rounded-full bg-brand text-[16px] font-bold text-white transition hover:brightness-110 active:scale-[.98] disabled:opacity-60">
+            Send my trip
           </button>
-          {est ? (
-            <button type="submit" value="pay" disabled={!!state.busy} className="mt-2 flex h-12 w-full items-center justify-center rounded-full border border-line-strong text-[15px] font-semibold transition hover:border-ink disabled:opacity-60">
-              {state.busy === "pay" ? "Opening secure payment…" : `Pay AED ${est} by card now`}
-            </button>
-          ) : null}
         </div>
       )}
       {state.error && <p role="alert" className="mt-3 text-[14px] text-[#c2410c]">{state.error}</p>}
-      <p className="mt-3 text-center text-[13px] text-muted">{mode === "rental" && !driver ? "Nothing to pay now. Your quote shows the deposit and km limit." : "Nothing to pay until you agree the price."}</p>
+      <p className="mt-2 text-center text-[13px] text-muted">Nothing to pay now.</p>
     </form>
   );
 }

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AREAS, AREA_BY_SLUG, TYPE_LABEL, parseSearchQuery, searchAreas, type Area, type ListingType } from "@stayshay/core/src/client.ts";
 import { Icon } from "./ui";
 import { searchHref, useMarketplace } from "./marketplace";
-import { openShay } from "./shay-chat";
+import { openShay } from "@/lib/shay-bus";
 import { track } from "./analytics";
 
 const TYPE_OPTIONS: ListingType[] = ["bed_space", "partition", "room", "studio"];

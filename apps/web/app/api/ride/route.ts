@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import { normalizePhone } from "@stayshay/core";
-import { createRideBooking, createRidePayLink } from "@/lib/ride-bookings";
+import { createRideBooking, createRidePayLink, readRideBookings } from "@/lib/ride-bookings";
 import { stripeEnabled } from "@/lib/stripe";
 import { SITE } from "@/lib/seo";
 import { VEHICLES, quoteFare } from "@/lib/rides";
+import { readPoint } from "@/lib/geo";
+import { quoteTrip } from "@/lib/ride-quote";
 import { currentUser } from "@/lib/auth";
 import { appendEvent } from "@/lib/events";
 
@@ -30,7 +32,8 @@ export async function POST(req: Request) {
   const date = s("date", 10);
   if (name.length < 2) errors.name = "Your name";
   if (phone.replace(/\D/g, "").length < 9) errors.phone = "A WhatsApp number we can reach";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) errors.date = "Pick a date";
+  // The forms only ask where. The day and time are agreed on WhatsApp, so a missing date is fine and a broken one is not.
+  if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) errors.date = "Pick a date";
   if (mode !== "rental" && (!s("from") || !s("to"))) errors.from = mode === "monthly" ? "Home and work areas" : "Pick-up and drop-off";
   if (Object.keys(errors).length) return NextResponse.json({ ok: false, errors }, { status: 422 });
 
@@ -39,7 +42,13 @@ export async function POST(req: Request) {
   const vehicle = s("vehicle", 20);
   // Transfers are priced here, never by the browser: this number is what a card payment charges.
   const known = VEHICLES.find((v) => v.key === (vehicle || "sedan"))?.key;
-  const estimate = mode === "transfer" ? (known ? quoteFare(s("from"), s("to"), known) : undefined) : Number(b.estimate) > 0 ? Math.round(Number(b.estimate)) : undefined;
+  const pin = (at: unknown, name: string) => readPoint(at && typeof at === "object" ? { ...at, name } : name);
+  const a = pin(b.fromAt, s("from"));
+  const z = pin(b.toAt, s("to"));
+  const trip = mode === "transfer" && a && z ? quoteTrip(a, z) : null;
+  // First-ride offer: once per WhatsApp number.
+  const first = !!trip?.offer && !(await readRideBookings()).some((r) => r.status !== "cancelled" && r.phone.replace(/\D/g, "") === phone.replace(/\D/g, ""));
+  const estimate = mode === "transfer" ? (trip && !vehicle ? (first ? trip.offer!.price : trip.price) : known ? quoteFare(s("from"), s("to"), known) : undefined) : Number(b.estimate) > 0 ? Math.round(Number(b.estimate)) : undefined;
   const rec = await createRideBooking({
     mode: mode === "monthly" ? "monthly" : mode === "rental" ? (/month|transport|pick/i.test(s("what")) && !/rental/i.test(s("what")) ? "monthly" : "rental") : "transfer",
     name,
@@ -55,6 +64,9 @@ export async function POST(req: Request) {
     bags: Math.min(20, Math.max(0, Number(b.bags) || 0)),
     flight: s("flight", 12).toUpperCase(),
     estimateAed: estimate,
+    ...(b.fromAt && a ? { fromAt: { lat: a.lat, lng: a.lng } } : {}),
+    ...(b.toAt && z ? { toAt: { lat: z.lat, lng: z.lng } } : {}),
+    ...(trip && !vehicle && first ? { offerPct: trip.offer!.pct } : {}),
     what: s("what"),
     car: s("car", 40),
     duration: s("duration", 40),

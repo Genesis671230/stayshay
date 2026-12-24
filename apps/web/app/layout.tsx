@@ -3,9 +3,7 @@ import { Fraunces, Manrope } from "next/font/google";
 import { BRAND } from "@stayshay/core";
 import "./globals.css";
 import { AnnouncementBar } from "@/components/announcement-bar";
-import { ShayChat } from "@/components/shay-chat";
-import { TeamHelp } from "@/components/team-help";
-import { GoogleOneTap } from "@/components/google-one-tap";
+import { Late } from "@/components/late";
 import { Analytics } from "@/components/analytics";
 import { JsonLd } from "@/components/json-ld";
 import { RefCapture } from "@/components/ref-capture";
@@ -15,8 +13,6 @@ import { LiveBeacon } from "@/components/live-beacon";
 import { ClickMap } from "@/components/click-map";
 import { WebMcp } from "@/components/webmcp";
 import { TOOLS as MCP_TOOLS } from "@/lib/mcp";
-import { DealAlerts } from "@/components/deal-alerts";
-import { SignInNudge } from "@/components/signin-nudge";
 import { activeAnnouncement } from "@/lib/store";
 import { GA_ID, SITE, organizationLd, websiteLd } from "@/lib/seo";
 
@@ -74,15 +70,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {children}
         <MobileNav />
         <Reveal />
-        {/* Shay AI in the hero panel; the floating help is Patricia: Buy/Rent/Ride/Care, answered by Shay (Claude) or her on WhatsApp. */}
-        <ShayChat launcher={false} />
-        <TeamHelp />
+        {/* Patricia (Ride, Rent, Buy, Care), Shay, the ride planner and the offers: after the page is ready. */}
+        <Late />
         <LiveBeacon />
         <ClickMap />
         <WebMcp tools={MCP_TOOLS.filter((t) => t.name !== "split_rent" && t.name !== "roommate_demand").map(({ name, title, description, inputSchema, annotations }) => ({ name, title, description, inputSchema, annotations }))} />
-        <DealAlerts />
-        <GoogleOneTap />
-        <SignInNudge />
       </body>
     </html>
   );

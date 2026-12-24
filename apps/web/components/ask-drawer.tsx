@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { HELPER } from "./team-help";
+import { HELPER } from "@/lib/helper";
 import { trackClick } from "./track";
 import { Icon } from "./ui";
 

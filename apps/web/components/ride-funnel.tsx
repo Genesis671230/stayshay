@@ -36,44 +36,6 @@ export function TrustStrip({ premium = false }: { premium?: boolean }) {
   );
 }
 
-/** Photo cards per car class with the route price. Tapping one picks it in the booking card. */
-export function VehicleShowcase({ r }: { r?: Route }) {
-  return (
-    <section className={`${wrap} py-14`}>
-      <p className="text-[12.5px] font-extrabold uppercase tracking-[0.14em] text-[#e0431f]">Choose your car</p>
-      <h2 className={`${h2} mt-2`}>{r ? `${r.from.short} to ${r.to.short}: one fixed price per car` : "One fixed price per car, whatever the traffic"}</h2>
-      <div className="mt-7 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-        {VEHICLES.map((v) => (
-          <div key={v.key} className="group overflow-hidden rounded-[22px] bg-white ring-1 ring-line transition hover:-translate-y-1 hover:shadow-[0_24px_50px_-28px_rgb(18_61_46/0.5)]">
-            <div className="relative aspect-[4/3] overflow-hidden bg-[#06190f]">
-              <Image src={VEHICLE_PHOTO[v.key]} alt={`${v.name}: ${v.examples}`} fill sizes="(min-width:1024px) 280px, 50vw" className="object-cover transition duration-500 group-hover:scale-105" />
-              {v.key === "luxury" && <span className="absolute left-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#e9cf98]">Business & VIP</span>}
-              {v.key === "van" && <span className="absolute left-3 top-3 rounded-full bg-[#ff5a36] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white">Best per person</span>}
-            </div>
-            <div className="p-3 md:p-4">
-              <p className="text-[15.5px] font-bold md:text-[17px]">{v.name}</p>
-              <p className="text-[13px] text-muted">{v.seats} · {v.bags}</p>
-              <p className="hidden text-[12.5px] text-muted md:block">{v.examples}</p>
-              <div className="mt-3 flex flex-wrap items-end justify-between gap-2">
-                {r ? (
-                  <p className="font-figure text-[19px] font-bold leading-none text-brand md:text-[22px]">
-                    <span className="block text-[11px] font-semibold text-muted">starting from</span>AED {routeFare(r, v.key)}
-                  </p>
-                ) : (
-                  <p className="text-[13px] font-semibold text-ink-2">Priced per route</p>
-                )}
-                <PickCar vehicle={v.key} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-ink px-3.5 text-[13px] font-bold text-white md:h-10 md:px-4 md:text-[13.5px] transition hover:bg-brand active:scale-[.97]">
-                  Book <Icon name="arrow-right" size={14} />
-                </PickCar>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 /** Honest comparison: what each option gives you. No competitor prices. */
 export function CompareTable({ airport }: { airport: boolean }) {
   const rows: [string, boolean | string, boolean | string, boolean | string][] = [

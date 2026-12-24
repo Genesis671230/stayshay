@@ -11,9 +11,8 @@ import { Cards, Text, getSavedLocation, type Card } from "./shay-chat";
 import { oneTapShowing } from "./google-one-tap";
 import { useMe } from "./quick-signin";
 import { track } from "./analytics";
-
-/** The human on the other end of WhatsApp. Swap the photo in public/team/patricia.jpg. */
-export const HELPER = { name: "Patricia", role: "Stayshay home team", photo: "/team/patricia.jpg" };
+import { HELPER } from "@/lib/helper";
+import { listenPanel, openRide } from "@/lib/shay-bus";
 
 const SKIP = /^\/(admin|login|manager|list|swipe|messages|reserve|still-available|account|wallet|signup)\b/;
 const OPENED_KEY = "ss_help_auto"; // auto-opened once this visit
@@ -50,6 +49,16 @@ export function helpText(intent: "view" | "find" | "list" | "services" | "chat",
 /** What each choice means: the opening line sent to Shay, the WhatsApp line, and pages for when the AI is off. */
 const CHOICES: { id: Intent; label: string; hint: string; icon: IconName; ask: string; wa: string; line: "home" | "rides" | "care"; links: [string, string][] }[] = [
   {
+    id: "ride",
+    label: "Ride",
+    hint: "Price in seconds",
+    icon: "car",
+    ask: "I need a ride.",
+    wa: `Hi, I need a ride. From: … To: … Date & time: … People: …`,
+    line: "rides",
+    links: [["Airport transfers", "/transfers"], ["Monthly car lift", "/car-lift"], ["Car rental", "/car-rental"]],
+  },
+  {
     id: "rent",
     label: "Rent",
     hint: "Bed space to 2BHK",
@@ -68,16 +77,6 @@ const CHOICES: { id: Intent; label: string; hint: string; icon: IconName; ask: s
     wa: `Hi ${HELPER.name}, I want to buy a home. Budget: … Bedrooms: … Area: … Cash / mortgage / payment plan: …`,
     line: "home",
     links: [["Homes for sale", "/buy"], ["Own at the cost of rent", "/own-a-studio"]],
-  },
-  {
-    id: "ride",
-    label: "Ride",
-    hint: "Airport, car lift, rental",
-    icon: "car",
-    ask: "I need a ride.",
-    wa: `Hi, I need a ride. From: … To: … Date & time: … People: …`,
-    line: "rides",
-    links: [["Airport transfers", "/transfers"], ["Monthly car lift", "/car-lift"], ["Car rental", "/car-rental"]],
   },
   {
     id: "care",
@@ -155,8 +154,9 @@ export function TeamHelp() {
   useEffect(() => {
     // Someone on a ride page already told us what they want: don't open over the booking form.
     if (SKIP.test(path) || isRidePath(path)) return;
-    // Phones: the panel would cover the homes, and Help is always one tap away in the tab bar.
-    if (matchMedia("(max-width: 767px)").matches) return;
+    // Listing pages have their own offer (the ride there), and phones see homes first: she waits for some scrolling.
+    if (/^\/listing\//.test(path)) return;
+    const phone = matchMedia("(max-width: 767px)").matches;
     try {
       if (sessionStorage.getItem(OPENED_KEY)) return;
     } catch {
@@ -166,14 +166,15 @@ export function TeamHelp() {
     let t: ReturnType<typeof setTimeout>;
     const attempt = () => {
       // Never on top of Google's sign-in card, another dialog, or while someone is typing in a form.
-      const busyPage = oneTapShowing() || document.querySelector('[role="dialog"]') || document.activeElement?.matches("input, textarea, select");
-      if (busyPage && tries++ < 10) {
+      const busyPage = (phone && scrollY < 500) || oneTapShowing() || document.querySelector('[role="dialog"]') || document.activeElement?.matches("input, textarea, select");
+      if (busyPage && tries++ < 20) {
         t = setTimeout(attempt, 2000);
         return;
       }
       if (busyPage) return;
       try {
         sessionStorage.setItem(OPENED_KEY, "1");
+        localStorage.setItem("ss_promo_at", String(Date.now()));
       } catch {}
       setOpen(true);
       track("helper_auto_open", { path });
@@ -187,8 +188,7 @@ export function TeamHelp() {
       setOpen((v) => !v);
       track("helper_open", { path, from: "tab" });
     };
-    window.addEventListener("team:open", on);
-    return () => window.removeEventListener("team:open", on);
+    return listenPanel("team:open", on);
   }, [path]);
 
   if (SKIP.test(path)) return null;
@@ -236,6 +236,12 @@ export function TeamHelp() {
   const pick = (c: (typeof CHOICES)[number]) => {
     setIntent(c.id);
     track("helper_intent", { intent: c.id, path });
+    // Rides are Shay's: two places and a price, no chat needed.
+    if (c.id === "ride") {
+      setOpen(false);
+      setIntent(null);
+      return openRide({ src: "patricia" });
+    }
     void send(c.ask, c.id);
   };
 
@@ -260,21 +266,21 @@ export function TeamHelp() {
         <div
           role="dialog"
           aria-label={`Help from ${HELPER.name}`}
-          className="helper-in flex max-h-[min(640px,calc(100dvh-120px))] w-[360px] max-w-[calc(100vw-24px)] flex-col overflow-hidden rounded-[26px] bg-white shadow-[0_28px_70px_rgb(9_44_34/0.28)] ring-1 ring-line"
+          className="helper-3d relative flex max-h-[min(640px,calc(100dvh-120px))] w-[360px] max-w-[calc(100vw-24px)] flex-col rounded-[26px] bg-white shadow-[0_28px_70px_rgb(9_44_34/0.28)] ring-1 ring-line"
         >
-          <div className="relative flex shrink-0 items-center gap-3 bg-[linear-gradient(135deg,#123d2e,#1f7a57)] px-4 py-3.5 text-white">
-            <span className="relative size-12 shrink-0">
-              <Image src={HELPER.photo} alt={HELPER.name} fill sizes="48px" className="rounded-full object-cover ring-2 ring-white/80" />
+          <div className={`relative flex shrink-0 items-center gap-3 rounded-t-[26px] bg-brand text-white ${chatting ? "px-4 py-3.5" : "min-h-[104px] py-4 pl-[136px] pr-4"}`}>
+            <span className={chatting ? "relative size-12 shrink-0" : "helper-face absolute -top-9 left-4 h-[124px] w-[104px]"}>
+              <Image src={HELPER.photo} alt={HELPER.name} fill sizes="104px" className={`object-cover ring-[3px] ring-white ${chatting ? "rounded-full" : "rounded-[24px]"}`} />
               <span className="absolute bottom-0 right-0 size-3.5 rounded-full bg-[#25D366] ring-2 ring-[#1a5f45]" aria-hidden />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[15.5px] font-bold">
                 Hi, I’m {HELPER.name} <span className="team-wave inline-block">👋</span>
               </span>
-              <span className="block text-[12px] text-white/80">{chatting ? "Shay, our AI, answers instantly · I’m on WhatsApp" : `${HELPER.role} · online now`}</span>
+              <span className="block text-[13px] text-white/80">{chatting ? "Shay, our AI, answers instantly · I’m on WhatsApp" : `${HELPER.role} · online now`}</span>
             </span>
             {chatting && (
-              <button onClick={restart} aria-label="Start over" className="grid size-8 place-items-center rounded-full bg-white/15 text-[11px] font-bold hover:bg-white/25">
+              <button onClick={restart} aria-label="Start over" className="grid size-8 place-items-center rounded-full bg-white/15 text-[13px] font-bold hover:bg-white/25">
                 <Icon name="chevron-left" size={15} />
               </button>
             )}
@@ -284,15 +290,15 @@ export function TeamHelp() {
           </div>
 
           {!chatting ? (
-            <div className="overflow-y-auto">
-              <p className="px-4 pt-4 text-[17px] font-bold leading-snug text-ink">What would you like help with?</p>
-              <p className="px-4 pt-0.5 text-[12.5px] text-muted">{ref ? `Or ask me anything about ${ref}.` : "Pick one, I’ll take it from there."}</p>
-              <div className="grid grid-cols-2 gap-2 p-3">
+            <div className="overflow-y-auto rounded-b-[26px]">
+              <p className="px-4 pt-7 text-[19px] font-bold leading-snug text-ink">What would you like help with?</p>
+              <p className="px-4 pt-0.5 text-[13px] text-muted">{ref ? `Or ask me anything about ${ref}.` : "Pick one, I’ll take it from there."}</p>
+              <div className="helper-deck grid grid-cols-2 gap-2 p-3">
                 {CHOICES.map((c, i) => (
                   <button
                     key={c.id}
                     onClick={() => pick(c)}
-                    style={{ animationDelay: `${120 + i * 60}ms` }}
+                    style={{ animationDelay: `${260 + i * 80}ms` }}
                     className="helper-tile group flex flex-col items-start gap-2 rounded-[18px] border border-line p-3 text-left transition hover:-translate-y-0.5 hover:border-brand hover:bg-[#f2faf5] hover:shadow-[0_10px_24px_-14px_rgb(18_61_46/0.5)]"
                   >
                     <span className="grid size-10 place-items-center rounded-full bg-mint text-brand transition group-hover:bg-brand group-hover:text-white">
@@ -300,7 +306,7 @@ export function TeamHelp() {
                     </span>
                     <span>
                       <span className="block text-[15px] font-bold text-ink">{c.label}</span>
-                      <span className="block text-[11.5px] leading-tight text-muted">{c.hint}</span>
+                      <span className="block text-[13px] leading-tight text-muted">{c.hint}</span>
                     </span>
                   </button>
                 ))}
@@ -312,7 +318,7 @@ export function TeamHelp() {
                 >
                   <Icon name="whatsapp" size={17} /> Chat with {HELPER.name} on WhatsApp
                 </button>
-                <p className="mt-2 text-center text-[11px] text-muted">Free · never pay before viewing</p>
+                <p className="mt-2 text-center text-[13px] text-muted">Free · never pay before viewing</p>
               </div>
             </div>
           ) : (
@@ -350,7 +356,7 @@ export function TeamHelp() {
                 )}
                 <div ref={endRef} />
               </div>
-              <div className="shrink-0 border-t border-line bg-white p-2.5">
+              <div className="shrink-0 rounded-b-[26px] border-t border-line bg-white p-2.5">
                 {!aiOff && (
                   <form
                     onSubmit={(e) => {
@@ -376,7 +382,7 @@ export function TeamHelp() {
                     </button>
                   </form>
                 )}
-                <div className="mt-2 flex items-center justify-between gap-2 px-1 text-[12px]">
+                <div className="mt-2 flex items-center justify-between gap-2 px-1 text-[13px]">
                   <button onClick={() => choice && openWa(choice.wa, choice.line, choice.id)} className="flex items-center gap-1.5 font-semibold text-[#128C4A] hover:underline">
                     <Icon name="whatsapp" size={14} /> {choice?.line === "rides" ? "Rides team" : choice?.line === "care" ? "Care team" : HELPER.name} on WhatsApp
                   </button>
@@ -400,7 +406,7 @@ export function TeamHelp() {
           }}
           aria-label={`Help from ${HELPER.name} of the Stayshay team`}
           aria-expanded={open}
-          className="group flex h-[62px] items-center gap-2.5 rounded-full bg-white py-1.5 pl-1.5 pr-1.5 shadow-[0_14px_36px_rgb(9_44_34/0.28)] ring-1 ring-line transition hover:-translate-y-0.5 md:pr-5"
+          className="team-bubble group flex h-[62px] items-center gap-2.5 rounded-full bg-white py-1.5 pl-1.5 pr-1.5 shadow-[0_14px_36px_rgb(9_44_34/0.28)] ring-1 ring-line transition hover:-translate-y-0.5 md:pr-5"
         >
           <span className="relative size-[50px] shrink-0">
             <Image src={HELPER.photo} alt="" fill sizes="50px" className="rounded-full object-cover" priority={false} />
@@ -411,7 +417,7 @@ export function TeamHelp() {
           </span>
           <span className="hidden text-left leading-tight md:block">
             <span className="block text-[14px] font-bold text-ink">{chatting ? "Back to chat" : "Need help?"}</span>
-            <span className="flex items-center gap-1 text-[12px] text-ink-2">
+            <span className="flex items-center gap-1 text-[13px] text-ink-2">
               <Icon name="chat" size={12} className="text-brand" /> {HELPER.name} · online
             </span>
           </span>

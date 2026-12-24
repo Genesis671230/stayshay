@@ -6,7 +6,7 @@ import { AREAS, AREA_BY_SLUG, searchAreas, type Area } from "@stayshay/core/src/
 import { Icon } from "./ui";
 import { searchHref } from "./marketplace";
 import { trackClick } from "./track";
-import { openShay } from "./shay-chat";
+import { openShay } from "@/lib/shay-bus";
 
 /** What people ask for most (beacon + leads, Dec 2026): studio/1BHK and family areas first. */
 const POPULAR = ["al-nahda-dubai", "al-barsha-1", "jvc", "international-city", "bur-dubai", "deira", "al-karama", "business-bay"]

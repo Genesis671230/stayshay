@@ -1,7 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
-import { AREA_BY_SLUG, LISTINGS, cleanTitle, normalizeRefCode, publicListerName, honestType, stripPhones, whoLabel, type Listing, type ListingStatus } from "@stayshay/core";
+import { AREA_BY_SLUG, LISTINGS, bedroomsIn, median, cleanTitle, normalizeRefCode, publicListerName, honestType, stripPhones, whoLabel, type Listing, type ListingStatus } from "@stayshay/core";
 import type { CloseReason } from "./followup";
 import { withCover } from "./covers";
 
@@ -129,7 +129,7 @@ async function interestCounts(): Promise<Map<string, number>> {
 /** What renters can see: live only, lister phone stripped. */
 export async function getAllListings(): Promise<Listing[]> {
   const [all, interest] = await Promise.all([getListingsForAdmin(), interestCounts()]);
-  return all
+  return withUsual(all
     .filter((l) => (l.status ?? "live") === "live")
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     .map(({ listerPhone: _private, sourceUrl: _src, consentAt: _c, ...l }) => {
@@ -138,7 +138,19 @@ export async function getAllListings(): Promise<Listing[]> {
       const out = interested || committed ? { ...l, demand: { interested, committed } } : l;
       // Only a running feature is public; expired ones drop off by themselves.
       return publicCopy(out.featuredUntil && Date.parse(out.featuredUntil) > Date.now() ? out : { ...out, featuredUntil: null });
-    });
+    }));
+}
+
+/** "AED 400 below usual" on a card: compared with 5+ homes of the same type in the same area. Over 40% below is more often a typo, so it gets no label. */
+function withUsual(ls: Listing[]): Listing[] {
+  const by = new Map<string, number[]>();
+  const key = (l: Listing) => `${l.type}|${l.type === "studio" ? (bedroomsIn(l) ?? 0) : 0}|${l.areaSlug}`;
+  for (const l of ls) if (l.priceAed > 0) by.set(key(l), [...(by.get(key(l)) ?? []), l.priceAed]);
+  return ls.map((l) => {
+    const all = by.get(key(l)) ?? [];
+    const usual = all.length >= 5 ? median(all) : null;
+    return usual && l.priceAed <= usual * 0.92 && l.priceAed >= usual * 0.6 ? { ...l, usualAed: Math.round(usual) } : l;
+  });
 }
 
 /** Contact always goes through Stayshay: phone numbers typed into the text never reach the public. */

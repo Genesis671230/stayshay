@@ -157,7 +157,7 @@ export function AreaRidePage({ f, p }: { f: RideFamily; p: Place }) {
           <div className="mt-6">
             {f === "airport-pickup" && (
               <SpecTable
-                head={["Airport", "Distance", "Time", "Sedan", "Van (7)", ""]}
+                head={["Airport", "Distance", "Time", "From", "Group of 7", ""]}
                 rows={ups.map((r) => [r.from.short, `${r.km} km`, `${r.minutes} min`, fromAed(routeFare(r)), fromAed(routeFare(r, "van")), <Link key="l" href={`/transfers/${r.slug}`} className="font-sans font-semibold text-brand">Book →</Link>])}
               />
             )}
@@ -169,7 +169,7 @@ export function AreaRidePage({ f, p }: { f: RideFamily; p: Place }) {
             )}
             {f === "car-service" && (
               <SpecTable
-                head={["To", "Distance", "Time", "Sedan", "Van (7)"]}
+                head={["To", "Distance", "Time", "From", "Group of 7"]}
                 rows={trips.map((r) => [r.href ? <Link key="l" href={r.href} className="text-brand">{r.to.short}</Link> : r.to.short, `${r.km} km`, `${r.minutes} min`, fromAed(r.sedan), fromAed(r.van)])}
               />
             )}

@@ -8,7 +8,7 @@ import { JsonLd } from "@/components/json-ld";
 import { Faq } from "@/components/seo-blocks";
 import { RideBooking } from "@/components/ride-booking";
 import { RideHero, RideSteps, RouteDirectory } from "@/components/rides-ui";
-import { CompareTable, FinalCta, Guarantee, MoveBundle, OfferStack, RentalGroups, TrustStrip, VehicleShowcase } from "@/components/ride-funnel";
+import { CompareTable, FinalCta, Guarantee, MoveBundle, OfferStack, RentalGroups, TrustStrip } from "@/components/ride-funnel";
 import { StickyRideBar } from "@/components/ride-funnel-client";
 import { RP } from "@/lib/ride-photos";
 import { RIDE_FAQ, ROUTES } from "@/lib/rides";
@@ -37,7 +37,7 @@ export default function Page() {
           <RideBooking mode="transfer" />
         </RideHero>
         <TrustStrip />
-        <VehicleShowcase />
+        <div className="h-10" />
         <section className="mx-auto max-w-[1180px] px-4 pb-14 md:px-8">
           <RouteDirectory />
         </section>

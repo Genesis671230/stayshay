@@ -16,6 +16,12 @@ export interface RideBooking {
   from?: string;
   to?: string;
   what?: string;
+  /** Exact pins, when the customer picked a place or moved the pin. */
+  fromAt?: { lat: number; lng: number };
+  toAt?: { lat: number; lng: number };
+  /** First-ride discount already taken off estimateAed. */
+  offerPct?: number;
+  /** Empty when the day is still to be agreed on WhatsApp. */
   date: string;
   time?: string;
   vehicle?: string;
@@ -51,9 +57,9 @@ export const STATUS_LABEL: Record<RideStatus, string> = { new: "New", quoted: "Q
 export const rideStatusLabel = (s: RideStatus) => STATUS_LABEL[s];
 
 export function rideSummary(b: Pick<RideBooking, "mode" | "from" | "to" | "what" | "date" | "time" | "vehicle" | "car" | "duration" | "driver" | "passengers" | "flight">): string {
-  if (b.mode === "transfer") return `${b.from || "?"} → ${b.to || "?"} · ${b.date}${b.time ? ` ${b.time}` : ""} · ${b.vehicle || "sedan"}${b.passengers ? ` · ${b.passengers} pax` : ""}${b.flight ? ` · flight ${b.flight}` : ""}`;
+  if (b.mode === "transfer") return `${b.from || "?"} → ${b.to || "?"} · ${b.date || "day to agree"}${b.time ? ` ${b.time}` : ""}${b.vehicle ? ` · ${b.vehicle}` : ""}${b.passengers ? ` · ${b.passengers} pax` : ""}${b.flight ? ` · flight ${b.flight}` : ""}`;
   const trip = b.from && b.to ? ` · ${b.from} → ${b.to}` : b.from ? ` · ${b.from}` : "";
-  return `${b.what || "Car"}${trip}${b.car ? ` · ${b.car}` : ""}${b.driver ? " with driver" : ""} · from ${b.date}${b.time ? ` ${b.time}` : ""}${b.duration ? ` · ${b.duration}` : ""}`;
+  return `${b.what || "Car"}${trip}${b.car ? ` · ${b.car}` : ""}${b.driver ? " with driver" : ""}${b.date ? ` · from ${b.date}` : " · start to agree"}${b.time ? ` ${b.time}` : ""}${b.duration ? ` · ${b.duration}` : ""}`;
 }
 
 /** The WhatsApp text the team sends with the price and pay link. */

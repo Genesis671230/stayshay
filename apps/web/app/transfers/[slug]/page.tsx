@@ -8,7 +8,7 @@ import { JsonLd } from "@/components/json-ld";
 import { Faq } from "@/components/seo-blocks";
 import { RideBooking } from "@/components/ride-booking";
 import { RIDE_HERO, RentalLinks, RideHero, RideSteps, RouteCard } from "@/components/rides-ui";
-import { CompareTable, FinalCta, GuideSections, Guarantee, MoveBundle, OfferStack, TrustStrip, VehicleShowcase } from "@/components/ride-funnel";
+import { CompareTable, FinalCta, GuideSections, Guarantee, MoveBundle, OfferStack, TrustStrip } from "@/components/ride-funnel";
 import { StickyRideBar } from "@/components/ride-funnel-client";
 import { routeGuide } from "@/lib/ride-content";
 import { RP } from "@/lib/ride-photos";
@@ -51,7 +51,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const r = ROUTE_BY_SLUG.get((await params).slug);
   if (!r) notFound();
   const faq: [string, string][] = [
-    [`How much is a taxi from ${r.from.short} to ${r.to.short}?`, `A private sedan from ${r.from.name} to ${r.to.name} starts from AED ${routeFare(r)}, an SUV from AED ${routeFare(r, "suv")} and a 7-seat van from AED ${routeFare(r, "van")}. You get your exact fixed price on WhatsApp before you travel.`],
+    [`How much is a taxi from ${r.from.short} to ${r.to.short}?`, `A private car from ${r.from.name} to ${r.to.name} starts from AED ${routeFare(r)}, Salik included, or AED ${routeFare(r, "van")} for a group of up to 7. You get your exact fixed price on WhatsApp before you travel.`],
     [`How long does it take from ${r.from.short} to ${r.to.short}?`, `About ${r.minutes} minutes for ${r.km} km, longer at rush hour (7–9am and 5–8pm).`],
     ...routeGuide(r).filter((b) => /cost|meet|leave|stop/i.test(b.h)).slice(1).map((b): [string, string] => [b.h, b.p.join(" ")]),
     ...RIDE_FAQ,
@@ -80,7 +80,6 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           <RideBooking mode="transfer" from={r.from.name} to={r.to.name} km={r.km} fareKey={`${r.from.key}>${r.to.key}`} airport={r.from.kind === "airport"} />
         </RideHero>
         <TrustStrip />
-        <VehicleShowcase r={r} />
         <CompareTable airport={isAirport(r)} />
         <OfferStack price={routeFare(r)} airport={r.from.kind === "airport"} />
         <section className="mx-auto max-w-[1180px] px-4 pt-14 md:px-8">

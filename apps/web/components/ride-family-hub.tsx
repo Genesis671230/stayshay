@@ -46,11 +46,11 @@ const HUBS: Record<RideFamily, Hub> = {
     description: "Private airport pick-up from DXB, DWC, SHJ or AUH to your building in any UAE area. Driver waits in arrivals with your name, flight tracking, tolls included. Starting prices for every area.",
     h1: "Airport pick-up to any area in the UAE",
     eyebrow: "Airport pick-up",
-    answer: `Book a private car from Dubai (DXB), Al Maktoum (DWC), Sharjah (SHJ) or Abu Dhabi (AUH) airport straight to your building. Pick-ups start from AED ${PRICE_FLOOR} in a sedan; your exact fixed price is confirmed on WhatsApp before you land, with Salik, parking and 60 minutes of waiting included.`,
+    answer: `Book a private car from Dubai (DXB), Al Maktoum (DWC), Sharjah (SHJ) or Abu Dhabi (AUH) airport straight to your building. Pick-ups start from AED ${PRICE_FLOOR}; your exact fixed price is confirmed on WhatsApp before you land, with Salik, parking and 60 minutes of waiting included.`,
     photo: RP.terminal,
-    points: ["Driver in arrivals with your name", "Flight tracking, 60 min free wait", "Sedan, SUV, 7-seat van, luxury", "Fixed before you fly"],
+    points: ["Driver in arrivals with your name", "Flight tracking, 60 min free wait", "Any group size, just tell us", "Fixed before you fly"],
     faq: [
-      ["How much is an airport pick-up in Dubai?", `Private pick-ups start from AED ${PRICE_FLOOR} in a sedan. The starting price for your area is listed below; the exact fixed price is confirmed on WhatsApp before you fly.`],
+      ["How much is an airport pick-up in Dubai?", `Private pick-ups start from AED ${PRICE_FLOOR}. The starting price for your area is listed below; the exact fixed price is confirmed on WhatsApp before you fly.`],
       ["Where does the driver meet me?", "In the arrivals hall after customs, holding a sign with your name. Send the flight number and the driver tracks delays."],
       ["Can I book for a late-night arrival?", "Yes. A booked car costs the same at 3am as at noon, and the driver waits if immigration is slow."],
     ],
@@ -80,7 +80,7 @@ const HUBS: Record<RideFamily, Hub> = {
     eyebrow: "Car with driver",
     answer: `Hire a private car with a professional driver by the hour (3-hour minimum), the full day or the trip. Prices start from AED ${PRICE_FLOOR}, with Salik included and the driver's details on WhatsApp before pick-up. Choose your area for trip prices and times.`,
     photo: RP.chauffeur,
-    points: ["Hourly, full day or per trip", "Sedan, SUV, 7-seat van, luxury", "Driver details before pick-up", "Fixed price, Salik included"],
+    points: ["Hourly, full day or per trip", "Any group size, just tell us", "Driver details before pick-up", "Fixed price, Salik included"],
     faq: [
       ["How much is a car with driver in Dubai?", `From AED ${PRICE_FLOOR} an hour with a 3-hour minimum, or from AED 450 for a full day in a sedan. One-way trips are priced per route; each area page lists its starting prices.`],
       ["Can the driver wait while I view rooms?", "Yes. Many newcomers book an afternoon to view three or four rooms with the same driver."],

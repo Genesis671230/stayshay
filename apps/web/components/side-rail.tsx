@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { stayshayWhatsapp } from "@/lib/contact";
 import { pingWa } from "./wa-button";
-import { HELPER } from "./team-help";
+import { HELPER } from "@/lib/helper";
 import { Icon } from "./ui";
 import { RailOffers } from "./offers";
 import { trackClick, useSeen } from "./track";

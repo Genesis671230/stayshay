@@ -6,16 +6,13 @@ import { pingWa } from "./wa-button";
 import { trackClick } from "./track";
 import { Icon } from "./ui";
 
-/** Scroll to the booking card and pre-select a car there (RideBooking listens for "ride:pick"). */
-export function PickCar({ vehicle, className, children }: { vehicle?: string; className?: string; children: React.ReactNode }) {
+/** Scroll to the booking card. */
+export function PickCar({ className, children }: { className?: string; children: React.ReactNode }) {
   return (
     <a
       href="#book"
       className={className}
-      onClick={() => {
-        trackClick("ride_pick", vehicle ?? "book");
-        if (vehicle) window.dispatchEvent(new CustomEvent("ride:pick", { detail: vehicle }));
-      }}
+      onClick={() => trackClick("ride_pick", "book")}
     >
       {children}
     </a>

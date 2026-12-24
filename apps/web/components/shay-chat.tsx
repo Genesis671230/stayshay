@@ -9,17 +9,13 @@ import { hidesMobileNav } from "./mobile-nav";
 import { pingWa } from "./wa-button";
 import { track } from "./analytics";
 import { stayshayWhatsapp } from "@/lib/contact";
+import { listenPanel } from "@/lib/shay-bus";
 
 export type Card = { id: string; title: string; type: string; area: string; priceAed: number; photo: string | null; billsIncluded: boolean };
 type Msg = { role: "user" | "assistant"; text: string; cards?: Card[]; chips?: { label: string; value: string }[]; wa?: string };
 
 const CHAT_KEY = "stayshay:chat";
 export const LOC_KEY = "stayshay:loc";
-
-/** Open the assistant from anywhere (hero, buttons), optionally with a first message. */
-export function openShay(message?: string) {
-  window.dispatchEvent(new CustomEvent("shay:open", { detail: { message } }));
-}
 
 export function getSavedLocation(): { lat: number; lng: number } | null {
   try {
@@ -402,16 +398,25 @@ export function ShayChat({ launcher = true }: { launcher?: boolean } = {}) {
     void guideAnswer(label, value);
   };
 
+  // A question asked before the chat finished loading is sent as soon as it has.
+  const early = useRef<string | null>(null);
+  useEffect(() => {
+    if (!ai || !early.current) return;
+    const m = early.current;
+    early.current = null;
+    void sendAi(m);
+  }, [ai, sendAi]);
+
   // Open from anywhere (hero "Ask Shay", buttons).
   useEffect(() => {
-    const onOpen = (e: Event) => {
+    const onOpen = (d: unknown) => {
       setOpen(true);
       setHello(false);
-      const message = (e as CustomEvent<{ message?: string }>).detail?.message;
+      const message = (d as { message?: string } | undefined)?.message;
       if (message && ai) void sendAi(message);
+      else if (message && ai === null) early.current = message;
     };
-    window.addEventListener("shay:open", onOpen);
-    return () => window.removeEventListener("shay:open", onOpen);
+    return listenPanel("shay:open", onOpen);
   }, [ai, sendAi]);
 
   // First visit: Shay opens by itself and asks what they're looking for. Once per browser.

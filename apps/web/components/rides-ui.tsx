@@ -78,13 +78,11 @@ export function RouteDirectory({ only }: { only?: (r: Route) => boolean }) {
                 <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-[14px] font-semibold text-brand">
                   All {rs.length} routes <Icon name="chevron-down" size={16} className="transition group-open:rotate-180" />
                 </summary>
-                <ul className="grid gap-x-6 px-4 pb-3 sm:grid-cols-2 lg:grid-cols-3">
+                <ul className="lean-list grid gap-x-6 px-4 pb-3 sm:grid-cols-2 lg:grid-cols-3">
                   {rs.slice(9).map((r) => (
-                    <li key={r.slug} className="border-t border-line/70">
-                      <Link href={`/transfers/${r.slug}`} className="flex items-center justify-between gap-3 py-2 text-[13.5px] text-ink-2 hover:text-brand">
-                        <span className="truncate">{routeTitle(r)}</span>
-                        <span className="font-figure shrink-0 tabular-nums">{fromAed(routeFare(r))}</span>
-                      </Link>
+                    <li key={r.slug}>
+                      <a href={`/transfers/${r.slug}`}>{routeTitle(r)}</a>
+                      {fromAed(routeFare(r))}
                     </li>
                   ))}
                 </ul>
@@ -115,8 +113,8 @@ export function RentalLinks({ except }: { except?: string }) {
 
 export function RideSteps() {
   const steps: [string, string][] = [
-    ["Book in 30 seconds", "Pick-up, drop-off, date and your WhatsApp. No payment now."],
-    ["Get a fixed price", "We confirm the car, the driver and one price on WhatsApp, usually within minutes."],
+    ["Book in 30 seconds", "Pick-up and drop-off. The price shows straight away, Salik included."],
+    ["Agree on WhatsApp", "We confirm the time, the car, the driver and one fixed price."],
     ["Ride", "Your driver waits with your name. Pay cash or card, or by link before the ride."],
   ];
   return (

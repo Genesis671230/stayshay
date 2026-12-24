@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { TYPE_LABEL, type ListingType } from "@stayshay/core/src/client.ts";
 import { stayshayWhatsapp } from "@/lib/contact";
-import { HELPER } from "./team-help";
+import { HELPER } from "@/lib/helper";
 import { pingWa } from "./wa-button";
 import { trackLead } from "./analytics";
 import { Icon } from "./ui";
