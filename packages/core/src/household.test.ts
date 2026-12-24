@@ -52,6 +52,7 @@ test("a bedroom filed as a studio is shown as a room", () => {
   const t = (title: string) => honestType({ type: "studio", title });
   assert.equal(t("Spacious Master Bedroom"), "room");
   assert.equal(t("Furnished Luxury Room"), "room");
+  assert.equal(honestType({ type: "studio", title: "Furnished Luxury Room", description: "MASTER ROOM\nSTUDIO" }), "studio");
   assert.equal(t("2BHK with Bed Spaces (Indian Male Only)"), "bed_space");
   assert.equal(t("Furnished Studio with Private Balcony"), "studio");
   assert.equal(t("Furnished 1 BHK with Private Balcony"), "studio");

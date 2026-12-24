@@ -46,9 +46,10 @@ export function whoLabel(l: Fit): string | null {
 }
 
 /** A "studio" whose own title says it is a bedroom in a flat, or beds in a 2BHK, is filed as what it is. */
-export function honestType(l: Pick<Listing, "type" | "title">): ListingType {
+export function honestType(l: Pick<Listing, "type" | "title"> & { description?: string }): ListingType {
   if (l.type !== "studio") return l.type;
   if (/\bbed\s*spaces?\b/i.test(l.title)) return "bed_space";
   if (/\b(studio|bhk|apartment|flat|villa)\b|\d\s*bhk/i.test(l.title)) return "studio";
+  if (/\bstudio\b/i.test(l.description ?? "")) return "studio"; // the lister calls it a studio in the text
   return /\b(master )?(bed)?room\b/i.test(l.title) ? "room" : "studio";
 }
