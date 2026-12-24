@@ -112,7 +112,12 @@ export function PlaceInput({ label, value, onChange, near, placeholder, locate =
             e.currentTarget.select();
           }}
           onChange={(e) => {
+            const q = e.target.value.trim().toLowerCase();
             onChange({ name: e.target.value });
+            // Until the new results land, keep only what still matches: an old suggestion under the thumb is a wrong address.
+            setList((l) => l.filter((p) => p.name.toLowerCase().includes(q)));
+            setAt(0);
+            setNone(false);
             setOpen(true);
           }}
           onKeyDown={(e) => {

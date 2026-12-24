@@ -71,6 +71,7 @@ export function RideBooking(props: RideBookingProps) {
   const [hours, setHours] = useState(minHours);
   const [quote, setQuote] = useState<RideQuote | null>(null);
   const [pricing, setPricing] = useState(false);
+  const [miss, setMiss] = useState(false);
   const [who, setWho] = useState({ name: "", phone: "", website: "" });
   const [form, setForm] = useState(false);
   const [state, setState] = useState<{ busy?: boolean; done?: string; errors?: Record<string, string>; error?: string }>({});
@@ -79,6 +80,7 @@ export function RideBooking(props: RideBookingProps) {
   // Both ends known: price it straight away. A changed end always clears the old price first.
   useEffect(() => {
     setQuote(null);
+    setMiss(false);
     if (!routed || !from.ok || !to.ok) return setPricing(false);
     setPricing(true);
     const stop = new AbortController();
@@ -86,14 +88,14 @@ export function RideBooking(props: RideBookingProps) {
       .then((r) => r.json())
       .then((j: { ok: boolean; quote?: RideQuote; from?: Spot; to?: Spot }) => {
         setPricing(false);
-        if (!j.ok || !j.quote) return;
+        if (!j.ok || !j.quote) return setMiss(true);
         setQuote(j.quote);
         // Pages start with a name only ("Dubai Marina"): remember its point so the WhatsApp message carries its pin.
         if (from.lat == null && j.from) from.lat = j.from.lat, (from.lng = j.from.lng);
         if (to.lat == null && j.to) to.lat = j.to.lat, (to.lng = j.to.lng);
         trackClick("ride_quote", `${from.name} → ${to.name}`.slice(0, 80));
       })
-      .catch((e: Error) => e.name !== "AbortError" && setPricing(false));
+      .catch((e: Error) => e.name !== "AbortError" && (setPricing(false), setMiss(true)));
     return () => stop.abort();
   }, [routed, from, to]);
 
@@ -241,6 +243,7 @@ export function RideBooking(props: RideBookingProps) {
         </>
       )}
 
+      {miss && <p role="status" className="mt-3 text-[14px] text-ink-2">{from.name === to.name ? "Pick-up and drop-off are the same place. Change one to see your price." : "We couldn’t price this one here. Check both places, or ask us on WhatsApp."}</p>}
       {(price || pricing) && (
         <div className="quote-in mt-3.5 overflow-hidden rounded-[18px] border border-line" aria-live="polite">
           {quote?.map && routed && <TripMap map={quote.map} />}
