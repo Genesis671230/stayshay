@@ -169,11 +169,13 @@ export function mergeAreas(curated: Area[], file: HomebookFile, listings: Listin
   const extra = new Map<string, Area>();
   for (const src of file.areas) {
     const hit = byKey.get(src.slug) ?? byKey.get(normalize(src.name));
-    if (hit) {
+    const pins = listings.filter((l) => l.areaSlug === src.slug && l.lat && l.lng);
+    // Dubai and Ajman both have an Al Rashidiya. Pins decide, not src.city: the import calls Sharjah areas "Dubai" too.
+    const far = hit?.lat && pins.length > 0 && pins.every((l) => Math.hypot(l.lat! - hit.lat!, l.lng! - hit.lng!) > 0.1);
+    if (hit && !far) {
       remap.set(src.slug, hit.slug);
       continue;
     }
-    const pins = listings.filter((l) => l.areaSlug === src.slug && l.lat && l.lng);
     const fallback = CITY_CENTRE[normalize(src.city || "dubai")] ?? CITY_CENTRE.dubai;
     const lat = pins.length ? pins.reduce((s, l) => s + l.lat!, 0) / pins.length : fallback[0];
     const lng = pins.length ? pins.reduce((s, l) => s + l.lng!, 0) / pins.length : fallback[1];
