@@ -31,7 +31,7 @@ export function PhotoHero({ photo, title, sub, children }: { photo: string; titl
     <section className="relative">
       <div className="absolute inset-x-0 top-0 h-[300px] overflow-hidden bg-brand-deep lg:h-full">
         <Image src={photo} alt="" fill priority sizes="100vw" className="no-reveal object-cover" />
-        <span className="absolute inset-0 bg-[linear-gradient(180deg,rgb(11_42_31/.55),rgb(11_42_31/.2)_35%,rgb(11_42_31/.88))] lg:bg-[linear-gradient(90deg,rgb(11_42_31/.88),rgb(11_42_31/.5)_55%,rgb(11_42_31/.25))]" aria-hidden />
+        <span className="absolute inset-0 bg-[linear-gradient(180deg,rgb(11_42_31/.5),rgb(11_42_31/.05)_36%,rgb(11_42_31/.86))] lg:bg-[linear-gradient(90deg,rgb(11_42_31/.88),rgb(11_42_31/.5)_55%,rgb(11_42_31/.25))]" aria-hidden />
       </div>
       <div className="relative mx-auto max-w-[1240px] lg:grid lg:min-h-[560px] lg:grid-cols-[1fr_440px] lg:items-center lg:gap-14 lg:px-8 lg:py-14">
         <div className="flex h-[276px] flex-col justify-end px-5 pb-5 text-white lg:h-auto lg:p-0">

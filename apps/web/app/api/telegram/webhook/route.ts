@@ -30,9 +30,11 @@ export async function POST(req: Request) {
 
   // A reply to a website chat goes to that visitor, not to the commands below.
   const re = u.message?.reply_to_message?.message_id;
-  if (re && u.message?.text) {
+  const typed = u.message?.text?.trim() ?? "";
+  // Commands stay commands, even when Telegram sends them as a reply. Only /ai belongs to a chat.
+  if (re && typed && (!typed.startsWith("/") || /^\/ai\b/i.test(typed))) {
     const { fromTeam } = await import("@/lib/chat-relay");
-    const note = await fromTeam(re, u.message.text.trim());
+    const note = await fromTeam(re, typed);
     if (note) {
       await sendTelegram(note, { urgent: true, chatId: owner });
       return ok();
@@ -47,6 +49,20 @@ export async function POST(req: Request) {
   if (rv) {
     const r = await setReviewStatus(rv[2], rv[1] === "ok" ? "approved" : "rejected");
     await say(r ? (rv[1] === "ok" ? `Review by ${esc(r.name)} is live on the site.` : `Review by ${esc(r.name)} rejected.`) : "Review not found.");
+    return ok();
+  }
+
+  const to = cmd.match(/^to:([\w-]{36})$/);
+  if (to && u.callback_query) {
+    const { sendPending } = await import("@/lib/chat-relay");
+    await say(await sendPending(to[1]));
+    return ok();
+  }
+  // Anything else typed is an answer for whoever is waiting on the website.
+  if (typed && !typed.startsWith("/") && !(/^\S+$/.test(typed) && /^(live|today|actions|mute|unmute|help|start)$/.test(cmd))) {
+    const { fromTeamTyped } = await import("@/lib/chat-relay");
+    const r = await fromTeamTyped(typed);
+    await say(r ? r.note : `Nobody on the website is waiting for an answer right now, so this was not sent to anyone.\n\n${help}`, r?.pick?.map((b) => [b]));
     return ok();
   }
 

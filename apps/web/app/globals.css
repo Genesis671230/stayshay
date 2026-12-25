@@ -566,10 +566,11 @@ a.bg-brand:active, button.bg-brand:active, a.bg-whatsapp:active, button.bg-whats
 
 /* ---------- Scroll reveal (components/reveal.tsx) ---------- */
 /* Airbnb-like: short, quiet rises; content is never hidden for long and photos never zoom on scroll. */
-.reveal-on main section:not(.in), .reveal-on [data-reveal]:not(.in) { opacity: 0; transform: translateY(14px); }
+/* Only what reveal.tsx marked waits. A section added later, or one whose classes React rewrote, simply shows. */
+.reveal-on main section.wait, .reveal-on [data-reveal].wait { opacity: 0; transform: translateY(14px); }
 .reveal-on main section, .reveal-on [data-reveal] { transition: opacity .45s ease-out, transform .5s cubic-bezier(.2,.8,.2,1); }
 .reveal-on [data-stagger] > * { transition: opacity .4s ease-out, transform .45s cubic-bezier(.2,.8,.2,1); }
-.reveal-on section:not(.in) [data-stagger] > * { opacity: 0; transform: translateY(10px); }
+.reveal-on section.wait [data-stagger] > * { opacity: 0; transform: translateY(10px); }
 .reveal-on section.in [data-stagger] > *:nth-child(2) { transition-delay: .04s; }
 .reveal-on section.in [data-stagger] > *:nth-child(3) { transition-delay: .08s; }
 .reveal-on section.in [data-stagger] > *:nth-child(4) { transition-delay: .12s; }

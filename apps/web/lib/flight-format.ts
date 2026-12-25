@@ -24,16 +24,6 @@ export interface Flight {
   live: boolean;
   updatedAt: string | null;
 }
-export interface BoardRow {
-  number: string;
-  airline: string;
-  city: string;
-  planned: string | null;
-  latest: string | null;
-  terminal: string | null;
-  status: string;
-}
-
 export const AIRPORTS = [
   { code: "DXB", slug: "dxb", name: "Dubai International Airport", short: "Dubai International", lat: 25.2486, lng: 55.3525 },
   { code: "AUH", slug: "auh", name: "Zayed International Airport", short: "Zayed, Abu Dhabi", lat: 24.4431, lng: 54.6511 },

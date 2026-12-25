@@ -1,10 +1,11 @@
-import { airportByCode, flightNumber, type BoardRow, type Flight, type FlightEnd } from "./flight-format";
+import { airportByCode, flightNumber, uaeDay, type Flight, type FlightEnd } from "./flight-format";
 import { readJson, updateJson } from "./store";
 
 /**
  * Flight status and arrivals from AeroDataBox (sold through API.market). Server only: the key never reaches a browser.
  *   API_MARKET_KEY        the API.market key
  *   FLIGHT_MONTHLY_CALLS  stop here each month (default 4,500, inside the 5,000 of the Pro plan)
+ *   FLIGHT_BOARD_DAILY    airport board refreshes a day (default 35, made for the 400-call trial; 130 suits Pro)
  * Answers are cached and shared by all visitors, and calls leave one per second, which is what the plan allows.
  */
 const BASE = "https://prod.api.market/api/v1/aedbx/aerodatabox";
@@ -37,23 +38,28 @@ function spaced<T>(fn: () => Promise<T>): Promise<T> {
   return run;
 }
 
-async function spend(share: number) {
+type Usage = { month: string; calls: number; day?: string; boards?: number };
+/** Airport boards refresh by themselves, so they have their own daily limit and can't use up the searches. */
+const boardCap = () => Number(process.env.FLIGHT_BOARD_DAILY) || 35;
+async function spend(kind: "search" | "board") {
   const month = new Date().toISOString().slice(0, 7);
+  const day = uaeDay();
   let ok = false;
-  await updateJson<{ month: string; calls: number }>(USAGE, { month, calls: 0 }, (u) => {
+  await updateJson<Usage>(USAGE, { month, calls: 0 }, (u) => {
     const calls = u.month === month ? u.calls : 0;
-    ok = calls < cap() * share;
-    return { month, calls: ok ? calls + 1 : calls };
+    const used = u.day === day ? (u.boards ?? 0) : 0;
+    ok = calls < cap() && (kind === "search" || used < boardCap());
+    return { month, calls: ok ? calls + 1 : calls, day, boards: ok && kind === "board" ? used + 1 : used };
   });
   if (!ok) throw new FlightError("busy");
 }
-export const flightUsage = () => readJson<{ month: string; calls: number }>(USAGE, { month: "", calls: 0 });
+export const flightUsage = () => readJson<Usage>(USAGE, { month: "", calls: 0 });
 
-async function call(path: string, share = 1): Promise<unknown> {
+async function call(path: string, kind: "search" | "board" = "search"): Promise<unknown> {
   const key = process.env.API_MARKET_KEY;
   if (!key) throw new FlightError("off");
   return spaced(async () => {
-    await spend(share);
+    await spend(kind);
     const r = await fetch(BASE + path, { headers: { "x-api-market-key": key, accept: "application/json" }, cache: "no-store", signal: AbortSignal.timeout(12_000) }).catch(() => null);
     if (!r) throw new FlightError("busy");
     if (r.status === 204 || r.status === 404 || r.status === 400) return null;
@@ -122,7 +128,9 @@ function end(m: Raw | undefined): FlightEnd {
 export function readFlight(f: Raw): Flight {
   const dep = f.departure as Raw | undefined;
   const arr = f.arrival as Raw | undefined;
-  const [label, phase] = status(f.status);
+  let [label, phase] = status(f.status);
+  // Some airports keep saying "Expected" after take-off. A recorded take-off settles it.
+  if (phase === "before" && utc(dep?.runwayTime as Time) < Date.now()) [label, phase] = ["In the air", "air"];
   const [a, b] = [utc(best(dep)), utc(best(arr))];
   const live = [dep, arr].some((m) => Array.isArray(m?.quality) && (m.quality as string[]).includes("Live"));
   return {
@@ -148,31 +156,70 @@ export async function flightStatus(number: string, date: string): Promise<Flight
       const j = await call(`/flights/number/${n}/${date}?withAircraftImage=false&withLocation=false&dateLocalRole=Both`);
       return (Array.isArray(j) ? (j as Raw[]) : []).map(readFlight).filter((f) => f.from.code || f.to.code);
     },
-    (v) => (!v.length ? 15 : v.some((f) => f.phase === "air") ? 3 : v.every((f) => f.phase === "done" || f.phase === "off") ? 60 : 10) * 60_000,
+    (v) => (!v.length ? 15 : v.some((f) => f.phase === "air") ? 10 : v.every((f) => f.phase === "done" || f.phase === "off") ? 60 : 10) * 60_000,
   );
 }
 
-/** Next arrivals at a UAE airport, from twenty minutes ago to six hours ahead. Boards may use at most half of the monthly calls. */
-export async function arrivals(code: string): Promise<BoardRow[]> {
+/* ---------- airport boards ---------- */
+
+export interface Board {
+  at: number;
+  /** Timetable known up to here. */
+  until: number;
+  arrivals: Flight[];
+  departures: Flight[];
+}
+const HOUR = 3_600_000;
+const wall = (ms: number) => new Date(ms + 4 * HOUR).toISOString().slice(0, 16);
+const boards = new Map<string, Board>();
+const loading = new Map<string, Promise<Board>>();
+const fileOf = (code: string) => `flight-board-${code}.json`;
+
+/** One call brings every arrival and departure in a 12-hour window, each with both of its ends. */
+async function windowOf(a: { code: string; short: string; name: string }, from: number, to: number) {
+  const j = (await call(`/flights/airports/iata/${a.code}/${wall(from)}/${wall(to)}?direction=Both&withLeg=true&withCancelled=true&withCodeshared=false&withCargo=false&withPrivate=false`, "board")) as { arrivals?: Raw[]; departures?: Raw[] } | null;
+  const here = { iata: a.code, name: a.name, municipalityName: a.short };
+  // The provider leaves out the airport that was asked about.
+  const read = (rows: Raw[] | undefined, side: "arrival" | "departure") =>
+    (rows ?? []).map((f) => readFlight({ ...f, [side]: { ...((f[side] ?? f.movement) as Raw), airport: here } })).filter((f) => f.number && (side === "arrival" ? f.to : f.from).planned);
+  return { arrivals: read(j?.arrivals, "arrival"), departures: read(j?.departures, "departure") };
+}
+
+async function refresh(a: { code: string; short: string; name: string }, old: Board | undefined): Promise<Board> {
+  const now = Date.now();
+  const near = await windowOf(a, now - HOUR, now + 11 * HOUR);
+  let until = Math.max(old?.until ?? 0, now + 11 * HOUR);
+  const parts = [near];
+  // The far half of the day is timetable only, so it is fetched about twice a day.
+  if (until < now + 12 * HOUR) {
+    const far = await windowOf(a, now + 11 * HOUR, now + 23 * HOUR).catch(() => null);
+    if (far) (parts.push(far), (until = now + 23 * HOUR));
+  }
+  const merge = (k: "arrivals" | "departures") => {
+    const end = (f: Flight) => (k === "arrivals" ? f.to : f.from);
+    const rows = new Map<string, Flight>();
+    for (const f of [...(old?.[k] ?? []), ...parts.flatMap((p) => p[k])]) rows.set(`${f.number}${end(f).planned}`, f);
+    const since = wall(now - 2 * HOUR).replace("T", " ");
+    return [...rows.values()].filter((f) => (end(f).latest ?? "") >= since).sort((x, y) => (end(x).latest ?? "").localeCompare(end(y).latest ?? ""));
+  };
+  const b: Board = { at: now, until, arrivals: merge("arrivals"), departures: merge("departures") };
+  boards.set(a.code, b);
+  await updateJson<Board | null>(fileOf(a.code), null, () => b);
+  return b;
+}
+
+/**
+ * Every flight at a UAE airport for the next 11 to 23 hours. One saved board is shared by all visitors and refreshed at
+ * most hourly; when the day's calls are spent, the last one is shown with the time it was read.
+ */
+export async function board(code: string): Promise<Board> {
   const a = airportByCode(code);
-  if (!a) return [];
-  const rows = await cached(
-    `b:${a.code}`,
-    async () => {
-      const at = (h: number) => new Date(Date.now() + (4 + h) * 3_600_000).toISOString().slice(0, 16);
-      const j = (await call(`/flights/airports/iata/${a.code}/${at(-1)}/${at(6)}?direction=Arrival&withLeg=true&withCancelled=true&withCodeshared=false&withCargo=false&withPrivate=false`, 0.5)) as { arrivals?: Raw[] } | null;
-      return (j?.arrivals ?? [])
-        .map((f): BoardRow => {
-          const to = end((f.arrival ?? f.movement) as Raw);
-          const from = end((f.departure ?? f.movement) as Raw);
-          return { number: str(f.number) ?? "", airline: str((f.airline as Raw | undefined)?.name) ?? "", city: from.city, planned: to.planned, latest: to.latest, terminal: to.terminal, status: status(f.status)[0] };
-        })
-        .filter((r) => r.number && r.planned)
-        .sort((x, y) => (x.latest ?? "").localeCompare(y.latest ?? ""));
-    },
-    () => 20 * 60_000,
-  );
-  // Filtered on every read, so a shared answer never opens with flights that landed long ago.
-  const from = new Date(Date.now() + 4 * 3_600_000 - 20 * 60_000).toISOString().slice(0, 16).replace("T", " ");
-  return rows.filter((r) => (r.latest ?? r.planned ?? "") >= from);
+  if (!a) return { at: 0, until: 0, arrivals: [], departures: [] };
+  const old = boards.get(a.code) ?? (await readJson<Board | null>(fileOf(a.code), null)) ?? undefined;
+  if (old) boards.set(a.code, old);
+  if (old && Date.now() - old.at < HOUR) return old;
+  const run = loading.get(a.code) ?? refresh(a, old).finally(() => loading.delete(a.code));
+  loading.set(a.code, run);
+  if (old && old.until > Date.now() + HOUR) return Promise.race([run.catch(() => old), new Promise<Board>((r) => setTimeout(() => r(old), 4000))]);
+  return run;
 }

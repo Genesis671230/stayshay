@@ -38,6 +38,7 @@ export type IconName =
   | "whatsapp"
   | "bed"
   | "arrow-right"
+  | "swap"
   | "sparkle"
   | "home"
   | "phone"
@@ -72,6 +73,7 @@ const PATHS: Record<Exclude<IconName, "whatsapp">, string> = {
   key: "M15.5 8.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm-3 3L4 20m3-3 2 2m-4-4 2 2",
   bed: "M3 18V7m0 7h18v4m0-4v-2a3 3 0 0 0-3-3h-7v5M7 11.5a1.5 1.5 0 1 0 0-.01",
   "arrow-right": "M5 12h14m-6-6 6 6-6 6",
+  swap: "M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3",
   lock: "M7 11V8a5 5 0 0 1 10 0v3M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1Zm6 4v2",
   sparkle: "M12 3v4m0 10v4M3 12h4m10 0h4M6.3 6.3l2.5 2.5m6.4 6.4 2.5 2.5m0-11.4-2.5 2.5m-6.4 6.4-2.5 2.5",
   home: "M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1v-7.5Z",

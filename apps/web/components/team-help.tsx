@@ -7,7 +7,6 @@ import { hidesMobileNav, isRidePath } from "./mobile-nav";
 import { pingWa } from "./wa-button";
 import { Icon, type IconName } from "./ui";
 import { Cards, Text, getSavedLocation, type Card } from "./shay-chat";
-import { oneTapShowing } from "./google-one-tap";
 import { useMe } from "./quick-signin";
 import { track } from "./analytics";
 import { AskPanel } from "./ask-panel";
@@ -16,7 +15,6 @@ import { Answer, BookedCard, ChatHead, ChatInput, Mine, Typing, type ChatRide } 
 import { useTeamReplies } from "./use-team-replies";
 
 const SKIP = /^\/(admin|login|manager|list|swipe|messages|reserve|still-available|account|wallet|signup)\b/;
-const OPENED_KEY = "ss_help_auto"; // auto-opened once this visit
 const CHAT_KEY = "ss_help_chat";
 const JOURNEY_KEY = "ss_journey";
 
@@ -155,38 +153,18 @@ export function TeamHelp() {
     endRef.current?.scrollIntoView({ block: "end", behavior: "smooth" });
   }, [msgs, intent, busy]);
 
-  // Glide in once per visit, ~6 s after arrival (later on listing/search pages, where people are busy reading).
+  // It opens only when someone asks for it (founder, Dec 25). On phones it covers the page, so the page behind stays still.
   useEffect(() => {
-    // Someone on a ride page already told us what they want: don't open over the booking form.
-    if (SKIP.test(path) || isRidePath(path)) return;
-    // Listing pages have their own offer (the ride there), and phones see homes first: she waits for some scrolling.
-    if (/^\/listing\//.test(path)) return;
+    if (!open) return;
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    addEventListener("keydown", esc);
     const phone = matchMedia("(max-width: 767px)").matches;
-    try {
-      if (sessionStorage.getItem(OPENED_KEY)) return;
-    } catch {
-      return;
-    }
-    let tries = 0;
-    let t: ReturnType<typeof setTimeout>;
-    const attempt = () => {
-      // Never on top of Google's sign-in card, another dialog, or while someone is typing in a form.
-      const busyPage = (phone && scrollY < 500) || oneTapShowing() || document.querySelector('[role="dialog"]') || document.activeElement?.matches("input, textarea, select");
-      if (busyPage && tries++ < 20) {
-        t = setTimeout(attempt, 2000);
-        return;
-      }
-      if (busyPage) return;
-      try {
-        sessionStorage.setItem(OPENED_KEY, "1");
-        localStorage.setItem("ss_promo_at", String(Date.now()));
-      } catch {}
-      setOpen(true);
-      track("helper_auto_open", { path });
+    if (phone) document.body.style.overflow = "hidden";
+    return () => {
+      removeEventListener("keydown", esc);
+      if (phone) document.body.style.overflow = "";
     };
-    t = setTimeout(attempt, /^\/(listing|search|buy\/)/.test(path) ? 12000 : 6000);
-    return () => clearTimeout(t);
-  }, [path]);
+  }, [open]);
 
   useEffect(() => {
     const on = () => {
@@ -268,15 +246,16 @@ export function TeamHelp() {
         <div
           role="dialog"
           aria-label="Search or ask"
-          className="helper-3d relative flex max-h-[min(720px,calc(100dvh-110px))] w-[440px] max-w-[calc(100vw-24px)] flex-col overflow-hidden rounded-[16px] bg-white shadow-[0_8px_24px_rgb(11_42_31/0.25)]"
+          className="ask-in flex flex-col overflow-hidden bg-white max-md:fixed max-md:inset-0 md:max-h-[min(720px,calc(100dvh-110px))] md:w-[420px] md:rounded-[16px] md:shadow-[0_8px_24px_rgb(11_42_31/0.25)]"
         >
           <ChatHead onClose={() => setOpen(false)} onBack={chatting ? restart : undefined} />
           {!chatting ? (
-            <div className="overflow-y-auto overscroll-contain px-4 pb-4 pt-4">
+            <div className="flex-1 overflow-y-auto overscroll-contain px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-5">
+              <h2 className="mb-4 text-[28px] font-bold leading-[1.1] tracking-[-0.02em] text-ink">What do you need?</h2>
               <AskPanel sheet onDone={() => setOpen(false)} onAsk={(q) => (setIntent("rent"), setOpen(true), track("helper_ask", { path }), void send(q, "rent"))} />
               <button
                 onClick={() => openWa(helpText(ref ? "view" : "chat", path), "home", "chat")}
-                className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-[12px] border border-line-strong bg-white text-[15px] font-bold text-ink transition hover:border-brand"
+                className="mt-7 flex h-[52px] w-full items-center justify-center gap-2 rounded-[12px] border border-line-strong bg-white text-[16px] font-bold text-ink transition hover:border-brand"
               >
                 <Icon name="whatsapp" size={18} className="text-brand" /> Chat with our team on WhatsApp
               </button>
@@ -300,7 +279,7 @@ export function TeamHelp() {
                 {aiOff && choice && (
                   <div className="grid gap-1.5 pt-1">
                     {choice.links.map(([label, href]) => (
-                      <a key={href} href={href} onClick={() => track("helper_link", { intent: choice.id, href })} className="flex items-center justify-between rounded-[14px] border border-line bg-white px-3 py-2.5 text-[14px] font-semibold text-ink hover:border-brand">
+                      <a key={href} href={href} onClick={() => track("helper_link", { intent: choice.id, href })} className="flex items-center justify-between rounded-[12px] border border-line bg-white px-4 py-3 text-[14px] font-semibold text-ink hover:border-brand">
                         {label} <Icon name="arrow-right" size={14} className="text-muted" />
                       </a>
                     ))}

@@ -29,7 +29,7 @@ const nameOf = async (lat: number, lng: number): Promise<Spot> => {
 };
 
 /** Type two letters, tap the exact building. Arrow keys and Enter work too. */
-export function PlaceInput({ label, value, onChange, near, placeholder, locate = false, autoFocus = false }: { label: string; value: Spot; onChange: (s: Spot) => void; near?: Spot; placeholder: string; locate?: boolean; autoFocus?: boolean }) {
+export function PlaceInput({ label, value, onChange, near, placeholder, locate = false, autoFocus = false, joined = false }: { label: string; value: Spot; onChange: (s: Spot) => void; near?: Spot; placeholder: string; locate?: boolean; autoFocus?: boolean; /** A row of the route box: no border of its own, room for the line on the left and the swap button on the right. */ joined?: boolean }) {
   const id = useId();
   const box = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
@@ -85,7 +85,7 @@ export function PlaceInput({ label, value, onChange, near, placeholder, locate =
   };
 
   return (
-    <div className={fieldBox} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}>
+    <div className={joined ? "relative block h-[60px] min-w-0 pl-8 pr-12 pt-0.5 text-left text-ink" : fieldBox} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}>
       <label htmlFor={id} className={fieldName}>{label}</label>
       <div className="flex items-center">
         <input
@@ -133,7 +133,7 @@ export function PlaceInput({ label, value, onChange, near, placeholder, locate =
           className={`${fieldValue} ${value.name ? "pr-11" : ""}`}
         />
         {value.name && (
-          <button type="button" aria-label={`Clear ${label.toLowerCase()}`} onClick={() => (onChange({ name: "" }), box.current?.focus())} className="absolute right-1 top-1.5 grid size-11 place-items-center rounded-full text-muted hover:text-ink">
+          <button type="button" aria-label={`Clear ${label.toLowerCase()}`} onClick={() => (onChange({ name: "" }), box.current?.focus())} className={`absolute ${joined ? "right-12 top-2" : "right-1 top-1.5"} grid size-11 place-items-center rounded-full text-muted hover:text-ink`}>
             <Icon name="close" size={14} />
           </button>
         )}

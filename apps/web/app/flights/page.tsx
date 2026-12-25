@@ -12,7 +12,7 @@ import { breadcrumbLd, faqLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Flight tracker: live landing time, terminal and bags",
-  description: "Follow a flight by its number, anywhere in the world. See when it lands, its terminal and baggage belt, then book a UAE airport pick-up with the flight filled in.",
+  description: "See every flight at the UAE's airports, or follow one by its number anywhere in the world. See when it lands, its terminal and baggage belt, then book a UAE airport pick-up with the flight filled in.",
   alternates: { canonical: "/flights" },
 };
 
@@ -30,7 +30,7 @@ export default function Page() {
       <main className="pb-14">
         <FlightTracker title="Where is the flight now?" />
         <section className="mx-auto max-w-[760px] px-5 pt-11">
-          <h2 className="text-[20px] font-bold">Arrivals by airport</h2>
+          <h2 className="text-[20px] font-bold">Airport pages</h2>
           <ul className="mt-3">
             {AIRPORTS.map((a) => (
               <li key={a.code} className="border-t border-line">

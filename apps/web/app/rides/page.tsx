@@ -55,7 +55,7 @@ export default function Page() {
       <Header tone="photo" />
       <JsonLd data={[faqLd(FAQ), { "@context": "https://schema.org", "@type": "ItemList", name: "Stayshay rides in the UAE", itemListElement: items.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x.name, url: `${SITE}${x.href}` })) }]} />
       <main className="pb-14" data-track-section="rides_index">
-        <PhotoHero photo="/visuals/rides/chauffeur.webp" title="A car for every reason" sub="Airports, evenings, meetings and long roads.">
+        <PhotoHero photo="/visuals/gen/door-pickup.webp" title="A car for every reason" sub="Airports, evenings, meetings and long roads.">
           <RideBooking mode="transfer" />
         </PhotoHero>
         <Section title="What is it for?" more={["See all", "#plans"]}>

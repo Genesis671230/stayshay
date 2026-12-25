@@ -21,14 +21,18 @@ export function Reveal() {
       (entries) => {
         for (const e of entries)
           if (e.isIntersecting) {
+            e.target.classList.remove("wait");
             e.target.classList.add("in");
             io.unobserve(e.target);
           }
       },
       { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
     );
-    for (const el of els) if (!el.classList.contains("in")) io.observe(el);
-    return () => io.disconnect();
+    for (const el of els) if (!el.classList.contains("in")) (el.classList.add("wait"), io.observe(el));
+    return () => {
+      io.disconnect();
+      for (const el of els) el.classList.remove("wait");
+    };
   }, [path]);
   return null;
 }

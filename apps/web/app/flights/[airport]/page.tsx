@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrivalsBoard, FlightTracker } from "@/components/flight-tracker";
+import { FlightTracker } from "@/components/flight-tracker";
 import { AskCard } from "@/components/ask-card";
 import { WaLine } from "@/components/blocks";
 import { Header } from "@/components/header";
@@ -25,8 +25,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const a = await find(params);
   if (!a) return {};
   return {
-    title: `${a.code} arrivals: ${a.name}`,
-    description: `Next arrivals at ${a.name} (${a.code}), with landing times and terminals. See how far it is by road to nearby areas and cities, and book a pick-up.`,
+    title: `${a.code} arrivals and departures: ${a.name}`,
+    description: `Every flight landing at and leaving ${a.name} (${a.code}) today, with times and terminals. See how far it is by road to nearby areas and cities, and book a pick-up.`,
     alternates: { canonical: `/flights/${a.slug}` },
   };
 }
@@ -56,11 +56,7 @@ export default async function Page({ params }: Params) {
       <JsonLd data={[breadcrumbLd([["Home", "/"], ["Flight tracker", "/flights"], [a.code, `/flights/${a.slug}`]])]} />
       <Header tone="dark" />
       <main className="pb-14">
-        <FlightTracker title={`Landing at ${a.short}`} airport={a.code} />
-        <section className="mx-auto max-w-[760px] px-5 pt-11">
-          <h2 className="text-[20px] font-bold">Next arrivals at {a.code}</h2>
-          <ArrivalsBoard code={a.code} name={a.short} />
-        </section>
+        <FlightTracker title={`Flights at ${a.short}`} airport={a.code} />
         {roads.length > 0 && (
           <section className="mx-auto max-w-[760px] px-5 pt-11">
             <h2 className="text-[20px] font-bold">From {a.code} by road</h2>

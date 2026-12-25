@@ -34,7 +34,7 @@ const kind = (t: string) => TYPE_LABEL[t as ListingType] ?? "Home";
 function HomeTile({ h, onGo }: { h: DiscoverHome; onGo: () => void }) {
   return (
     <Link href={`/listing/${h.id.toLowerCase()}`} prefetch={false} onClick={onGo} className="group w-[168px] shrink-0">
-      <span className="relative block aspect-[4/3] overflow-hidden rounded-[16px] bg-surface">
+      <span className="relative block aspect-[4/3] overflow-hidden rounded-[12px] bg-surface">
         <Image src={h.photo} alt="" fill sizes="168px" className="no-reveal object-cover transition duration-500 group-hover:scale-105" />
         {h.below >= 50 && <span className="absolute bottom-2 left-2 rounded-[8px] bg-lime px-2 py-0.5 text-[13px] font-bold text-brand">{aed(h.below)} less</span>}
       </span>
@@ -46,7 +46,16 @@ function HomeTile({ h, onGo }: { h: DiscoverHome; onGo: () => void }) {
   );
 }
 
-const Title = ({ children }: { children: React.ReactNode }) => <p className="mb-2.5 text-[15px] font-bold text-ink">{children}</p>;
+/** Photo with its words underneath, as on the pages. */
+const tile = "ask-in group block w-[136px] shrink-0 text-left";
+const Pic = ({ src, title, line }: { src: string; title: string; line?: string }) => (
+  <>
+    <span className="relative block aspect-[4/3] overflow-hidden rounded-[12px] bg-surface"><Image src={src} alt="" fill sizes="136px" className="no-reveal object-cover" /></span>
+    <span className="mt-2 block truncate text-[14px] font-bold text-ink">{title}</span>
+    {line && <span className="block truncate text-[14px] text-ink-2">{line}</span>}
+  </>
+);
+const Title = ({ children }: { children: React.ReactNode }) => <p className="mb-3 text-[16px] font-bold text-ink">{children}</p>;
 const row = "no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1";
 
 export function AskPanel({ sheet = false, autoFocus = false, onDone, onAsk = openShay }: { sheet?: boolean; autoFocus?: boolean; onDone?: () => void; onAsk?: (text: string) => void }) {
@@ -140,35 +149,35 @@ export function AskPanel({ sheet = false, autoFocus = false, onDone, onAsk = ope
     go(searchHref({ areaSlugs: q.areaSlug ? [q.areaSlug] : undefined, types: q.type ? [q.type] : undefined, maxPrice: q.maxPrice, gender: q.gender }));
   };
 
-  const link = "flex min-h-12 w-full items-center justify-between gap-3 rounded-[14px] px-3 text-left text-[15px] font-semibold text-ink transition hover:bg-surface";
+  const link = "flex min-h-[52px] w-full items-center justify-between gap-3 border-t border-line text-left text-[16px] font-semibold text-ink transition hover:bg-surface";
   const typing = (
     <div className="space-y-4" aria-live="polite">
       {chips.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {chips.map((c) => (
-            <span key={c} className="ask-in rounded-full bg-mint px-3 py-1.5 text-[14px] font-semibold text-brand">{c}</span>
+            <span key={c} className="ask-in rounded-[8px] bg-mint px-3 py-1.5 text-[14px] font-semibold text-brand">{c}</span>
           ))}
         </div>
       )}
       {read?.mode === "rent" && found && (
         <>
-          <button type="submit" className="flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-brand text-[16px] font-bold text-white">
+          <button type="submit" className="flex h-[52px] w-full items-center justify-center gap-2 rounded-[12px] bg-brand text-[16px] font-bold text-white">
             {found.count ? `See ${found.count} ${found.count === 1 ? "home" : "homes"}` : "See the closest homes"} <Icon name="arrow-right" size={16} />
           </button>
           {found.homes.length > 0 && <div className={row}>{found.homes.map((h) => <HomeTile key={h.id} h={h} onGo={done} />)}</div>}
         </>
       )}
       {read?.mode === "ride" && (
-        <button type="submit" className="flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-brand text-[16px] font-bold text-white">
+        <button type="submit" className="flex h-[52px] w-full items-center justify-center gap-2 rounded-[12px] bg-brand text-[16px] font-bold text-white">
           <Icon name="car" size={18} /> {read.pair ? "Book this ride" : "Add your two places"}
         </button>
       )}
       {(read?.mode === "care" || (read?.mode === "buy" && q?.understood)) && (
-        <button type="submit" className="flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-brand text-[16px] font-bold text-white">
+        <button type="submit" className="flex h-[52px] w-full items-center justify-center gap-2 rounded-[12px] bg-brand text-[16px] font-bold text-white">
           {read.mode === "care" ? "See treatments" : "See homes for sale"} <Icon name="arrow-right" size={16} />
         </button>
       )}
-      <button type="button" onClick={ask} className={`${link} bg-surface`}>
+      <button type="button" onClick={ask} className={link}>
         <span className="min-w-0 truncate"><Icon name="sparkle" size={16} className="mr-2 inline text-brand" />Ask our AI: “{t}”</span>
         <Icon name="arrow-right" size={15} className="shrink-0 text-muted" />
       </button>
@@ -176,26 +185,19 @@ export function AskPanel({ sheet = false, autoFocus = false, onDone, onAsk = ope
   );
 
   const idle = (
-    <div className="space-y-5">
+    <div className="space-y-7">
       {mode === "rent" && (
         <>
           <div>
             <Title>Top neighbourhoods</Title>
             <div className={row}>
-              {(data?.areas ?? Array.from({ length: 5 }, () => null)).map((a, i) =>
-                a ? (
-                  <Link key={a.slug} href={a.count ? `/search?area=${a.slug}` : "/find"} prefetch={false} onClick={() => (trackClick("ask_area", a.slug), done())} style={{ animationDelay: `${i * 50}ms` }} className="ask-in group relative h-[132px] w-[126px] shrink-0 overflow-hidden rounded-[18px] bg-brand-deep text-white">
-                    <Image src={a.photo} alt="" fill sizes="126px" className="no-reveal object-cover transition duration-500 group-hover:scale-110" />
-                    <span className="absolute inset-0 bg-[linear-gradient(180deg,rgb(6_25_15/0)_30%,rgb(6_25_15/.9))]" />
-                    <span className="absolute inset-x-3 bottom-2.5 leading-tight">
-                      <span className="block text-[15.5px] font-bold">{a.name}</span>
-                      <span className="block text-[13px] text-white/90">{a.count ? `from ${aed(a.from)}` : "Find me one"}</span>
-                    </span>
-                  </Link>
-                ) : (
-                  <span key={i} className="h-[132px] w-[126px] shrink-0 rounded-[18px] bg-surface" />
-                ),
-              )}
+              {data
+                ? data.areas.filter((a) => a.count).map((a) => (
+                    <Link key={a.slug} href={`/search?area=${a.slug}`} prefetch={false} onClick={() => (trackClick("ask_area", a.slug), done())} className={tile}>
+                      <Pic src={a.photo} title={a.name} line={`From ${aed(a.from)}`} />
+                    </Link>
+                  ))
+                : Array.from({ length: 4 }, (_, i) => <span key={i} className="h-[146px] w-[136px] shrink-0 rounded-[12px] bg-surface" />)}
             </div>
           </div>
           {!!data?.homes.length && (
@@ -208,19 +210,14 @@ export function AskPanel({ sheet = false, autoFocus = false, onDone, onAsk = ope
       )}
       {mode === "ride" && (
         <div>
-          <button type="button" onClick={() => ride()} className="mb-4 flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-brand text-[16px] font-bold text-white">
+          <button type="button" onClick={() => ride()} className="mb-4 flex h-[52px] w-full items-center justify-center gap-2 rounded-[12px] bg-brand text-[16px] font-bold text-white">
             <Icon name="pin" size={18} /> Add pick-up and drop-off
           </button>
-          <Title>Popular from Dubai Airport</Title>
+          <Title>Popular airport rides</Title>
           <div className={row}>
             {TRIPS.map((x) => (
-              <button key={x.label} type="button" onClick={() => ride({ from: x.from, to: x.to })} className="ask-in group relative h-[132px] w-[126px] shrink-0 overflow-hidden rounded-[18px] bg-brand-deep text-left text-white">
-                <Image src={x.photo} alt="" fill sizes="126px" className="no-reveal object-cover transition duration-500 group-hover:scale-110" />
-                <span className="absolute inset-0 bg-[linear-gradient(180deg,rgb(6_25_15/0)_30%,rgb(6_25_15/.9))]" />
-                <span className="absolute inset-x-3 bottom-2.5 leading-tight">
-                  <span className="block text-[15.5px] font-bold">{x.label}</span>
-                  <span className="block text-[13px] text-white/90">Book this trip</span>
-                </span>
+              <button key={x.label} type="button" onClick={() => ride({ from: x.from, to: x.to })} className={tile}>
+                <Pic src={x.photo} title={x.label} />
               </button>
             ))}
           </div>
@@ -231,10 +228,8 @@ export function AskPanel({ sheet = false, autoFocus = false, onDone, onAsk = ope
           <Title>At your home</Title>
           <div className={row}>
             {data?.care.map((c) => (
-              <Link key={c.slug} href={`/services/${c.slug}`} prefetch={false} onClick={done} className="ask-in group relative h-[132px] w-[126px] shrink-0 overflow-hidden rounded-[18px] bg-brand-deep text-white">
-                <Image src={c.photo} alt="" fill sizes="126px" className="no-reveal object-cover transition duration-500 group-hover:scale-110" />
-                <span className="absolute inset-0 bg-[linear-gradient(180deg,rgb(6_25_15/0)_30%,rgb(6_25_15/.9))]" />
-                <span className="absolute inset-x-3 bottom-2.5 text-[15px] font-bold leading-tight">{c.name}</span>
+              <Link key={c.slug} href={`/services/${c.slug}`} prefetch={false} onClick={done} className={tile}>
+                <Pic src={c.photo} title={c.name} />
               </Link>
             ))}
           </div>
@@ -252,11 +247,8 @@ export function AskPanel({ sheet = false, autoFocus = false, onDone, onAsk = ope
         <div>
           <Title>Offers</Title>
           {data.offers.filter((o) => o.key.startsWith(mode === "rent" ? "studio" : "ride")).slice(0, 3).map((o) => (
-            <Link key={o.key} href={o.href} prefetch={false} onClick={() => (trackClick("ask_offer", o.key), done())} className={`${link} -mx-1`}>
-              <span className="flex min-w-0 items-center gap-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#fff0eb] text-[#d63a17]"><Icon name="tag" size={16} /></span>
-                <span className="truncate">{o.title}</span>
-              </span>
+            <Link key={o.key} href={o.href} prefetch={false} onClick={() => (trackClick("ask_offer", o.key), done())} className={link}>
+              <span className="truncate">{o.title}</span>
               <Icon name="arrow-right" size={15} className="shrink-0 text-muted" />
             </Link>
           ))}
@@ -271,7 +263,7 @@ export function AskPanel({ sheet = false, autoFocus = false, onDone, onAsk = ope
         {MODES.map((m) => {
           const on = (read?.mode ?? mode) === m.id;
           return (
-            <button key={m.id} type="button" aria-pressed={on} onClick={() => (setMode(m.id), setText(""), setEx(0), trackClick("ask_mode", m.id))} className={`flex h-11 items-center justify-center gap-1.5 rounded-full text-[14.5px] font-bold transition active:scale-95 ${on ? "bg-ink text-white" : "bg-surface text-ink-2 hover:bg-mint"}`}>
+            <button key={m.id} type="button" aria-pressed={on} onClick={() => (setMode(m.id), setText(""), setEx(0), trackClick("ask_mode", m.id))} className={`flex h-11 items-center justify-center gap-1.5 rounded-[12px] border text-[14px] font-semibold text-ink transition ${on ? "border-lime bg-lime" : "border-line bg-white hover:border-brand"}`}>
               <Icon name={m.icon} size={16} /> {m.label}
             </button>
           );
@@ -283,8 +275,8 @@ export function AskPanel({ sheet = false, autoFocus = false, onDone, onAsk = ope
 
   return (
     <form ref={box} onSubmit={submit} role="search" className={sheet ? "" : "relative z-50 mx-auto w-full max-w-[760px]"}>
-      <div className={`flex h-[60px] items-center gap-3 rounded-full border bg-white pl-5 pr-2 transition ${open ? "ask-glow border-transparent" : "border-line-strong shadow-[0_6px_24px_rgb(9_44_34/0.10)] hover:border-brand"}`}>
-        <Icon name="sparkle" size={21} className="ask-spark shrink-0 text-brand" />
+      <div className={"flex h-[56px] items-center gap-3 rounded-[12px] border border-line-strong bg-white pl-4 pr-1.5 transition focus-within:border-brand focus-within:ring-2 focus-within:ring-lime hover:border-brand"}>
+        <Icon name="search" size={20} className="shrink-0 text-ink-2" />
         <span className="relative min-w-0 flex-1">
           <input
             ref={input}
@@ -309,14 +301,14 @@ export function AskPanel({ sheet = false, autoFocus = false, onDone, onAsk = ope
             <Icon name="close" size={15} />
           </button>
         )}
-        <button type="submit" aria-label="Search" className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-white">
-          <Icon name="search" size={18} />
+        <button type="submit" aria-label="Search" className="grid size-11 shrink-0 place-items-center rounded-[8px] bg-brand text-white">
+          <Icon name="arrow-right" size={20} />
         </button>
       </div>
       {sheet ? (
         <div className="mt-4">{body}</div>
       ) : (
-        open && <div className="ask-in absolute inset-x-0 top-[calc(100%+12px)] max-h-[min(620px,calc(100dvh-220px))] overflow-y-auto rounded-[26px] bg-white p-4 shadow-[0_30px_80px_-20px_rgb(9_44_34/0.4)] ring-1 ring-line">{body}</div>
+        open && <div className="ask-in absolute inset-x-0 top-[calc(100%+12px)] max-h-[min(620px,calc(100dvh-220px))] overflow-y-auto rounded-[16px] bg-white p-4 shadow-[0_8px_24px_rgb(11_42_31/0.25)] ring-1 ring-line">{body}</div>
       )}
     </form>
   );
