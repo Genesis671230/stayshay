@@ -160,7 +160,7 @@ export function AskPanel({ sheet = false, autoFocus = false, onDone, onAsk = ope
       )}
       {read?.mode === "ride" && (
         <button type="submit" className="flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-brand text-[16px] font-bold text-white">
-          <Icon name="car" size={18} /> {read.pair ? "Price this ride" : "Add your two places"}
+          <Icon name="car" size={18} /> {read.pair ? "Book this ride" : "Add your two places"}
         </button>
       )}
       {(read?.mode === "care" || (read?.mode === "buy" && q?.understood)) && (
@@ -219,7 +219,7 @@ export function AskPanel({ sheet = false, autoFocus = false, onDone, onAsk = ope
                 <span className="absolute inset-0 bg-[linear-gradient(180deg,rgb(6_25_15/0)_30%,rgb(6_25_15/.9))]" />
                 <span className="absolute inset-x-3 bottom-2.5 leading-tight">
                   <span className="block text-[15.5px] font-bold">{x.label}</span>
-                  <span className="block text-[13px] text-white/90">See the price</span>
+                  <span className="block text-[13px] text-white/90">Book this trip</span>
                 </span>
               </button>
             ))}

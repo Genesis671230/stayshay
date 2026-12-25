@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   if (!want || got.length !== want.length || !timingSafeEqual(Buffer.from(got), Buffer.from(want))) return NextResponse.json({ ok: false }, { status: 401 });
 
   const u = (await req.json().catch(() => null)) as {
-    message?: { chat: { id: number }; text?: string };
+    message?: { chat: { id: number }; text?: string; reply_to_message?: { message_id: number } };
     callback_query?: { id: string; data?: string; message?: { chat: { id: number } } };
   } | null;
   const owner = await ownerChat();
@@ -26,6 +26,17 @@ export async function POST(req: Request) {
   if (!u || !owner || chat !== owner) {
     if (u?.callback_query) await answerCallback(u.callback_query.id);
     return ok();
+  }
+
+  // A reply to a website chat goes to that visitor, not to the commands below.
+  const re = u.message?.reply_to_message?.message_id;
+  if (re && u.message?.text) {
+    const { fromTeam } = await import("@/lib/chat-relay");
+    const note = await fromTeam(re, u.message.text.trim());
+    if (note) {
+      await sendTelegram(note, { urgent: true, chatId: owner });
+      return ok();
+    }
   }
 
   const cmd = (u.message?.text ?? u.callback_query?.data ?? "").trim().split(/[\s@]/)[0].replace(/^\//, "").toLowerCase();

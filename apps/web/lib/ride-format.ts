@@ -2,6 +2,14 @@
 export type RideStatus = "new" | "quoted" | "confirmed" | "paid" | "done" | "cancelled";
 export type RideMode = "transfer" | "rental" | "monthly";
 
+export interface AdTouch {
+  gclid?: string;
+  source?: string;
+  campaign?: string;
+  term?: string;
+  landing?: string;
+}
+
 export interface RideBooking {
   id: string;
   mode: RideMode;
@@ -49,9 +57,43 @@ export interface RideBooking {
   src?: string | null;
   refCode?: string | null;
   adminNote?: string;
+  /** Lets the person who booked, and nobody else, follow the request (/ride-status/<id>?k=). */
+  key?: string;
+  /** First time the team answered: a price, a driver or a new status. Stops the customer's timer. */
+  answeredAt?: string;
+  /** The ad click that brought them (Google click id, campaign, keyword, first page). */
+  ad?: AdTouch | null;
   /** Unanswered-request reminders sent to the team (followups cron): 15 min, then 2 h. */
   reminders?: number;
 }
+
+/** What the customer's own status card shows. No phone numbers, no costs, no notes. */
+export interface RideLive {
+  id: string;
+  status: RideStatus;
+  createdAt: string;
+  answeredAt?: string;
+  from?: string;
+  to?: string;
+  monthly: boolean;
+  estimateAed?: number;
+  offerPct?: number;
+  priceAed?: number;
+  driver?: string;
+}
+export const rideLive = (b: RideBooking): RideLive => ({
+  id: b.id,
+  status: b.status,
+  createdAt: b.createdAt,
+  answeredAt: b.answeredAt,
+  from: b.from,
+  to: b.to,
+  monthly: b.mode === "monthly",
+  estimateAed: b.estimateAed,
+  offerPct: b.offerPct,
+  priceAed: b.priceAed,
+  driver: b.driverName?.split(" ")[0] || undefined,
+});
 
 export const STATUS_LABEL: Record<RideStatus, string> = { new: "New", quoted: "Quoted", confirmed: "Confirmed", paid: "Paid", done: "Done", cancelled: "Cancelled" };
 export const rideStatusLabel = (s: RideStatus) => STATUS_LABEL[s];
@@ -69,6 +111,7 @@ export function rideQuoteMessage(b: RideBooking): string {
   if (b.priceAed) lines.push(`Your price: AED ${b.priceAed}, tolls and parking included.`);
   if (b.checkoutUrl) lines.push(`Pay securely by card to lock it in: ${b.checkoutUrl}`);
   else lines.push("You can pay the driver in cash or by card.");
+  if (b.key) lines.push(`Follow your booking: https://stayshay.com/ride-status/${b.id}?k=${b.key}`);
   if (b.driverName) lines.push(`Your driver: ${b.driverName}${b.driverPhone ? `, ${b.driverPhone}` : ""}.`);
   return lines.join("\n");
 }

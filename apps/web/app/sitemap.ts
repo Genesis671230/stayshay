@@ -1,3 +1,4 @@
+import { AIRPORTS } from "@/lib/flight-format";
 import type { MetadataRoute } from "next";
 import { POSTS } from "@/lib/blog";
 import { ALL_GUIDES } from "@/lib/guides";
@@ -59,6 +60,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...ROLES.flatMap((r) => HUBS.map((h) => page(`/careers/${r.slug}/${h.slug}`, 0.5, "weekly"))),
     ...SERVICES.map((s) => page(`/services/${s.slug}`, 0.7, "monthly")),
     page("/transfers", 0.8, "weekly"),
+    page("/flights", 0.7, "monthly"),
+    ...AIRPORTS.map((a) => page(`/flights/${a.slug}`, 0.6, "monthly")),
     ...ROUTES.map((r) => page(`/transfers/${r.slug}`, 0.7, "monthly")),
     ...RIDE_FAMILIES.map((f) => page(`/${f}`, 0.8, "weekly")),
     ...RIDE_FAMILIES.flatMap((f) => areaRidePlaces().map((p) => page(ridePath(f, p), f === "airport-pickup" ? 0.8 : 0.7, "monthly"))),

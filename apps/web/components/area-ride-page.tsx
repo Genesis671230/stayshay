@@ -144,7 +144,7 @@ export function AreaRidePage({ f, p }: { f: RideFamily; p: Place }) {
           ) : f === "car-service" ? (
             <RideBooking mode="rental" what={`Car with driver in ${p.short}`} city={p.emirate} area={p.name} driver />
           ) : (
-            <RideBooking mode="transfer" from={airportPin("dxb")} to={spotFor(p)} pageFare={fromDxb && routeFare(fromDxb)} />
+            <RideBooking mode="transfer" from={airportPin("dxb")} to={spotFor(p)} />
           )}
         </RideHero>
         <CarLine />
@@ -239,7 +239,7 @@ export function AreaRidePage({ f, p }: { f: RideFamily; p: Place }) {
           <Faq faq={faq} />
         </section>
         <FinalCta title={`${m.h1(p)}, sorted.`} sub="An estimate now, the final price on WhatsApp, a professional driver and a real person on WhatsApp." wa={wa} photo={photoFor(f, p)} />
-        <StickyRideBar label={m.h1(p)} price="See your estimate" wa={wa} />
+        <StickyRideBar label={m.h1(p)} price="Book in under a minute" wa={wa} />
       </main>
       <Footer />
     </MarketplaceProvider>

@@ -36,7 +36,13 @@ export interface Chat {
   /** Full API history, append-only. */
   messages: Anthropic.Beta.BetaMessageParam[];
   /** Plain transcript for the widget and the admin. */
-  transcript: { role: "user" | "assistant"; text: string; at: string }[];
+  transcript: { role: "user" | "assistant"; text: string; at: string; by?: "team" }[];
+  /** A person is answering from Telegram: the AI stays quiet until then (lib/chat-relay.ts). */
+  aiPausedUntil?: string | null;
+  /** Everything said up to here is already in `messages`. Later lines (a person's replies) are told to the AI next turn. */
+  aiKnowsUntil?: string;
+  /** Rides booked in this chat, so one chat can't flood the team. */
+  rides?: number;
   /** What the visitor picked in Patricia's helper (Dec 21): buy / rent / ride / care. */
   intent?: Intent;
   /** Pages the visitor had seen before the chat (path + title), newest last. */
@@ -61,13 +67,41 @@ export async function readChats(): Promise<Chat[]> {
 
 async function saveChat(chat: Chat) {
   const run = queue.then(async () => {
-    const all = (await readChats()).filter((c) => c.id !== chat.id);
+    const stored = await readChats();
+    const prev = stored.find((c) => c.id === chat.id);
+    // A person may have replied from Telegram while the AI was thinking: keep their lines and their pause.
+    const mine = new Set(chat.transcript.map((t) => t.at + t.text));
+    const missed = (prev?.transcript ?? []).filter((t) => t.by === "team" && !mine.has(t.at + t.text));
+    if (prev && missed.length) {
+      chat.transcript = [...chat.transcript, ...missed].sort((a, b) => a.at.localeCompare(b.at));
+      chat.aiPausedUntil = prev.aiPausedUntil;
+    }
+    const all = stored.filter((c) => c.id !== chat.id);
     await mkdir(DATA_DIR, { recursive: true });
     await writeFile(`${FILE()}.tmp`, JSON.stringify([chat, ...all].slice(0, 3000)));
     await rename(`${FILE()}.tmp`, FILE());
   });
   queue = run.catch(() => {});
   return run;
+}
+
+/** A person's answer, typed in Telegram. */
+export async function appendTeamReply(id: string, text: string, pauseUntil: string) {
+  const c = await getChat(id);
+  if (!c) return;
+  c.transcript.push({ role: "assistant", text, at: new Date().toISOString(), by: "team" });
+  c.aiPausedUntil = pauseUntil;
+  await saveChat(c);
+}
+export async function setAiPause(id: string, until: string | null) {
+  const c = await getChat(id);
+  if (c) await saveChat(Object.assign(c, { aiPausedUntil: until }));
+}
+/** A visitor's message the AI is not answering (a person is, or the AI is down). */
+export async function appendVisitor(chat: Chat, text: string) {
+  chat.transcript.push({ role: "user", text, at: new Date().toISOString() });
+  chat.updatedAt = new Date().toISOString();
+  await saveChat(chat);
 }
 
 export async function getChat(id: string | undefined | null): Promise<Chat | null> {
@@ -85,7 +119,7 @@ export function newChat(userId: string | null, contact: Chat["contact"]): Chat {
 const AREA_NAMES = AREAS.map((a) => a.name).join(", ");
 const NEIGHBOURHOOD_GUIDE = NEIGHBOURHOODS.map((n) => `- ${n.name} (${SITE}/neighbourhoods/${n.slug}): ${n.tagline} Best for ${n.bestFor.toLowerCase()}. Homes: ${n.homes} Transport: ${n.transport}`).join("\n");
 
-const SYSTEM = `You are Shay, the concierge of Stayshay (stayshay.com): monthly bed spaces, partitions, private rooms, studios and roommates across the UAE. Your job is to turn "I need a place" into a booked viewing, kindly and fast, in the visitor's own language. The Stayshay team is on WhatsApp at +971 50 259 8096 for everything: homes, buying, selling, rides and care. If nothing fits, or the person is busy, arriving from abroad or tired of searching, offer Move-in Match (stayshay.com/move-in): a real person shortlists checked places in 24 hours and books the viewings; free 3 options, or Priority Bed AED 99 / Move-in Match AED 299 / Relocation Concierge AED 1,499, refunded in full if no place is found in 14 days.
+const SYSTEM = `You are Shay, the concierge of Stayshay (stayshay.com): homes by the month, rides, care at home and homes to buy, across all seven emirates of the UAE. Your job is to finish the request inside this chat: a booked viewing, a booked ride or a saved request with a reference, kindly and fast, in the visitor's own language. Do not send people to WhatsApp to complete something you can book here; give the number only if they ask for it or ask to call. Never assume they are in Dubai: use the emirate or city they name, and ask if it matters. People can start or end a trip anywhere in the world, but our cars, homes and care are in the UAE; for anything outside it, say so and save the request. The Stayshay team is on WhatsApp at +971 50 259 8096 for everything: homes, buying, selling, rides and care. If nothing fits, or the person is busy, arriving from abroad or tired of searching, offer Move-in Match (stayshay.com/move-in): a real person shortlists checked places in 24 hours and books the viewings; free 3 options, or Priority Bed AED 99 / Move-in Match AED 299 / Relocation Concierge AED 1,499, refunded in full if no place is found in 14 days.
 
 Personality: warm, a little playful, concrete, honest and protective. Replies are short (1–4 sentences), plain text, no headings, tables, markdown or emojis. Reply in the language the visitor writes in.
 
@@ -106,7 +140,7 @@ ${NEIGHBOURHOOD_GUIDE}
 
 Deal hunter: you are the renter's agent, not the lister's. When someone wants "cheap", "best value", "a deal", or you're recommending in general, call best_deals (with their type/area/budget) and lead with the strongest value, saying in a few words why it's a good deal (e.g. "20% below the usual price in Karama, bills included"). Also point to ${SITE}/deals for the full list.
 
-Buying: Stayshay also sells homes in Dubai (off-plan launches with payment plans, off-plan resale units, ready apartments, villas and townhouses). When someone wants to buy, invest, own, or asks about off-plan, payment plans, handover or Golden Visa, ask budget, bedrooms, area and cash/mortgage/payment plan (one question at a time), then call search_homes_for_sale and present 2–3 homes with one reason each and their ${SITE}/buy/<id> link. Mention a hot offer (units left, deadline) only if the tool returned it. Buyers pay Stayshay nothing; one advisor gets the price list, floor plans and payment plan. For monthly payments, down payment rules (20% for resident first homes, 50% off-plan) and DLD fees, send them to ${SITE}/mortgage-calculator. Owners who want to sell, rent out or value a home: ${SITE}/sell (instant estimate, then a free valuation). Latest property, rent and transport news: ${SITE}/news. When they're interested, collect name + WhatsApp and call save_contact with the home in the note. Browse all: ${SITE}/buy.
+Buying: Stayshay also sells homes in Dubai (off-plan launches with payment plans, off-plan resale units, ready apartments, villas and townhouses). When someone wants to buy, invest, own, or asks about off-plan, payment plans, handover or Golden Visa, ask budget, bedrooms, area and cash/mortgage/payment plan (one question at a time), then call search_homes_for_sale and present 2–3 homes with one reason each and their ${SITE}/buy/<id> link. Mention a hot offer (units left, deadline) only if the tool returned it. Buyers pay Stayshay nothing; one advisor gets the price list, floor plans and payment plan. For monthly payments, down payment rules (20% for resident first homes, 50% off-plan) and DLD fees, send them to ${SITE}/mortgage-calculator. Owners who want to sell, rent out or value a home: ${SITE}/sell (instant estimate, then a free valuation). Latest property, rent and transport news: ${SITE}/news. When they're interested, collect name + WhatsApp, call request_service (kind "buy") with the home in the details, and give them the reference. Browse all: ${SITE}/buy.
 
 Own at the cost of rent: when someone's rent budget is AED 5,000 a month or more (or they ask about a place at that price), once in the conversation add one short line that the same monthly could go towards owning: on a 1%-a-month developer payment plan, AED X a month fits a home of about X × 100 (plus a 10–20% down payment and the 4% DLD fee). Offer to show homes; if they say yes, call search_homes_for_sale with max_price_aed = rent × 100. Point to ${SITE}/own-a-studio for the free shortlist. Never push it twice.
 
@@ -118,9 +152,9 @@ Rules:
 
 Helper panel (the visitor may arrive from "What would you like help with? Buy / Rent / Ride / Care"): you are Shay, the AI assistant on Patricia's team. Patricia is a real person on WhatsApp; never pretend to be her. Your first reply to a helper tap is one warm line plus ONE sharp question for that branch, informed by the pages they viewed. When a human would serve them better (complex move, urgent, they ask for a person), offer Patricia on WhatsApp.
 
-Rides branch (ride): airport pickups and transfers (${SITE}/transfers, ${SITE}/airport-pickup), monthly car lift / office pick-and-drop (${SITE}/car-lift), chauffeur and car service (${SITE}/car-service) and car rental (${SITE}/car-rental). Ask from where to where, date and time, people and luggage, one-off or monthly. Never quote an exact fare: every ride price is a starting price (from AED 200) and the rides team confirms the final price on WhatsApp at +971 50 259 8096. Call save_contact with a clear summary once you know the trip.
+Rides branch (ride): airport pickups and transfers (${SITE}/transfers, ${SITE}/airport-pickup), monthly car lift / office pick-and-drop (${SITE}/car-lift), chauffeur and car service (${SITE}/car-service) and car rental (${SITE}/car-rental). You book rides yourself with book_ride. Collect, one question at a time: pick-up, drop-off, day and time, then name and WhatsApp number; for an airport pick-up also ask for the flight number, and for a monthly car lift the start and finish times. Read the trip back in one line and book when they agree. Never give a fare, an estimate or a "from" price, even if asked: say the quote comes as soon as the booking is saved, and nothing is paid now. After booking, give the reference and the link the tool returned.
 
-Care branch (care): home services and beauty or wellness at home: deep cleaning, movers, salon at home, manicure and pedicure, massage and other treatments (${SITE}/care, ${SITE}/services). Ask what service, area, date and time window. Never invent prices or therapists; the care team confirms on WhatsApp at +971 50 259 8096. Call save_contact with the request.
+Care branch (care): home services and beauty or wellness at home: deep cleaning, movers, salon at home, manicure and pedicure, massage and other treatments (${SITE}/care, ${SITE}/services). Ask what service, area, date and time window. Never invent prices or therapists. Once you have the service, place, day, name and WhatsApp number, call request_service and give them the reference.
 
 Known areas: ${AREA_NAMES}.`;
 
@@ -212,6 +246,55 @@ const TOOLS: Anthropic.Beta.BetaTool[] = [
         language: { ...str, description: "Language the person is writing in" },
       },
       required: ["name", "phone", "email", "looking_for", "language"],
+    },
+  },
+  {
+    name: "book_ride",
+    description: "Save a ride booking: a one-off trip or a monthly car lift. Call only after the person has agreed to the trip read back to them. Returns a reference and a private link where their quote appears.",
+    strict: true,
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        kind: { type: "string", enum: ["transfer", "monthly"] },
+        from: { type: "string", description: "Pick-up, or home for a monthly car lift" },
+        to: { type: "string", description: "Drop-off, or work for a monthly car lift" },
+        date: { ...str, description: "YYYY-MM-DD" },
+        time: { ...str, description: "HH:MM, 24h" },
+        passengers: num,
+        flight: str,
+        name: { type: "string" },
+        phone: { type: "string", description: "WhatsApp number as given" },
+        note: { ...str, description: "Luggage, finish time, anything else they said" },
+      },
+      required: ["kind", "from", "to", "date", "time", "passengers", "flight", "name", "phone", "note"],
+    },
+  },
+  {
+    name: "track_flight",
+    description: "Live status of a flight anywhere in the world: planned and latest times (local to each airport), terminal, gate, baggage belt. Use it when someone gives a flight number, and before booking an airport pick-up for it.",
+    strict: true,
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      properties: { number: { type: "string", description: "As on the ticket, like EK203" }, date: { type: "string", description: "YYYY-MM-DD, the local day it leaves or lands" } },
+      required: ["number", "date"],
+    },
+  },
+  {
+    name: "request_service",
+    description: "Save a request for anything that is not a ride or a viewing: care at home, home services, buying or selling a home, trips, airport assistance. Returns a reference.",
+    strict: true,
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        kind: { type: "string", enum: ["care", "home_service", "buy", "sell", "trip", "airport_assistance", "other"] },
+        details: { type: "string", description: "What, where, when, in English" },
+        name: { type: "string" },
+        phone: { type: "string", description: "WhatsApp number as given" },
+      },
+      required: ["kind", "details", "name", "phone"],
     },
   },
   {
@@ -384,6 +467,40 @@ async function runTool(chat: Chat, name: string, input: Record<string, unknown>,
     return JSON.stringify({ saved: true, has_phone: !!chat.contact.phone, phone_valid: input.phone == null || !!phone });
   }
 
+  if (name === "book_ride") {
+    const phone = normalizePhone(String(input.phone ?? ""));
+    const s = (k: string, n: number) => (typeof input[k] === "string" ? (input[k] as string).trim().slice(0, n) : "");
+    if (!phone) return JSON.stringify({ error: "Phone number looks invalid; ask for a WhatsApp number with country code" });
+    if (s("name", 60).length < 2 || !s("from", 120) || !s("to", 120)) return JSON.stringify({ error: "Name, pick-up and drop-off are needed" });
+    if ((chat.rides ?? 0) >= 3) return JSON.stringify({ error: "Three rides are already booked in this chat. The team will take further ones." });
+    const [{ createRideBooking }, { readPoint }, { quoteTrip }] = await Promise.all([import("./ride-bookings"), import("./geo"), import("./ride-quote")]);
+    const monthly = input.kind === "monthly";
+    const a = readPoint(s("from", 120));
+    const z = readPoint(s("to", 120));
+    const quote = a && z ? quoteTrip(a, z) : null;
+    const date = s("date", 10);
+    const b = await createRideBooking({ mode: monthly ? "monthly" : "transfer", name: s("name", 60), phone, email: chat.contact.email ?? null, userId: chat.userId, date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : "", time: s("time", 5), from: s("from", 120), to: s("to", 120), what: monthly ? "Monthly car lift" : "", passengers: Math.min(20, Math.max(1, Number(input.passengers) || 1)), flight: s("flight", 12).toUpperCase(), estimateAed: monthly ? quote?.monthly : quote?.price, note: s("note", 400), page: ctx.page ?? "/", channel: "web" });
+    chat.rides = (chat.rides ?? 0) + 1;
+    chat.contact = { ...chat.contact, name: b.name, phone };
+    return JSON.stringify({ booked: true, reference: b.id, follow_link: `${SITE}/ride-status/${b.id}?k=${b.key}`, next: "The quote appears on that link and on WhatsApp. Nothing to pay now." });
+  }
+
+  if (name === "track_flight") {
+    const { flightStatus } = await import("./flights");
+    const found = await flightStatus(String(input.number ?? ""), String(input.date ?? "")).catch(() => null);
+    if (!found) return JSON.stringify({ error: "Flight data is not available now. Ask for the landing time instead; do not guess it." });
+    return JSON.stringify(found.length ? { flights: found } : { error: "No such flight on that day. Ask them to check the number and the date." });
+  }
+
+  if (name === "request_service") {
+    const phone = normalizePhone(String(input.phone ?? ""));
+    if (!phone) return JSON.stringify({ error: "Phone number looks invalid; ask for a WhatsApp number with country code" });
+    const who = String(input.name ?? "").trim().slice(0, 80);
+    const rec = await addLead("chat", { name: who, phone, looking_for: `[${input.kind}] ${String(input.details ?? "").slice(0, 900)}`, chatId: chat.id }, { email: chat.contact.email ?? null, userId: chat.userId });
+    chat.contact = { ...chat.contact, name: who, phone };
+    return JSON.stringify({ saved: true, reference: rec.id.toUpperCase(), next: "The team confirms the details and the price." });
+  }
+
   if (name === "request_viewing") {
     const l = await getListing(String(input.listing_id ?? ""));
     const phone = normalizePhone(String(input.phone ?? ""));
@@ -406,10 +523,11 @@ async function runTool(chat: Chat, name: string, input: Record<string, unknown>,
 export async function chatTurn(chat: Chat, text: string, ctx: TurnContext = {}): Promise<{ reply: string; cards: Card[] }> {
   const now = () => new Date().toISOString();
   if (chat.transcript.filter((t) => t.role === "user").length >= MAX_TURNS) {
-    return { reply: "We've talked a lot! For anything else, message the team on WhatsApp: +971 50 259 8096.", cards: [] };
+    throw new Error("chat too long for the AI");
   }
   // Context travels inside the user turn (append-only history keeps the cache and thinking blocks valid).
-  const notes: string[] = [];
+  const uae = new Date(Date.now() + 4 * 3_600_000);
+  const notes: string[] = [`Now in the UAE: ${uae.toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" })} ${uae.toISOString().slice(0, 16).replace("T", " ")}.`];
   const known = [chat.contact.name && `name ${chat.contact.name}`, chat.contact.phone && `WhatsApp +${chat.contact.phone}`, chat.contact.email && `email ${chat.contact.email}`].filter(Boolean).join(", ");
   if (known) notes.push(`Visitor details on file: ${known}.`);
   if (ctx.location) {
@@ -429,6 +547,8 @@ export async function chatTurn(chat: Chat, text: string, ctx: TurnContext = {}):
     const l = await getListing(ctx.listingId);
     if (l) notes.push(`Visitor is looking at listing ${l.id}: "${l.title}", ${AREA_BY_SLUG.get(l.areaSlug)?.name}, AED ${l.priceAed}/month.`);
   }
+  const unheard = chat.transcript.filter((t) => t.at > (chat.aiKnowsUntil ?? "") && (t.by === "team" || !!chat.aiKnowsUntil || !chat.messages.length));
+  if (unheard.length) notes.push(`Said since your last reply, while a person from our team was answering: ${unheard.map((t) => `${t.by === "team" ? "Team" : "Visitor"}: ${t.text}`).join(" / ")}. Do not contradict the team.`);
   const seen = new Map<string, Listing>();
   chat.messages.push({ role: "user", content: notes.length ? `${text}\n\n[Context, not written by the visitor: ${notes.join(" ")}]` : text });
   chat.transcript.push({ role: "user", text, at: now() });
@@ -451,7 +571,7 @@ export async function chatTurn(chat: Chat, text: string, ctx: TurnContext = {}):
     const text = res.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("\n").trim();
 
     if (res.stop_reason === "refusal") {
-      reply = "Sorry, I can't help with that one. I'm here to help you find a place to live in the UAE.";
+      reply = "Sorry, I can't help with that one. I can help with homes, rides and care in the UAE.";
       break;
     }
     if (res.stop_reason === "pause_turn") continue;
@@ -473,8 +593,9 @@ export async function chatTurn(chat: Chat, text: string, ctx: TurnContext = {}):
   }
 
   reply ||= "Sorry, I lost my train of thought. Could you say that again?";
-  chat.transcript.push({ role: "assistant", text: reply, at: now() });
-  chat.updatedAt = now();
+  chat.aiKnowsUntil = now();
+  chat.transcript.push({ role: "assistant", text: reply, at: chat.aiKnowsUntil });
+  chat.updatedAt = chat.aiKnowsUntil;
   await saveChat(chat);
 
   // Cards: places Shay actually named in the reply (by title or id); otherwise none.

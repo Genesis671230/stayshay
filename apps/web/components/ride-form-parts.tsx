@@ -1,7 +1,5 @@
 "use client";
 
-import { Icon } from "./ui";
-
 /** Small controls shared by the ride forms. Inputs are 16px so iPhones don't zoom in when one is tapped. */
 export const rideField = "h-12 w-full min-w-0 rounded-[14px] border border-line bg-white px-3.5 text-[16px] text-ink outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10";
 export const rideLabel = "mb-1.5 block text-[13px] font-semibold text-ink-2";
@@ -40,14 +38,5 @@ export function Stepper({ value, min, max, onChange, noun }: { value: number; mi
       <span className="font-figure text-[16px] font-bold tabular-nums" aria-live="polite">{value}</span>
       <button type="button" aria-label={`More ${noun}`} onClick={() => onChange(Math.min(max, value + 1))} className={b} disabled={value >= max}>+</button>
     </div>
-  );
-}
-
-/** The main button of every ride form: opens WhatsApp with the whole request typed out. */
-export function WaQuote({ href, onTap, children }: { href: string; onTap: () => void; children: React.ReactNode }) {
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer" data-track="ride_whatsapp_now" onClick={onTap} className="mt-5 flex h-[54px] w-full items-center justify-center gap-2.5 rounded-full bg-whatsapp text-[16.5px] font-bold text-white transition active:scale-[.98]">
-      <Icon name="whatsapp" size={21} /> {children}
-    </a>
   );
 }

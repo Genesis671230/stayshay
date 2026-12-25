@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { readJson, refCodeFromRequest, srcFromRequest, updateJson } from "./store";
+import { adFromRequest, readJson, refCodeFromRequest, srcFromRequest, updateJson } from "./store";
 import { esc, notify } from "./telegram";
 import { SITE } from "./seo";
 import { rideSummary } from "./ride-format";
@@ -18,17 +18,18 @@ export type { RideBooking, RideMode, RideStatus } from "./ride-format";
 const FILE = "ride-bookings.json";
 export const readRideBookings = () => readJson<RideBooking[]>(FILE, []);
 
-export type RideInput = Omit<RideBooking, "id" | "status" | "createdAt" | "updatedAt" | "src" | "refCode" | "checkoutId" | "checkoutUrl" | "paidAt" | "paidAed">;
+export type RideInput = Omit<RideBooking, "id" | "status" | "createdAt" | "updatedAt" | "src" | "refCode" | "checkoutId" | "checkoutUrl" | "paidAt" | "paidAed" | "key" | "answeredAt" | "ad">;
 
 export async function createRideBooking(i: RideInput): Promise<RideBooking> {
   const now = new Date().toISOString();
-  const [src, refCode] = await Promise.all([srcFromRequest().catch(() => null), refCodeFromRequest().catch(() => null)]);
-  const b: RideBooking = { ...i, id: `T${randomUUID().replace(/-/g, "").slice(0, 7).toUpperCase()}`, status: "new", createdAt: now, updatedAt: now, src, refCode };
+  const [src, refCode, ad] = await Promise.all([srcFromRequest().catch(() => null), refCodeFromRequest().catch(() => null), adFromRequest().catch(() => null)]);
+  const b: RideBooking = { ...i, id: `T${randomUUID().replace(/-/g, "").slice(0, 7).toUpperCase()}`, status: "new", createdAt: now, updatedAt: now, src, refCode, ad, key: randomUUID().replace(/-/g, "").slice(0, 16) };
   await updateJson<RideBooking[]>(FILE, [], (all) => [b, ...all].slice(0, 10000));
   const digits = b.phone.replace(/\D/g, "");
   notify(
     [
       `🚗 <b>RIDE BOOKING ${b.id}</b>${b.src ? ` · from ${esc(b.src)}` : ""} · via ${b.channel}`,
+      b.ad?.gclid || b.ad?.campaign ? `📣 From an ad${b.ad.campaign ? `: ${esc(b.ad.campaign)}` : ""}${b.ad.term ? ` · ${esc(b.ad.term)}` : ""}` : "",
       `${esc(b.name)} · +${esc(digits)}${b.email ? ` · ${esc(b.email)}` : ""}`,
       esc(rideSummary(b)),
       b.fromAt ? `Pick-up pin: https://maps.google.com/?q=${b.fromAt.lat},${b.fromAt.lng}` : "",
@@ -45,8 +46,19 @@ export async function createRideBooking(i: RideInput): Promise<RideBooking> {
 
 export async function updateRideBooking(id: string, patch: Partial<Pick<RideBooking, "status" | "priceAed" | "driverName" | "driverPhone" | "costAed" | "adminNote" | "checkoutId" | "checkoutUrl" | "email">>) {
   let found: RideBooking | undefined;
-  await updateJson<RideBooking[]>(FILE, [], (all) => all.map((b) => (b.id === id ? (found = { ...b, ...patch, updatedAt: new Date().toISOString() }) : b)));
+  await updateJson<RideBooking[]>(FILE, [], (all) => all.map((b) => {
+      if (b.id !== id) return b;
+      const now = new Date().toISOString();
+      const answered = b.answeredAt ?? (patch.priceAed || patch.driverName || (patch.status && patch.status !== "new") ? now : undefined);
+      return (found = { ...b, ...patch, answeredAt: answered, updatedAt: now });
+    }));
   return found;
+}
+
+/** One booking, for the person holding its key. */
+export async function rideForKey(id: string, key: string): Promise<RideBooking | null> {
+  if (!/^T[0-9A-F]{7}$/.test(id) || !/^[0-9a-f]{16}$/.test(key)) return null;
+  return (await readRideBookings()).find((b) => b.id === id && b.key === key) ?? null;
 }
 
 /** Count a "no reply yet" reminder (followups cron). */

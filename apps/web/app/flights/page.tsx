@@ -1,0 +1,50 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { FlightTracker } from "@/components/flight-tracker";
+import { Header } from "@/components/header";
+import { JsonLd } from "@/components/json-ld";
+import { MarketplaceProvider } from "@/components/marketplace";
+import { Footer } from "@/components/sections";
+import { Faq } from "@/components/seo-blocks";
+import { AIRPORTS } from "@/lib/flight-format";
+import { breadcrumbLd, faqLd } from "@/lib/seo";
+
+export const metadata: Metadata = {
+  title: "Flight tracker: live landing time, terminal and bags",
+  description: "Follow a flight by its number, anywhere in the world. See when it lands, its terminal and baggage belt, then book a UAE airport pick-up with the flight filled in.",
+  alternates: { canonical: "/flights" },
+};
+
+const FAQ: [string, string][] = [
+  ["Which flights can I look up?", "Passenger flights worldwide, by the number on the ticket. Some airports share live times and some only share their timetable. Each result says which one you are seeing."],
+  ["Which date should I choose?", "Either the day it leaves or the day it lands, in local time. Night flights often land the next day."],
+  ["Can I book a pick-up for the flight?", "Yes, when it lands at an airport in the UAE. The airport, flight number and landing time go into your booking, and you add where you are going."],
+];
+
+export default function Page() {
+  return (
+    <MarketplaceProvider syncUrl={false}>
+      <JsonLd data={[faqLd(FAQ), breadcrumbLd([["Home", "/"], ["Flight tracker", "/flights"]])]} />
+      <Header />
+      <main className="pb-16">
+        <FlightTracker title="Where is the flight now?" />
+        <section className="mx-auto max-w-[760px] px-5 pt-12">
+          <h2 className="text-[20px] font-bold">Arrivals by airport</h2>
+          <ul className="mt-3">
+            {AIRPORTS.map((a) => (
+              <li key={a.code} className="border-t border-line">
+                <Link href={`/flights/${a.slug}`} className="flex min-h-[52px] items-center justify-between gap-4 text-[16px] hover:text-brand">
+                  {a.short} <b>{a.code}</b>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <div className="mx-auto max-w-[760px] px-5 pt-6">
+          <Faq faq={FAQ} />
+        </div>
+      </main>
+      <Footer />
+    </MarketplaceProvider>
+  );
+}

@@ -162,12 +162,13 @@ type Menu = "homes" | "rides" | "care" | "acct" | null;
 
 const TABS: { key: "homes" | "rides" | "care"; label: string; icon: string; href: string; on: string[] }[] = [
   { key: "homes", label: "Homes", icon: "/visuals/icons/key.webp", href: "/rent/studios", on: ["/", "/rent", "/search", "/family", "/metro", "/move", "/listing", "/areas", "/neighbourhoods"] },
-  { key: "rides", label: "Rides", icon: "/visuals/icons/monthly.webp", href: "/rides", on: ["/rides", "/transfers", "/car-rental", "/car-lift", "/airport-pickup", "/car-service"] },
+  { key: "rides", label: "Rides", icon: "/visuals/icons/monthly.webp", href: "/rides", on: ["/rides", "/flights", "/transfers", "/car-rental", "/car-lift", "/airport-pickup", "/car-service"] },
   { key: "care", label: "Care", icon: "/visuals/icons/care.webp", href: "/care", on: ["/care", "/services"] },
 ];
 
 const RIDES = [
   { label: "Airport transfers", hint: "DXB, DWC, AUH and Sharjah", href: "/transfers", icon: "/visuals/icons/airport.webp" },
+  { label: "Flight tracker", hint: "Landing time, terminal, bags", href: "/flights", icon: "/visuals/icons/airport.webp" },
   { label: "Monthly car lift", hint: "Same driver to work every day", href: "/car-lift", icon: "/visuals/icons/monthly.webp" },
   { label: "Car rental", hint: "Daily, monthly, with a driver", href: "/car-rental", icon: "/visuals/icons/chauffeur.webp" },
 ];
@@ -467,7 +468,8 @@ export function Header() {
         aria-hidden
         className="h-[3px] bg-[linear-gradient(90deg,#123d2e,#2f8f6b_40%,#d3f0b9_70%,#123d2e)]"
       />
-      <div className="mx-auto grid h-[60px] max-w-[1240px] grid-cols-[auto_1fr_auto] items-center gap-3 px-4 md:px-8 lg:h-[80px] lg:grid-cols-[1fr_auto_1fr]">
+      {/* Above the big search (z-50 in ask-panel.tsx), so the Homes, Rides and Care menus open over it. */}
+      <div className="relative z-[60] mx-auto grid h-[60px] max-w-[1240px] grid-cols-[auto_1fr_auto] items-center gap-3 px-4 md:px-8 lg:h-[80px] lg:grid-cols-[1fr_auto_1fr]">
         <Link href="/" aria-label="Stayshay home" className="shrink-0 justify-self-start text-ink transition-opacity hover:opacity-80">
           <Logo />
         </Link>

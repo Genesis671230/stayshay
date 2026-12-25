@@ -210,6 +210,21 @@ export async function pageFromRequest(): Promise<string> {
   }
 }
 
+/** The ad click that first brought this visitor, set by the browser (components/deal-alerts.tsx). */
+export async function adFromRequest(): Promise<import("./ride-format").AdTouch | null> {
+  try {
+    const { cookies } = await import("next/headers");
+    const v = (await cookies()).get("ss_ad")?.value;
+    if (!v || v.length > 900) return null;
+    const q = new URLSearchParams(v.includes("=") ? v : decodeURIComponent(v));
+    const pick = (k: string, n: number) => (q.get(k) ?? "").replace(/[^\w .\-/:+]/g, "").slice(0, n) || undefined;
+    const ad = { gclid: pick("gclid", 200), source: pick("source", 40), campaign: pick("campaign", 80), term: pick("term", 80), landing: pick("landing", 120) };
+    return ad.gclid || ad.campaign ? ad : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function srcFromRequest(): Promise<string | null> {
   try {
     const { cookies } = await import("next/headers");

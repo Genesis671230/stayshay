@@ -9,13 +9,15 @@ import { Icon } from "./ui";
  * What every form shows once the request is saved, and only then: a tick that draws itself, the reference, what
  * happens next, and WhatsApp for people who don't want to wait. Rides also show the trip, drawn from A to B.
  */
-export function FormSuccess({ id, title, refId, children, trip, rows = [], wa, cta = "Message us now", kind, label, line, className = "rounded-[24px] bg-white p-6 shadow-[0_24px_60px_-30px_rgb(18_61_46/0.45)] ring-1 ring-line" }: {
+export function FormSuccess({ id, title, refId, children, trip, extra, rows = [], wa, cta = "Message us now", kind, label, line, className = "rounded-[24px] bg-white p-6 shadow-[0_24px_60px_-30px_rgb(18_61_46/0.45)] ring-1 ring-line" }: {
   id?: string;
   title: string;
   refId?: string;
   /** What happens next, in a sentence. */
   children: React.ReactNode;
   trip?: { from: string; to: string };
+  /** Shown under the trip: live booking status for rides. */
+  extra?: React.ReactNode;
   rows?: [string, string][];
   /** The WhatsApp message, already typed out. */
   wa: string;
@@ -35,7 +37,7 @@ export function FormSuccess({ id, title, refId, children, trip, rows = [], wa, c
     if (r.top < 80 || r.bottom > innerHeight) el.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, []);
   return (
-    <div ref={box} id={id} tabIndex={-1} role="status" className={`not-prose scroll-mt-24 text-center text-ink outline-none ${className}`}>
+    <div ref={box} id={id} tabIndex={-1} role="status" style={{ outline: "none" }} className={`not-prose scroll-mt-24 text-center text-ink outline-none ${className}`}>
       <svg viewBox="0 0 64 64" className="ok-mark mx-auto size-16" fill="none" aria-hidden>
         <circle cx="32" cy="32" r="30" className="ok-disc" />
         <circle cx="32" cy="32" r="30" pathLength={1} className="ok-ring" />
@@ -56,6 +58,7 @@ export function FormSuccess({ id, title, refId, children, trip, rows = [], wa, c
           </div>
         </div>
       )}
+      {extra}
       {(refId || rows.length > 0) && (
         <dl className="mt-4 divide-y divide-line border-y border-line text-left text-[14px]">
           {[...(refId ? [["Reference", refId]] : []), ...rows].map(([k, v]) => (

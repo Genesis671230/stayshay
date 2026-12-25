@@ -14,7 +14,7 @@ const ITEMS: { label: string; href?: string; icon?: IconName; match?: (p: string
 ];
 
 /** Ride pages: the booking form is the page, so home search and tabs stay out of its way on phones. */
-export const isRidePath = (p: string) => /^\/(rides|transfers|car-rental|airport-pickup|car-lift|car-service)\b/.test(p);
+export const isRidePath = (p: string) => /^\/(rides|flights|transfers|car-rental|airport-pickup|car-lift|car-service)\b/.test(p);
 
 /** Pages with their own bottom action bar (or no public chrome) don't show the tab bar. */
 export const hidesMobileNav = (p: string) => /^\/(listing|find|list|admin|login|manager|transfers|car-rental|airport-pickup|car-lift|car-service)\b/.test(p) || /^\/rides\b/.test(p) || /^\/buy\/./.test(p);

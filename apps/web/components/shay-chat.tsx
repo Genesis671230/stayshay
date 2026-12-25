@@ -6,9 +6,8 @@ import { AREAS, BRAND, TYPE_LABEL, filterListings, type Listing, type ListingTyp
 import { Shay, type ShayMood } from "./shay";
 import { Icon, aed } from "./ui";
 import { hidesMobileNav } from "./mobile-nav";
-import { pingWa } from "./wa-button";
+import { markSeen, useTeamReplies } from "./use-team-replies";
 import { track } from "./analytics";
-import { stayshayWhatsapp } from "@/lib/contact";
 import { listenPanel } from "@/lib/shay-bus";
 
 export type Card = { id: string; title: string; type: string; area: string; priceAed: number; photo: string | null; billsIncluded: boolean };
@@ -82,7 +81,7 @@ export function Text({ text }: { text: string }) {
       {parts.map((p, i) =>
         /^https?:\/\//.test(p) ? (
           <a key={i} href={p.replace(/^https:\/\/stayshay\.com/, "") || "/"} className="font-semibold text-brand underline underline-offset-2">
-            {/\/listing\/([a-z0-9]+)/i.test(p) ? `View ${p.match(/\/listing\/([a-z0-9]+)/i)![1].toUpperCase()}` : p.replace(/^https?:\/\/(www\.)?/, "")}
+            {/\/listing\/([a-z0-9]+)/i.test(p) ? `View ${p.match(/\/listing\/([a-z0-9]+)/i)![1].toUpperCase()}` : /\/ride-status\//.test(p) ? "Follow your booking" : p.replace(/^https?:\/\/(www\.)?/, "")}
           </a>
         ) : (
           <span key={i}>{p}</span>
@@ -171,6 +170,25 @@ function guideAsk(g: Guide, all: Listing[]): Msg {
 const NO_AUTO = /^\/(admin|login|account|listing|list|find|swipe|community|manager|win|work|services|tools|messages|roommates|search)\b/;
 const SEEN_KEY = "stayshay:concierge";
 
+/** Name and number inside the chat, so a request is saved here instead of continuing somewhere else. */
+function ChatContact({ onSend }: { onSend: (c: { name: string; phone: string }) => void }) {
+  const [who, setWho] = useState({ name: "", phone: "" });
+  const field = "h-12 w-full rounded-[12px] border border-line-strong bg-white px-3.5 text-[16px] text-ink outline-none focus:border-brand";
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSend(who);
+      }}
+      className="mt-2.5 grid gap-2"
+    >
+      <input className={field} aria-label="Your name" placeholder="Your name" autoComplete="name" minLength={2} required value={who.name} onChange={(e) => setWho({ ...who, name: e.target.value })} />
+      <input className={field} aria-label="WhatsApp number" placeholder="WhatsApp number" type="tel" autoComplete="tel" minLength={9} required value={who.phone} onChange={(e) => setWho({ ...who, phone: e.target.value })} />
+      <button type="submit" className="h-12 rounded-[12px] bg-brand text-[16px] font-bold text-white">Send my request</button>
+    </form>
+  );
+}
+
 /* ---------------- widget ---------------- */
 
 /** `launcher={false}`: no floating button and no auto-open; the chat only opens from openShay() (hero panel). */
@@ -183,6 +201,7 @@ export function ShayChat({ launcher = true }: { launcher?: boolean } = {}) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [waiting, setWaiting] = useState(false);
   const [guide, setGuide] = useState<Guide>({ step: "type" });
   const [auto, setAuto] = useState(false);
   const listings = useRef<Listing[] | null>(null);
@@ -197,8 +216,9 @@ export function ShayChat({ launcher = true }: { launcher?: boolean } = {}) {
       .then((r) => r.json())
       .then((j) => {
         setAi(!!j.enabled);
-        if (j.enabled && j.chat?.transcript?.length) {
+        if (j.chat?.transcript?.length) {
           setChatId(j.chat.id);
+          markSeen(j.chat.id, j.chat.transcript[j.chat.transcript.length - 1].at);
           setMsgs(j.chat.transcript.map((t: Msg) => ({ role: t.role, text: t.text })));
         }
       })
@@ -220,10 +240,12 @@ export function ShayChat({ launcher = true }: { launcher?: boolean } = {}) {
     end.current?.scrollIntoView({ behavior: "smooth" });
   }, [msgs, busy, open]);
 
+  useTeamReplies(chatId, open && !!chatId, waiting, (texts) => setMsgs((m) => [...m, ...texts.map((text) => ({ role: "assistant" as const, text }))]));
+
   const listingId = path?.match(/^\/listing\/([a-z0-9]+)/i)?.[1] ?? null;
 
   const sendAi = useCallback(
-    async (text: string) => {
+    async (text: string, contact?: { name: string; phone: string }) => {
       const message = text.trim();
       if (!message) return;
       setMsgs((m) => [...m, { role: "user", text: message }]);
@@ -232,21 +254,25 @@ export function ShayChat({ launcher = true }: { launcher?: boolean } = {}) {
         const res = await fetch("/api/agent", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ chatId, message, context: { location: getSavedLocation(), listingId } }),
+          body: JSON.stringify({ chatId, message, context: { location: getSavedLocation(), listingId, page: path }, ...(contact && { contact }) }),
         });
         const j = await res.json();
-        if (j.error === "unavailable") {
-          // AI is down: switch to the guided finder so the visitor still gets real places.
-          setAi(false);
-          setMsgs((m) => [...m, { role: "assistant", text: "Let's do this the quick way: tap what you're looking for." }]);
-          return;
-        }
         if (j.chatId) {
           setChatId(j.chatId);
           try {
             localStorage.setItem(CHAT_KEY, j.chatId);
           } catch {}
         }
+        if (j.error === "phone") {
+          setMsgs((m) => [...m, { role: "assistant", text: "That number doesn’t look right. Please add it with the country code.", wa: message }]);
+          return;
+        }
+        if (j.waiting) {
+          if (!waiting) setMsgs((m) => [...m, { role: "assistant", text: "Your message is with our team. The answer will appear right here." }]);
+          setWaiting(true);
+          return;
+        }
+        setWaiting(false);
         const fallback = res.status === 429 ? "You're quick! Give me a few seconds and try again." : `I'm having a moment. The team is on WhatsApp: ${BRAND.whatsappDisplay}`;
         setMsgs((m) => [...m, { role: "assistant", text: j.reply ?? fallback, cards: j.cards ?? [] }]);
       } catch {
@@ -255,7 +281,7 @@ export function ShayChat({ launcher = true }: { launcher?: boolean } = {}) {
         setBusy(false);
       }
     },
-    [chatId, listingId],
+    [chatId, listingId, path, waiting],
   );
 
   const loadListings = async () => {
@@ -362,7 +388,7 @@ export function ShayChat({ launcher = true }: { launcher?: boolean } = {}) {
       found.length
         ? {
             role: "assistant",
-            text: `Found ${found.length} ${found.length === 1 ? "place" : "places"} that fit${g.place ? ` around ${g.place}` : ""}. Tap one for photos, or send me your brief on WhatsApp and the team will line up viewings today.`,
+            text: `Found ${found.length} ${found.length === 1 ? "place" : "places"} that fit${g.place ? ` around ${g.place}` : ""}. Tap one for photos, or leave your number here and we’ll book the viewings.`,
             cards: found.slice(0, 6).map(toCard),
             wa: summary,
             chips: [
@@ -373,8 +399,8 @@ export function ShayChat({ launcher = true }: { launcher?: boolean } = {}) {
         : {
             role: "assistant",
             text: apartment
-              ? `Family apartments go fast, so the team matches them by hand. Send this on WhatsApp and you’ll get options${g.place ? ` in ${g.place}` : ""} with viewing times.`
-              : "Nothing listed matches all of that right now, but the team often has places that aren’t online yet. Send your brief on WhatsApp and they’ll find one for you.",
+              ? `Family apartments go fast, so the team matches them by hand. Leave your number and you’ll get options${g.place ? ` in ${g.place}` : ""} with viewing times.`
+              : "Nothing listed matches all of that right now, but the team often has places that aren’t online yet. Leave your number and they’ll look for one.",
             wa: summary,
             chips: [
               ...(apartment ? [{ label: "Family homes guide", value: "go:/family" }] : [{ label: "Widen the search", value: `go:/search?${q}` }]),
@@ -401,7 +427,7 @@ export function ShayChat({ launcher = true }: { launcher?: boolean } = {}) {
   // A question asked before the chat finished loading is sent as soon as it has.
   const early = useRef<string | null>(null);
   useEffect(() => {
-    if (!ai || !early.current) return;
+    if (ai === null || !early.current) return;
     const m = early.current;
     early.current = null;
     void sendAi(m);
@@ -413,8 +439,8 @@ export function ShayChat({ launcher = true }: { launcher?: boolean } = {}) {
       setOpen(true);
       setHello(false);
       const message = (d as { message?: string } | undefined)?.message;
-      if (message && ai) void sendAi(message);
-      else if (message && ai === null) early.current = message;
+      if (message && ai !== null) void sendAi(message);
+      else if (message) early.current = message;
     };
     return listenPanel("shay:open", onOpen);
   }, [ai, sendAi]);
@@ -513,7 +539,7 @@ export function ShayChat({ launcher = true }: { launcher?: boolean } = {}) {
                 <p className="text-[17px] font-bold leading-tight">Shay</p>
                 <p className="flex items-center gap-1.5 text-[12px] text-white/80">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#6ee7b7] shadow-[0_0_8px_#6ee7b7]" />
-                  {ai ? "Online · any language" : "Guided search · team on WhatsApp"}
+                  {ai ? "Online · any language" : "Our team answers here"}
                 </p>
               </div>
               <a href={wa} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp the team" title="WhatsApp the team" className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-white/12 hover:bg-white/20">
@@ -547,18 +573,13 @@ export function ShayChat({ launcher = true }: { launcher?: boolean } = {}) {
                     </div>
                     {!!m.cards?.length && <Cards cards={m.cards} />}
                     {m.wa && (
-                      <a
-                        href={stayshayWhatsapp(m.wa)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => {
-                          pingWa("concierge", m.wa!.split("\n")[0].slice(0, 80));
-                          track("generate_lead", { method: "concierge_whatsapp" });
+                      <ChatContact
+                        onSend={(c) => {
+                          track("generate_lead", { method: "concierge_chat" });
+                          setMsgs((all) => all.map((x) => ({ ...x, wa: undefined, chips: undefined })));
+                          void sendAi(m.wa!, c);
                         }}
-                        className="mt-2.5 flex h-12 items-center justify-center gap-2 rounded-[14px] bg-whatsapp px-4 text-[15px] font-bold text-white shadow-[0_10px_24px_rgb(37_211_102/0.35)] hover:brightness-95"
-                      >
-                        <Icon name="whatsapp" size={18} /> Book a viewing on WhatsApp
-                      </a>
+                      />
                     )}
                     {!!m.chips?.length && (
                       <div className="mt-2 flex flex-wrap gap-1.5">
@@ -586,7 +607,6 @@ export function ShayChat({ launcher = true }: { launcher?: boolean } = {}) {
             <div ref={end} />
           </div>
 
-          {ai ? (
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -609,16 +629,6 @@ export function ShayChat({ launcher = true }: { launcher?: boolean } = {}) {
                 <Icon name="arrow-right" size={18} />
               </button>
             </form>
-          ) : (
-            <div className="flex gap-2 border-t border-line bg-white p-3">
-              <a href={wa} target="_blank" rel="noopener noreferrer" className="flex h-11 flex-1 items-center justify-center gap-2 rounded-[12px] bg-whatsapp text-[14px] font-semibold text-white">
-                <Icon name="whatsapp" size={16} /> WhatsApp the team
-              </a>
-              <a href="/find" className="flex h-11 flex-1 items-center justify-center rounded-[12px] border border-line text-[14px] font-semibold">
-                Find me a room
-              </a>
-            </div>
-          )}
         </div>
       )}
     </>

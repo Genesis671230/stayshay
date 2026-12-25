@@ -41,7 +41,7 @@ export default async function Page() {
           <span className="absolute inset-0 bg-[linear-gradient(180deg,rgb(6_25_15/.55),rgb(6_25_15/.25)_45%,rgb(6_25_15/.85))]" aria-hidden />
           <div className="relative mx-auto max-w-[620px]">
             <h1 className="font-display text-center text-[30px] leading-[1.08] text-balance text-white md:text-[46px]">Book a ride anywhere in the UAE</h1>
-            <p className="mt-2 text-center text-[16px] text-white/90">Add two places and see your estimate, Salik included.</p>
+            <p className="mt-2 text-center text-[16px] text-white/90">Add two places and book. Your quote follows in a moment.</p>
             <div className="mt-5">
               <RideBooking mode="transfer" />
             </div>

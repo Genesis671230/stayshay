@@ -8,6 +8,7 @@ import { readPoint } from "@/lib/geo";
 import { quoteTrip } from "@/lib/ride-quote";
 import { currentUser } from "@/lib/auth";
 import { appendEvent } from "@/lib/events";
+import { rideLive } from "@/lib/ride-format";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +49,7 @@ export async function POST(req: Request) {
   const trip = mode === "transfer" && a && z ? quoteTrip(a, z) : null;
   // First-ride offer: once per WhatsApp number.
   const first = !!trip?.offer && !(await readRideBookings()).some((r) => r.status !== "cancelled" && r.phone.replace(/\D/g, "") === phone.replace(/\D/g, ""));
-  const estimate = mode === "transfer" ? (trip && !vehicle ? (first ? trip.offer!.price : trip.price) : known ? quoteFare(s("from"), s("to"), known) : undefined) : Number(b.estimate) > 0 ? Math.round(Number(b.estimate)) : undefined;
+  const estimate = mode === "transfer" ? (trip && !vehicle ? (first ? trip.offer!.price : trip.price) : known ? quoteFare(s("from"), s("to"), known) : undefined) : mode === "monthly" && a && z ? quoteTrip(a, z)?.monthly : Number(b.estimate) > 0 ? Math.round(Number(b.estimate)) : undefined;
   const rec = await createRideBooking({
     mode: mode === "monthly" ? "monthly" : mode === "rental" ? (/month|transport|pick/i.test(s("what")) && !/rental/i.test(s("what")) ? "monthly" : "rental") : "transfer",
     name,
@@ -83,5 +84,5 @@ export async function POST(req: Request) {
     const origin = new URL(req.url).origin.includes("localhost") ? new URL(req.url).origin : SITE;
     payUrl = (await createRidePayLink(rec.id, origin).catch((e) => (console.error("[ride] pay link", e), null)))?.checkoutUrl ?? null;
   }
-  return NextResponse.json({ ok: true, id: rec.id, price: rec.estimateAed ?? null, payUrl });
+  return NextResponse.json({ ok: true, id: rec.id, key: rec.key, ride: rideLive(rec), price: rec.estimateAed ?? null, payUrl });
 }

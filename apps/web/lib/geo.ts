@@ -334,3 +334,17 @@ export function tripMap(line: [number, number][], w = 360, h = 190): TripMap {
   }
   return { w, h, big: big.join(""), small: small.join(""), route: `M${pts.map((p) => p.join(" ")).join("L")}`, a, b, labels };
 }
+
+/** What is mapped around a point: how many within `radius` km, and the closest one. Straight-line distance. */
+export function around(at: { lat: number; lng: number }, kind: GeoKind, radius = 3, named?: RegExp): { count: number; name: string; km: number } | null {
+  const near = new Map<string, number>();
+  // `named` narrows only which place may be called the closest.
+  let best: { name: string; km: number } | null = null;
+  for (const r of index()) {
+    if (r.kind !== kind) continue;
+    const km = crow(at, r);
+    if ((!best || km < best.km) && (!named || named.test(r.name))) best = { name: r.name, km };
+    if (km <= radius) near.set(r.n, km);
+  }
+  return best && { ...best, count: near.size };
+}

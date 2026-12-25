@@ -17,6 +17,9 @@ export interface RideQuote {
   monthly: number;
 }
 
+/** What the forms get before a booking exists: the route, never the fare. */
+export type RideRoute = Pick<RideQuote, "km" | "minutes" | "gates" | "map">;
+
 /** Our route pages are written for the airport as a whole, so every DXB terminal uses the airport's own price. */
 const routeName = (p: GeoPlace) => {
   const own = p.id ? PLACES[p.id] : placeByName(p.name);

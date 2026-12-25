@@ -20,6 +20,11 @@ export function trackLead(kind: string, extra: Record<string, unknown> = {}) {
   track("generate_lead", { method: "form", lead_type: kind, page: location.pathname, ...extra });
 }
 
+/** A ride booking was saved on our side. Google Ads bids on this one, never on page views or WhatsApp taps. */
+export function trackBooking(id: string, value?: number) {
+  track("booking_saved", { transaction_id: id, page: location.pathname, ...(value ? { value, currency: "AED" } : {}) });
+}
+
 function PageViews({ id }: { id: string }) {
   const path = usePathname();
   const search = useSearchParams();

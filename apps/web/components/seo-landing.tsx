@@ -1,3 +1,4 @@
+import { AreaData } from "@/components/area-data";
 import { AreaRides } from "@/components/area-rides";
 import Link from "next/link";
 import { AREAS, TYPE_LABEL, TYPE_LABEL_PLURAL, type Area, type Listing, type ListingType } from "@stayshay/core/src/client.ts";
@@ -120,6 +121,8 @@ export function SeoLanding({
                 ))}
             </div>
           </section>
+
+          {area && !type && <AreaData area={area} />}
 
           <RoomFunnel all={all} listings={listings} type={type} area={area} />
 

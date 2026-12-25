@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { normalizePhone } from "@stayshay/core";
-import { agentEnabled, chatTurn, getChat, newChat, saveContactOnly, markAgentDown, INTENTS, type Intent } from "@/lib/agent";
+import { agentEnabled, appendVisitor, chatTurn, getChat, newChat, saveContactOnly, markAgentDown, INTENTS, type Intent } from "@/lib/agent";
 import { currentUser } from "@/lib/auth";
+import { humanActive, leadFromChat, relayToTeam } from "@/lib/chat-relay";
 
 // Per-visitor brake on cost: 30 messages per 10 minutes per IP.
 const hits = new Map<string, number[]>();
@@ -22,9 +23,10 @@ export async function GET(req: Request) {
 /**
  * Body: { chatId?, message?, contact?: { name, phone, email } }.
  * `contact` alone (the optional intro card) just records details; `message` runs a turn with Shay.
+ * Every message also reaches the team in Telegram. When a person is answering, or the AI can't, the reply is
+ * `{ waiting: true }` and the widget picks up the person's answer from GET.
  */
 export async function POST(req: Request) {
-  if (!agentEnabled()) return NextResponse.json({ ok: false, error: "offline" }, { status: 503 });
   const body = (await req.json().catch(() => ({}))) as {
     chatId?: string;
     message?: string;
@@ -52,6 +54,7 @@ export async function POST(req: Request) {
 
   if (body.contact) {
     const phone = body.contact.phone ? normalizePhone(body.contact.phone) : null;
+    if (body.contact.phone && !phone) return NextResponse.json({ ok: false, error: "phone" }, { status: 422 });
     chat.contact = {
       ...chat.contact,
       ...(body.contact.name?.trim() && { name: body.contact.name.trim().slice(0, 80) }),
@@ -66,6 +69,18 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, chatId: chat.id, contact: chat.contact });
   }
 
+  const page = typeof body.context?.page === "string" && body.context.page.startsWith("/") ? body.context.page.slice(0, 120) : null;
+  /** A person takes it from here. `ok` is false when Telegram didn't get it, so the widget can offer another way. */
+  const handOver = async (c: typeof chat) => {
+    await leadFromChat(c, message);
+    await appendVisitor(c, message);
+    const sent = await relayToTeam(c, message, { page });
+    return NextResponse.json(sent ? { ok: true, chatId: c.id, waiting: true } : { ok: false, chatId: c.id, error: "offline" }, { status: sent ? 200 : 503 });
+  };
+  if (!agentEnabled() || humanActive(chat)) return handOver(chat);
+  // A failed turn leaves half a conversation behind: hand over the chat as it was before it.
+  const before = structuredClone(chat);
+
   try {
     const loc = body.context?.location;
     const location = loc && Number.isFinite(loc.lat) && Number.isFinite(loc.lng) && Math.abs(loc.lat) <= 90 && Math.abs(loc.lng) <= 180 ? { lat: loc.lat, lng: loc.lng } : null;
@@ -77,18 +92,15 @@ export async function POST(req: Request) {
           .slice(-12)
           .map((j) => ({ path: String(j.path).slice(0, 120), title: typeof j.title === "string" ? j.title.slice(0, 80) : "" }))
       : null;
-    const page = typeof c?.page === "string" && c.page.startsWith("/") ? c.page.slice(0, 120) : null;
     const { reply, cards } = await chatTurn(chat, message, { location, listingId: c?.listingId?.slice(0, 32) ?? null, intent, journey, page });
+    void relayToTeam(chat, message, { reply, page }).catch(() => {});
     return NextResponse.json({ ok: true, chatId: chat.id, reply, cards });
   } catch (e) {
-    if (e instanceof Anthropic.RateLimitError) return NextResponse.json({ ok: false, error: "busy" }, { status: 503 });
     if (e instanceof Anthropic.APIError) {
       console.error("[stayshay] agent API error", e.status, e.message);
-      if (e.status === 400 || e.status === 401 || e.status === 403 || (e.status ?? 0) >= 500) {
-        markAgentDown();
-        return NextResponse.json({ ok: false, error: "unavailable" }, { status: 503 });
-      }
+      if (!(e instanceof Anthropic.RateLimitError)) markAgentDown();
     } else console.error("[stayshay] agent error", e);
-    return NextResponse.json({ ok: false, error: "failed" }, { status: 500 });
+    // Bookings made before the failure are already saved: keep their count and the contact.
+    return handOver(Object.assign(before, { rides: chat.rides, contact: chat.contact, leadId: chat.leadId }));
   }
 }

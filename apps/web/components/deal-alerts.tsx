@@ -15,7 +15,7 @@ import { track } from "./analytics";
  * Also remembers where the visitor first came from (ss_src cookie) so every lead in admin/Telegram says it.
  */
 // Never over a decision (listing, reserve, booking) or where a request form is already on the page.
-const SKIP = /^\/(admin|login|account|manager|list|listing|reserve|transfers|car-rental|wallet|messages|win|stayfit|find|still-available)/;
+const SKIP = /^\/(admin|login|account|manager|list|listing|reserve|flights|rides|ride-status|transfers|airport-pickup|car-lift|car-service|car-rental|wallet|messages|win|stayfit|find|still-available)/;
 const AI = /chatgpt|openai|perplexity|gemini|claude|copilot|bing/;
 const WANTS = ["Bed space", "Partition", "Room", "Studio", "1BHK+"] as const;
 const FROM_PATH: [RegExp, (typeof WANTS)[number]][] = [
@@ -26,6 +26,18 @@ const FROM_PATH: [RegExp, (typeof WANTS)[number]][] = [
   [/1bhk|2bhk|apartment|family/, "1BHK+"],
 ];
 const DAY = 86_400_000;
+
+/** Remember the ad click for 60 days, so a ride booked later still says which campaign and keyword paid for it. */
+function rememberAd() {
+  try {
+    const q = new URLSearchParams(location.search);
+    const gclid = q.get("gclid") || q.get("gbraid") || q.get("wbraid") || "";
+    const campaign = q.get("utm_campaign") || "";
+    if (!gclid && !campaign) return;
+    const v = new URLSearchParams({ gclid: gclid.slice(0, 200), source: (q.get("utm_source") || "google").slice(0, 40), campaign: campaign.slice(0, 80), term: (q.get("utm_term") || "").slice(0, 80), landing: location.pathname.slice(0, 120) });
+    document.cookie = `ss_ad=${encodeURIComponent(v.toString())}; path=/; max-age=${60 * DAY / 1000}; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
+  } catch {}
+}
 
 function firstSource(): string {
   try {

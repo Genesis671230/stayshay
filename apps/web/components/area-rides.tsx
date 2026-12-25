@@ -65,7 +65,7 @@ export function AreaRides({ areaSlug, areaName }: { areaSlug?: string; areaName?
       <div>
         <div>
           <h2 className="text-[20px] font-bold leading-tight text-ink md:text-[26px]">Airport pick-up to {name}</h2>
-          <p className="mt-1 text-[15px] text-ink-2">See your price before you fly. The driver meets you at arrivals.</p>
+          <p className="mt-1 text-[15px] text-ink-2">Book before you fly. The driver meets you at arrivals.</p>
           <ul className="mt-3 grid gap-x-8 md:grid-cols-2">
             {ups.map((r) => (
               <li key={r.slug} className="border-b border-line/70 last:border-0">

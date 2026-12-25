@@ -96,7 +96,7 @@ export function OfferStack({ price, airport }: { price?: number; airport: boolea
           <h2 className="font-display mt-2 text-[30px] leading-[1.08] md:text-[42px]">{price ? `From AED ${price}, with everything below` : "What comes with every ride"}</h2>
           <p className="mt-4 max-w-[440px] text-[15.5px] leading-relaxed text-white/75">You see an estimate here. We confirm the final price on WhatsApp before you book.</p>
           <PickCar className="mt-7 inline-flex h-[52px] items-center gap-2 rounded-full bg-[#ff5a36] px-7 text-[16px] font-bold shadow-[0_14px_30px_-14px_rgb(255_90_54/0.9)] transition hover:brightness-105 active:scale-[.98]">
-            See my price <Icon name="arrow-right" size={17} />
+            Book my ride <Icon name="arrow-right" size={17} />
           </PickCar>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">

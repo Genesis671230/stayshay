@@ -30,6 +30,8 @@ let n = 0;
 const expect = async (page, from, to, fare) => {
   n++;
   const q = await quote(from, to);
+  // The live site only gives the route before a booking; fares are checked against the code.
+  if (url) return void (q?.km || bad.push(`${page}: no route`));
   if (!q?.price) bad.push(`${page}: no price`);
   else if (fare && q.price !== fare) bad.push(`${page}: form says AED ${q.price}, page says AED ${fare}`);
 };

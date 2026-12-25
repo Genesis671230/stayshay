@@ -41,7 +41,7 @@ export type IconName =
   | "sparkle"
   | "home"
   | "phone"
-  | "car"
+  | "plane" | "car"
   | "scissors"
   | "gift"
   | "plus"
@@ -76,6 +76,7 @@ const PATHS: Record<Exclude<IconName, "whatsapp">, string> = {
   sparkle: "M12 3v4m0 10v4M3 12h4m10 0h4M6.3 6.3l2.5 2.5m6.4 6.4 2.5 2.5m0-11.4-2.5 2.5m-6.4 6.4-2.5 2.5",
   home: "M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1v-7.5Z",
   phone: "M6.6 3.5h2.6l1.4 4-2 1.3a11 11 0 0 0 6.6 6.6l1.3-2 4 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z",
+  plane: "M10.5 14 4 12.500v-2l7 .5L9 4h2l5 7h3.500a1.500 1.500 0 0 1 0 3H16l-5 7H9l1.500-7Z",
   car: "M5 16v2.5M19 16v2.5M4 16h16v-4l-2-5H6l-2 5v4Zm0-4h16M7.5 13.5h.01m9 0h.01",
   scissors: "M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm0 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM8.1 7.9 20 18M8.1 16.1 20 6",
   gift: "M4 11h16v9H4v-9Zm-1-4h18v4H3V7Zm9 0v13M12 7S10.5 3 8 3.8C6 4.5 7.5 7 12 7Zm0 0s1.5-4 4-3.2C18 4.5 16.5 7 12 7Z",

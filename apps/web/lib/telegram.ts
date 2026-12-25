@@ -86,6 +86,15 @@ export async function sendTelegram(text: string, opts: { buttons?: Keyboard; urg
   return ok;
 }
 
+/** One message to the owner; returns its id, so a reply to it can be matched later. */
+export async function sendTelegramId(text: string): Promise<number | null> {
+  const chat = await ownerChat();
+  if (!chat) return null;
+  const res = await api("sendMessage", { chat_id: chat, text: text.slice(0, 4000), parse_mode: "HTML", disable_web_page_preview: true });
+  const j = (await res?.json().catch(() => null)) as { ok?: boolean; result?: { message_id?: number } } | null;
+  return j?.ok ? (j.result?.message_id ?? null) : null;
+}
+
 /** Fire-and-forget for request handlers: an alert must never slow down or break the page that triggered it. */
 export function notify(text: string, opts: { buttons?: Keyboard; urgent?: boolean } = {}) {
   void sendTelegram(text, opts).catch(() => {});

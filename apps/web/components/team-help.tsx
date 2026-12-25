@@ -12,6 +12,7 @@ import { useMe } from "./quick-signin";
 import { track } from "./analytics";
 import { AskPanel } from "./ask-panel";
 import { listenPanel } from "@/lib/shay-bus";
+import { useTeamReplies } from "./use-team-replies";
 
 const SKIP = /^\/(admin|login|manager|list|swipe|messages|reserve|still-available|account|wallet|signup)\b/;
 const OPENED_KEY = "ss_help_auto"; // auto-opened once this visit
@@ -19,7 +20,7 @@ const CHAT_KEY = "ss_help_chat";
 const JOURNEY_KEY = "ss_journey";
 
 type Intent = "buy" | "rent" | "ride" | "care";
-type Msg = { role: "user" | "assistant"; text: string; cards?: Card[] };
+type Msg = { role: "user" | "assistant"; text: string; cards?: Card[]; team?: boolean };
 
 /** Listing ref + area of the page the visitor is on, so the first WhatsApp message tells the team exactly which place. */
 function pageContext(path: string): { ref?: string; area?: string } {
@@ -50,7 +51,7 @@ const CHOICES: { id: Intent; label: string; hint: string; icon: IconName; ask: s
   {
     id: "ride",
     label: "Ride",
-    hint: "Price in seconds",
+    hint: "Airport, city or every day",
     icon: "car",
     ask: "I need a ride.",
     wa: `Hi, I need a ride. From: … To: … Date & time: … People: …`,
@@ -72,7 +73,7 @@ const CHOICES: { id: Intent; label: string; hint: string; icon: IconName; ask: s
     label: "Buy",
     hint: "Off-plan & ready homes",
     icon: "home",
-    ask: "I want to buy a home in Dubai.",
+    ask: "I want to buy a home.",
     wa: `Hi Stayshay, I want to buy a home. Budget: … Bedrooms: … Area: … Cash / mortgage / payment plan: …`,
     line: "home",
     links: [["Homes for sale", "/buy"], ["Own at the cost of rent", "/own-a-studio"]],
@@ -120,6 +121,7 @@ export function TeamHelp() {
   const [aiOff, setAiOff] = useState(false);
   const [input, setInput] = useState("");
   const chatId = useRef<string | null>(null);
+  const [waiting, setWaiting] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
   // Remember pages (title is set a moment after navigation).
@@ -127,6 +129,11 @@ export function TeamHelp() {
     const t = setTimeout(() => recordJourney(path), 400);
     return () => clearTimeout(t);
   }, [path]);
+
+  useTeamReplies(chatId.current, open && msgs.length > 0, waiting, (texts) => {
+    setMsgs((m) => [...m, ...texts.map((text) => ({ role: "assistant" as const, text, team: true }))]);
+    setOpen(true);
+  });
 
   // Restore an ongoing chat from this visit.
   useEffect(() => {
@@ -213,9 +220,16 @@ export function TeamHelp() {
           context: { location: getSavedLocation(), listingId: ref ?? null, page: path, ...(first && { intent: it, journey: readJourney() }) },
         }),
       });
-      const j = (await res.json().catch(() => ({}))) as { chatId?: string; reply?: string; cards?: Card[]; error?: string };
+      const j = (await res.json().catch(() => ({}))) as { chatId?: string; reply?: string; cards?: Card[]; waiting?: boolean; error?: string };
       if (j.chatId) chatId.current = j.chatId;
-      if (j.error === "unavailable" || j.error === "offline") {
+      if (j.waiting) {
+        // Said once: a person is already talking after that.
+        if (!waiting) setMsgs((m) => [...m, { role: "assistant", text: "Your message is with our team. The answer will appear right here." }]);
+        setWaiting(true);
+        return;
+      }
+      setWaiting(false);
+      if (j.error === "offline") {
         setAiOff(true);
         track("helper_ai_off", { intent: it });
         setMsgs((m) => [...m, { role: "assistant", text: `Our team can take this on WhatsApp right now, or jump straight to the right page below.` }]);
@@ -235,6 +249,7 @@ export function TeamHelp() {
     setIntent(null);
     setMsgs([]);
     setAiOff(false);
+    setWaiting(false);
     try {
       sessionStorage.removeItem(CHAT_KEY);
     } catch {}
@@ -291,6 +306,7 @@ export function TeamHelp() {
                     </p>
                   ) : (
                     <div key={i} className="helper-msg max-w-[92%]">
+                      {m.team && <p className="mb-1 pl-1 text-[12px] font-semibold text-ink-2">Stayshay team</p>}
                       <p className="w-fit whitespace-pre-line rounded-[18px] rounded-bl-[6px] bg-white px-3.5 py-2 text-[14px] leading-snug text-ink ring-1 ring-line">
                         <Text text={m.text} />
                       </p>

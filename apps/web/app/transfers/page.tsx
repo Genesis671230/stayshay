@@ -83,7 +83,7 @@ export default function Page() {
           <Faq faq={RIDE_FAQ} />
         </section>
         <FinalCta title="Book the ride before you board." sub="Tolls and parking included, a driver at arrivals and a real person on WhatsApp." wa="Hi Stayshay, I need an airport pick-up. Flight and date: " />
-        <StickyRideBar label="Airport & city transfers" price="See your estimate" wa="Hi Stayshay, I need an airport pick-up. Flight and date: " />
+        <StickyRideBar label="Airport & city transfers" price="Book in under a minute" wa="Hi Stayshay, I need an airport pick-up. Flight and date: " />
       </main>
       <Footer />
     </MarketplaceProvider>
