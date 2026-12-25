@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrivalsBoard, FlightTracker } from "@/components/flight-tracker";
+import { AskCard } from "@/components/ask-card";
+import { WaLine } from "@/components/blocks";
 import { Header } from "@/components/header";
 import { JsonLd } from "@/components/json-ld";
 import { MarketplaceProvider } from "@/components/marketplace";
@@ -52,15 +54,15 @@ export default async function Page({ params }: Params) {
   return (
     <MarketplaceProvider syncUrl={false}>
       <JsonLd data={[breadcrumbLd([["Home", "/"], ["Flight tracker", "/flights"], [a.code, `/flights/${a.slug}`]])]} />
-      <Header />
-      <main className="pb-16">
+      <Header tone="dark" />
+      <main className="pb-14">
         <FlightTracker title={`Landing at ${a.short}`} airport={a.code} />
-        <section className="mx-auto max-w-[760px] px-5 pt-12">
+        <section className="mx-auto max-w-[760px] px-5 pt-11">
           <h2 className="text-[20px] font-bold">Next arrivals at {a.code}</h2>
           <ArrivalsBoard code={a.code} name={a.short} />
         </section>
         {roads.length > 0 && (
-          <section className="mx-auto max-w-[760px] px-5 pt-12">
+          <section className="mx-auto max-w-[760px] px-5 pt-11">
             <h2 className="text-[20px] font-bold">From {a.code} by road</h2>
             <dl className="mt-3">
               {roads.map((r) => (
@@ -75,7 +77,7 @@ export default async function Page({ params }: Params) {
             <p className="border-t border-line pt-3.5 text-[14px] text-ink-2">Without traffic.</p>
           </section>
         )}
-        <section className="mx-auto max-w-[760px] px-5 pt-12">
+        <section className="mx-auto max-w-[760px] px-5 pt-11">
           <h2 className="text-[20px] font-bold">Other airports</h2>
           <div className="mt-3 flex flex-wrap gap-2">
             {AIRPORTS.filter((x) => x.code !== a.code).map((x) => (
@@ -85,6 +87,10 @@ export default async function Page({ params }: Params) {
             ))}
           </div>
         </section>
+        <div className="mx-auto max-w-[824px]">
+          <AskCard title="Landing late at night?" ask="I land late at night and need a pick-up." />
+          <WaLine text="Hi Stayshay, I have a question about a flight pick-up: " />
+        </div>
       </main>
       <Footer />
     </MarketplaceProvider>

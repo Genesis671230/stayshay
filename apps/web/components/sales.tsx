@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Bath, BedDouble, CalendarClock, Camera, Flame, Info, Mail, MapPin, Phone, Ruler, ShieldCheck, Sparkles, Timer, X, Zap } from "lucide-react";
 import type { PublicSale } from "@/lib/sales";
-import { aed, aedShort, bedLabel, handoverLabel, place } from "@/lib/sales-format";
+import { aed, aedShort, bedLabel, handoverLabel, place, saleAreas, saleYears } from "@/lib/sales-format";
 export { place };
 import { Icon } from "./ui";
 import { FormSuccess } from "./form-success";
@@ -131,11 +131,16 @@ export function SaleCard({ x }: { x: PublicSale }) {
 }
 
 type Tab = "all" | "offplan" | "projects" | "ready";
-export function BuyBrowser({ items, initial = {} }: { items: PublicSale[]; initial?: { tab?: string; bed?: number | null; max?: number | null } }) {
+export function BuyBrowser({ items, initial = {} }: { items: PublicSale[]; initial?: { tab?: string; bed?: number | null; max?: number | null; area?: string; handover?: string } }) {
   const [tab, setTab] = useState<Tab>((["all", "offplan", "projects", "ready"] as Tab[]).includes(initial.tab as Tab) ? (initial.tab as Tab) : "all");
   const [bed, setBed] = useState<number | null>(initial.bed ?? null);
   const [max, setMax] = useState<number | null>(initial.max ?? null);
   const [n, setN] = useState(18);
+  // From the homepage form: an area, and "ready" or the last acceptable handover year.
+  const [area, setArea] = useState(initial.area ?? "");
+  const [by, setBy] = useState(initial.handover ?? "");
+  const areas = useMemo(() => saleAreas(items), [items]);
+  const years = useMemo(() => saleYears(items), [items]);
   const shown = useMemo(
     () =>
       items.filter((x) => {
@@ -144,9 +149,11 @@ export function BuyBrowser({ items, initial = {} }: { items: PublicSale[]; initi
         if (tab === "ready" && x.status !== "ready") return false;
         if (bed !== null && !(x.kind === "unit" ? (bed === 4 ? (x.beds ?? 0) >= 4 : x.beds === bed) : x.bedOptions.includes(bed))) return false;
         if (max && x.price && x.price > max) return false;
+        if (area && x.area !== area) return false;
+        if (by === "ready" ? x.status !== "ready" : by && x.status !== "ready" && !(x.handover && x.handover.slice(0, 4) <= by)) return false;
         return true;
       }),
-    [items, tab, bed, max],
+    [items, tab, bed, max, area, by],
   );
   const chip = (on: boolean) => `h-9 rounded-full px-4 text-[13.5px] font-semibold transition ${on ? "bg-brand-deep text-white" : "bg-white text-ink-2 ring-1 ring-line hover:ring-brand-deep"}`;
   return (
@@ -185,8 +192,17 @@ export function BuyBrowser({ items, initial = {} }: { items: PublicSale[]; initi
             </option>
           ))}
         </select>
+        <select aria-label="Area" className="h-9 max-w-[190px] rounded-full bg-white px-3 text-[13.5px] font-semibold text-ink-2 ring-1 ring-line" value={area} onChange={(e) => setArea(e.target.value)}>
+          <option value="">Any area</option>
+          {[...new Set([...areas, ...(area ? [area] : [])])].map((a) => <option key={a}>{a}</option>)}
+        </select>
+        <select aria-label="Handover" className="h-9 rounded-full bg-white px-3 text-[13.5px] font-semibold text-ink-2 ring-1 ring-line" value={by} onChange={(e) => setBy(e.target.value)}>
+          <option value="">Any handover</option>
+          <option value="ready">Ready now</option>
+          {[...new Set([...years, ...(/^\d{4}$/.test(by) ? [by] : [])])].map((y) => <option key={y} value={y}>By end of {y}</option>)}
+        </select>
       </div>
-      <p className="mt-4 text-[13px] text-muted">{shown.length} homes</p>
+      <p className="mt-4 text-[14px] text-ink-2" role="status">{shown.length ? `${shown.length} homes` : "Nothing matches all of that. Try a higher price or any area."}</p>
       <div className="mt-3 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((x, i) => (
           <div key={x.id} className={i < n ? "contents" : "hidden"}>

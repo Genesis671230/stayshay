@@ -5,6 +5,7 @@ import { trackLead } from "./analytics";
 import { trackClick } from "./track";
 import { FormSuccess, WaInstead } from "./form-success";
 import { PhoneField } from "./phone-field";
+import { DayField, PickField, TextField, fieldBox, fieldName, mainButton, onWhite, uaeDate, useToday } from "./fields";
 
 /**
  * Order form for care at home (manicure, pedicure, massage, physio, salon). These need details before anyone
@@ -12,27 +13,35 @@ import { PhoneField } from "./phone-field";
  * with WhatsApp as the confirmation step after it.
  */
 
-const field = "h-12 w-full rounded-[14px] border border-line bg-white px-3.5 text-[15px] outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10";
-const label = "mb-1.5 block text-[12.5px] font-semibold text-ink-2";
-const today = () => new Date(Date.now() + 4 * 3_600_000).toISOString().slice(0, 10);
-const SLOTS = ["Morning (9–12)", "Afternoon (12–4)", "Evening (4–8)", "Late (8–11)"];
+export const SLOTS = ["Morning (9–12)", "Afternoon (12–4)", "Evening (4–8)", "Late (8–11)"];
 
 export function CareOrder({ service, name, jobs }: { service: string; name: string; jobs: string[] }) {
-  const [f, setF] = useState({ jobs: [] as string[], area: "", date: today(), time: SLOTS[2], people: 1, woman: false, name: "", phone: "", note: "", website: "" });
+  const [f, setF] = useState({ jobs: [] as string[], area: "", date: "", time: SLOTS[2], people: 1, woman: false, name: "", phone: "", note: "", website: "" });
+  const today = useToday();
   const [state, setState] = useState<{ busy?: boolean; id?: string; errors?: Record<string, string>; error?: string }>({});
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
 
-  // A link like ?job=Manicure%20%26%20pedicure#order (from listing pages) arrives with that job picked.
+  // Links from listing pages carry the job; the care page and the homepage carry the area, day and what matters.
   useEffect(() => {
-    const j = new URLSearchParams(location.search).get("job");
-    if (j && jobs.includes(j)) setF((x) => ({ ...x, jobs: [j] }));
+    const q = new URLSearchParams(location.search);
+    const [job, date, time, people] = [q.get("job"), q.get("date") ?? "", q.get("time") ?? "", Number(q.get("people"))];
+    setF((x) => ({
+      ...x,
+      jobs: job && jobs.includes(job) ? [job] : x.jobs,
+      area: q.get("area")?.slice(0, 60) || x.area,
+      date: /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= uaeDate() ? date : x.date,
+      time: SLOTS.includes(time) ? time : x.time,
+      people: people >= 1 && people <= 6 ? people : x.people,
+      woman: q.get("woman") === "1" || x.woman,
+      note: q.get("note")?.slice(0, 200) || x.note,
+    }));
   }, [jobs]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setState({ busy: true });
     trackClick("care_order", `${service}: ${f.jobs.join(", ")}`.slice(0, 80));
-    const r = await fetch("/api/service-order", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...f, service, page: location.pathname }) }).catch(() => null);
+    const r = await fetch("/api/service-order", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...f, date: f.date || uaeDate(), service, page: location.pathname }) }).catch(() => null);
     const j = (await r?.json().catch(() => null)) as { ok?: boolean; id?: string; errors?: Record<string, string>; error?: string } | null;
     if (j?.ok) {
       trackLead("service", { service });
@@ -40,7 +49,7 @@ export function CareOrder({ service, name, jobs }: { service: string; name: stri
     } else setState({ errors: j?.errors, error: j?.error ?? (j?.errors ? undefined : "Something went wrong. Send it on WhatsApp instead.") });
   };
 
-  const summary = `${f.jobs.join(", ") || name} for ${f.people} ${f.people === 1 ? "person" : "people"} in ${f.area || "?"} on ${f.date}, ${f.time}${f.woman ? ", woman professional please" : ""}`;
+  const summary = `${f.jobs.join(", ") || name} for ${f.people} ${f.people === 1 ? "person" : "people"} in ${f.area || "?"} on ${f.date || today}, ${f.time}${f.woman ? ", woman professional please" : ""}`;
 
   if (state.id) {
     return (
@@ -51,84 +60,57 @@ export function CareOrder({ service, name, jobs }: { service: string; name: stri
   }
 
   const err = state.errors ?? {};
-  const bad = (k: string) => err[k] && <span className="mt-1 block text-[12px] text-[#c2410c]">{err[k]}</span>;
+  const bad = (k: string) => err[k] && <span className="mt-1 block text-[14px] text-[#b3380c]">{err[k]}</span>;
   return (
-    <form id="order" onSubmit={submit} className="scroll-mt-24 rounded-[24px] bg-white p-5 shadow-[0_24px_60px_-30px_rgb(18_61_46/0.45)] ring-1 ring-line md:p-6">
+    <form id="order" onSubmit={submit} className="scroll-mt-24 rounded-[16px] bg-white p-4 shadow-[0_8px_24px_rgb(11_42_31/0.10)] md:p-6">
       <input type="text" name="website" value={f.website} onChange={(e) => set("website", e.target.value)} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden />
-      <p className="font-display text-[24px] leading-tight">Order a visit</p>
-      <p className="mt-1 text-[13.5px] text-muted">Pick what you need. We confirm the professional and the price before anyone comes.</p>
-
-      <span className={`${label} mt-4`}>What do you need?</span>
-      <div className="flex flex-wrap gap-2">
+      <h2 className="text-[20px] font-bold leading-tight">What do you need?</h2>
+      <div className="mt-3 flex flex-wrap gap-2">
         {jobs.map((j) => {
           const on = f.jobs.includes(j);
           return (
-            <button type="button" key={j} aria-pressed={on} onClick={() => set("jobs", on ? f.jobs.filter((x) => x !== j) : [...f.jobs, j])} className={`h-10 rounded-full border px-4 text-[13.5px] font-medium transition ${on ? "border-brand bg-brand text-white" : "border-line text-ink-2 hover:border-line-strong"}`}>
-              {on && "✓ "}
+            <button type="button" key={j} aria-pressed={on} onClick={() => set("jobs", on ? f.jobs.filter((x) => x !== j) : [...f.jobs, j])} className={`min-h-11 rounded-[12px] border px-4 text-[14px] font-semibold text-ink ${on ? "border-lime bg-lime" : "border-line bg-white hover:border-brand"}`}>
               {j}
             </button>
           );
         })}
       </div>
       {bad("jobs")}
-
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        <label className="col-span-2 sm:col-span-1">
-          <span className={label}>Area</span>
-          <input className={field} value={f.area} onChange={(e) => set("area", e.target.value)} placeholder="JLT, Al Barsha, Deira…" required />
+      <div className="mt-4 grid gap-2">
+        <div>
+          <TextField label="Where" value={f.area} onChange={(e) => set("area", e.target.value)} placeholder="Your area" maxLength={60} required />
           {bad("area")}
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <DayField label="Day" value={f.date} min={today} onChange={(d) => set("date", d)} />
+          <PickField label="Time" value={f.time} onChange={(e) => set("time", e.target.value)}>
+            {SLOTS.map((s) => <option key={s}>{s}</option>)}
+          </PickField>
+        </div>
+        {bad("date")}
+        <PickField label="How many people" value={f.people} onChange={(e) => set("people", Number(e.target.value))}>
+          {[1, 2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>{n === 1 ? "Just me" : `${n} people`}</option>)}
+        </PickField>
+        <label className="flex min-h-11 items-center gap-3 px-1 text-[16px]">
+          <input type="checkbox" checked={f.woman} onChange={(e) => set("woman", e.target.checked)} className="size-5 accent-[#123d2e]" /> I’d like a woman professional
         </label>
-        <label className="col-span-2 sm:col-span-1">
-          <span className={label}>How many people</span>
-          <select className={field} value={f.people} onChange={(e) => set("people", Number(e.target.value))}>
-            {[1, 2, 3, 4, 5, 6].map((n) => (
-              <option key={n} value={n}>
-                {n === 1 ? "Just me" : `${n} people (flatmates)`}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span className={label}>Day</span>
-          <input type="date" className={field} value={f.date} min={today()} onChange={(e) => set("date", e.target.value)} required />
-          {bad("date")}
-        </label>
-        <label>
-          <span className={label}>Time</span>
-          <select className={field} value={f.time} onChange={(e) => set("time", e.target.value)}>
-            {SLOTS.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <label className="mt-3 flex items-center gap-2 text-[14px]">
-        <input type="checkbox" checked={f.woman} onChange={(e) => set("woman", e.target.checked)} className="size-4 accent-[#1f7a57]" /> I’d like a woman professional
-      </label>
-
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        <label>
-          <span className={label}>Your name</span>
-          <input className={field} value={f.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" required />
+        <div>
+          <TextField label="Your name" value={f.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" required />
           {bad("name")}
-        </label>
-        <label>
-          <span className={label}>WhatsApp number</span>
-          <PhoneField value={f.phone} onChange={(v) => set("phone", v)} required />
+        </div>
+        <div>
+          <div className={fieldBox}>
+            <span className={fieldName}>WhatsApp number</span>
+            <PhoneField bare value={f.phone} onChange={(v) => set("phone", v)} required />
+          </div>
           {bad("phone")}
-        </label>
+        </div>
+        <TextField label="Note (optional)" value={f.note} onChange={(e) => set("note", e.target.value)} placeholder="Building name, or anything we should know" maxLength={200} />
+        {state.error && <p role="alert" className="text-[14px] text-[#b3380c]">{state.error}</p>}
+        <button disabled={state.busy} className={`${mainButton} ${onWhite}`}>{state.busy ? "Sending your booking" : "Book this visit"}</button>
       </div>
-      <label className="mt-3 block">
-        <span className={label}>Note (optional)</span>
-        <input className={field} value={f.note} onChange={(e) => set("note", e.target.value)} placeholder="Gel polish, deep tissue, building name…" />
-      </label>
-
-      {state.error && <p className="mt-3 text-[13px] text-[#c2410c]">{state.error}</p>}
-      <button disabled={state.busy} className="mt-5 flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-brand text-[16px] font-bold text-white transition hover:brightness-110 active:scale-[.98] disabled:opacity-60">
-        {state.busy ? "Sending…" : "Place order"}
-      </button>
-      <WaInstead text={`Hi Stayshay, I'd like to book ${f.jobs.join(", ") || name}${f.area ? ` in ${f.area}` : ""}, ${f.date}, ${f.time}. What is the price?`} kind="service" label={`form: ${name}`} line="care" />
-      <p className="mt-2.5 text-center text-[12px] text-muted">No payment now. You get the price and the professional’s details on WhatsApp before the visit.</p>
+      <WaInstead text={`Hi Stayshay, I'd like to book ${f.jobs.join(", ") || name}${f.area ? ` in ${f.area}` : ""}, ${f.date || today}, ${f.time}. What is the price?`} kind="service" label={`form: ${name}`} line="care" />
+      <p className="mt-2 text-center text-[14px] text-ink-2">Nothing to pay now. We confirm who is coming and the price first.</p>
     </form>
   );
 }

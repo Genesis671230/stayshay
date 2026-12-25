@@ -5,11 +5,12 @@ import { airportByCode, clock, flightNumber, uaeDay, type BoardRow, type Flight 
 import { airportPin, type AirportId } from "@/lib/trips";
 import { RideBooking } from "./ride-booking";
 import type { Spot } from "./place-input";
+import Image from "next/image";
+import { h1 } from "./blocks";
+import { DayField, TextField, mainButton, onDark } from "./fields";
 import { trackClick } from "./track";
 import { Icon } from "./ui";
 
-const field = "mt-0.5 block h-7 w-full min-w-0 bg-transparent text-[16px] text-ink outline-none placeholder:text-muted";
-const box = "block min-w-0 rounded-[12px] border border-line bg-white px-4 py-2 focus-within:border-brand focus-within:ring-2 focus-within:ring-lime";
 const day = (t: string | null) => (t ? new Date(`${t.slice(0, 10)}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }) : "");
 const ORDER = { air: 0, before: 1, done: 2, off: 3 };
 const WRONG: Record<string, string> = {
@@ -30,56 +31,52 @@ function pin(code: string, terminal: string | null): Spot | null {
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 border-t border-line py-3.5 text-[16px]">
-      <dt className="text-ink-2">{label}</dt>
+    <div className="flex items-baseline justify-between gap-4 border-t border-line py-3 text-[16px]">
+      <dt>{label}</dt>
       <dd className="text-right font-bold text-ink">{children}</dd>
     </div>
   );
 }
+const Was = ({ t }: { t: string | null }) => <span className="text-[14px] font-normal text-ink-2">was {clock(t)}</span>;
 
 function FlightCard({ f }: { f: Flight }) {
   const moved = !!f.to.latest && !!f.to.planned && f.to.latest !== f.to.planned;
   const left = !!f.from.latest && !!f.from.planned && f.from.latest !== f.from.planned;
+  const part = f.progress ?? (f.phase === "done" ? 1 : 0);
   return (
-    <article className="rounded-[16px] border border-line bg-white p-5">
+    <article className="rounded-[16px] border border-line bg-white px-5 pb-2 pt-5">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-[20px] font-bold leading-tight">{f.number}</h2>
-          <p className="mt-0.5 text-[14px] text-ink-2">{[f.airline, day(f.to.latest ?? f.from.latest)].filter(Boolean).join(", ")}</p>
+          <p className="mt-1 text-[14px] text-ink-2">{[f.airline, day(f.to.latest ?? f.from.latest)].filter(Boolean).join(", ")}</p>
         </div>
         <span className={`shrink-0 rounded-[8px] px-3 py-1.5 text-[14px] font-semibold ${f.phase === "off" || f.status === "Delayed" ? "bg-[#fff0eb] text-[#a8320f]" : "bg-lime text-ink"}`}>{f.status}</span>
       </div>
       <div className="mt-5 grid grid-cols-2 gap-4">
         {[f.from, f.to].map((e, i) => (
           <div key={i} className={`min-w-0 ${i ? "text-right" : ""}`}>
-            <p className="text-[28px] font-bold leading-none">{e.code || "?"}</p>
-            <p className="mt-1 text-[14px] text-ink-2">{e.city}</p>
+            <p className="text-[28px] font-bold leading-none tracking-[-0.02em]">{e.code || "?"}</p>
+            <p className="mt-1.5 text-[14px] text-ink-2">{e.city}</p>
           </div>
         ))}
       </div>
-      {f.progress != null && (
-        <div className="my-4 flex items-center gap-1" aria-hidden>
-          <span className="h-[3px] rounded-full bg-brand" style={{ flex: f.progress }} />
-          <Icon name="plane" size={22} className="shrink-0 text-brand" />
-          <span className="h-[3px] rounded-full bg-line" style={{ flex: 1 - f.progress }} />
+      {f.phase !== "off" && (
+        <div className="my-4 flex items-center" role="img" aria-label={part >= 1 ? "Landed" : part > 0 ? `About ${Math.round(part * 100)}% of the way` : "Not left yet"}>
+          <span className="size-3 shrink-0 rounded-full bg-brand" />
+          <span className="h-[3px] bg-brand" style={{ flex: part }} />
+          {part < 1 && <Icon name="plane" size={24} className="mx-0.5 shrink-0 text-brand" />}
+          <span className="h-[3px] bg-line" style={{ flex: 1 - part }} />
+          <span className={`size-3 shrink-0 rounded-full ${part >= 1 ? "bg-brand" : "bg-line-strong"}`} />
         </div>
       )}
-      <dl className="mt-4">
-        {f.from.planned && (
-          <Row label={f.phase === "before" || f.phase === "off" ? "Leaves" : "Left"}>
-            {clock(f.from.latest)} {left && <span className="text-[14px] font-normal text-ink-2">was {clock(f.from.planned)}</span>}
-          </Row>
-        )}
-        {f.to.planned && (
-          <Row label={f.phase === "done" ? "Landed" : "Lands"}>
-            {clock(f.to.latest)} {moved && <span className="text-[14px] font-normal text-ink-2">was {clock(f.to.planned)}</span>}
-          </Row>
-        )}
+      <dl>
+        {f.from.planned && <Row label={f.phase === "before" || f.phase === "off" ? "Leaves" : "Left"}>{clock(f.from.latest)} {left && <Was t={f.from.planned} />}</Row>}
         {f.phase === "before" && (f.from.terminal || f.from.gate) && <Row label="Leaves from">{[f.from.terminal && `Terminal ${f.from.terminal}`, f.from.gate && `Gate ${f.from.gate}`].filter(Boolean).join(", ")}</Row>}
-        {f.to.terminal && <Row label="Arrives at">Terminal {f.to.terminal}</Row>}
+        {f.to.planned && <Row label={f.phase === "done" ? "Landed" : "Landing"}>{clock(f.to.latest)} {moved && <Was t={f.to.planned} />}</Row>}
+        {f.to.terminal && <Row label="Terminal">{f.to.terminal}</Row>}
         {f.to.belt && <Row label="Bags">Belt {f.to.belt}</Row>}
       </dl>
-      <p className="border-t border-line pt-3.5 text-[14px] text-ink-2">Local time at each airport. {f.live ? "Live from the airport." : "Timetable only, so check with the airline before you leave."}</p>
+      <p className="border-t border-line py-3 text-[14px] leading-snug text-ink-2">Local time at each airport. {f.live ? "Live from the airport." : "Timetable only, so check with the airline before you leave."}</p>
     </article>
   );
 }
@@ -135,28 +132,23 @@ export function FlightTracker({ title, airport }: { title: string; airport?: str
   const leaving = leg && !landing ? pin(leg.from.code, leg.from.terminal) : null;
   const abroad = legs.length > 0 && !landing && !leaving && legs.some((f) => f.phase !== "off");
   const here = airport ? pin(airport, null) : null;
+  const code = landing && leg ? leg.to.code : leaving && leg ? leg.from.code : airport;
 
   return (
     <>
       <section className="bg-brand-deep text-white">
         <form
-          className="mx-auto max-w-[760px] px-5 pb-8 pt-8 md:pb-12 md:pt-14"
+          className="mx-auto max-w-[760px] px-5 pb-7 pt-6 md:pb-12 md:pt-14"
           onSubmit={(e) => {
             e.preventDefault();
             void look(q.number, q.date || uaeDay());
           }}
         >
-          <h1 className="text-[32px] font-bold leading-[1.1] tracking-[-0.03em] text-balance md:text-[40px]">{title}</h1>
+          <h1 className={`${h1} md:text-[40px]`}>{title}</h1>
           <div className="mt-5 grid gap-2 sm:grid-cols-2">
-            <label className={box}>
-              <span className="block text-[12px] font-semibold text-ink-2">Flight number</span>
-              <input className={field} value={q.number} onChange={(e) => setQ({ ...q, number: e.target.value })} placeholder="EK 203" autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={9} required />
-            </label>
-            <label className={box}>
-              <span className="block text-[12px] font-semibold text-ink-2">Date</span>
-              <input className={field} type="date" value={q.date} onChange={(e) => setQ({ ...q, date: e.target.value })} required />
-            </label>
-            <button type="submit" disabled={state.busy} className="h-[56px] rounded-[12px] bg-lime text-[16px] font-bold text-ink transition hover:brightness-95 disabled:opacity-60 sm:col-span-2">
+            <TextField label="Flight number" value={q.number} onChange={(e) => setQ({ ...q, number: e.target.value })} placeholder="EK 203" autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={9} required />
+            <DayField label="Date" value={q.date} onChange={(date) => setQ({ ...q, date })} />
+            <button type="submit" disabled={state.busy} className={`sm:col-span-2 ${mainButton} ${onDark}`}>
               {state.busy ? "Looking it up" : "Track this flight"}
             </button>
           </div>
@@ -179,15 +171,24 @@ export function FlightTracker({ title, airport }: { title: string; airport?: str
         {abroad && <p className="pt-4 text-[16px] text-ink-2">Our cars are in the UAE, so we can&rsquo;t meet this one. You can still follow it here.</p>}
       </div>
       {!abroad && (
-        <section className="mx-auto max-w-[760px] px-3 pt-8 sm:px-5">
-          <h2 className="mb-4 px-2 text-[20px] font-bold sm:px-0">{landing && leg ? `Someone to meet ${leg.number}?` : leaving && leg ? `A ride to catch ${leg.number}?` : "Need a pick-up?"}</h2>
-          <RideBooking
-            key={leg ? `${leg.number}${leg.to.planned}` : "any"}
-            mode="transfer"
-            from={landing ?? (leaving ? undefined : (here ?? undefined))}
-            to={leaving ?? undefined}
-            flight={leg && { number: leg.number, lands: landing ? leg.to.latest : null, leaves: leaving ? leg.from.latest : null }}
-          />
+        <section className="mx-auto max-w-[760px] px-5 pt-7">
+          <div className="rounded-[16px] bg-[#f3f6f4]">
+            <span className="relative block h-[190px] overflow-hidden rounded-t-[16px] md:h-[260px]">
+              <Image src={code === "AUH" ? "/visuals/gen/auh-arrivals.webp" : leaving ? "/visuals/gen/departures-curb.webp" : "/visuals/gen/terminal-arrivals.webp"} alt="" fill sizes="760px" className="object-cover" />
+            </span>
+            <div className="p-5">
+              <h2 className="text-[20px] font-bold leading-tight">{landing && leg ? "Someone to meet this flight?" : leaving && leg ? "A ride to catch this flight?" : "Need a pick-up?"}</h2>
+              <p className="mb-3.5 mt-1.5 text-[14px] leading-snug text-ink-2">{landing && leg ? "The flight, airport and landing time are already filled in." : leaving && leg ? "The flight and airport are already filled in. We suggest leaving three hours before." : "Track a flight above and we fill in the airport and the time, or book without one."}</p>
+              <RideBooking
+                key={leg ? `${leg.number}${leg.to.planned}` : "any"}
+                mode="transfer"
+                bare
+                from={landing ?? (leaving ? undefined : (here ?? undefined))}
+                to={leaving ?? undefined}
+                flight={leg && (landing || leaving) ? { number: leg.number, lands: landing ? leg.to.latest : null, leaves: leaving ? leg.from.latest : null } : undefined}
+              />
+            </div>
+          </div>
         </section>
       )}
     </>

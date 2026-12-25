@@ -32,7 +32,7 @@ export default function Page() {
           { "@context": "https://schema.org", "@type": "TaxiService", name: "Stayshay airport transfers", url: `${SITE}/transfers`, areaServed: ["Dubai", "Abu Dhabi", "Sharjah", "Ajman", "Ras Al Khaimah", "Fujairah", "Al Ain"], provider: { "@type": "Organization", name: "Stayshay", url: SITE } },
         ]}
       />
-      <Header />
+      <Header tone="photo" />
       <main className="bg-[#f7faf8]">
         <RideHero eyebrow="Airport & city rides" h1="Land in the UAE. Your driver is already waiting." answer={`Dubai, Abu Dhabi, Sharjah and Al Maktoum airports to your room, hotel or office, plus city-to-city rides across the Emirates. ${ROUTES.length} routes from AED 200, flight tracking and a driver waiting with your name.`} photo={RP.arrivals}>
           <RideBooking mode="transfer" />

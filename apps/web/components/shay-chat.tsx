@@ -9,9 +9,10 @@ import { hidesMobileNav } from "./mobile-nav";
 import { markSeen, useTeamReplies } from "./use-team-replies";
 import { track } from "./analytics";
 import { listenPanel } from "@/lib/shay-bus";
+import { Answer, BookedCard, ChatHead, ChatInput, Mine, Typing, type ChatRide } from "./chat-parts";
 
 export type Card = { id: string; title: string; type: string; area: string; priceAed: number; photo: string | null; billsIncluded: boolean };
-type Msg = { role: "user" | "assistant"; text: string; cards?: Card[]; chips?: { label: string; value: string }[]; wa?: string };
+type Msg = { role: "user" | "assistant"; text: string; cards?: Card[]; chips?: { label: string; value: string }[]; wa?: string; team?: boolean; booked?: ChatRide };
 
 const CHAT_KEY = "stayshay:chat";
 export const LOC_KEY = "stayshay:loc";
@@ -130,7 +131,7 @@ function guideAsk(g: Guide, all: Listing[]): Msg {
   if (g.step === "type")
     return {
       role: "assistant",
-      text: "Hi, I’m Shay. What are you looking for today?",
+      text: "Hi, this is Stayshay AI. What do you need today?",
       chips: [
         { label: "Bed space", value: "bed_space" },
         { label: "Partition", value: "partition" },
@@ -138,6 +139,8 @@ function guideAsk(g: Guide, all: Listing[]): Msg {
         { label: "Studio", value: "studio" },
         { label: "Family apartment", value: "apartment" },
         { label: "Sharing / roommate", value: "roommate" },
+        { label: "A ride", value: "ai:I need a ride." },
+        { label: "Care at home", value: "ai:I would like care at home." },
       ],
     };
   if (g.step === "area") return { role: "assistant", text: `Great, ${KIND_LABEL[g.type ?? ""] ?? "a place"}. Where would you like to live? These areas have the most right now:`, chips: areaChips(g.type, all) };
@@ -219,7 +222,11 @@ export function ShayChat({ launcher = true }: { launcher?: boolean } = {}) {
         if (j.chat?.transcript?.length) {
           setChatId(j.chat.id);
           markSeen(j.chat.id, j.chat.transcript[j.chat.transcript.length - 1].at);
-          setMsgs(j.chat.transcript.map((t: Msg) => ({ role: t.role, text: t.text })));
+          // Bookings made in this chat come back as cards, where they happened.
+          type Line = Msg & { at: string; by?: string };
+          const cards: Line[] = (j.rides ?? []).map((r: ChatRide & { at: string }) => ({ role: "assistant", text: "", booked: { ride: r.ride, key: r.key }, at: r.at }));
+          const said: Line[] = j.chat.transcript.map((t: Line) => ({ role: t.role, text: t.text, team: t.by === "team", at: t.at }));
+          setMsgs([...said, ...cards].sort((a, b) => a.at.localeCompare(b.at)));
         }
       })
       .catch(() => setAi(false));
@@ -240,7 +247,7 @@ export function ShayChat({ launcher = true }: { launcher?: boolean } = {}) {
     end.current?.scrollIntoView({ behavior: "smooth" });
   }, [msgs, busy, open]);
 
-  useTeamReplies(chatId, open && !!chatId, waiting, (texts) => setMsgs((m) => [...m, ...texts.map((text) => ({ role: "assistant" as const, text }))]));
+  useTeamReplies(chatId, open && !!chatId, waiting, (texts) => setMsgs((m) => [...m, ...texts.map((text) => ({ role: "assistant" as const, text, team: true }))]));
 
   const listingId = path?.match(/^\/listing\/([a-z0-9]+)/i)?.[1] ?? null;
 
@@ -267,6 +274,7 @@ export function ShayChat({ launcher = true }: { launcher?: boolean } = {}) {
           setMsgs((m) => [...m, { role: "assistant", text: "That number doesn’t look right. Please add it with the country code.", wa: message }]);
           return;
         }
+        if (j.booked) setMsgs((m) => [...m, { role: "assistant", text: "", booked: j.booked }]);
         if (j.waiting) {
           if (!waiting) setMsgs((m) => [...m, { role: "assistant", text: "Your message is with our team. The answer will appear right here." }]);
           setWaiting(true);
@@ -416,6 +424,12 @@ export function ShayChat({ launcher = true }: { launcher?: boolean } = {}) {
       window.location.href = value.slice(3);
       return;
     }
+    if (value.startsWith("ai:")) {
+      setMsgs((m) => m.map((x) => ({ ...x, chips: undefined })));
+      setGuide({ step: "done" });
+      void sendAi(value.slice(3));
+      return;
+    }
     if (value === "restart") {
       setMsgs((m) => m.map((x) => ({ ...x, chips: undefined })));
       void startGuide();
@@ -426,6 +440,7 @@ export function ShayChat({ launcher = true }: { launcher?: boolean } = {}) {
 
   // A question asked before the chat finished loading is sent as soon as it has.
   const early = useRef<string | null>(null);
+  const asked = useRef(false);
   useEffect(() => {
     if (ai === null || !early.current) return;
     const m = early.current;
@@ -439,6 +454,7 @@ export function ShayChat({ launcher = true }: { launcher?: boolean } = {}) {
       setOpen(true);
       setHello(false);
       const message = (d as { message?: string } | undefined)?.message;
+      if (message) asked.current = true;
       if (message && ai !== null) void sendAi(message);
       else if (message) early.current = message;
     };
@@ -468,7 +484,7 @@ export function ShayChat({ launcher = true }: { launcher?: boolean } = {}) {
 
   // Every fresh conversation starts with the guided question; typing to the AI still works any time.
   useEffect(() => {
-    if (open && !msgs.length && !busy && ai !== null) void startGuide();
+    if (open && !asked.current && !msgs.length && !busy && ai !== null) void startGuide();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, ai]);
 
@@ -529,106 +545,44 @@ export function ShayChat({ launcher = true }: { launcher?: boolean } = {}) {
 
       {open && (
         <div
-          className={`shay-pop fixed z-[70] flex flex-col bg-white md:inset-auto md:bottom-6 md:right-6 md:h-[660px] md:max-h-[calc(100vh-48px)] md:w-[410px] md:overflow-hidden md:rounded-[30px] md:shadow-[0_28px_80px_rgb(0_0_0/0.24)] md:ring-1 md:ring-line ${auto ? "inset-x-0 bottom-0 top-[16%] overflow-hidden rounded-t-[28px] shadow-[0_-20px_60px_rgb(0_0_0/0.25)]" : "inset-0"}`}
-          role="dialog" aria-label="Chat with Shay">
-          <div className="relative overflow-hidden bg-[linear-gradient(135deg,#0b2a1f,#123d2e_55%,#1a5440)] px-4 pb-4 pt-3 text-white">
-            <div className="absolute -right-10 -top-12 h-40 w-40 rounded-full bg-[#6ee7b7]/20 blur-2xl" />
-            <div className="relative flex items-center gap-3">
-              <Shay size={46} mood={busy ? "talking" : "happy"} />
-              <div className="min-w-0 flex-1">
-                <p className="text-[17px] font-bold leading-tight">Shay</p>
-                <p className="flex items-center gap-1.5 text-[12px] text-white/80">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#6ee7b7] shadow-[0_0_8px_#6ee7b7]" />
-                  {ai ? "Online · any language" : "Our team answers here"}
-                </p>
-              </div>
-              <a href={wa} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp the team" title="WhatsApp the team" className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-white/12 hover:bg-white/20">
-                <Icon name="whatsapp" size={17} />
-              </a>
-              <a href={`tel:+${BRAND.whatsapp}`} aria-label="Call the team" title="Call the team" className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-white/12 hover:bg-white/20">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />
-                </svg>
-              </a>
-              <button onClick={() => setOpen(false)} aria-label="Close chat" className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-white/12">
-                <Icon name="close" size={18} />
-              </button>
-            </div>
-          </div>
-
-          <div className="flex-1 space-y-3 overflow-y-auto bg-surface/60 px-4 py-4">
+          className={`shay-pop fixed z-[70] flex flex-col bg-white md:inset-auto md:bottom-6 md:right-6 md:h-[660px] md:max-h-[calc(100vh-48px)] md:w-[410px] md:overflow-hidden md:rounded-[16px] md:shadow-[0_28px_80px_rgb(0_0_0/0.24)] md:ring-1 md:ring-line ${auto ? "inset-x-0 bottom-0 top-[16%] overflow-hidden rounded-t-[16px] shadow-[0_-20px_60px_rgb(0_0_0/0.25)]" : "inset-0"}`}
+          role="dialog" aria-label="Chat with Stayshay AI">
+          <ChatHead onClose={() => setOpen(false)} />
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-5" aria-live="polite">
             {msgs.map((m, i) =>
               m.role === "user" ? (
-                <div key={i} className="flex justify-end">
-                  <div className="max-w-[86%] whitespace-pre-wrap rounded-[18px] rounded-br-[6px] bg-brand px-3.5 py-2.5 text-[14px] leading-relaxed text-white" dir="auto">
-                    {m.text}
-                  </div>
-                </div>
+                <Mine key={i}>{m.text}</Mine>
+              ) : m.booked ? (
+                <BookedCard key={i} b={m.booked} />
               ) : (
-                <div key={i} className="flex items-end gap-2">
-                  <Shay size={28} glow={false} />
-                  <div className="min-w-0 max-w-[86%]">
-                    <div className="whitespace-pre-wrap rounded-[18px] rounded-bl-[6px] bg-white px-3.5 py-2.5 text-[14px] leading-relaxed text-ink shadow-sm" dir="auto">
-                      <Text text={m.text} />
+                <div key={i}>
+                  <Answer team={m.team}><Text text={m.text} /></Answer>
+                  {!!m.cards?.length && <Cards cards={m.cards} />}
+                  {m.wa && (
+                    <ChatContact
+                      onSend={(c) => {
+                        track("generate_lead", { method: "concierge_chat" });
+                        setMsgs((all) => all.map((x) => ({ ...x, wa: undefined, chips: undefined })));
+                        void sendAi(m.wa!, c);
+                      }}
+                    />
+                  )}
+                  {!!m.chips?.length && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {m.chips.map((c) => (
+                        <button key={c.value} onClick={() => onChip(c.label, c.value)} className="h-11 rounded-[12px] border border-line-strong bg-white px-4 text-[14px] font-semibold text-ink hover:border-brand">
+                          {c.label}
+                        </button>
+                      ))}
                     </div>
-                    {!!m.cards?.length && <Cards cards={m.cards} />}
-                    {m.wa && (
-                      <ChatContact
-                        onSend={(c) => {
-                          track("generate_lead", { method: "concierge_chat" });
-                          setMsgs((all) => all.map((x) => ({ ...x, wa: undefined, chips: undefined })));
-                          void sendAi(m.wa!, c);
-                        }}
-                      />
-                    )}
-                    {!!m.chips?.length && (
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {m.chips.map((c) => (
-                          <button key={c.value} onClick={() => onChip(c.label, c.value)} className="rounded-full border border-brand/30 bg-white px-3 py-1.5 text-[13px] font-semibold text-brand hover:bg-mint">
-                            {c.label}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                  )}
                 </div>
               ),
             )}
-            {busy && (
-              <div className="flex items-end gap-2">
-                <Shay size={28} mood="thinking" glow={false} />
-                <div className="flex gap-1 rounded-[18px] rounded-bl-[6px] bg-white px-4 py-3.5 shadow-sm">
-                  {[0, 1, 2].map((d) => (
-                    <span key={d} className="shay-dot h-2 w-2 rounded-full bg-brand" style={{ animationDelay: `${d * 0.15}s` }} />
-                  ))}
-                </div>
-              </div>
-            )}
+            {busy && <Typing />}
             <div ref={end} />
           </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                const t = input;
-                setInput("");
-                void sendAi(t);
-              }}
-              className="flex items-center gap-2 border-t border-line bg-white p-3"
-            >
-              <input
-                className="h-11 flex-1 rounded-full border border-line px-4 text-[14.5px] focus:border-brand focus:outline-none"
-                placeholder="Message Shay…"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                dir="auto"
-                maxLength={2000}
-                aria-label="Message"
-              />
-              <button type="submit" disabled={!input.trim() || busy} aria-label="Send" className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-brand text-white disabled:opacity-40">
-                <Icon name="arrow-right" size={18} />
-              </button>
-            </form>
+          <ChatInput value={input} onChange={setInput} onSend={(t) => void sendAi(t)} busy={busy} />
         </div>
       )}
     </>

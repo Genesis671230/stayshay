@@ -64,7 +64,7 @@ const HUBS: Record<RideFamily, Hub> = {
     description: "Monthly car lift and pick & drop to work from every area in Dubai, Sharjah, Ajman and Abu Dhabi. Same driver, same time, licensed operators. Starting prices per area.",
     h1: "Monthly car lift to work, from any area",
     eyebrow: "Monthly car lift",
-    answer: "A car lift is a fixed seat in a licensed shared car or van that picks you up at the same time every working day and brings you home. Shared seats start from AED 450 a month, depending on the distance to your office. Pick your area below for routes, commute times and the starting price.",
+    answer: "A car lift is a seat in a licensed shared car or van that picks you up at the same time every working day and brings you home. The monthly quote depends on the distance and your hours, and follows once you book. Pick your area below for its roads, drive times and pick-up points.",
     photo: RP.commute,
     points: ["Same driver, same time", "Licensed transport operators", "Shared seat or private car", "One simple monthly payment"],
     faq: [
@@ -122,7 +122,7 @@ export function RideFamilyHub({ f }: { f: RideFamily }) {
           },
         ]}
       />
-      <Header />
+      <Header tone="photo" />
       <main className="bg-[#f7faf8]">
         <RideHero eyebrow={h.eyebrow} h1={h.h1} answer={h.answer} photo={h.photo} points={h.points}>
           {f === "airport-pickup" ? (
@@ -148,8 +148,7 @@ export function RideFamilyHub({ f }: { f: RideFamily }) {
                 <span className="p-3 md:p-4">
                   <span className="block text-[14px] font-semibold text-ink group-hover:text-brand md:text-[15px]">{p.short}</span>
                   <span className="block text-[12px] text-muted md:text-[12.5px]">
-                    {p.emirate} · {fromAed(from)}
-                    {f === "car-lift" ? " / month" : ""}
+                    {p.emirate}{f === "car-lift" ? "" : ` · ${fromAed(from)}`}
                   </span>
                 </span>
               </Link>
@@ -158,8 +157,8 @@ export function RideFamilyHub({ f }: { f: RideFamily }) {
         </section>
 
         <section className={`${wrap} pb-14`} data-track-section={`hub_${f}_areas`}>
-          <h2 className="font-display text-[26px] leading-[1.1] md:text-[36px]">All {places.length} areas, starting prices</h2>
-          <p className="mt-2 text-[15px] text-muted">Starting prices before your exact quote. Tap an area for routes, times and the full guide.</p>
+          <h2 className="font-display text-[26px] leading-[1.1] md:text-[36px]">{f === "car-lift" ? `All ${places.length} areas` : `All ${places.length} areas, starting prices`}</h2>
+          <p className="mt-2 text-[15px] text-muted">{f === "car-lift" ? "Tap an area for its roads, drive times and where the car meets you." : "Starting prices before your exact quote. Tap an area for routes, times and the full guide."}</p>
           <div className="mt-6 space-y-8">
             {groups.map((g) => (
               <div key={g.e}>
@@ -169,10 +168,7 @@ export function RideFamilyHub({ f }: { f: RideFamily }) {
                     <li key={p.key} className="border-b border-line/70">
                       <Link href={ridePath(f, p)} className="flex items-center justify-between gap-3 py-2.5 text-[14px] text-ink-2 hover:text-brand">
                         <span className="truncate">{p.short}</span>
-                        <span className="font-figure shrink-0 tabular-nums font-semibold text-ink">
-                          {fromAed(from)}
-                          {f === "car-lift" ? "/mo" : ""}
-                        </span>
+                        {f !== "car-lift" && <span className="font-figure shrink-0 font-semibold tabular-nums text-ink">{fromAed(from)}</span>}
                       </Link>
                     </li>
                   ))}
@@ -204,7 +200,7 @@ export function RideFamilyHub({ f }: { f: RideFamily }) {
           <Faq faq={h.faq} />
         </section>
         <FinalCta title={`${h.h1}, sorted.`} sub="An estimate now, the final price on WhatsApp, a professional driver and a real person on WhatsApp." wa={h.wa} photo={h.photo} />
-        <StickyRideBar label={m.label} price={f === "car-lift" ? "from AED 450 / month" : `from AED ${PRICE_FLOOR}`} wa={h.wa} />
+        <StickyRideBar label={m.label} price={f === "car-lift" ? "Your monthly quote follows once you book" : `from AED ${PRICE_FLOOR}`} wa={h.wa} />
       </main>
       <Footer />
     </MarketplaceProvider>

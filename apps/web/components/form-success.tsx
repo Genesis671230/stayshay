@@ -9,7 +9,7 @@ import { Icon } from "./ui";
  * What every form shows once the request is saved, and only then: a tick that draws itself, the reference, what
  * happens next, and WhatsApp for people who don't want to wait. Rides also show the trip, drawn from A to B.
  */
-export function FormSuccess({ id, title, refId, children, trip, extra, rows = [], wa, cta = "Message us now", kind, label, line, className = "rounded-[24px] bg-white p-6 shadow-[0_24px_60px_-30px_rgb(18_61_46/0.45)] ring-1 ring-line" }: {
+export function FormSuccess({ id, title, refId, children, trip, extra, rows = [], wa, cta = "Message us now", kind, label, line, className = "rounded-[16px] bg-white p-5 shadow-[0_8px_24px_rgb(11_42_31/0.10)]" }: {
   id?: string;
   title: string;
   refId?: string;
@@ -43,7 +43,7 @@ export function FormSuccess({ id, title, refId, children, trip, extra, rows = []
         <circle cx="32" cy="32" r="30" pathLength={1} className="ok-ring" />
         <path d="M20 33.5l8.5 8.5L45 25" pathLength={1} className="ok-tick" />
       </svg>
-      <p className="font-display mt-4 text-[26px] leading-tight">{title}</p>
+      <p className="mt-4 text-[28px] font-bold leading-[1.15] tracking-[-0.02em]">{title}</p>
       <p className="mx-auto mt-2 max-w-[420px] text-[16px] leading-snug text-ink-2">{children}</p>
       {trip && (
         <div className="mt-5 text-left">

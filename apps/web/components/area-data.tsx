@@ -21,12 +21,33 @@ function Line({ a, b, c, href }: { a: string; b: string; c?: string; href?: stri
   );
 }
 
-/** Facts only this area has: what is around it, how far the airports are, and what people ask for homes here. */
-export async function AreaData({ area }: { area: Area }) {
-  const found = (["mall", "hospital", "school"] as const).map((k) => around(area, k, 3, k === "mall" ? /\b(mall|city cent(re|er)|galleria)\b/i : undefined));
+/** What is within 3 km, counted from our copy of OpenStreetMap. */
+export function LivingIn({ at, name, title = `Around ${name}` }: { at: { lat: number; lng: number }; name: string; title?: string }) {
+  const found = (["mall", "hospital", "school"] as const).map((k) => around(at, k, 3, k === "mall" ? /\b(mall|city cent(re|er)|galleria)\b/i : undefined));
   const words = ["malls and shopping centres", "clinics and hospitals", "schools and colleges"];
   const counts = found.flatMap((f, i) => (f && f.count > 0 ? [{ count: f.count, word: words[i] }] : []));
   const mall = found[0];
+  if (!counts.length) return null;
+  return (
+    <section>
+      <h2 className="text-[20px] font-bold md:text-[28px] md:tracking-[-0.02em]">{title}</h2>
+      <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5 rounded-[16px] bg-surface p-5">
+        {[...counts.map((c) => [String(c.count), `${c.word} within 3 km`]), ...(mall ? [[`${mall.km < 0.1 ? "0.1" : mall.km.toFixed(1)} km`, `to ${mall.name}, the closest mall`]] : [])].map(([v, t]) => (
+          <div key={t} className="flex flex-col-reverse justify-end">
+            <dt className="text-[14px] leading-snug text-ink-2">{t}</dt>
+            <dd className="text-[28px] font-bold leading-tight">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-3 text-[14px] text-ink-2">
+        Counted from <a href="https://www.openstreetmap.org/copyright" className="underline" rel="noopener">OpenStreetMap</a>, in a straight line.
+      </p>
+    </section>
+  );
+}
+
+/** Facts only this area has: what is around it, how far the airports are, and what people ask for homes here. */
+export async function AreaData({ area }: { area: Area }) {
   const roads = AIRPORTS.map((a) => ({ a, d: crow(area, a) }))
     .sort((x, y) => x.d - y.d)
     .slice(0, 3)
@@ -52,28 +73,7 @@ export async function AreaData({ area }: { area: Area }) {
           </p>
         </section>
       )}
-      {counts.length > 0 && (
-        <section>
-          <h2 className="text-[20px] font-bold">Around {area.name}</h2>
-          <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5 rounded-[16px] bg-surface p-5">
-            {counts.map((c) => (
-              <div key={c.word} className="flex flex-col-reverse justify-end">
-                <dt className="text-[14px] leading-snug text-ink-2">{c.word} within 3 km</dt>
-                <dd className="text-[28px] font-bold leading-tight">{c.count}</dd>
-              </div>
-            ))}
-            {mall && (
-              <div className="flex flex-col-reverse justify-end">
-                <dt className="text-[14px] leading-snug text-ink-2">to {mall.name}, the closest mall</dt>
-                <dd className="text-[28px] font-bold leading-tight">{mall.km < 0.1 ? "0.1" : mall.km.toFixed(1)} km</dd>
-              </div>
-            )}
-          </dl>
-          <p className="mt-3 text-[14px] text-ink-2">
-            Counted from <a href="https://www.openstreetmap.org/copyright" className="underline" rel="noopener">OpenStreetMap</a>, in a straight line.
-          </p>
-        </section>
-      )}
+      <LivingIn at={area} name={area.name} />
       {roads.length > 0 && (
         <section>
           <h2 className="text-[20px] font-bold">Airports by road</h2>

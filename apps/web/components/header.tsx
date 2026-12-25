@@ -274,7 +274,9 @@ function Panel({
   );
 }
 
-export function Header() {
+/** `tone` is the phone bar on the designed pages: "photo" floats over the page's photo, "dark" sits on the green panel.
+ *  Both carry only the logo and the menu, and turn white once the page is scrolled. Desktop keeps its tabs. */
+export function Header({ tone }: { tone?: "dark" | "photo" } = {}) {
   const me = useMe();
   const path = usePathname() ?? "/";
   const [scrolled, setScrolled] = useState(false);
@@ -385,9 +387,10 @@ export function Header() {
     });
 
   /** Big search under the tabs: homepage before scrolling, or wherever the pill was opened. */
-  const top = path === "/" && !scrolled;
+  const top = path === "/" && !scrolled && !tone;
+  const bare = !!tone && !scrolled;
   const expanded = top || searchOpen;
-  const strip = showsCategories(path);
+  const strip = showsCategories(path) && !tone;
 
   const homesPanel = (
     <>
@@ -457,21 +460,21 @@ export function Header() {
   );
 
   return (
-    <>
-    {scrolled && spacer > 0 && <div aria-hidden style={{ height: spacer }} />}
+    <div className={tone === "photo" ? "relative z-40 h-0 lg:contents" : "contents"}>
+    {scrolled && spacer > 0 && <div aria-hidden className={tone === "photo" ? "max-lg:hidden" : ""} style={{ height: spacer }} />}
     <header
       ref={headerRef}
-      className={`top-0 z-40 transition-[background-color,box-shadow] duration-300 ${scrolled ? "fixed inset-x-0 bg-white shadow-[0_10px_40px_rgb(9_44_34/0.08)] backdrop-blur-xl" : "sticky bg-white"}`}
+      className={`top-0 z-40 transition-[background-color,box-shadow] duration-300 ${scrolled ? "fixed inset-x-0 bg-white shadow-[0_10px_40px_rgb(9_44_34/0.08)] backdrop-blur-xl" : tone === "photo" ? "bg-white max-lg:absolute max-lg:inset-x-0 max-lg:bg-transparent lg:sticky" : tone ? "sticky bg-white max-lg:bg-brand-deep" : "sticky bg-white"}`}
     >
       {/* thin brand gradient line */}
       <div
         aria-hidden
-        className="h-[3px] bg-[linear-gradient(90deg,#123d2e,#2f8f6b_40%,#d3f0b9_70%,#123d2e)]"
+        className={`${tone ? "hidden" : ""} h-[3px] bg-[linear-gradient(90deg,#123d2e,#2f8f6b_40%,#d3f0b9_70%,#123d2e)]`}
       />
       {/* Above the big search (z-50 in ask-panel.tsx), so the Homes, Rides and Care menus open over it. */}
-      <div className="relative z-[60] mx-auto grid h-[60px] max-w-[1240px] grid-cols-[auto_1fr_auto] items-center gap-3 px-4 md:px-8 lg:h-[80px] lg:grid-cols-[1fr_auto_1fr]">
+      <div className="relative z-[60] mx-auto grid h-[60px] max-w-[1240px] grid-cols-[auto_1fr_auto] items-center gap-3 px-5 md:px-8 lg:h-[80px] lg:grid-cols-[1fr_auto_1fr]">
         <Link href="/" aria-label="Stayshay home" className="shrink-0 justify-self-start text-ink transition-opacity hover:opacity-80">
-          <Logo />
+          {bare ? <><Logo light className="lg:hidden" /><Logo className="max-lg:hidden" /></> : <Logo />}
         </Link>
 
         {/* Desktop centre: Homes · Rides · Care tabs (Airbnb style) when the big search shows, else the folded pill. */}
@@ -499,7 +502,7 @@ export function Header() {
           <Link
             href="/deals"
             onClick={() => trackClick("header", "deals")}
-            className="deal-btn inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[14px] font-extrabold text-white transition active:scale-95 lg:px-4"
+            className={`deal-btn h-10 ${tone ? "hidden lg:inline-flex" : "inline-flex"} items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[14px] font-bold transition active:scale-95 lg:px-4`}
           >
             <Icon name="tag" size={16} className="deal-tag" /> Deals
           </Link>
@@ -550,12 +553,12 @@ export function Header() {
             )}
           </div>
           <button
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand-deep text-white lg:hidden"
+            className={`inline-flex size-11 items-center justify-center lg:hidden ${tone ? `-mr-2.5 ${scrolled ? "text-ink" : "text-white"}` : "rounded-[12px] bg-brand-deep text-white"}`}
             onClick={() => setSheet(true)}
             aria-expanded={sheet}
             aria-label="Open menu"
           >
-            <Icon name="menu" />
+            <Icon name="menu" size={24} />
           </button>
         </div>
       </div>
@@ -567,7 +570,7 @@ export function Header() {
         </div>
       )}
       {/* Phone: one search pill that opens the full search. */}
-      <div className={`px-4 pb-1.5 lg:hidden ${isRidePath(path) ? "hidden" : ""}`}>
+      <div className={`px-4 pb-1.5 lg:hidden ${tone || isRidePath(path) ? "hidden" : ""}`}>
         <NavSearchPill wide onOpen={() => setSearchOpen(true)} />
       </div>
       {strip && (
@@ -753,14 +756,17 @@ export function Header() {
                 <Link
                   href="/win"
                   onClick={() => setSheet(false)}
-                  className="col-span-2 flex h-11 items-center justify-center gap-2 rounded-[14px] bg-lime text-[14px] font-bold text-brand-deep"
+                  className="flex h-11 items-center justify-center gap-2 rounded-[14px] bg-surface text-[14px] font-bold text-ink"
                 >
-                  <Trophy /> Win AED 500 to 5,000
+                  <Trophy /> Win AED 500+
+                </Link>
+                <Link href="/deals" onClick={() => (setSheet(false), trackClick("menu", "deals"))} className="flex h-11 items-center justify-center gap-2 rounded-[14px] bg-lime text-[14px] font-bold text-ink">
+                  <Icon name="tag" size={16} /> Deals
                 </Link>
                 <Link
                   href="/buy"
                   onClick={() => setSheet(false)}
-                  className="col-span-2 flex h-11 items-center justify-center gap-2 rounded-[14px] bg-[linear-gradient(100deg,#1a0b07,#5a1a0a_45%,#ff5a36)] text-[14px] font-bold text-white"
+                  className="col-span-2 flex h-11 items-center justify-center gap-2 rounded-[14px] bg-surface text-[14px] font-bold text-ink"
                 >
                   Buy: off-plan launches & ready homes
                 </Link>
@@ -791,6 +797,6 @@ export function Header() {
           document.body,
         )}
     </header>
-    </>
+    </div>
   );
 }

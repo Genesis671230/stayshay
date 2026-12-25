@@ -12,6 +12,7 @@ import { useMe } from "./quick-signin";
 import { track } from "./analytics";
 import { AskPanel } from "./ask-panel";
 import { listenPanel } from "@/lib/shay-bus";
+import { Answer, BookedCard, ChatHead, ChatInput, Mine, Typing, type ChatRide } from "./chat-parts";
 import { useTeamReplies } from "./use-team-replies";
 
 const SKIP = /^\/(admin|login|manager|list|swipe|messages|reserve|still-available|account|wallet|signup)\b/;
@@ -20,7 +21,7 @@ const CHAT_KEY = "ss_help_chat";
 const JOURNEY_KEY = "ss_journey";
 
 type Intent = "buy" | "rent" | "ride" | "care";
-type Msg = { role: "user" | "assistant"; text: string; cards?: Card[]; team?: boolean };
+type Msg = { role: "user" | "assistant"; text: string; cards?: Card[]; team?: boolean; booked?: ChatRide };
 
 /** Listing ref + area of the page the visitor is on, so the first WhatsApp message tells the team exactly which place. */
 function pageContext(path: string): { ref?: string; area?: string } {
@@ -220,8 +221,9 @@ export function TeamHelp() {
           context: { location: getSavedLocation(), listingId: ref ?? null, page: path, ...(first && { intent: it, journey: readJourney() }) },
         }),
       });
-      const j = (await res.json().catch(() => ({}))) as { chatId?: string; reply?: string; cards?: Card[]; waiting?: boolean; error?: string };
+      const j = (await res.json().catch(() => ({}))) as { chatId?: string; reply?: string; cards?: Card[]; waiting?: boolean; error?: string; booked?: ChatRide };
       if (j.chatId) chatId.current = j.chatId;
+      if (j.booked) setMsgs((m) => [...m, { role: "assistant", text: "", booked: j.booked }]);
       if (j.waiting) {
         // Said once: a person is already talking after that.
         if (!waiting) setMsgs((m) => [...m, { role: "assistant", text: "Your message is with our team. The answer will appear right here." }]);
@@ -266,61 +268,35 @@ export function TeamHelp() {
         <div
           role="dialog"
           aria-label="Search or ask"
-          className="helper-3d relative flex max-h-[min(720px,calc(100dvh-110px))] w-[440px] max-w-[calc(100vw-24px)] flex-col rounded-[26px] bg-white shadow-[0_28px_70px_rgb(9_44_34/0.28)] ring-1 ring-line"
+          className="helper-3d relative flex max-h-[min(720px,calc(100dvh-110px))] w-[440px] max-w-[calc(100vw-24px)] flex-col overflow-hidden rounded-[16px] bg-white shadow-[0_8px_24px_rgb(11_42_31/0.25)]"
         >
-          <div className="flex shrink-0 items-center gap-3 px-4 pb-3 pt-4">
-            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-white">
-              <Icon name="sparkle" size={20} className="ask-spark" />
-            </span>
-            <span className="min-w-0 flex-1 leading-tight">
-              <span className="block text-[19px] font-bold text-ink">{chatting ? "Stayshay AI" : "What do you need?"}</span>
-              <span className="block text-[14px] text-ink-2">{chatting ? "Answers from live homes and rides" : ref ? `Or ask anything about ${ref}` : "Say it in your own words"}</span>
-            </span>
-            {chatting && (
-              <button onClick={restart} aria-label="Start over" className="grid size-11 place-items-center rounded-full bg-surface text-ink">
-                <Icon name="chevron-left" size={15} />
-              </button>
-            )}
-            <button onClick={() => setOpen(false)} aria-label="Close" className="grid size-11 place-items-center rounded-full bg-surface text-ink">
-              <Icon name="close" size={14} />
-            </button>
-          </div>
-
+          <ChatHead onClose={() => setOpen(false)} onBack={chatting ? restart : undefined} />
           {!chatting ? (
-            <div className="overflow-y-auto overscroll-contain rounded-b-[26px] px-4 pb-4 pt-2">
+            <div className="overflow-y-auto overscroll-contain px-4 pb-4 pt-4">
               <AskPanel sheet onDone={() => setOpen(false)} onAsk={(q) => (setIntent("rent"), setOpen(true), track("helper_ask", { path }), void send(q, "rent"))} />
               <button
                 onClick={() => openWa(helpText(ref ? "view" : "chat", path), "home", "chat")}
-                className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-full border border-line-strong bg-white text-[15px] font-bold text-ink transition hover:border-brand"
+                className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-[12px] border border-line-strong bg-white text-[15px] font-bold text-ink transition hover:border-brand"
               >
                 <Icon name="whatsapp" size={18} className="text-brand" /> Chat with our team on WhatsApp
               </button>
             </div>
           ) : (
             <>
-              <div className="min-h-[180px] flex-1 space-y-2.5 overflow-y-auto bg-[#f7faf8] px-3 py-3" aria-live="polite">
+              <div className="min-h-[260px] flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-5" aria-live="polite">
                 {msgs.map((m, i) =>
                   m.role === "user" ? (
-                    <p key={i} className="helper-msg ml-auto w-fit max-w-[85%] rounded-[18px] rounded-br-[6px] bg-brand px-3.5 py-2 text-[14px] text-white">
-                      {m.text}
-                    </p>
+                    <Mine key={i}>{m.text}</Mine>
+                  ) : m.booked ? (
+                    <BookedCard key={i} b={m.booked} />
                   ) : (
-                    <div key={i} className="helper-msg max-w-[92%]">
-                      {m.team && <p className="mb-1 pl-1 text-[12px] font-semibold text-ink-2">Stayshay team</p>}
-                      <p className="w-fit whitespace-pre-line rounded-[18px] rounded-bl-[6px] bg-white px-3.5 py-2 text-[14px] leading-snug text-ink ring-1 ring-line">
-                        <Text text={m.text} />
-                      </p>
+                    <div key={i}>
+                      <Answer team={m.team}><Text text={m.text} /></Answer>
                       {m.cards && m.cards.length > 0 && <Cards cards={m.cards} />}
                     </div>
                   ),
                 )}
-                {busy && (
-                  <p className="flex w-fit gap-1 rounded-[18px] rounded-bl-[6px] bg-white px-3.5 py-3 ring-1 ring-line" aria-label="Typing">
-                    {[0, 1, 2].map((d) => (
-                      <span key={d} className="size-1.5 rounded-full bg-muted" style={{ animation: `shay-dot 1.2s ${d * 0.15}s infinite` }} />
-                    ))}
-                  </p>
-                )}
+                {busy && <Typing />}
                 {aiOff && choice && (
                   <div className="grid gap-1.5 pt-1">
                     {choice.links.map(([label, href]) => (
@@ -332,43 +308,18 @@ export function TeamHelp() {
                 )}
                 <div ref={endRef} />
               </div>
-              <div className="shrink-0 rounded-b-[26px] border-t border-line bg-white p-2.5">
-                {!aiOff && (
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      const t = input.trim();
-                      if (!t || busy) return;
-                      setInput("");
-                      track("helper_msg", { intent });
-                      void send(t);
-                    }}
-                    className="flex items-center gap-2"
-                  >
-                    <input
-                      value={input}
-                      onChange={(e) => setInput(e.target.value)}
-                      placeholder="Type your answer…"
-                      aria-label="Message"
-                      className="h-11 min-w-0 flex-1 rounded-full border border-line bg-surface px-4 text-[14.5px] outline-none focus:border-brand"
-                      maxLength={1000}
-                    />
-                    <button type="submit" disabled={busy || !input.trim()} aria-label="Send" className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-white disabled:opacity-40">
-                      <Icon name="arrow-right" size={17} />
-                    </button>
-                  </form>
-                )}
-                <div className="mt-2 flex items-center justify-between gap-2 px-1 text-[13px]">
-                  <button onClick={() => choice && openWa(choice.wa, choice.line, choice.id)} className="flex items-center gap-1.5 font-semibold text-brand hover:underline">
-                    <Icon name="whatsapp" size={14} /> Our team on WhatsApp
-                  </button>
-                  {!me && (
-                    <a href={`/api/auth/google?soft=1&next=${encodeURIComponent(path)}`} onClick={() => track("helper_google", {})} className="text-muted hover:text-ink hover:underline">
-                      Save this chat · Google
-                    </a>
-                  )}
-                </div>
-              </div>
+              {aiOff ? (
+                <button onClick={() => choice && openWa(choice.wa, choice.line, choice.id)} className="m-4 flex h-[52px] shrink-0 items-center justify-center gap-2 rounded-[12px] bg-whatsapp text-[16px] font-bold text-white">
+                  <Icon name="whatsapp" size={19} /> Our team on WhatsApp
+                </button>
+              ) : (
+                <ChatInput value={input} onChange={setInput} onSend={(t) => (track("helper_msg", { intent }), void send(t))} busy={busy} />
+              )}
+              {!me && (
+                <a href={`/api/auth/google?soft=1&next=${encodeURIComponent(path)}`} onClick={() => track("helper_google", {})} className="-mt-1 flex h-11 shrink-0 items-center justify-center text-[14px] text-ink-2 hover:underline">
+                  Save this chat with Google
+                </a>
+              )}
             </>
           )}
         </div>

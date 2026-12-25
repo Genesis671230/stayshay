@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FlightTracker } from "@/components/flight-tracker";
+import { AskCard } from "@/components/ask-card";
+import { Asked, WaLine } from "@/components/blocks";
 import { Header } from "@/components/header";
 import { JsonLd } from "@/components/json-ld";
 import { MarketplaceProvider } from "@/components/marketplace";
 import { Footer } from "@/components/sections";
-import { Faq } from "@/components/seo-blocks";
 import { AIRPORTS } from "@/lib/flight-format";
 import { breadcrumbLd, faqLd } from "@/lib/seo";
 
@@ -25,23 +26,28 @@ export default function Page() {
   return (
     <MarketplaceProvider syncUrl={false}>
       <JsonLd data={[faqLd(FAQ), breadcrumbLd([["Home", "/"], ["Flight tracker", "/flights"]])]} />
-      <Header />
-      <main className="pb-16">
+      <Header tone="dark" />
+      <main className="pb-14">
         <FlightTracker title="Where is the flight now?" />
-        <section className="mx-auto max-w-[760px] px-5 pt-12">
+        <section className="mx-auto max-w-[760px] px-5 pt-11">
           <h2 className="text-[20px] font-bold">Arrivals by airport</h2>
           <ul className="mt-3">
             {AIRPORTS.map((a) => (
               <li key={a.code} className="border-t border-line">
-                <Link href={`/flights/${a.slug}`} className="flex min-h-[52px] items-center justify-between gap-4 text-[16px] hover:text-brand">
+                <Link href={`/flights/${a.slug}`} className="flex min-h-[51px] items-center justify-between gap-4 text-[16px] hover:text-brand">
                   {a.short} <b>{a.code}</b>
                 </Link>
               </li>
             ))}
           </ul>
         </section>
-        <div className="mx-auto max-w-[760px] px-5 pt-6">
-          <Faq faq={FAQ} />
+        <section className="mx-auto max-w-[760px] px-5 pt-11">
+          <h2 className="text-[20px] font-bold">Before you search</h2>
+          <Asked faq={FAQ} />
+        </section>
+        <div className="mx-auto max-w-[824px]">
+          <AskCard title="Landing late at night?" ask="I land late at night and need a pick-up." />
+          <WaLine text="Hi Stayshay, I have a question about a flight pick-up: " />
         </div>
       </main>
       <Footer />

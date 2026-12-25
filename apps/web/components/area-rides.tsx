@@ -9,7 +9,7 @@ const POPULAR = ["dxb-airport-to-deira", "dxb-airport-to-al-barsha", "dxb-airpor
 
 /**
  * Sitewide: every page carries an airport pick-up / car offer (in the footer), so a newcomer who lands on any
- * page sees the first cheap yes, and every ride page gets internal links from the whole site.
+ * page sees the offer, and every ride page gets internal links from the whole site.
  */
 export function PickupBand() {
   const routes = POPULAR.map((s) => ROUTE_BY_SLUG.get(s)).filter((r) => !!r);
@@ -18,7 +18,7 @@ export function PickupBand() {
       <details className="group mx-auto max-w-[1240px] px-4 md:px-8">
         <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 text-[15px] font-bold text-ink">
           <span className="flex items-center gap-2.5">
-            <Icon name="car" size={18} className="text-brand" /> Airport pick-up and car lift prices
+            <Icon name="car" size={18} className="text-brand" /> Airport pick-ups and city rides
           </span>
           <Icon name="chevron-down" size={18} className="shrink-0 transition group-open:rotate-180" />
         </summary>
@@ -27,7 +27,7 @@ export function PickupBand() {
             <li key={r.slug} className="border-t border-line/70">
               <Link href={`/transfers/${r.slug}`} className="flex min-h-11 items-center justify-between gap-3 py-2 text-[14.5px] text-ink-2 hover:text-brand">
                 <span className="truncate">{routeTitle(r)}</span>
-                <span className="font-figure shrink-0 tabular-nums font-semibold text-ink">{fromAed(routeFare(r))}</span>
+                <span className="shrink-0 text-ink-2">{r.minutes} min</span>
               </Link>
             </li>
           ))}

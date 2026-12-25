@@ -68,7 +68,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           },
         ]}
       />
-      <Header />
+      <Header tone="photo" />
       <main className="bg-[#f7faf8]">
         <RideHero eyebrow={r.priceLine} h1={r.h1} answer={r.answer} photo={heroPhoto(r)} points={HERO_POINTS[x.tier]} premium={premium}>
           {x.tier === "commute" ? (

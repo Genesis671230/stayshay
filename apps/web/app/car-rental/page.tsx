@@ -39,7 +39,7 @@ export default function Page() {
           { "@context": "https://schema.org", "@type": "AutoRental", name: "Stayshay car rental", url: `${SITE}/car-rental`, areaServed: ["Dubai", "Abu Dhabi", "Sharjah", "Ajman"], priceRange: "From AED 200 / day" },
         ]}
       />
-      <Header />
+      <Header tone="photo" />
       <main className="bg-[#f7faf8]">
         <RideHero
           eyebrow="Car rental · car lift · chauffeur"

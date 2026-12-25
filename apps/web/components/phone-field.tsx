@@ -19,14 +19,14 @@ function display(intl: string): { local: boolean; text: string } {
   return { local: true, text: [d.slice(0, 2), d.slice(2, 5), d.slice(5, 9)].filter(Boolean).join(" ") };
 }
 
-export function PhoneField({ value, onChange, className = "", autoFocus = false, invalid = false, required = false }: { value: string; onChange: (intl: string) => void; className?: string; autoFocus?: boolean; invalid?: boolean; required?: boolean }) {
+export function PhoneField({ value, onChange, className = "", autoFocus = false, invalid = false, required = false, bare = false }: { bare?: boolean; value: string; onChange: (intl: string) => void; className?: string; autoFocus?: boolean; invalid?: boolean; required?: boolean }) {
   const { local, text } = display(value);
   const ok = /^\+9715\d{8}$/.test(value) || (!value.startsWith("+971") && /^\+\d{8,15}$/.test(value));
   return (
-    <div className={`flex h-12 items-center overflow-hidden rounded-[12px] border bg-white transition focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/10 ${invalid ? "border-warn" : "border-line"} ${className}`}>
+    <div className={bare ? "flex h-[26px] items-center pl-4" : `flex h-12 items-center overflow-hidden rounded-[12px] border bg-white transition focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/10 ${invalid ? "border-warn" : "border-line"} ${className}`}>
       {local && (
-        <span className="flex h-full shrink-0 items-center gap-1.5 border-r border-line bg-surface px-3 text-[14.5px] font-semibold text-ink-2" aria-hidden>
-          <span className="text-[16px]">🇦🇪</span> +971
+        <span className={bare ? "shrink-0 text-[16px] text-ink-2" : "flex h-full shrink-0 items-center gap-1.5 border-r border-line bg-surface px-3 text-[14.5px] font-semibold text-ink-2"} aria-hidden>
+          {!bare && <span className="text-[16px]">🇦🇪</span>} +971
         </span>
       )}
       <input
@@ -44,7 +44,7 @@ export function PhoneField({ value, onChange, className = "", autoFocus = false,
           const d = raw.replace(/\D/g, "").replace(/^971/, "").replace(/^0/, "").slice(0, 9);
           onChange(d ? `+971${d}` : "");
         }}
-        className="h-full min-w-0 flex-1 bg-transparent px-3 text-[16px] tracking-wide text-ink outline-none"
+        className={`h-full min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none ${bare ? "px-2" : "px-3 tracking-wide"}`}
       />
       {ok && <span className="mr-3 grid size-6 shrink-0 place-items-center rounded-full bg-verified-bg text-[13px] text-verified" aria-label="Looks good">✓</span>}
     </div>

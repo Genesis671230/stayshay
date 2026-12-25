@@ -75,6 +75,9 @@ export interface RideLive {
   answeredAt?: string;
   from?: string;
   to?: string;
+  what?: string;
+  date?: string;
+  time?: string;
   monthly: boolean;
   estimateAed?: number;
   offerPct?: number;
@@ -88,6 +91,9 @@ export const rideLive = (b: RideBooking): RideLive => ({
   answeredAt: b.answeredAt,
   from: b.from,
   to: b.to,
+  what: b.what || undefined,
+  date: b.date || undefined,
+  time: b.time || undefined,
   monthly: b.mode === "monthly",
   estimateAed: b.estimateAed,
   offerPct: b.offerPct,

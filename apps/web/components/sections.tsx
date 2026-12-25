@@ -170,7 +170,7 @@ const FAQ: [string, string][] = [
 
 export function Faq() {
   return (
-    <section id="faq" className="mx-auto max-w-[1240px] px-4 pt-12 md:px-8 md:pt-16">
+    <section id="faq" className="mx-auto max-w-[1240px] px-5 pt-11 md:px-8 md:pt-16">
       <h2 className="text-[20px] font-bold text-ink md:text-[26px]">Questions</h2>
       <div className="mt-4 divide-y divide-line border-y border-line">
         {FAQ.map(([q, a],i) => (

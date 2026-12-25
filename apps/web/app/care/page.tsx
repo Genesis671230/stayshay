@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { AskCard } from "@/components/ask-card";
+import { Asked, Section, Steps, WaLine } from "@/components/blocks";
+import { CareStart } from "@/components/care-start";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/sections";
 import { MarketplaceProvider } from "@/components/marketplace";
 import { JsonLd } from "@/components/json-ld";
-import { WaButton } from "@/components/wa-button";
-import { Faq } from "@/components/seo-blocks";
-import { Icon } from "@/components/ui";
-import { CARE_LINE } from "@/lib/contact";
-import { SERVICES, childrenOf } from "@/lib/services";
+import { CARE_TREATMENTS, SERVICES, childrenOf } from "@/lib/services";
 import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -25,6 +23,7 @@ const FAQ: [string, string][] = [
   ["How do I pay?", "You get the full price on WhatsApp before the visit is confirmed. Nothing is charged until you agree it."],
 ];
 
+const FIRST = ["massage-at-home", "hair-salon-at-home", "physiotherapy-at-home", "manicure-at-home"];
 const UMBRELLAS = ["salon-at-home", "wellness-at-home"];
 
 export default function Page() {
@@ -33,46 +32,34 @@ export default function Page() {
   const crumbs: [string, string][] = [["Home", "/"], ["Care at home", "/care"]];
   return (
     <MarketplaceProvider listings={[]}>
-      <Header />
+      <Header tone="photo" />
       <JsonLd data={[breadcrumbLd(crumbs), faqLd(FAQ), { "@context": "https://schema.org", "@type": "ItemList", name: "Stayshay care at home", itemListElement: all.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.name, url: `${SITE}/services/${s.slug}` })) }]} />
-      <main className="pb-16" data-track-section="care_index">
-        <section className="mx-auto max-w-[1240px] px-4 pt-10 md:px-8 md:pt-16">
-          <p className="eyebrow">Care at home</p>
-          <h1 className="font-display mt-2 max-w-[900px] text-[38px] leading-[1.03] md:text-[60px]">Salon, spa and wellness, in your own room.</h1>
-          <p className="mt-4 max-w-[660px] text-[16.5px] text-muted">Pick the treatment, a slot and whether you want a woman professional. You get the price on WhatsApp before anyone comes.</p>
-          <WaButton text="Hi Stayshay, I'd like to book care at home: … Area: … Time: …" kind="care" label="Care hub" className="mt-6 inline-flex h-12 items-center gap-2 rounded-[14px] bg-whatsapp px-6 text-[15.5px] font-semibold text-white">
-            <Icon name="whatsapp" size={18} /> WhatsApp {CARE_LINE.display}
-          </WaButton>
-        </section>
-
-        {groups.map(({ top, kids }) => (
-          <section key={top.slug} className="mx-auto max-w-[1240px] px-4 pt-14 md:px-8">
-            <div className="flex items-end justify-between gap-4">
-              <h2 className="font-display text-[28px] md:text-[40px]">{top.name}</h2>
-              <Link href={`/services/${top.slug}`} className="text-[14.5px] font-semibold underline underline-offset-4">Book any {top.name.toLowerCase()}</Link>
-            </div>
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {kids.map((s) => (
-                <Link key={s.slug} href={`/services/${s.slug}`} className="group relative flex min-h-[260px] flex-col justify-end overflow-hidden rounded-[24px] bg-brand-deep text-white">
-                  <Image src={s.photo} alt="" fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />
-                  <span className="absolute inset-0 bg-[linear-gradient(180deg,rgb(6_25_15/0)_30%,rgb(6_25_15/0.92)_100%)]" />
-                  <span className="absolute right-4 top-4 grid size-10 place-items-center rounded-full bg-white text-brand transition group-hover:rotate-45">
-                    <ArrowUpRight className="size-5" />
+      <main className="pb-14" data-track-section="care_index">
+        <CareStart photo="/visuals/care/hair-salon-at-home.webp" treatments={CARE_TREATMENTS.map((t) => ({ slug: t.slug, name: t.name }))}>
+          <Section title="What would you like?">
+            <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-5 md:grid-cols-4 md:gap-x-6 md:gap-y-8">
+              {[...FIRST.map((s) => CARE_TREATMENTS.find((t) => t.slug === s)!), ...CARE_TREATMENTS.filter((t) => !FIRST.includes(t.slug))].map((t) => (
+                <Link key={t.slug} href={`/services/${t.slug}`} className="group block">
+                  <span className="relative block aspect-[169/150] overflow-hidden rounded-[16px] bg-surface">
+                    <Image src={t.photo} alt="" fill sizes="(min-width: 768px) 290px, 50vw" className="object-cover transition duration-700 group-hover:scale-[1.03]" />
                   </span>
-                  <span className="relative p-5">
-                    <span className="font-display block text-[23px] leading-tight">{s.name}</span>
-                    <span className="mt-1 block text-[13.5px] text-white/80">{s.hint}</span>
-                  </span>
+                  <span className="mt-2 block text-[14px] font-semibold leading-snug md:text-[16px]">{t.name.replace(/ at home$/i, "")}</span>
                 </Link>
               ))}
             </div>
-          </section>
-        ))}
-
-
-        <div className="mx-auto max-w-[820px] px-4 pt-14 md:px-8">
-          <Faq faq={FAQ} />
-        </div>
+            <p className="mt-5 text-[14px] text-ink-2 md:text-[16px]">
+              Or book a whole visit: {groups.map(({ top }, i) => <span key={top.slug}>{i > 0 && " or "}<Link href={`/services/${top.slug}`} className="font-semibold text-ink underline underline-offset-4">{top.name.toLowerCase()}</Link></span>)}.
+            </p>
+          </Section>
+        </CareStart>
+        <Section title="How the visit goes">
+          <Steps items={["Pick a treatment, place and time.", "We confirm who is coming and the price.", "They come to you. You pay after you agree."]} />
+        </Section>
+        <Section title="Before you book">
+          <Asked faq={FAQ} />
+        </Section>
+        <AskCard title="Need regular visits?" ask="I would like regular care visits at home." />
+        <WaLine text="Hi Stayshay, I'd like to book care at home: … Area: … Time: …" />
       </main>
       <Footer />
     </MarketplaceProvider>

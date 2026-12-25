@@ -75,7 +75,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           },
         ]}
       />
-      <Header />
+      <Header tone="photo" />
       <main className="bg-[#f7faf8]">
         <RideHero eyebrow={isAirport(r) ? "Airport transfer" : "City to city"} h1={routeH1(r)} answer={routeAnswer(r)} photo={routePhoto(r)}>
           <RideBooking mode="transfer" from={spotFor(r.from)} to={spotFor(r.to)} />

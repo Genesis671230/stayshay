@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { normalizePhone } from "@stayshay/core";
-import { agentEnabled, appendVisitor, chatTurn, getChat, newChat, saveContactOnly, markAgentDown, INTENTS, type Intent } from "@/lib/agent";
+import { agentEnabled, appendVisitor, chatTurn, getChat, newChat, saveContactOnly, markAgentDown, INTENTS, type Intent, type TurnContext } from "@/lib/agent";
 import { currentUser } from "@/lib/auth";
+import { rideForKey } from "@/lib/ride-bookings";
+import { rideLive } from "@/lib/ride-format";
 import { humanActive, leadFromChat, relayToTeam } from "@/lib/chat-relay";
 
 // Per-visitor brake on cost: 30 messages per 10 minutes per IP.
@@ -17,7 +19,8 @@ function limited(ip: string) {
 /** Restore a conversation for the widget (transcript only). */
 export async function GET(req: Request) {
   const chat = await getChat(new URL(req.url).searchParams.get("id"));
-  return NextResponse.json({ enabled: agentEnabled(), chat: chat && { id: chat.id, contact: chat.contact, transcript: chat.transcript } }, { headers: { "cache-control": "no-store" } });
+  const rides = (await Promise.all((chat?.booked ?? []).map(async (r) => { const b = await rideForKey(r.id, r.key); return b ? [{ ride: rideLive(b), key: r.key, at: r.at }] : []; }))).flat();
+  return NextResponse.json({ enabled: agentEnabled(), rides, chat: chat && { id: chat.id, contact: chat.contact, transcript: chat.transcript } }, { headers: { "cache-control": "no-store" } });
 }
 
 /**
@@ -70,12 +73,13 @@ export async function POST(req: Request) {
   }
 
   const page = typeof body.context?.page === "string" && body.context.page.startsWith("/") ? body.context.page.slice(0, 120) : null;
+  const ctx: TurnContext = { page };
   /** A person takes it from here. `ok` is false when Telegram didn't get it, so the widget can offer another way. */
   const handOver = async (c: typeof chat) => {
     await leadFromChat(c, message);
     await appendVisitor(c, message);
     const sent = await relayToTeam(c, message, { page });
-    return NextResponse.json(sent ? { ok: true, chatId: c.id, waiting: true } : { ok: false, chatId: c.id, error: "offline" }, { status: sent ? 200 : 503 });
+    return NextResponse.json(sent ? { ok: true, chatId: c.id, waiting: true, ...(ctx.booked && { booked: ctx.booked }) } : { ok: false, chatId: c.id, error: "offline" }, { status: sent ? 200 : 503 });
   };
   if (!agentEnabled() || humanActive(chat)) return handOver(chat);
   // A failed turn leaves half a conversation behind: hand over the chat as it was before it.
@@ -92,15 +96,15 @@ export async function POST(req: Request) {
           .slice(-12)
           .map((j) => ({ path: String(j.path).slice(0, 120), title: typeof j.title === "string" ? j.title.slice(0, 80) : "" }))
       : null;
-    const { reply, cards } = await chatTurn(chat, message, { location, listingId: c?.listingId?.slice(0, 32) ?? null, intent, journey, page });
+    const { reply, cards } = await chatTurn(chat, message, Object.assign(ctx, { location, listingId: c?.listingId?.slice(0, 32) ?? null, intent, journey }));
     void relayToTeam(chat, message, { reply, page }).catch(() => {});
-    return NextResponse.json({ ok: true, chatId: chat.id, reply, cards });
+    return NextResponse.json({ ok: true, chatId: chat.id, reply, cards, ...(ctx.booked && { booked: ctx.booked }) });
   } catch (e) {
     if (e instanceof Anthropic.APIError) {
       console.error("[stayshay] agent API error", e.status, e.message);
       if (!(e instanceof Anthropic.RateLimitError)) markAgentDown();
     } else console.error("[stayshay] agent error", e);
     // Bookings made before the failure are already saved: keep their count and the contact.
-    return handOver(Object.assign(before, { rides: chat.rides, contact: chat.contact, leadId: chat.leadId }));
+    return handOver(Object.assign(before, { rides: chat.rides, booked: chat.booked, contact: chat.contact, leadId: chat.leadId }));
   }
 }

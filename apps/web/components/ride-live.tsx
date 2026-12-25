@@ -4,14 +4,16 @@ import { useEffect, useState } from "react";
 import type { RideLive } from "@/lib/ride-format";
 
 const money = (n: number) => `AED ${n.toLocaleString("en-US")}`;
-const STEPS = ["Booking received", "Quote sent", "Driver confirmed"];
+const STEPS = ["Received", "Quote", "Driver"];
+const day = (d?: string) => (d ? new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }) : "");
+const tripLine = (r: RideLive) => [[r.from, r.to].filter(Boolean).join(" to ") || r.what, r.monthly ? "every working day" : [day(r.date), r.time].filter(Boolean).join(" ")].filter(Boolean).join(", ");
 const stepOf = (r: RideLive) => (["confirmed", "paid", "done"].includes(r.status) || r.driver ? 2 : r.priceAed || r.status === "quoted" ? 1 : 0);
 
 /**
  * Where a booking stands, updated on its own: the estimate at first, then the team's quote the moment it is saved in
  * the admin. Checks every 10 seconds while the page is in view, for 30 minutes.
  */
-export function RideLiveCard({ ride, k }: { ride: RideLive; k: string }) {
+export function RideLiveCard({ ride, k, head = false }: { ride: RideLive; k: string; /** Its own title, reference and trip, for places that don't show them already (the chat, the booking page). */ head?: boolean }) {
   const [r, setR] = useState(ride);
   const step = stepOf(r);
   const over = r.status === "cancelled" || r.status === "done";
@@ -28,10 +30,19 @@ export function RideLiveCard({ ride, k }: { ride: RideLive; k: string }) {
     return () => clearInterval(id);
   }, [ride.id, k, step, over]);
 
-  if (r.status === "cancelled") return <p className="mt-5 rounded-[16px] bg-surface p-4 text-left text-[15px] text-ink-2">This booking was cancelled. Message us on WhatsApp to book again.</p>;
+  if (r.status === "cancelled") return <p className="rounded-[16px] bg-surface p-4 text-left text-[15px] text-ink-2">This booking was cancelled. Message us on WhatsApp to book again.</p>;
   const per = r.monthly ? " a month" : "";
   return (
-    <div className="mt-5 rounded-[16px] bg-surface p-4 text-left" aria-live="polite">
+    <div className={`rounded-[16px] border border-line bg-white p-4 text-left text-ink ${head ? "" : "mt-5"}`} aria-live="polite">
+      {head && (
+        <div className="mb-4">
+          <p className="flex items-baseline justify-between gap-3">
+            <b className="text-[16px]">{r.status === "done" ? "Ride finished" : r.monthly ? "Car lift booked" : "Ride booked"}</b>
+            <span className="text-[14px] text-ink-2">Ref {r.id}</span>
+          </p>
+          <p className="mt-1 text-[14px] leading-snug text-ink-2">{tripLine(r)}</p>
+        </div>
+      )}
       {r.priceAed ? (
         <div className="quote-in">
           <p className="text-[14px] font-semibold text-ink-2">Your quote</p>

@@ -13,3 +13,13 @@ export const slugArea = (s: string | null) => (s ?? "").toLowerCase().replace(/\
 /** "Tower C, Binghatti Aquarise, Business Bay, Dubai" without repeats. */
 export const place = (x: { building: string | null; community: string | null; area: string | null; emirate: string }) =>
   [x.building, x.community, x.area, x.emirate].filter((v, i, a) => v && a.indexOf(v) === i).join(", ");
+
+/** Areas with something for sale, busiest first. */
+export const saleAreas = (items: { area: string | null }[]) => {
+  const n = new Map<string, number>();
+  for (const x of items) if (x.area) n.set(x.area, (n.get(x.area) ?? 0) + 1);
+  return [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([a]) => a);
+};
+/** Handover years on offer, this year onwards. */
+export const saleYears = (items: { handover: string | null }[]) =>
+  [...new Set(items.flatMap((x) => (x.handover && /^\d{4}/.test(x.handover) ? [x.handover.slice(0, 4)] : [])))].filter((y) => Number(y) >= new Date().getFullYear()).sort();

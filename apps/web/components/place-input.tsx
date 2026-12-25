@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { GeoKind, GeoPlace } from "@/lib/geo";
 import { AIRPORT_PINS } from "@/lib/trips";
+import { fieldBox, fieldName, fieldValue } from "./fields";
 import { Icon, type IconName } from "./ui";
 
 /** One end of a trip. `lat` is set once a real place was chosen; plain typed text still books, it just has no price. */
@@ -84,8 +85,8 @@ export function PlaceInput({ label, value, onChange, near, placeholder, locate =
   };
 
   return (
-    <div className="relative min-w-0" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}>
-      <label htmlFor={id} className="block px-3.5 pt-2.5 text-[12.5px] font-semibold text-muted">{label}</label>
+    <div className={fieldBox} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}>
+      <label htmlFor={id} className={fieldName}>{label}</label>
       <div className="flex items-center">
         <input
           ref={box}
@@ -129,16 +130,16 @@ export function PlaceInput({ label, value, onChange, near, placeholder, locate =
               pick(list[at]);
             }
           }}
-          className="place-field h-9 w-full min-w-0 truncate bg-transparent px-3.5 pb-1.5 text-[16px] font-semibold text-ink outline-none placeholder:font-normal placeholder:text-muted"
+          className={`${fieldValue} ${value.name ? "pr-11" : ""}`}
         />
         {value.name && (
-          <button type="button" aria-label={`Clear ${label.toLowerCase()}`} onClick={() => (onChange({ name: "" }), box.current?.focus())} className="-mt-5 mr-1 grid size-10 shrink-0 place-items-center rounded-full text-muted hover:text-ink">
+          <button type="button" aria-label={`Clear ${label.toLowerCase()}`} onClick={() => (onChange({ name: "" }), box.current?.focus())} className="absolute right-1 top-1.5 grid size-11 place-items-center rounded-full text-muted hover:text-ink">
             <Icon name="close" size={14} />
           </button>
         )}
       </div>
       {open && (
-        <div className="place-list absolute inset-x-0 top-[calc(100%+6px)] z-30 overflow-hidden rounded-[18px] bg-white shadow-[0_24px_60px_-18px_rgb(9_44_34/0.45)] ring-1 ring-line" onMouseDown={(e) => e.preventDefault()}>
+        <div className="place-list absolute inset-x-0 top-[calc(100%+6px)] z-30 overflow-hidden rounded-[16px] bg-white text-ink shadow-[0_24px_60px_-18px_rgb(9_44_34/0.45)] ring-1 ring-line" onMouseDown={(e) => e.preventDefault()}>
           {locate && (
             <button type="button" onClick={here} className="flex min-h-12 w-full items-center gap-3 border-b border-line px-3.5 text-left text-[15px] font-semibold text-brand hover:bg-surface">
               <span className="grid size-8 place-items-center rounded-full bg-brand text-white"><Icon name="pin" size={15} /></span>

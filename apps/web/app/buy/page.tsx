@@ -29,9 +29,9 @@ const FAQ: [string, string][] = [
 export default async function BuyPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
   const num = (v?: string) => (v && /^\d+$/.test(v) ? Number(v) : null);
-  const initial = { tab: sp.status, bed: num(sp.beds), max: num(sp.max) };
   const preview = await adminAllowed().catch(() => false);
   const items = await listSales({ preview });
+  const initial = { tab: sp.status, bed: num(sp.beds), max: num(sp.max), area: items.some((x) => x.area === sp.area) ? sp.area : "", handover: /^(ready|20\d\d)$/.test(sp.handover ?? "") ? sp.handover : "" };
   const hot = items.filter((x) => x.hot).slice(0, 3);
   return (
     <MarketplaceProvider>

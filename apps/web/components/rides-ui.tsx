@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ROUTES, ROUTE_GROUPS, RENTALS, fromAed, routeFare, routeTitle, type Route } from "@/lib/rides";
+import { PhotoHero, wrap } from "./blocks";
 import { Icon } from "./ui";
 
 /** Server-rendered pieces shared by /transfers and /car-rental pages. */
@@ -8,36 +9,22 @@ import { Icon } from "./ui";
 export const RIDE_HERO = "/visuals/gen/chauffeur-arrivals.webp";
 export const RENT_HERO = "/visuals/rides/sedan.webp";
 
-export function RideHero({ eyebrow, h1, answer, photo, children, points, premium = false }: { eyebrow: string; h1: string; answer: string; photo: string; children: React.ReactNode; points?: string[]; premium?: boolean }) {
-  const bg = premium ? "#0b0b0c" : "#06190f";
+/** The designed hero, then the page's direct answer under it (the part search engines and assistants quote). */
+export function RideHero({ h1, answer, photo, children, points }: { eyebrow?: string; h1: string; answer: string; photo: string; children: React.ReactNode; points?: string[]; premium?: boolean }) {
   return (
-    <section className="relative overflow-hidden text-white" style={{ background: bg }}>
-      <Image src={photo} alt="" fill priority sizes="100vw" className="no-reveal object-cover opacity-50" />
-      <div className="absolute inset-0" style={{ background: premium ? "linear-gradient(180deg,rgb(11 11 12/0.6),#0b0b0c 85%)" : "linear-gradient(180deg,rgb(6 25 15/0.6),#06190f 85%)" }} />
-      {/* Title, booking card, explanation: one centred column at every size, so the form is always the next thing. */}
-      <div className="relative mx-auto max-w-[760px] px-3 pb-10 pt-5 sm:px-4 md:pb-14 md:pt-10">
-        <div className="px-1 md:text-center">
-          <p className={`hidden items-center gap-2 rounded-full px-3 py-1 text-[12px] font-extrabold uppercase tracking-[0.12em] md:inline-flex ${premium ? "bg-[#e9cf98] text-[#0b0b0c]" : "bg-[#ff5a36]"}`}>
-            <Icon name="car" size={13} /> {eyebrow}
-          </p>
-          <h1 className="font-display text-[27px] leading-[1.08] text-balance md:mt-4 md:text-[42px]">{h1}</h1>
-        </div>
-        <div className="mt-4 min-w-0 text-ink md:mt-6">{children}</div>
-        <div className="px-1 pt-6">
-          <p className="text-[15.5px] leading-relaxed text-white/85 md:text-[16px]">{answer}</p>
-          <ul className="mt-5 grid grid-cols-2 gap-2.5 md:grid-cols-4 text-[14px] text-white/90">
-            {(points ?? ["Price before you go", "Flight tracking", "60 min free waiting", "Pay cash or card"]).map((t) => (
-              <li key={t} className="flex items-center gap-2">
-                <span className={`grid size-5 shrink-0 place-items-center rounded-full ${premium ? "bg-[#e9cf98]" : "bg-[#6ee7b7]"} text-[#06190f]`}>
-                  <Icon name="check" size={12} />
-                </span>
-                {t}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </section>
+    <>
+      <PhotoHero photo={photo} title={h1}>{children}</PhotoHero>
+      <section className={`${wrap} pt-11 md:pt-16`}>
+        <p className="max-w-[760px] text-[16px] leading-relaxed text-ink-2">{answer}</p>
+        <ul className="mt-5 grid max-w-[760px] gap-2.5 text-[16px] sm:grid-cols-2">
+          {(points ?? ["Quote before you pay", "Flight tracking", "60 min free waiting", "Pay cash or card"]).map((t) => (
+            <li key={t} className="flex items-center gap-2.5">
+              <Icon name="check" size={18} className="shrink-0 text-brand" /> {t}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
   );
 }
 
@@ -113,8 +100,8 @@ export function RentalLinks({ except }: { except?: string }) {
 
 export function RideSteps() {
   const steps: [string, string][] = [
-    ["Book in 30 seconds", "Pick-up and drop-off. The price shows straight away, Salik included."],
-    ["Agree on WhatsApp", "We confirm the time, the car, the driver and your final price."],
+    ["Book in 30 seconds", "Pick-up, drop-off, day and time. Your booking is saved straight away."],
+    ["Get your quote", "It appears on your screen and on WhatsApp, with the car and the time."],
     ["Ride", "Your driver waits with your name. Pay cash or card, or by link before the ride."],
   ];
   return (
