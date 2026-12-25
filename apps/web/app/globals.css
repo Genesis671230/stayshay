@@ -844,3 +844,33 @@ body:has(.ride-ticket, .sheet-up) .team-bubble { display: none; }
 @keyframes ok-route { from { transform: scaleX(0); } }
 @keyframes ok-end { from { opacity: 0; transform: scale(.4); } }
 @media (prefers-reduced-motion: reduce) { .ok-mark, .ok-mark *, .ok-route, .ok-end { animation: none !important; } }
+
+/* ---------- Homepage on a computer: one white bar for the whole search (components/home-panel.tsx) ---------- */
+@media (min-width: 1024px) {
+  .bar { display: flex; align-items: center; gap: 0; border-radius: 16px; background: #fff; padding: 8px; box-shadow: 0 16px 40px rgb(11 42 31 / .28); }
+  .bar .fld { flex: 1 1 0; height: 60px; padding-top: 2px; border-color: transparent; }
+  .bar .fld:hover { background: var(--surface); }
+  .bar .fld:focus-within { border-color: var(--brand); background: #fff; }
+  .bar .fld + .fld::before, .bar .route + div .fld:first-child::before, .bar .fld + div .fld:first-child::before { content: ""; position: absolute; left: -1px; top: 14px; bottom: 14px; width: 1px; background: var(--line-strong); }
+  .bar button[type="submit"] { width: auto; min-width: 168px; height: 60px; margin-left: 8px; padding-inline: 28px; background: var(--brand); color: #fff; }
+  .bar button[type="submit"]:hover { background: var(--brand-deep); filter: none; }
+  .bar .route { display: grid; grid-template-columns: 1fr 1fr; flex: 2.5 1 0; border-color: transparent; }
+  .bar .route:focus-within { border-color: transparent; box-shadow: none; }
+  .bar .route-rail, .bar .route-line { display: none; }
+  .bar .route > div { padding-left: 0; border-radius: 12px; }
+  .bar .route > div:first-of-type { padding-right: 24px; }
+  .bar .route > div:last-of-type { padding-left: 16px; }
+  .bar .route > div:hover, .bar .route > div:focus-within { background: var(--surface); }
+  .bar .route-swap { left: 50%; right: auto; margin-left: -22px; }
+  .bar .route-swap svg { transform: rotate(90deg); }
+}
+.hero-in { animation: hero-in .5s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes hero-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.film-drift { animation: film-drift 9s cubic-bezier(.2, .6, .3, 1) both; }
+@keyframes film-drift { from { transform: scale(1.07); } to { transform: none; } }
+.photo-in { animation: photo-in .35s ease-out both; }
+@keyframes photo-in { from { opacity: 0; } to { opacity: 1; } }
+/* The open photo panel takes the room; the others keep their name in view (components/explore-panels.tsx). */
+.panel { flex: 1 1 0; transition: flex-grow .6s cubic-bezier(.2, .8, .2, 1); }
+.panel[data-on="true"] { flex-grow: 4.2; }
+@media (prefers-reduced-motion: reduce) { .hero-in, .film-drift, .photo-in { animation: none; } .panel { transition: none; } }

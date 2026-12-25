@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 /** One look for every booking field: a white 56px box, the label above the value. */
-export const fieldBox = "relative block h-[56px] min-w-0 rounded-[12px] border border-line bg-white text-left text-ink transition focus-within:border-brand focus-within:ring-2 focus-within:ring-lime";
+export const fieldBox = "fld relative block h-[56px] min-w-0 rounded-[12px] border border-line bg-white text-left text-ink transition focus-within:border-brand focus-within:ring-2 focus-within:ring-lime";
 export const fieldName = "block px-4 pt-2 text-[12px] font-semibold leading-[1.4] text-[#4b5c54]";
 export const fieldValue = "place-field block h-[26px] w-full min-w-0 truncate bg-transparent px-4 text-[16px] leading-[1.5] text-ink outline-none placeholder:text-[#5d6d65]";
 export const mainButton = "flex h-[52px] w-full items-center justify-center rounded-[12px] text-[16px] font-bold transition active:scale-[.99] disabled:opacity-60";

@@ -156,7 +156,7 @@ export function RideBooking(props: RideBookingProps) {
         kind="ride"
         label={`${state.done} ${tag}`}
         line="rides"
-        className={dark ? "rounded-[16px] bg-white p-4 text-ink" : shell}
+        className={dark ? "rounded-[16px] bg-white p-4 text-ink lg:max-w-[640px] lg:p-6" : shell}
       >
         Your quote comes next. Once you say yes, we send the driver and car.
       </FormSuccess>
@@ -164,17 +164,21 @@ export function RideBooking(props: RideBookingProps) {
   }
 
   const err = state.errors ?? {};
-  const bad = dark ? "text-[#ffd3c2]" : "text-[#b3380c]";
+  const bad = dark ? "text-[#ffd3c2] lg:text-white" : "text-[#b3380c]";
   const choices = mode === "service" && props.destinations.length > 1;
   const joined = routed && !(flight?.lands && from.ok) && !(flight?.leaves && to.ok);
-  const note = `mt-3 text-center text-[14px] ${dark ? "text-[#cfdcd5]" : "text-ink-2"}`;
+  const note = `mt-3 text-center text-[14px] ${dark ? "text-[#cfdcd5] lg:text-left lg:text-white" : "text-ink-2"}`;
+  // On the homepage a computer shows the trip as one wide bar (".bar" in globals.css), like the other tabs.
+  const wide = dark ? "bar " : "";
+
+  const cta = props.cta ?? (mode === "monthly" ? "Book a car lift" : mode === "rental" ? "Book a car" : flight?.lands ? "Book the pick-up" : "Book this ride");
 
   // Step two: the trip shrinks to a summary, so only a name and a number are left on the screen.
   if (form)
     return (
-      <form id={bare ? undefined : "book"} data-track-section={`ride_form_${mode}_contact`} onSubmit={(e) => (e.preventDefault(), void send())} className={shell}>
+      <form id={bare ? undefined : "book"} data-track-section={`ride_form_${mode}_contact`} onSubmit={(e) => (e.preventDefault(), void send())} className={dark ? "text-ink lg:grid lg:grid-cols-[1fr_1.5fr] lg:gap-x-8 lg:rounded-[16px] lg:bg-white lg:p-5" : shell}>
         <input type="text" name="website" value={who.website} onChange={(e) => setWho({ ...who, website: e.target.value })} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden />
-        <div className="step-in rounded-[12px] bg-[#f3f6f4] p-4 text-ink">
+        <div className={`step-in rounded-[12px] bg-[#f3f6f4] p-4 text-ink ${dark ? "lg:row-span-3" : ""}`}>
           <div className="flex items-start justify-between gap-3">
             <div className="relative min-w-0 flex-1">
               {routed ? (
@@ -193,25 +197,25 @@ export function RideBooking(props: RideBookingProps) {
             {[mode === "monthly" ? `Every working day, ${shift.in} to ${shift.out}` : flight ? `Flight ${flight.number}, ${whenLine}` : whenLine, mode === "rental" && (driver ? "with a driver" : "you drive"), mode === "rental" && length.toLowerCase(), mode === "service" && props.hourly && `${hours} hours`, route && `${route.km} km, about ${route.minutes} min`].filter(Boolean).join(". ")}
           </p>
         </div>
-        <h2 className={`mt-5 text-[20px] font-bold leading-tight ${dark ? "text-white" : ""}`}>Who is the ride for?</h2>
+        <h2 className={`mt-5 text-[20px] font-bold leading-tight ${dark ? "text-white lg:mt-0 lg:text-ink" : ""}`}>Who is the ride for?</h2>
         <div className="mt-3 grid gap-2">
           <div>
             <TextField label="Your name" value={who.name} onChange={(e) => setWho({ ...who, name: e.target.value })} autoComplete="name" autoFocus required />
-            {err.name && <span role="alert" className={`mt-1 block text-[14px] ${bad}`}>{err.name}</span>}
+            {err.name && <span role="alert" className={`mt-1 block text-[14px] ${bad} ${dark ? "lg:!text-[#b3380c]" : ""}`}>{err.name}</span>}
           </div>
           <div>
             <div className={fieldBox}>
               <span className={fieldName}>WhatsApp number</span>
               <PhoneField bare value={who.phone} onChange={(x) => setWho({ ...who, phone: x })} required invalid={!!err.phone} />
             </div>
-            {err.phone && <span role="alert" className={`mt-1 block text-[14px] ${bad}`}>{err.phone}</span>}
+            {err.phone && <span role="alert" className={`mt-1 block text-[14px] ${bad} ${dark ? "lg:!text-[#b3380c]" : ""}`}>{err.phone}</span>}
           </div>
-          {(err.from || state.error) && <p role="alert" className={`text-[14px] ${bad}`}>{err.from ?? state.error}</p>}
+          {(err.from || state.error) && <p role="alert" className={`text-[14px] ${bad} ${dark ? "lg:!text-[#b3380c]" : ""}`}>{err.from ?? state.error}</p>}
           <button type="submit" disabled={state.busy} data-track="ride_book" className={`${mainButton} ${dark ? onDark : onWhite}`}>
             {state.busy ? "Sending your booking" : "Send booking"}
           </button>
         </div>
-        <p className={note}>Nothing to pay now. Your quote comes next.</p>
+        <p className={`${note} ${dark ? "lg:!text-ink-2" : ""}`}>Nothing to pay now. Your quote comes next.</p>
         {!dark && <WaInstead text={message} kind="ride" label={tag} line="rides" />}
       </form>
     );
@@ -230,15 +234,15 @@ export function RideBooking(props: RideBookingProps) {
     >
       <input type="text" name="website" value={who.website} onChange={(e) => setWho({ ...who, website: e.target.value })} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden />
 
-      <div className="grid gap-2">
+      <div className={`${wide}grid gap-2`}>
         {/* From the flight tracker the airport end is already known, so only the other end is asked. */}
         {joined ? (
-          <div className="relative rounded-[12px] border border-line-strong bg-white focus-within:border-brand focus-within:ring-2 focus-within:ring-lime">
-            <Rail className="absolute bottom-[26px] left-4 top-[26px]" />
+          <div className="route relative rounded-[12px] border border-line-strong bg-white focus-within:border-brand focus-within:ring-2 focus-within:ring-lime">
+            <Rail className="route-rail absolute bottom-[26px] left-4 top-[26px]" />
             <PlaceInput joined label={mode === "monthly" ? "Home" : "Pick-up"} value={from} onChange={setFrom} near={to} locate placeholder={mode === "monthly" ? "Building or area" : "Any address or airport"} />
-            <span className="ml-12 mr-14 block h-px bg-line" aria-hidden />
+            <span className="route-line ml-12 mr-14 block h-px bg-line" aria-hidden />
             <PlaceInput joined label={mode === "transfer" ? "Drop-off" : school ? "School" : "Work"} value={to} onChange={setTo} near={from} placeholder={mode === "transfer" ? "Where to?" : school ? "School name" : "Office or area"} />
-            <button type="button" aria-label="Swap the two places" onClick={() => (setFrom(to), setTo(from))} className="absolute right-2 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-line bg-white text-ink hover:border-brand">
+            <button type="button" aria-label="Swap the two places" onClick={() => (setFrom(to), setTo(from))} className="route-swap absolute right-2 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-line bg-white text-ink hover:border-brand">
               <Icon name="swap" size={18} />
             </button>
           </div>
@@ -249,18 +253,19 @@ export function RideBooking(props: RideBookingProps) {
           </>
         )}
         {mode === "monthly" ? (
-          <div className="grid grid-cols-2 gap-2">
+          <div className={`grid grid-cols-2 gap-2 ${dark ? "lg:contents" : ""}`}>
             <TimeField label={school ? "School starts" : "Arrive by"} value={shift.in} onChange={(t) => setShift({ ...shift, in: t })} />
             <TimeField label={school ? "School ends" : "Finish"} value={shift.out} onChange={(t) => setShift({ ...shift, out: t })} />
           </div>
         ) : (
           !flight?.lands && (
-            <div className={`grid gap-2 ${timed ? "grid-cols-2" : ""}`}>
+            <div className={`grid gap-2 ${timed ? "grid-cols-2" : ""} ${dark ? "lg:contents" : ""}`}>
               <DayField label={mode === "rental" ? "Start" : "Day"} value={when.date} min={today} onChange={(date) => setWhen({ ...when, date })} />
               {timed && <TimeField label="Time" value={when.time} onChange={(time) => setWhen({ ...when, time })} empty={isToday ? "Now" : "Choose"} required={!isToday} />}
             </div>
           )
         )}
+        {dark && <button type="submit" data-track="ride_next" className={`hidden lg:flex ${mainButton} ${onDark}`}>{cta}</button>}
       </div>
       {err.from && <span role="alert" className={`mt-1.5 block text-[14px] ${bad}`}>{err.from}</span>}
 
@@ -297,16 +302,16 @@ export function RideBooking(props: RideBookingProps) {
 
       {routed && same && <p role="status" className="mt-3 text-[14px]">Pick-up and drop-off are the same place. Change one to book.</p>}
       {(route || pricing) && (
-        <div className="quote-in mt-2 overflow-hidden rounded-[12px] border border-line bg-white" aria-live="polite">
-          {route?.map ? <TripMap map={route.map} /> : !route && <div className="aspect-[360/190] bg-[#e9f1ec]" aria-hidden />}
+        <div className={`quote-in mt-2 overflow-hidden rounded-[12px] border border-line bg-white ${dark ? "lg:w-fit" : ""}`} aria-live="polite">
+          {route?.map ? <div className={dark ? "lg:hidden" : ""}><TripMap map={route.map} /></div> : !route && <div className={`aspect-[360/190] bg-[#e9f1ec] ${dark ? "lg:hidden" : ""}`} aria-hidden />}
           <p className={`px-4 py-3 text-[14px] font-semibold text-ink ${route ? "" : "price-wait"}`}>{route ? `${route.km} km, about ${route.minutes} min without traffic` : "Finding your route"}</p>
         </div>
       )}
 
-      <button type="submit" disabled={state.busy} data-track="ride_next" className={`mt-2 ${mainButton} ${dark ? onDark : onWhite}`}>
-        {props.cta ?? (mode === "monthly" ? "Book a car lift" : mode === "rental" ? "Book a car" : flight?.lands ? "Book the pick-up" : "Book this ride")}
+      <button type="submit" disabled={state.busy} data-track="ride_next" className={`mt-2 ${mainButton} ${dark ? `${onDark} lg:hidden` : onWhite}`}>
+        {cta}
       </button>
-      <p className={note}>{mode === "monthly" ? "Your monthly quote follows once you book." : "Your quote follows once you book."}</p>
+      <p className={`${note} ${dark ? "lg:hidden" : ""}`}>{mode === "monthly" ? "Your monthly quote follows once you book." : "Your quote follows once you book."}</p>
     </form>
   );
 }

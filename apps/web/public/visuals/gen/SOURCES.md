@@ -39,3 +39,5 @@ Replaced 2026-12-16 with the trailer "One tap" (script #1 in docs/film-scripts.m
 | File | What |
 | --- | --- |
 | ../icons/care.webp | 3D care icon: green spa stones, gold lotus and nail polish (Nano Banana 3) |
+
+Added 2026-12-25: ../film/home.mp4, ride.mp4 and care.mp4 (with a .jpg first frame each) are silent scenes cut from our own ../film/stayshay-film.mp4, for the homepage on a computer.

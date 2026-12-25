@@ -5,6 +5,8 @@ import { AskCard } from "@/components/ask-card";
 import { AskDrawer } from "@/components/ask-drawer";
 import { PhotoCard, PhotoRail, Section, WaLine, h2, wrap } from "@/components/blocks";
 import { Areas, Rails } from "@/components/categories";
+import { ExplorePanels, type Panel } from "@/components/explore-panels";
+import { CareSlider } from "@/components/care-slider";
 import { Header } from "@/components/header";
 import { HomePanel } from "@/components/home-panel";
 import { MarketplaceProvider } from "@/components/marketplace";
@@ -48,20 +50,32 @@ function toInvest(items: PublicSale[]) {
 export default async function Home() {
   const [listings, reviews, sales] = await Promise.all([getAllListings(), reviewStats(), listSales()]);
   const invest = toInvest(sales);
+  const panels: Panel[] = [
+    { key: "rides", name: "Rides", title: "A car for every reason", line: "Airports, evenings, meetings and long roads, for one person or the whole family.", photo: "/visuals/film/ride.jpg", film: "/visuals/film/ride.mp4", cta: "Book a ride", href: "/rides", links: [["Airport pick-up", "/airport-pickup"], ["Car with driver", "/car-service"]] },
+    { key: "lift", name: "Car lift", title: "A seat to work, every working day", line: "Give us home, work and your hours. We plan the route.", photo: "/visuals/gen/sharjah-commute.webp", cta: "Book a car lift", href: "/car-lift", links: [["School transport", "/rides/student-transport"]] },
+    { key: "flights", name: "Flights", title: "See when it really lands", line: "Look up a flight anywhere in the world, or watch a whole airport.", photo: "/visuals/gen/departures-curb.webp", cta: "Track a flight", href: "/flights", links: [["Dubai arrivals", "/flights/dxb"]] },
+    { key: "trips", name: "Days out", title: "Days out", line: "Mountains, beaches and the desert, with a driver for the day.", photo: "/visuals/trips/hatta.webp", cta: "Plan a trip", href: "/rides/weekend-trips", links: [["Desert safari", "/rides/desert-safari"], ["City tours", "/rides/city-tours"]] },
+    ...(invest ? [{ key: "invest", name: "Invest", ...invest, remote: true, cta: "See the project", links: [["All homes for sale", "/buy"]] as [string, string][] }] : []),
+  ];
   return (
     <MarketplaceProvider listings={slim(listings)}>
       <Header tone="dark" />
       <main className="pb-14">
         <HomePanel care={CARE_TREATMENTS.map((t) => ({ slug: t.slug, name: t.name }))} buyAreas={saleAreas(sales)} handovers={saleYears(sales)} />
         <Rails first />
-        <div className={`${wrap} grid gap-10 pt-11 md:grid-cols-2 md:gap-6 md:pt-16`} data-track-section="home_rides">
+        {/* A computer gets the panels; a phone keeps one photo at a time. Hidden photos are never fetched. */}
+        <Section title="Everything else you need" track="home_panels" className="max-lg:hidden">
+          <ExplorePanels items={panels} />
+        </Section>
+        <div className={`${wrap} grid gap-10 pt-11 md:grid-cols-2 md:gap-6 md:pt-16 lg:hidden`} data-track-section="home_rides">
           <PhotoCard photo="/visuals/gen/family-van.webp" title="Rides for one or a whole family" line="From the airport, across the city or to another emirate." cta="Book a ride" href="/rides" />
           <PhotoCard photo="/visuals/gen/sharjah-commute.webp" title="A seat to work, every working day" line="Give us home and work. We plan the route." cta="Book a car lift" href="/car-lift" />
         </div>
         <Section title="Care at home" more={["See all", "/care"]} track="home_care">
-          <PhotoRail items={CARE.flatMap((slug) => { const t = CARE_TREATMENTS.find((x) => x.slug === slug); return t ? [{ photo: t.photo, title: CARE_NAME[slug], line: t.hint, href: `/services/${slug}` }] : []; })} />
+          <div className="lg:hidden"><PhotoRail items={CARE.flatMap((slug) => { const t = CARE_TREATMENTS.find((x) => x.slug === slug); return t ? [{ photo: t.photo, title: CARE_NAME[slug], line: t.hint, href: `/services/${slug}` }] : []; })} /></div>
+          <div className="max-lg:hidden"><CareSlider items={CARE_TREATMENTS.map((t) => ({ slug: t.slug, name: t.name.replace(/ at home$/i, ""), line: t.hint, photo: t.photo }))} /></div>
         </Section>
-        <div className="mx-auto max-w-[1240px] md:grid md:grid-cols-2 md:gap-x-6 md:px-8">
+        <div className="mx-auto max-w-[1240px] md:grid md:grid-cols-2 md:gap-x-6 md:px-8 lg:hidden">
           {invest && (
             <section className="px-5 pt-11 md:px-0 md:pt-16" data-track-section="home_invest">
               <div className="mb-4 flex items-baseline justify-between gap-4">

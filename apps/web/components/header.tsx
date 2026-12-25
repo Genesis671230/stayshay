@@ -362,6 +362,7 @@ export function Header({ tone }: { tone?: "dark" | "photo" } = {}) {
   };
   const close = () => setMenu(null);
 
+  const overlay = (tone === "dark" && path === "/") && !scrolled && !searchOpen;
   /** Homes · Rides · Care. Full size above the big search; compact (icon, label from xl) beside the folded pill,
    *  so Rides and Care never disappear when the header folds. */
   const tabLinks = (compact: boolean) =>
@@ -373,12 +374,11 @@ export function Header({ tone }: { tone?: "dark" | "photo" } = {}) {
             href={t.href}
             aria-label={t.label}
             onClick={() => trackClick("nav_tab", `${t.key}${compact ? "_folded" : ""}`)}
-            className={`group flex items-center font-semibold transition-colors ${compact ? "h-12 gap-1.5 rounded-full px-2 text-[14px] hover:bg-surface xl:px-3" : "h-[64px] gap-2.5 px-4 text-[15px]"} ${on ? "text-ink" : "text-muted hover:text-ink"}`}
+            className={`group flex items-center font-semibold transition-colors ${compact ? "h-12 px-3.5 text-[16px]" : "h-[64px] gap-2.5 px-4 text-[16px]"} ${overlay ? "text-white" : on ? "text-ink" : "text-ink-2 hover:text-ink"}`}
           >
-            <Image src={t.icon} alt="" width={44} height={44} className={`${compact ? "size-8" : "size-11"} mix-blend-multiply transition duration-300 group-hover:-rotate-3 group-hover:scale-110`} />
-            <span className={`relative ${compact ? "hidden xl:inline" : ""}`}>
+            <span className="relative">
               {t.label}
-              <span className={`absolute -bottom-2 left-0 h-[2.5px] rounded-full bg-ink transition-all duration-300 ${on ? "w-full" : "w-0 group-hover:w-full group-hover:bg-line-strong"}`} />
+              <span className={`absolute -bottom-1.5 left-0 h-[2px] rounded-full transition-all duration-300 ${overlay ? "bg-lime" : "bg-brand"} ${on && !overlay ? "w-full" : "w-0 group-hover:w-full"}`} />
             </span>
           </Link>
           {menu === t.key && <Panel align="center" wide={t.key === "care"}>{t.key === "homes" ? homesPanel : t.key === "rides" ? ridesPanel : carePanel}</Panel>}
@@ -389,6 +389,8 @@ export function Header({ tone }: { tone?: "dark" | "photo" } = {}) {
   /** Big search under the tabs: homepage before scrolling, or wherever the pill was opened. */
   const top = path === "/" && !scrolled && !tone;
   const bare = !!tone && !scrolled;
+  /** The homepage on a computer: the bar floats over the film, and turns white once the page moves. */
+  const home = tone === "dark" && path === "/";
   const expanded = top || searchOpen;
   const strip = showsCategories(path) && !tone;
 
@@ -410,7 +412,7 @@ export function Header({ tone }: { tone?: "dark" | "photo" } = {}) {
 
   const ridesPanel = (
     <>
-    <div className="grid grid-cols-3 gap-2">
+    <div className="grid grid-cols-2 gap-2">
       {RIDES.map((r) => (
         <Link key={r.href} href={r.href} onClick={() => { close(); trackClick("header", r.href); }} className="flex items-center gap-3 rounded-[16px] p-3 ring-1 ring-line transition hover:bg-[#ecf8ee] hover:ring-brand/30">
           <Image src={r.icon} alt="" width={48} height={48} className="size-12 shrink-0 mix-blend-multiply" />
@@ -460,11 +462,11 @@ export function Header({ tone }: { tone?: "dark" | "photo" } = {}) {
   );
 
   return (
-    <div className={tone === "photo" ? "relative z-40 h-0 lg:contents" : "contents"}>
-    {scrolled && spacer > 0 && <div aria-hidden className={tone === "photo" ? "max-lg:hidden" : ""} style={{ height: spacer }} />}
+    <div className={tone === "photo" ? "relative z-40 h-0 lg:contents" : home ? "contents lg:relative lg:z-40 lg:block lg:h-0" : "contents"}>
+    {scrolled && spacer > 0 && <div aria-hidden className={tone === "photo" ? "max-lg:hidden" : home ? "lg:hidden" : ""} style={{ height: spacer }} />}
     <header
       ref={headerRef}
-      className={`top-0 z-40 transition-[background-color,box-shadow] duration-300 ${scrolled ? "fixed inset-x-0 bg-white shadow-[0_10px_40px_rgb(9_44_34/0.08)] backdrop-blur-xl" : tone === "photo" ? "bg-white max-lg:absolute max-lg:inset-x-0 max-lg:bg-transparent lg:sticky" : tone ? "sticky bg-white max-lg:bg-brand-deep" : "sticky bg-white"}`}
+      className={`top-0 z-40 transition-[background-color,box-shadow] duration-300 ${scrolled ? "fixed inset-x-0 bg-white shadow-[0_10px_40px_rgb(9_44_34/0.08)] backdrop-blur-xl" : tone === "photo" ? "bg-white max-lg:absolute max-lg:inset-x-0 max-lg:bg-transparent lg:sticky" : home ? `sticky max-lg:bg-brand-deep lg:absolute lg:inset-x-0 ${overlay ? "lg:bg-transparent" : "lg:bg-white"}` : tone ? "sticky bg-white max-lg:bg-brand-deep" : "sticky bg-white"}`}
     >
       {/* thin brand gradient line */}
       <div
@@ -474,7 +476,7 @@ export function Header({ tone }: { tone?: "dark" | "photo" } = {}) {
       {/* Above the big search (z-50 in ask-panel.tsx), so the Homes, Rides and Care menus open over it. */}
       <div className="relative z-[60] mx-auto grid h-[60px] max-w-[1240px] grid-cols-[auto_1fr_auto] items-center gap-3 px-5 md:px-8 lg:h-[80px] lg:grid-cols-[1fr_auto_1fr]">
         <Link href="/" aria-label="Stayshay home" className="shrink-0 justify-self-start text-ink transition-opacity hover:opacity-80">
-          {bare ? <><Logo light className="lg:hidden" /><Logo className="max-lg:hidden" /></> : <Logo />}
+          {bare ? <><Logo light className={overlay ? "" : "lg:hidden"} />{!overlay && <Logo className="max-lg:hidden" />}</> : <Logo />}
         </Link>
 
         {/* Desktop centre: Homes · Rides · Care tabs (Airbnb style) when the big search shows, else the folded pill. */}
@@ -487,8 +489,10 @@ export function Header({ tone }: { tone?: "dark" | "photo" } = {}) {
             <div className="flex items-center gap-2 xl:gap-3">
               <nav className="flex items-center" aria-label="Primary">
                 {tabLinks(true)}
+                <Link href="/buy" onClick={() => trackClick("nav_tab", "buy_folded")} className={`flex h-12 items-center px-3.5 text-[16px] font-semibold transition-colors ${overlay ? "text-white" : path.startsWith("/buy") ? "text-ink" : "text-ink-2 hover:text-ink"}`}>Buy</Link>
+                <Link href="/deals" onClick={() => trackClick("header", "deals")} className={`flex h-12 items-center px-3.5 text-[16px] font-semibold transition-colors ${overlay ? "text-white" : path.startsWith("/deals") ? "text-ink" : "text-ink-2 hover:text-ink"}`}>Deals</Link>
               </nav>
-              <span className={searchOpen ? "invisible" : ""}>
+              <span className={overlay ? "hidden" : searchOpen ? "invisible" : ""}>
                 <NavSearchPill onOpen={() => { setMenu(null); setSearchOpen(true); }} />
               </span>
             </div>
@@ -496,13 +500,13 @@ export function Header({ tone }: { tone?: "dark" | "photo" } = {}) {
         </div>
 
         <div className="flex items-center gap-2 justify-self-end">
-          <Link href="/list" className="hidden h-10 items-center whitespace-nowrap rounded-full px-4 text-[14px] font-semibold text-ink transition hover:bg-surface xl:inline-flex">
+          <Link href="/list" className={`hidden h-11 items-center whitespace-nowrap rounded-[12px] border px-4 text-[16px] font-semibold transition xl:inline-flex ${overlay ? "border-white/60 text-white hover:bg-white hover:text-ink" : "border-line-strong text-ink hover:border-ink"}`}>
             List your place
           </Link>
           <Link
             href="/deals"
             onClick={() => trackClick("header", "deals")}
-            className={`deal-btn h-10 ${tone ? "hidden lg:inline-flex" : "inline-flex"} items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[14px] font-bold transition active:scale-95 lg:px-4`}
+            className={`deal-btn h-10 ${tone ? "hidden" : "inline-flex lg:hidden"} items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[14px] font-bold transition active:scale-95 lg:px-4`}
           >
             <Icon name="tag" size={16} className="deal-tag" /> Deals
           </Link>

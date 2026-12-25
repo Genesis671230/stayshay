@@ -2,13 +2,13 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Camera, Check, Mail, Pencil, Phone, ShieldCheck, X } from "lucide-react";
+import { Camera, Check, X } from "lucide-react";
 import { Shay } from "./shay";
 
 type U = { name: string; email: string; phone: string | null; picture: string | null; provider: string; admin: boolean };
 
 /** Profile header: photo you can change in one tap, name, contact details, and an edit sheet (not a settings form). */
-export function ProfileCard({ user, complete, stats }: { user: U; complete: boolean; stats: { label: string; value: number; href: string }[] }) {
+export function ProfileCard({ user, complete }: { user: U; complete: boolean }) {
   const router = useRouter();
   const [editing, setEditing] = useState(complete && !user.phone);
   const [picture, setPicture] = useState(user.picture);
@@ -31,59 +31,29 @@ export function ProfileCard({ user, complete, stats }: { user: U; complete: bool
   }
 
   return (
-    <section className="overflow-hidden rounded-[28px] bg-white shadow-[0_20px_50px_-24px_rgb(9_44_34/0.35)] ring-1 ring-line">
-      <div className="h-24 bg-[radial-gradient(120%_140%_at_0%_0%,#1f9e6c_0%,#0d4a33_55%,#072a1d_100%)] sm:h-28" />
-      <div className="px-5 pb-5 sm:px-7">
-        <div className="-mt-12 flex items-end justify-between gap-3">
-          <button onClick={() => fileRef.current?.click()} className="group relative size-24 shrink-0 overflow-hidden rounded-full bg-mint ring-4 ring-white" aria-label="Change profile photo">
-            {picture ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={picture} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
-            ) : (
-              <span className="flex h-full items-center justify-center text-[36px] font-bold text-brand">{user.name[0]}</span>
-            )}
-            <span className={`absolute inset-0 grid place-items-center bg-black/45 text-white transition-opacity ${uploading ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}>
-              {uploading ? <span className="size-5 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <Camera className="size-6" />}
-            </span>
-            {!picture && !uploading && (
-              <span className="absolute bottom-1 right-1 grid size-7 place-items-center rounded-full bg-[#158256] text-white ring-2 ring-white">
-                <Camera className="size-3.5" />
-              </span>
-            )}
-          </button>
-          <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
-          <button onClick={() => setEditing(true)} className="mb-1 inline-flex h-10 items-center gap-1.5 rounded-full border border-line-strong bg-white px-4 text-[13.5px] font-semibold text-ink hover:border-ink">
-            <Pencil className="size-3.5" /> Edit profile
-          </button>
-        </div>
-        {photoErr && <p className="mt-2 text-[12.5px] font-medium text-red-600">{photoErr}</p>}
-        <h1 className="mt-3 text-[26px] font-extrabold tracking-[-0.03em]">{user.name}</h1>
-        <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[13.5px] text-muted">
-          <span className="inline-flex items-center gap-1.5">
-            <Mail className="size-3.5" /> {user.email}
-          </span>
-          {user.phone ? (
-            <span className="inline-flex items-center gap-1.5">
-              <Phone className="size-3.5" /> +{user.phone}
-            </span>
+    <section>
+      <div className="flex items-center gap-4">
+        <button onClick={() => fileRef.current?.click()} className="group relative size-[72px] shrink-0 overflow-hidden rounded-full bg-mint" aria-label="Change profile photo">
+          {picture ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={picture} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
           ) : (
-            <button onClick={() => setEditing(true)} className="inline-flex items-center gap-1.5 font-semibold text-[#158256]">
-              <Phone className="size-3.5" /> Add WhatsApp number
-            </button>
+            <span className="flex h-full items-center justify-center text-[28px] font-bold text-brand">{user.name[0]}</span>
           )}
-          <span className="inline-flex items-center gap-1.5 text-[#158256]">
-            <ShieldCheck className="size-3.5" /> {user.provider === "google" ? "Verified with Google" : "Email account"}
+          <span className={`absolute inset-0 grid place-items-center bg-black/45 text-white transition-opacity ${uploading ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"}`}>
+            {uploading ? <span className="size-5 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <Camera className="size-6" />}
           </span>
-        </div>
-        <div className={`mt-5 grid ${stats.length > 3 ? "grid-cols-4" : "grid-cols-3"} divide-x divide-line rounded-[18px] bg-surface`}>
-          {stats.map((s) => (
-            <a key={s.label} href={s.href} className="px-2 py-3 text-center hover:bg-black/[0.03]">
-              <span className="block font-figure text-[22px] font-bold text-ink">{s.value}</span>
-              <span className="block text-[12px] font-medium text-muted">{s.label}</span>
-            </a>
-          ))}
+        </button>
+        <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
+        <div className="min-w-0">
+          <p className="truncate text-[20px] font-bold leading-tight tracking-[-0.01em]">{user.name}</p>
+          <p className="truncate text-[14px] text-ink-2">{user.email}</p>
+          <button onClick={() => setEditing(true)} className="-mb-2 inline-flex h-9 items-center gap-1.5 text-[14px] font-semibold text-ink underline underline-offset-4">
+            {user.phone ? "Edit profile" : "Add your WhatsApp number"}
+          </button>
         </div>
       </div>
+      {photoErr && <p className="mt-2 text-[14px] font-medium text-red-700">{photoErr}</p>}
       {editing && <EditSheet user={user} complete={complete} onClose={() => setEditing(false)} />}
     </section>
   );
@@ -163,7 +133,7 @@ export function SignOut() {
         router.push("/");
         router.refresh();
       }}
-      className="w-full py-3 text-center text-[14px] text-muted underline"
+      className="py-3 text-[14px] text-ink-2 underline underline-offset-4"
     >
       Sign out
     </button>
