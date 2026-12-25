@@ -54,6 +54,7 @@ export async function POST(req: Request) {
       date: str("date", 10),
       time: str("time", 20),
       people,
+      ...(str("city", 30) && { city: str("city", 30) }),
       woman: !!b.woman,
       note: str("note", 300),
       page: str("page", 160),

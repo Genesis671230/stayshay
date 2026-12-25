@@ -1,5 +1,7 @@
 "use client";
 
+import { PhoneField, phoneOk } from "@/components/phone-field";
+import { trackLead } from "@/components/analytics";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
@@ -129,10 +131,10 @@ export function DealAlerts() {
     e.preventDefault();
     setErr("");
     const v = value.trim();
-    if (mode === "wa" && v.replace(/\D/g, "").length < 9) return setErr("Enter your WhatsApp number, e.g. 50 123 4567");
+    if (mode === "wa" && !phoneOk(v)) return setErr("Enter your full WhatsApp number");
     if (mode === "email" && !/^\S+@\S+\.\S+$/.test(v)) return setErr("Enter a valid email");
     setBusy(true);
-    const phone = mode === "wa" ? (v.startsWith("+") || v.replace(/\D/g, "").startsWith("971") ? v : `+971${v.replace(/^0/, "")}`) : "";
+    const phone = mode === "wa" ? v : "";
     const website = (new FormData(e.currentTarget).get("website") as string) || "";
     try {
       const r = await fetch("/api/capture", {
@@ -145,7 +147,7 @@ export function DealAlerts() {
       try {
         localStorage.setItem("ss_da_done", "1");
       } catch {}
-      track("generate_lead", { method: "deal_alert", src: src.current });
+      trackLead("deal_alert", { src: src.current });
     } catch {
       setErr("Couldn’t save that. Try again, or message us on WhatsApp.");
     } finally {
@@ -197,20 +199,19 @@ export function DealAlerts() {
               ))}
             </div>
             <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
-            <div className="mt-3 flex gap-2">
-              <label className="flex h-12 min-w-0 flex-1 items-center rounded-[12px] border border-line-strong bg-white px-3 focus-within:border-ink">
-                {mode === "wa" && <span className="mr-1.5 text-[15px] font-semibold text-muted">+971</span>}
+            <div className={`mt-3 flex gap-2 ${mode === "wa" ? "flex-col" : ""}`}>
+              {mode === "wa" ? <PhoneField value={value} onChange={setValue} /> : <label className="flex h-12 min-w-0 flex-1 items-center rounded-[12px] border border-line-strong bg-white px-3 focus-within:border-ink">
                 <input
                   value={value}
                   onChange={(e) => setValue(e.target.value)}
-                  type={mode === "wa" ? "tel" : "email"}
-                  inputMode={mode === "wa" ? "tel" : "email"}
-                  autoComplete={mode === "wa" ? "tel-national" : "email"}
-                  placeholder={mode === "wa" ? "50 123 4567" : "you@email.com"}
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  placeholder="you@email.com"
                   className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-muted/70"
-                  aria-label={mode === "wa" ? "WhatsApp number" : "Email"}
+                  aria-label="Email"
                 />
-              </label>
+              </label>}
               <button disabled={busy} className="h-12 shrink-0 rounded-[12px] bg-[#158256] px-4 text-[14px] font-bold text-white disabled:opacity-60">
                 {busy ? "…" : "Send me deals"}
               </button>

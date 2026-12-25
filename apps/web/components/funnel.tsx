@@ -2,12 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, Loader2, X } from "lucide-react";
-import { Logo, Mark } from "./ui";
+import { ArrowLeft, Check, Loader2, X } from "lucide-react";
+import { Logo } from "./ui";
 import { Icon } from "./ui";
-import { Button } from "./ui/button";
-import { Badge } from "./ui/badge";
-import { Progress } from "./ui/progress";
 import { cn } from "@/lib/utils";
 
 /** Focused, distraction-free step layout shared by the tenant and owner funnels (shadcn/ui, Stayshay palette). */
@@ -32,7 +29,7 @@ export function FunnelShell({
   total: number;
   title: string;
   subtitle?: string;
-  aside: React.ReactNode;
+  aside?: React.ReactNode;
   image: string;
   children: React.ReactNode;
   onBack?: () => void;
@@ -44,82 +41,47 @@ export function FunnelShell({
   footerNote?: React.ReactNode;
   eyebrow?: string;
 }) {
-  const pct = Math.round((Math.min(step, total) / total) * 100);
   return (
-    <div className="grid min-h-screen grid-cols-1 bg-[radial-gradient(120%_60%_at_0%_0%,#f1f7f2_0%,#fff_55%)] lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
+    <div className="grid min-h-screen grid-cols-1 bg-white lg:grid-cols-[minmax(0,1fr)_minmax(0,0.72fr)]">
       <div className="flex min-h-screen flex-col">
-        <header className="flex h-[72px] items-center justify-between gap-3 px-5 md:px-10">
-          <Link href="/" aria-label="Stayshay home">
-            <Logo />
-          </Link>
-          <div className="flex items-center gap-2">
-            <Badge variant="secondary" className="font-figure hidden h-7 px-3 text-[12px] sm:inline-flex">
-              Step {Math.min(step, total)} of {total}
-            </Badge>
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/">
-                <X /> Exit
-              </Link>
-            </Button>
-          </div>
+        <header className="flex h-16 items-center justify-between gap-3 px-5 md:px-10">
+          <Link href="/" aria-label="Stayshay home"><Logo /></Link>
+          <Link href="/" className="inline-flex h-11 items-center gap-1.5 text-[16px] font-semibold text-ink"><X className="size-[18px]" /> Exit</Link>
         </header>
-        <div className="px-5 md:px-10" aria-hidden>
-          <div className="mx-auto flex max-w-[620px] items-center gap-3 lg:mx-0 lg:max-w-none">
-            <Progress value={pct} className="h-2 flex-1" />
-            <span className="font-figure w-10 text-right text-[12px] font-semibold text-muted">{pct}%</span>
-          </div>
+        <div className="flex gap-1.5 px-5 md:px-10" role="progressbar" aria-label="Progress" aria-valuemin={1} aria-valuemax={total} aria-valuenow={Math.min(step, total)}>
+          {Array.from({ length: total }, (_, i) => <span key={i} className={cn("h-1 flex-1 rounded-full transition-colors duration-300", i < step ? "bg-brand" : "bg-line")} />)}
         </div>
-
-        <main className="flex flex-1 flex-col px-5 pb-32 pt-8 md:px-10 lg:pb-12 lg:pt-12">
-          <div key={step} className="funnel-step mx-auto w-full max-w-[620px]">
-            <p className="eyebrow">{eyebrow ?? `Step ${Math.min(step, total)}`}</p>
-            <h1 className="font-display mt-2 text-[32px] leading-[1.06] tracking-[-0.01em] md:text-[44px]">{title}</h1>
-            {subtitle && <p className="mt-3 max-w-[560px] text-[15.5px] leading-relaxed text-ink-2">{subtitle}</p>}
-            <div className="mt-8">{children}</div>
+        <main className="flex flex-1 flex-col px-5 pb-32 pt-7 md:px-10 lg:pb-8 lg:pt-12">
+          <div key={step} className="funnel-step mx-auto w-full max-w-[640px]">
+            {eyebrow && <p className="mb-2 text-[14px] font-semibold text-ink-2">{eyebrow}</p>}
+            <h1 className="text-[28px] font-bold leading-[1.12] tracking-[-0.025em] text-ink md:text-[40px]">{title}</h1>
+            {subtitle && <p className="mt-2 text-[16px] leading-snug text-ink-2">{subtitle}</p>}
+            <div className="mt-6">{children}</div>
           </div>
         </main>
-
         {(onNext || onBack) && (
-          <footer className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-white/90 px-5 py-3 backdrop-blur-md md:px-10 lg:static lg:bg-transparent lg:py-5 lg:backdrop-blur-none">
-            <div className="mx-auto flex max-w-[620px] items-center justify-between gap-3">
-              {onBack ? (
-                <Button variant="outline" size="lg" onClick={onBack} className="h-12 px-5">
-                  <ArrowLeft /> Back
-                </Button>
-              ) : (
-                <span />
+          <footer className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white px-5 py-3 pb-[max(12px,env(safe-area-inset-bottom))] md:px-10 lg:sticky">
+            <div className="mx-auto flex max-w-[640px] items-center gap-3">
+              {onBack && (
+                <button type="button" onClick={onBack} className="flex h-[52px] shrink-0 items-center gap-2 rounded-[12px] px-3 text-[16px] font-semibold text-ink hover:bg-surface">
+                  <ArrowLeft className="size-[18px]" /> Back
+                </button>
               )}
-              <div className="flex items-center gap-4">
-                {footerNote && <span className="hidden text-[13px] text-muted sm:inline">{footerNote}</span>}
-                {onNext && (
-                  <Button size="lg" onClick={onNext} disabled={nextDisabled || busy} className="btn-glow h-12 px-7 text-[15px]">
-                    {busy ? (
-                      <>
-                        <Loader2 className="animate-spin" /> {busyLabel}
-                      </>
-                    ) : (
-                      <>
-                        {nextLabel} <ArrowRight />
-                      </>
-                    )}
-                  </Button>
-                )}
-              </div>
+              {footerNote && <span className="hidden text-[14px] text-ink-2 sm:inline">{footerNote}</span>}
+              {onNext && (
+                <button type="button" onClick={onNext} disabled={nextDisabled || busy} className="ml-auto flex h-[52px] flex-1 items-center justify-center gap-2 rounded-[12px] bg-brand px-8 text-[16px] font-bold text-white transition hover:bg-brand-deep disabled:bg-surface disabled:text-[#5d6d65] sm:flex-none sm:min-w-[200px]">
+                  {busy ? <><Loader2 className="size-[18px] animate-spin" /> {busyLabel}</> : nextLabel}
+                </button>
+              )}
             </div>
           </footer>
         )}
       </div>
-
       <aside className="relative hidden overflow-hidden bg-brand-deep lg:block">
         <div className="sticky top-0 h-screen">
-          <Image key={image} src={image} alt="" fill priority sizes="45vw" className="funnel-kb no-reveal object-cover" />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(11_42_31/0.15)_0%,transparent_35%,rgb(11_42_31/0.75)_100%)]" />
-          <div className="absolute left-8 top-8 flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-[12px] font-semibold text-white backdrop-blur-md">
-            <Mark size={18} light /> Reviewed by the Stayshay team
-          </div>
-          <div key={step} className="funnel-step absolute inset-x-8 bottom-8">
-            {aside}
-          </div>
+          <Image key={image} src={image} alt="" fill priority sizes="42vw" className="no-reveal object-cover" />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgb(11_42_31/0.85)_100%)]" />
+          {aside && <div key={step} className="funnel-step absolute inset-x-8 bottom-8">{aside}</div>}
         </div>
       </aside>
     </div>
@@ -147,8 +109,8 @@ export function OptionCard({
       onClick={onClick}
       aria-pressed={selected}
       className={cn(
-        "group flex w-full items-center gap-4 rounded-[20px] border bg-white p-3 text-left outline-none transition-all duration-300 focus-visible:ring-[3px] focus-visible:ring-ring/30",
-        selected ? "border-fresh shadow-[0_0_0_1px_var(--fresh),0_14px_34px_-18px_rgb(43_154_106/0.65)]" : "border-border hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[0_12px_30px_-20px_rgb(18_61_46/0.4)]",
+        "group flex w-full items-center min-h-16 gap-4 rounded-[12px] border bg-white p-3 pl-4 text-left outline-none transition-all duration-300 focus-visible:ring-[3px] focus-visible:ring-ring/30",
+        selected ? "border-brand bg-[#f3faf0] shadow-[inset_0_0_0_1px_var(--brand)]" : "border-line hover:border-brand",
       )}
     >
       {image ? (

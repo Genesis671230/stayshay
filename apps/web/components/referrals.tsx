@@ -1,5 +1,7 @@
 "use client";
 
+import { PhoneField } from "@/components/phone-field";
+import { trackLead } from "@/components/analytics";
 import { useState } from "react";
 import { REFERRAL_REWARDS, REWARD_LABEL, STAGE_LABEL, referralLink, type ReferralStage } from "@stayshay/core/src/client.ts";
 import { aed } from "./ui";
@@ -196,6 +198,7 @@ function PartnerForm({ initial }: { initial: PartnerDraft }) {
     const j = await res?.json().catch(() => ({}));
     setBusy(false);
     if (res?.ok) {
+      trackLead("partner");
       setF({ ...f, status: "pending" });
       setMsg("Sent for review. We usually approve within a day.");
     } else setErrors(j?.errors ?? { form: "Couldn't save. Try again." });
@@ -215,7 +218,8 @@ function PartnerForm({ initial }: { initial: PartnerDraft }) {
       {errors.bio && <p className="text-[12.5px] text-warn">{errors.bio}</p>}
       <input className={field} placeholder="Areas you cover, comma separated" value={f.areas} onChange={set("areas")} />
       <input className={field} placeholder="Languages, comma separated" value={f.languages} onChange={set("languages")} />
-      <input className={field} placeholder="WhatsApp (private, for payouts)" value={f.phone} onChange={set("phone")} inputMode="tel" />
+      <p className="text-[14px] text-ink-2">WhatsApp number, private, for payouts</p>
+      <PhoneField label="WhatsApp, private, for payouts" value={f.phone} onChange={(phone) => setF((x) => ({ ...x, phone }))} />
       {errors.phone && <p className="text-[12.5px] text-warn">{errors.phone}</p>}
       <label className="block text-[13px] text-muted">
         Photo (optional)

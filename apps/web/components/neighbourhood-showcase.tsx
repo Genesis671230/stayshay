@@ -30,13 +30,13 @@ export function NeighbourhoodShowcase() {
       <div className="flex flex-col items-start justify-between gap-5 md:flex-row md:items-end">
         <div className="max-w-[640px]">
           <span className="inline-flex items-center gap-2 rounded-full bg-mint px-3 py-1.5 text-[12.5px] font-bold text-brand">
-            <Globe2 className="size-3.5" /> Moving to Dubai
+            <Globe2 className="size-3.5" /> Moving here
           </span>
           <h2 className="font-display mt-4 text-[34px] leading-[1.04] md:text-[50px]">
             Live where newcomers <em className="text-fresh">love to live.</em>
           </h2>
           <p className="mt-3 text-[15.5px] leading-relaxed text-ink-2">
-            Furnished or long-term studios, 1BHK and 2BHK in Dubai’s most wanted neighbourhoods. Tap a home size and our team sends real options on WhatsApp, free.
+            Furnished or long-term studios, 1BHK and 2BHK in the most wanted neighbourhoods. Tap a home size and our team sends real options on WhatsApp, free.
           </p>
         </div>
         <Link href="/neighbourhoods" className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-line-strong bg-white px-5 text-[14px] font-bold text-ink transition hover:border-ink">

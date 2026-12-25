@@ -1,5 +1,7 @@
 "use client";
 
+import { PhoneField } from "@/components/phone-field";
+import { trackLead } from "@/components/analytics";
 import Image from "next/image";
 
 import { useMemo, useRef, useState } from "react";
@@ -273,6 +275,7 @@ export function ProfileWizard({ signedIn, next: signInNext = "/roommates#profile
       setErrors({ form: "We couldn't save that. Check your connection and try again." });
       return;
     }
+    trackLead("roommate");
     if (onDone) return onDone();
     setDone({ lead: check.value as RoommateLead, listed: isPublic });
   };
@@ -493,7 +496,7 @@ export function ProfileWizard({ signedIn, next: signInNext = "/roommates#profile
               {!signedIn && <QuickSignIn next={signInNext} google={google} onBeforeLeave={saveDraft} note="Fills in your name and email. You can still choose what’s public." />}
               <label className="block">
                 <span className="mb-1.5 block text-[13px] font-semibold">WhatsApp number</span>
-                <input className={field} type="tel" inputMode="tel" value={f.phone} onChange={set("phone")} placeholder="050 123 4567" autoComplete="tel" />
+                <PhoneField value={f.phone} onChange={(phone) => setF((x) => ({ ...x, phone }))} />
                 {err("phone")}
               </label>
               <label className="block">

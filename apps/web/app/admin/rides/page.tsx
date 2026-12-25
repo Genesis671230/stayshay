@@ -4,6 +4,7 @@ import { AdminRides } from "@/components/admin-rides";
 import { adminAllowed } from "@/lib/admin-guard";
 import { readRideBookings } from "@/lib/ride-bookings";
 import { readLeads } from "@/lib/store";
+import { liveDrivers } from "@/lib/suppliers";
 import { stripeEnabled, stripeLive } from "@/lib/stripe";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +13,7 @@ export const metadata: Metadata = { title: "Admin · Rides & cars", robots: { in
 /** Ride and car bookings with price, driver, pay link and payment status. Older ride leads from the inbox are listed below. */
 export default async function Page() {
   if (!(await adminAllowed())) return <AdminLogin />;
-  const [bookings, leads] = await Promise.all([readRideBookings(), readLeads()]);
+  const [bookings, leads, drivers] = await Promise.all([readRideBookings(), readLeads(), liveDrivers()]);
   const legacy = leads.filter((l) => l.kind === "ride").slice(0, 100).map((l) => ({ id: l.id, createdAt: l.createdAt, name: l.name, phone: l.phone, status: l.status, data: l.data as Record<string, unknown> }));
-  return <AdminRides initial={bookings} legacy={legacy} stripe={stripeEnabled() ? (stripeLive() ? "live" : "test") : "off"} />;
+  return <AdminRides drivers={drivers} initial={bookings} legacy={legacy} stripe={stripeEnabled() ? (stripeLive() ? "live" : "test") : "off"} />;
 }

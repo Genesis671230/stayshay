@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import {
-  Banknote, Bell, BedDouble, Building2, Car, ExternalLink, Flame, Gift, Handshake, Inbox, KeyRound, LogOut, Megaphone, Menu, MoreHorizontal, MousePointerClick, Star, UserRoundSearch, Users, Wallet, MessagesSquare,
+  Banknote, Bell, BedDouble, Building2, CalendarCheck, Car, MapPin, ExternalLink, Flame, Gift, Handshake, Inbox, KeyRound, LogOut, Megaphone, Menu, MoreHorizontal, MousePointerClick, Star, UserRoundSearch, Users, Wallet, MessagesSquare,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -13,7 +13,7 @@ import { Logo } from "./ui";
 import { Shay } from "./shay";
 
 export type ConsoleTab = "inbox" | "listings" | "tenancies" | "roommates" | "people" | "announcements";
-export type AdminCounts = { inbox: number; listings: number; tenancies: number; roommates: number };
+export type AdminCounts = { suppliers?: number; visits?: number; inbox: number; listings: number; tenancies: number; roommates: number };
 
 type Item = { key: string; label: string; icon: LucideIcon; href: string; tab?: ConsoleTab; count?: keyof AdminCounts; hint?: string };
 
@@ -26,6 +26,9 @@ export const CONSOLE_ITEMS: Item[] = [
   { key: "announcements", label: "Announcements", icon: Megaphone, href: "/admin?tab=announcements", tab: "announcements", hint: "Site bar and broadcasts" },
 ];
 const MORE_ITEMS: Item[] = [
+  { key: "reservations", label: "Reservations", icon: CalendarCheck, href: "/admin/reservations", count: "visits" },
+  { key: "suppliers", label: "Cars, drivers & care", icon: Car, href: "/admin/suppliers", count: "suppliers" },
+  { key: "settings", label: "City & region", icon: MapPin, href: "/admin/settings" },
   { key: "apartments", label: "Apartment manager", icon: Building2, href: "/admin/apartments" },
   { key: "referrals", label: "Referrals & partners", icon: Handshake, href: "/admin/referrals" },
   { key: "manager", label: "Owners overview", icon: Users, href: "/admin/manager" },
@@ -110,7 +113,7 @@ function SidebarBody({ counts, onNavigate }: { counts: AdminCounts; onNavigate?:
         <div className="space-y-1">
           <p className="px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-white/40">Grow</p>
           {MORE_ITEMS.map((i) => (
-            <NavLink key={i.key} item={i} active={active === i.key} onNavigate={onNavigate} />
+            <NavLink key={i.key} item={i} active={active === i.key} n={i.count ? counts[i.count] : undefined} onNavigate={onNavigate} />
           ))}
         </div>
       </nav>
@@ -148,6 +151,8 @@ const greeting = () => {
 
 export function AdminShell({ initialCounts, children }: { initialCounts: AdminCounts; children: React.ReactNode }) {
   const [counts, setCounts] = useState(initialCounts);
+  // The console only knows its own numbers: keep the others.
+  const report = useCallback((c: AdminCounts) => setCounts((x) => ({ ...x, ...c })), []);
   const [open, setOpen] = useState(false);
   const [hello, setHello] = useState("");
   const active = useActiveKey();
@@ -157,11 +162,11 @@ export function AdminShell({ initialCounts, children }: { initialCounts: AdminCo
     setHello(greeting());
     setToday(new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short", timeZone: "Asia/Dubai" }));
   }, []);
-  const total = counts.inbox + counts.listings + counts.roommates;
+  const total = counts.inbox + counts.listings + counts.roommates + (counts.suppliers ?? 0);
   const bottom = CONSOLE_ITEMS.filter((i) => ["inbox", "listings", "tenancies", "roommates"].includes(i.key));
 
   return (
-    <CountsCtx.Provider value={setCounts}>
+    <CountsCtx.Provider value={report}>
       <div className="admin-app min-h-screen bg-surface">
         <aside className="fixed inset-y-0 left-0 z-40 hidden w-[264px] lg:block">
           <SidebarBody counts={counts} />

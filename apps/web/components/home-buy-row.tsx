@@ -13,9 +13,9 @@ export function HomeBuyRow({ items }: { items: PublicSale[] }) {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.14em] text-[#ff2e63]">
-            <Flame size={13} strokeWidth={2.6} /> {hot.length ? "Hot right now" : "Buy in Dubai"}
+            <Flame size={13} strokeWidth={2.6} /> {hot.length ? "Hot right now" : "Buy a home"}
           </p>
-          <h2 className="font-display mt-2 text-[32px] leading-[1.05] tracking-[-0.01em] text-ink md:text-[44px]">Own your place in Dubai.</h2>
+          <h2 className="font-display mt-2 text-[32px] leading-[1.05] tracking-[-0.01em] text-ink md:text-[44px]">Own your place.</h2>
           <p className="mt-2 max-w-[560px] text-[15.5px] text-ink-2">Off-plan launches and ready homes with payment plans and full upfront costs. No fee to Stayshay.</p>
         </div>
         <Link href="/buy" className="inline-flex h-11 items-center gap-2 rounded-full bg-brand-deep px-5 text-[14px] font-semibold text-white hover:brightness-110">

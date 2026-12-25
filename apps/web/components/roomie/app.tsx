@@ -379,7 +379,7 @@ function SignInGate({ people, next, onSignedIn }: { people: number; next: string
         <div className="relative flex min-h-[calc(100dvh-140px)] flex-col justify-end p-6 md:min-h-[780px]">
           <span className="w-fit rounded-full bg-black/35 px-3.5 py-1.5 text-[13px] font-semibold backdrop-blur">
             <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-[#5ee08c]" />
-            {people > 0 ? `${people} ${people === 1 ? "person" : "people"} looking right now` : "Roommates across Dubai"}
+            {people > 0 ? `${people} ${people === 1 ? "person" : "people"} looking right now` : "Roommates near you"}
           </span>
           <h2 className="mt-5 text-[44px] font-extrabold uppercase leading-[0.92] tracking-[-0.04em]">Find the one you’d share a kitchen with.</h2>
           <p className="mt-4 text-[15.5px] leading-relaxed text-white/75">Join Stayshay and your profile is live in Roommates straight away. Swipe, match and message. Hide your profile any time.</p>

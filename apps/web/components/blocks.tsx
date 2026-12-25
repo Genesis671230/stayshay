@@ -26,7 +26,7 @@ export function Section({ title, more, children, className = "", id, track }: { 
 }
 
 /** Photo across the top with the headline on it. The form sits over its lower edge on phones, beside the headline on desktop. */
-export function PhotoHero({ photo, title, sub, children }: { photo: string; title: string; sub?: React.ReactNode; children: React.ReactNode }) {
+export function PhotoHero({ photo, title, sub, children }: { photo: string; title: React.ReactNode; sub?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section className="relative">
       <div className="absolute inset-x-0 top-0 h-[300px] overflow-hidden bg-brand-deep lg:h-full">

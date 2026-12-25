@@ -1,9 +1,10 @@
 "use client";
 
+import { PhoneField } from "@/components/phone-field";
+import { trackLead } from "@/components/analytics";
 import { useState } from "react";
 import { stayshayWhatsapp, type WaRoute } from "@/lib/contact";
 import { pingWa } from "./wa-button";
-import { track } from "./analytics";
 import { FormSuccess } from "./form-success";
 
 const field = "h-12 w-full rounded-[14px] border border-line bg-white px-3.5 text-[15px] outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10";
@@ -21,7 +22,7 @@ export function CareersApply({ roles, role, hub, hubs, line, waText }: { roles: 
     const r = await fetch("/api/careers", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...f, page: location.pathname }) }).catch(() => null);
     const j = (await r?.json().catch(() => null)) as { ok?: boolean; id?: string; errors?: Record<string, string>; error?: string } | null;
     if (j?.ok) {
-      track("generate_lead", { method: "careers", label: f.role });
+      trackLead("careers", { role: f.role });
       setState({ id: j.id });
     } else setState({ errors: j?.errors, error: j?.error ?? (j?.errors ? undefined : "Something went wrong. Send it on WhatsApp instead.") });
   };
@@ -68,7 +69,7 @@ export function CareersApply({ roles, role, hub, hubs, line, waText }: { roles: 
           </label>
           <label>
             <span className={label}>WhatsApp</span>
-            <input className={field} value={f.phone} onChange={(e) => set("phone", e.target.value)} inputMode="tel" placeholder="05x xxx xxxx" autoComplete="tel" />
+            <PhoneField value={f.phone} onChange={(v) => set("phone", v)} />
             {err("phone")}
           </label>
         </div>

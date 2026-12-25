@@ -1,8 +1,9 @@
 "use client";
 
+import { PhoneField } from "@/components/phone-field";
+import { trackLead } from "@/components/analytics";
 import { useMemo, useState } from "react";
 import { Check, Lock } from "lucide-react";
-import { track } from "./analytics";
 import { FormSuccess, WaInstead } from "./form-success";
 
 const aed = (n: number) => `AED ${Math.round(n).toLocaleString("en-US")}`;
@@ -88,7 +89,7 @@ export function BuyerForm() {
     setBusy(false);
     if (j?.ok) {
       setDone(true);
-      track("generate_lead", { method: "buyer_studio" });
+      trackLead("buyer_studio");
     } else setErrors(j?.errors ?? { form: "Something went wrong. Please WhatsApp us." });
   }
   if (done)
@@ -111,7 +112,7 @@ export function BuyerForm() {
         </label>
         <label className="block">
           <span className="mb-1 block text-[13px] font-semibold">WhatsApp</span>
-          <input value={f.phone} onChange={(e) => set("phone")(e.target.value)} type="tel" inputMode="tel" autoComplete="tel" placeholder="+971 50 123 4567" className={field} />
+          <PhoneField value={f.phone} onChange={set("phone")} />
           {errors.phone && <span className="mt-1 block text-[12px] text-red-600">{errors.phone}</span>}
         </label>
       </div>

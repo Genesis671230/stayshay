@@ -10,7 +10,7 @@
     "build": "npm run build -w @stayshay/web",
     "start": "npm run start -w @stayshay/web",
     "typecheck": "npm run typecheck -w @stayshay/core && npm run typecheck -w @stayshay/web",
-    "test": "npm run test -w @stayshay/core && npm run check:prices && node scripts/check-market-summary.mjs",
+    "test": "npm run test -w @stayshay/core && npm run check:prices && node scripts/check-market-summary.mjs && node scripts/check-city-phone.mjs",
     "check:prices": "node scripts/check-ride-prices.mjs",
     "mobile": "npm run start -w @stayshay/mobile",
     "mobile:icons": "npm run icons -w @stayshay/mobile"

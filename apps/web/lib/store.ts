@@ -237,7 +237,7 @@ export async function srcFromRequest(): Promise<string | null> {
 
 /* ---------- leads: viewing inquiries + tenant / owner / roommate requests ---------- */
 
-export type LeadKind = "inquiry" | "tenant" | "owner" | "roommate" | "chat" | "family" | "campaign" | "alert" | "reservation" | "buyer" | "sale" | "ride" | "service" | "job" | "seller";
+export type LeadKind = "inquiry" | "tenant" | "owner" | "roommate" | "chat" | "family" | "campaign" | "alert" | "reservation" | "buyer" | "sale" | "ride" | "service" | "job" | "seller" | "supplier";
 export type LeadStatus = "new" | "contacted" | "matched" | "closed";
 
 export interface LeadRecord {
@@ -293,6 +293,15 @@ export async function updateLead(id: string, patch: Partial<Pick<LeadRecord, "st
   let found: LeadRecord | undefined;
   await updateJson<LeadRecord[]>("leads.json", [], (all) =>
     all.map((l) => (l.id === id ? (found = { ...l, ...patch, updatedAt: new Date().toISOString() }) : l)),
+  );
+  return found;
+}
+
+/** Admin: correct a care visit (day, time, price, who goes). Only the fields given change. */
+export async function updateLeadData(id: string, kind: LeadKind, data: Record<string, unknown>, status?: LeadStatus) {
+  let found: LeadRecord | undefined;
+  await updateJson<LeadRecord[]>("leads.json", [], (all) =>
+    all.map((l) => (l.id === id && l.kind === kind ? (found = { ...l, ...(status && { status }), data: { ...l.data, ...data }, updatedAt: new Date().toISOString() }) : l)),
   );
   return found;
 }

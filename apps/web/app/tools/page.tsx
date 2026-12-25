@@ -1,14 +1,14 @@
-import type { Metadata } from "next";
+import { cityMetadata } from "@/lib/city";
 import Image from "next/image";
 import Link from "next/link";
 import { ToolShell } from "@/components/tool-shell";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
+export const generateMetadata = cityMetadata({
   title: "Free tools for renting in Dubai: rent checker, budget, Roommate Swipe, StayFit",
   description: "Free tools for finding a room in Dubai: check if a rent is fair, work out your budget from your salary, swipe through roommates, and find places with a gym.",
   alternates: { canonical: "/tools" },
-};
+});
 
 const TOOLS = [
   { href: "/swipe", name: "Roommate Swipe", line: "Swipe through people looking for a flatmate. Like, match, message.", photo: "/photos/roommates.jpg" },

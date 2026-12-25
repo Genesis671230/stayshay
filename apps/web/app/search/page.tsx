@@ -49,7 +49,7 @@ export default async function SearchPage() {
             {RENT_TYPES.map((t) => (
               <li key={t}>
                 <Link href={rentPath(t)} className="inline-flex h-9 items-center rounded-full border border-line px-3.5 text-[13.5px] text-ink-2 hover:border-brand hover:text-ink">
-                  {TYPE_LABEL_PLURAL[t]} in Dubai
+                  {TYPE_LABEL_PLURAL[t]}
                 </Link>
               </li>
             ))}

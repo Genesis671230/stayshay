@@ -1,3 +1,4 @@
+import { CityText } from "@/components/city";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -76,7 +77,7 @@ export function RideServicePage({ s, p, fleet }: { s: RideService; p?: Place; fl
             <p className={`mt-6 hidden items-center gap-2 rounded-full px-3 py-1 text-[11.5px] md:inline-flex font-extrabold uppercase tracking-[0.12em] ${s.premium ? "bg-[#e9cf98] text-[#0b0b0c]" : "bg-white text-brand"}`}>
               <Icon name="car" size={13} /> {s.eyebrow}
             </p>
-            <h1 className="font-display mt-3 max-w-[880px] text-[28px] leading-[1.06] md:mt-4 md:leading-[1.03] md:text-[60px]">{s.h1(where)}</h1>
+            <h1 className="font-display mt-3 max-w-[880px] text-[28px] leading-[1.06] md:mt-4 md:leading-[1.03] md:text-[60px]">{p ? s.h1(where) : <CityText>{s.h1(where)}</CityText>}</h1>
             <p className="mt-4 hidden max-w-[680px] text-[16px] leading-relaxed text-white/85 md:block md:text-[17.5px]">{s.answer(where)}</p>
             <ul className="mt-6 hidden max-w-[820px] flex-wrap gap-2 text-[13px] md:flex">
               {s.included.slice(0, 4).map((t) => (
@@ -109,7 +110,7 @@ export function RideServicePage({ s, p, fleet }: { s: RideService; p?: Place; fl
         <section className={`${wrap} mt-14`}>
           <p className="eyebrow">Published prices</p>
           <h2 className="font-display mt-2 text-[28px] leading-tight md:text-[38px]">
-            {s.name} from {where}, by car
+            {s.name}{p ? ` from ${where}` : ""}, by car
           </h2>
           <p className="mt-2 max-w-[720px] text-[14.5px] text-muted">“From” prices {p ? `from ${p.short}` : "within Dubai"}, VAT included. Fuel, Salik tolls and parking are included unless the trip needs a permit or a ticket. Confirmed in writing before you pay.</p>
           <div className="mt-6 overflow-x-auto rounded-[20px] bg-white ring-1 ring-line">

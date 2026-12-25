@@ -277,9 +277,8 @@ export function ViewingFunnel({ listing }: { listing: Listing }) {
     if (!check.ok || !check.value) return;
     const tab = window.open("about:blank", "_blank");
     setBusy(true);
-    track("generate_lead", { method: "viewing_request", listing_id: listing.id, value: listing.priceAed, currency: "AED" });
-    await fetch("/api/inquiry", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...check.value, via: "whatsapp", refCode: ref || undefined }) }).catch(() => null);
-    trackLead("inquiry", { place_type: listing.type, area: listing.areaSlug });
+    const saved = await fetch("/api/inquiry", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...check.value, via: "whatsapp", refCode: ref || undefined }) }).catch(() => null);
+    if (saved?.ok) trackLead("inquiry", { place_type: listing.type, area: listing.areaSlug, listing_id: listing.id, value: listing.priceAed, currency: "AED" });
     setBusy(false);
     setStep(3);
     const url = stayshayWhatsapp(whatsappMessage(listing, { ...check.value, message: [check.value.message, ref && `Referral code: ${ref}`].filter(Boolean).join(". ") }), { listing: listing.id });
@@ -320,7 +319,6 @@ export function ViewingFunnel({ listing }: { listing: Listing }) {
         rel="noopener noreferrer"
         onClick={() => {
           pingWa("listing", `${listing.id} · ${listing.title}`);
-          track("generate_lead", { method: "whatsapp_direct", listing_id: listing.id, value: listing.priceAed, currency: "AED" });
         }}
         className="mt-3 flex h-13 w-full items-center justify-center gap-2 rounded-[14px] bg-whatsapp py-3.5 text-[16px] font-semibold text-white"
       >

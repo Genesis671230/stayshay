@@ -1,5 +1,7 @@
 "use client";
 
+import { track } from "@/components/analytics";
+import { PhoneField } from "@/components/phone-field";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Icon, Logo } from "./ui";
@@ -48,8 +50,10 @@ export function AuthPanel({ next, error, onDone, initialMode = "signin", compact
     }).catch(() => null);
     const j = await res?.json().catch(() => ({}));
     setBusy(false);
-    if (res?.ok) onDone();
-    else setErrors(j?.errors ?? { form: "Something went wrong. Try again." });
+    if (res?.ok) {
+      track(mode === "signup" ? "sign_up" : "login", { method: "password" });
+      onDone();
+    } else setErrors(j?.errors ?? { form: "Something went wrong. Try again." });
   };
 
   const err = (k: keyof Errors) => (errors[k] ? <span className="mt-1 block text-[12.5px] font-medium text-warn">{errors[k]}</span> : null);
@@ -84,7 +88,7 @@ export function AuthPanel({ next, error, onDone, initialMode = "signin", compact
         {mode === "signup" && (
           <label className="block">
             <span className="mb-1.5 block text-[13px] font-semibold">Phone / WhatsApp</span>
-            <input className={fieldCls} type="tel" inputMode="tel" value={f.phone} onChange={set("phone")} placeholder="050 123 4567" autoComplete="tel" />
+            <PhoneField label="Phone or WhatsApp number" value={f.phone} onChange={(phone) => setF((x) => ({ ...x, phone }))} />
             {err("phone")}
           </label>
         )}
@@ -235,7 +239,7 @@ export function AccountForm({ user, complete }: { user: { name: string; email: s
         </label>
         <label className="block">
           <span className="mb-1.5 block text-[13px] font-semibold">Phone / WhatsApp</span>
-          <input className={field} type="tel" inputMode="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} placeholder="050 123 4567" />
+          <PhoneField label="Phone or WhatsApp number" value={f.phone} onChange={(phone) => setF({ ...f, phone })} />
           {errors.phone && <span className="mt-1 block text-[12.5px] text-warn">{errors.phone}</span>}
         </label>
         <div className="flex items-center gap-3">

@@ -1,9 +1,9 @@
 "use client";
 
+import { trackLead } from "@/components/analytics";
 import { useState } from "react";
 import { AREAS } from "@stayshay/core/src/client.ts";
 import { PROPERTIES, SERVICES, type Property, type Service } from "@/lib/landlord";
-import { track } from "./analytics";
 import { FormSuccess, WaInstead } from "./form-success";
 import { PhoneField } from "./phone-field";
 
@@ -35,7 +35,7 @@ export function LandlordForm({ initialService = "tenant" }: { initialService?: S
     setBusy(false);
     if (j?.ok) {
       setSent(true);
-      track("generate_lead", { method: "landlord_proposal", service });
+      trackLead("landlord", { service });
     } else setErrors(j?.errors ?? { phone: "Couldn't send. Try WhatsApp instead." });
   };
 

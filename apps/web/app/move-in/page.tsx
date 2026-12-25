@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import { CityText } from "@/components/city";
+import { cityMetadata } from "@/lib/city";
 import Image from "next/image";
 import Link from "next/link";
 import { fromPriceByType } from "@stayshay/core/src/client.ts";
@@ -16,12 +17,12 @@ import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 
 const PATH = "/move-in";
-export const metadata: Metadata = {
+export const generateMetadata = cityMetadata({
   title: "Move-in Match: we find your room or studio in Dubai in 24 hours, or you pay nothing",
   description: "Tell us your budget, work area and move-in date. A real person sends checked rooms, partitions, bed spaces or studios in 24 hours, books the viewings and checks the contract. Full refund if you don't find a place you accept.",
   alternates: { canonical: PATH },
   openGraph: { images: ["/visuals/gen/chauffeur-arrivals.webp"] },
-};
+});
 
 const aed = (n: number) => `AED ${n.toLocaleString("en-US")}`;
 
@@ -75,7 +76,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
             <div className="absolute inset-0 bg-[linear-gradient(90deg,#06190f_40%,rgb(6_25_15/0.3))]" />
             <div className="relative mx-auto max-w-[1180px] px-5 py-14 md:px-10 md:py-20">
               <p className="inline-flex items-center gap-2 rounded-full bg-[#ff5a36] px-3 py-1 text-[11.5px] font-extrabold uppercase tracking-[0.12em]">Move-in Match</p>
-              <h1 className="font-display mt-4 max-w-[680px] text-[36px] leading-[1.04] md:text-[58px]">Your next room in Dubai, found for you in 24 hours.</h1>
+              <h1 className="font-display mt-4 max-w-[680px] text-[36px] leading-[1.04] md:text-[58px]"><CityText>{"Your next room in Dubai, found for you in 24 hours."}</CityText></h1>
               <p className="mt-4 max-w-[580px] text-[17px] leading-relaxed text-white/85">
                 Tell us your budget, where you work and when you move. A real person sends checked places, books the viewings and checks the contract. If you don&apos;t find a place you accept, you get every dirham back.
               </p>
@@ -92,7 +93,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
 
         <section className="mx-auto max-w-[1180px] px-4 py-14 md:px-8">
           <p className="text-[12.5px] font-extrabold uppercase tracking-[0.14em] text-[#e0431f]">Sound familiar?</p>
-          <h2 className="font-display mt-2 text-[30px] leading-[1.08] md:text-[42px]">Searching for a room in Dubai is a second job.</h2>
+          <h2 className="font-display mt-2 text-[30px] leading-[1.08] md:text-[42px]">Searching for a room is a second job.</h2>
           <div className="mt-6 grid gap-3 md:grid-cols-3">
             {[
               ["Listings that aren't real", "You message ten ads, three reply, one asks for a deposit before a viewing. The room was never available."],
@@ -186,7 +187,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
               <p className="font-display text-[26px] leading-tight">No place, no fee.</p>
               <p className="mt-1 text-[14.5px] text-white/80">If we can&apos;t find you a place you accept in time, we refund 100% to your card. You only risk two minutes.</p>
             </div>
-            <Link href="/newcomer" className="inline-flex h-12 shrink-0 items-center rounded-full bg-white px-6 text-[15px] font-bold text-brand">New to Dubai?</Link>
+            <Link href="/newcomer" className="inline-flex h-12 shrink-0 items-center rounded-full bg-white px-6 text-[15px] font-bold text-brand">New here?</Link>
           </div>
         </section>
 

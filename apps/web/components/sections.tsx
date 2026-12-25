@@ -165,7 +165,7 @@ const FAQ: [string, string][] = [
   ["How do I contact a lister?", "Tap WhatsApp on any listing. Your message comes to the Stayshay team with the listing number, its photo link and location. We confirm with the owner and set up the viewing, so your number is never passed around."],
   ["Should I pay a deposit to hold a room?", "Not before you’ve viewed it in person. If someone pressures you to pay first, report the listing."],
   ["Can Stayshay find a place for me?", "Yes. Answer five questions in Find me a room and we’ll show what fits now, then WhatsApp you new matches and help book viewings."],
-  ["Which cities do you cover?", "Dubai first, then Sharjah, Abu Dhabi and Ajman. Rules differ by emirate, and badges follow Dubai rules unless the listing says otherwise."],
+  ["Which cities do you cover?", "Homes are listed in Dubai, Sharjah, Abu Dhabi and Ajman. Rides cover all seven emirates. Rules differ by emirate, and badges follow Dubai rules unless the listing says otherwise."],
 ];
 
 export function Faq() {
@@ -282,18 +282,18 @@ const POPULAR: [string, string][] = [
   ["Room in JVC", "/rent/rooms/jumeirah-village-circle"],
   ["Studio in International City", "/rent/studios/international-city"],
   ["Studio in Business Bay", "/rent/studios/business-bay"],
-  ["Ladies bed space Dubai", "/rent/bed-space/ladies"],
-  ["Executive bed space Dubai", "/rent/bed-space/executive"],
-  ["Bachelor bed space Dubai", "/rent/bed-space/bachelors"],
+  ["Ladies bed spaces", "/rent/bed-space/ladies"],
+  ["Executive bed spaces", "/rent/bed-space/executive"],
+  ["Bachelor bed spaces", "/rent/bed-space/bachelors"],
   ["All-inclusive partitions", "/rent/partitions/all-inclusive"],
-  ["Couple partition Dubai", "/rent/partitions/couples"],
+  ["Couple partitions", "/rent/partitions/couples"],
   ["No deposit rooms", "/rent/rooms/no-deposit"],
   ["Bed space near Union metro", "/metro/union"],
   ["Bed space near ADCB metro", "/metro/adcb"],
   ["Rooms near Mall of the Emirates", "/metro/mall-of-the-emirates"],
   ["All metro stations", "/metro"],
-  ["Cheapest areas in Dubai", "/blog/cheapest-areas-to-rent-dubai"],
-  ["Cheap bed space Dubai", "/blog/cheap-bed-space-dubai"],
+  ["Cheapest areas", "/blog/cheapest-areas-to-rent-dubai"],
+  ["Cheap bed spaces", "/blog/cheap-bed-space-dubai"],
   ["Dubizzle vs Bayut vs Stayshay", "/blog/dubizzle-vs-bayut-vs-stayshay-rooms"],
 ];
 

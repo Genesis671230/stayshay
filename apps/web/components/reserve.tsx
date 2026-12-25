@@ -1,5 +1,7 @@
 "use client";
 
+import { PhoneField } from "@/components/phone-field";
+import { trackLead } from "@/components/analytics";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Listing } from "@stayshay/core/src/client.ts";
@@ -66,7 +68,7 @@ function ReserveSheet({ listing, fee, onClose }: { listing: Listing; fee: number
     }
     setBusy(false);
     if (j?.ok) {
-      track("generate_lead", { method: "reserve_free", listing_id: listing.id });
+      trackLead("reservation", { listing_id: listing.id });
       return setDone(j.reservationId);
     }
     setErrors(j?.errors ?? { form: "Payments are briefly unavailable. Please WhatsApp us and we’ll hold it for you." });
@@ -104,7 +106,7 @@ function ReserveSheet({ listing, fee, onClose }: { listing: Listing; fee: number
             </label>
             <label className="block">
               <span className="mb-1 block text-[13px] font-semibold">WhatsApp number</span>
-              <input value={f.phone} onChange={set("phone")} type="tel" inputMode="tel" autoComplete="tel" placeholder="+971 50 123 4567" className={field} />
+              <PhoneField value={f.phone} onChange={(phone) => setF((x) => ({ ...x, phone }))} />
               {err("phone")}
             </label>
             <label className="block">

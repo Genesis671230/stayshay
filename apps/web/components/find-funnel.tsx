@@ -10,7 +10,6 @@ import { ListingCard } from "@/components/listing-card";
 import { searchHref, useMarketplace } from "@/components/marketplace";
 import { Icon, aed } from "@/components/ui";
 import { stayshayWhatsapp } from "@/lib/contact";
-import { track } from "@/components/analytics";
 import { PhoneField } from "./phone-field";
 
 const TYPES: { type: ListingType; hint: string }[] = [
@@ -71,7 +70,6 @@ export function FindFunnel() {
       setBusy(false);
       return setErrors({ phone: "That didn’t send. Please try again, or WhatsApp us." });
     }
-    track("generate_lead", { method: "find_me_a_room" });
     trackLead(check.value.kind, { place_type: "types" in check.value ? check.value.types[0] ?? "any" : "any", area: "areaSlugs" in check.value ? check.value.areaSlugs[0] ?? "" : "" });
     setBusy(false);
     setStep(6);

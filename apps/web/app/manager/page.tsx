@@ -88,7 +88,7 @@ export default async function Page() {
 
         <section className="mx-auto max-w-[1080px] px-4 py-14 md:px-8 md:py-20">
           <p className="eyebrow">What you get</p>
-          <h2 className="font-display mt-2 text-[32px] leading-[1.08] md:text-[44px]">Built for how Dubai bed spaces really work</h2>
+          <h2 className="font-display mt-2 text-[32px] leading-[1.08] md:text-[44px]">Built for how bed spaces really work</h2>
           <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {points.map(([t, d]) => (
               <div key={t} className="rounded-[22px] border border-line p-5">

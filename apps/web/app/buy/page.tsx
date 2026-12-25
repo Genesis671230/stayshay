@@ -49,7 +49,7 @@ export default async function BuyPage({ searchParams }: { searchParams: Promise<
       />
       <main className="bg-[#f7faf8]">
         <section className="mx-auto max-w-[1240px] px-4 pt-5 md:px-8 md:pt-8">
-          <h1 className="font-display text-[27px] leading-[1.1] md:text-[40px]">Homes for sale in Dubai</h1>
+          <h1 className="font-display text-[27px] leading-[1.1] md:text-[40px]">Homes for sale</h1>
           <p className="mt-1 text-[15px] text-ink-2">{items.length ? `${items.length} live now. ` : ""}New projects, off-plan and ready homes.</p>
           <p className="mt-2 flex flex-wrap gap-x-5 text-[14.5px] font-semibold text-brand">
             <a href="/mortgage-calculator" className="py-2 underline-offset-4 hover:underline">Mortgage calculator</a>
@@ -94,7 +94,7 @@ export default async function BuyPage({ searchParams }: { searchParams: Promise<
         )}
 
         <section className="mx-auto max-w-[900px] px-4 pb-16 md:px-8">
-          <h2 className="text-[26px] font-extrabold tracking-tight text-ink">Buying in Dubai: the short answers</h2>
+          <h2 className="text-[26px] font-extrabold tracking-tight text-ink">Buying a home: the short answers</h2>
           <div className="mt-5 divide-y divide-line rounded-[22px] bg-white ring-1 ring-line">
             {FAQ.map(([q, a]) => (
               <details key={q} className="group p-5">

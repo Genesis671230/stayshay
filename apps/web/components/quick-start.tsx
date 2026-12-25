@@ -30,7 +30,7 @@ export function QuickStart({ title = "Everything for your move, in one place", e
             <span className="mt-1 text-[12px] leading-snug text-muted">{q.line}</span>
           </Link>
         ))}
-        <WaButton text="Hi Stayshay, I'm moving to Dubai and need help with " kind="help" label="quick_start" className={tile}>
+        <WaButton text="Hi Stayshay, I'm moving to the UAE and need help with " kind="help" label="quick_start" className={tile}>
           <Image src={ic("chat")} alt="" width={112} height={112} className="size-[92px] object-contain transition duration-500 group-hover:scale-110 md:size-[104px]" />
           <span className="mt-1 text-[14px] font-bold leading-tight tracking-[-0.01em] text-ink">Ask our team</span>
           <span className="mt-1 text-[12px] leading-snug text-muted">A real person on WhatsApp</span>

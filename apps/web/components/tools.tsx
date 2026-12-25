@@ -289,7 +289,7 @@ export function MoveInCost() {
             ))}
           </ul>
           <div className="mt-5 flex flex-wrap gap-2">
-            <a href={stayshayWhatsapp(brief)} target="_blank" rel="noopener noreferrer" onClick={() => track("generate_lead", { method: "move_in_cost" })} className="inline-flex h-10 items-center rounded-[12px] bg-[#d3f0b9] px-4 text-[13.5px] font-bold text-[#0f3426]">
+            <a href={stayshayWhatsapp(brief)} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center rounded-[12px] bg-[#d3f0b9] px-4 text-[13.5px] font-bold text-[#0f3426]">
               Find me a home at this rent
             </a>
             <a href={`https://wa.me/?text=${encodeURIComponent(share)}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center rounded-[12px] border border-white/25 px-4 text-[13.5px] font-semibold">

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { cityMetadata } from "@/lib/city";
 import Image from "next/image";
 import Link from "next/link";
 import { AskCard } from "@/components/ask-card";
@@ -11,11 +11,11 @@ import { JsonLd } from "@/components/json-ld";
 import { CARE_TREATMENTS, SERVICES, childrenOf } from "@/lib/services";
 import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const generateMetadata = cityMetadata({
   title: "Beauty, spa & wellness at home in Dubai: hair salon, manicure, pedicure, massage, bridal makeup",
   description: "Hair salon, men's grooming, manicure, pedicure, bridal makeup, facials, waxing, massage, spa, physiotherapy and elderly care at home in Dubai. Women professionals on request, price on WhatsApp before the visit.",
   alternates: { canonical: "/care" },
-};
+});
 
 const FAQ: [string, string][] = [
   ["What beauty and wellness services can I book at home?", "Hair salon (cuts, blow-dry, colour, keratin), men's grooming, manicure, pedicure, makeup and bridal makeup, facials, waxing and threading, massage, spa packages, physiotherapy and caregivers for elderly relatives."],

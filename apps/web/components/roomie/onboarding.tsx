@@ -1,5 +1,7 @@
 "use client";
 
+import { PhoneField } from "@/components/phone-field";
+import { trackLead } from "@/components/analytics";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LIFESTYLE_LABEL, validateLead, type Area } from "@stayshay/core/src/client.ts";
 import { AREA_BY_SLUG } from "@stayshay/core/src/client.ts";
@@ -209,7 +211,7 @@ export function RoomieOnboarding({
       if (d.budget < 300 || d.budget > 30000) e.budget = "Pick a monthly budget";
       if (!d.moveIn || d.moveIn < addDays(-1)) e.moveIn = "Pick a date from today on";
     }
-    if (s === "areas" && !d.anywhere && !d.areas.length) e.areas = "Add at least one area, or choose Anywhere in Dubai";
+    if (s === "areas" && !d.anywhere && !d.areas.length) e.areas = "Add at least one area, or choose Anywhere";
     if (s === "prefs" && !d.visibility) e.visibility = "Choose who can find you";
     if (s === "contact") {
       const digits = d.phone.replace(/\D/g, "");
@@ -285,7 +287,8 @@ export function RoomieOnboarding({
     try {
       localStorage.removeItem(DRAFT_KEY);
     } catch {}
-    track(editing ? "roomie_profile_updated" : "roomie_profile_created", { mode: d.mode });
+    if (editing) track("roomie_profile_updated", { mode: d.mode });
+    else trackLead("roommate", { mode: d.mode });
     onDone({ updated: !!j.updated });
   };
 
@@ -585,7 +588,7 @@ export function RoomieOnboarding({
               className={`mt-5 flex w-full items-center justify-between rounded-[18px] border p-4 text-left transition ${d.anywhere ? "border-lime bg-lime/10" : "border-white/12 bg-white/[0.04]"}`}
             >
               <span>
-                <span className="block text-[15.5px] font-semibold">Anywhere in Dubai</span>
+                <span className="block text-[15.5px] font-semibold">Anywhere</span>
                 <span className="text-[13px] text-white/55">I’m flexible on the area</span>
               </span>
               <span className={`flex h-6 w-6 items-center justify-center rounded-full ${d.anywhere ? "bg-lime text-brand-deep" : "border border-white/30"}`}>{d.anywhere && <Icon name="check" size={14} />}</span>
@@ -780,7 +783,7 @@ export function RoomieOnboarding({
             <P>Your number is never shown on your profile. We only use it to tell you about connections and to help you meet safely.</P>
             <label className="mt-6 block">
               <L>WhatsApp number</L>
-              <input className={input} type="tel" inputMode="tel" autoComplete="tel" value={d.phone} onChange={(e) => set("phone", e.target.value)} placeholder="050 123 4567" />
+              <PhoneField dark value={d.phone} onChange={(v) => set("phone", v)} />
               {err("phone")}
             </label>
             {me?.email && (

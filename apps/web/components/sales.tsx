@@ -1,6 +1,8 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- partner photos are hot-linked from their CDN as supplied */
 
+import { PhoneField } from "@/components/phone-field";
+import { trackLead } from "@/components/analytics";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
@@ -428,6 +430,7 @@ export function UpfrontCosts({ x }: { x: PublicSale }) {
 export function SaleContact({ x, wa, waDisplay }: { x: PublicSale; wa: string; waDisplay: string }) {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [phone, setPhone] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   useEffect(() => track(x.id, "views"), [x.id]);
   const ref = `#${x.id}`;
@@ -439,7 +442,10 @@ export function SaleContact({ x, wa, waDisplay }: { x: PublicSale; wa: string; w
     const r = await fetch("/api/sales/inquiry", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...f, id: x.id }) }).catch(() => null);
     const j = await r?.json().catch(() => null);
     setBusy(false);
-    if (j?.ok) setSent(true);
+    if (j?.ok) {
+      setSent(true);
+      trackLead("buyer", { listing_id: x.id });
+    }
     else setErrors(j?.errors ?? { name: "Something went wrong. Try WhatsApp instead." });
   };
   const btn = "flex h-12 items-center justify-center gap-2 rounded-[14px] text-[14.5px] font-bold transition";
@@ -486,7 +492,8 @@ export function SaleContact({ x, wa, waDisplay }: { x: PublicSale; wa: string; w
             <p className="text-[14px] font-bold text-ink">Get the price list, floor plans and payment plan</p>
             <input name="name" placeholder="Your name" className={input} autoComplete="name" />
             {errors.name && <p className="text-[12px] text-red-600">{errors.name}</p>}
-            <input name="phone" placeholder="WhatsApp number" inputMode="tel" className={input} autoComplete="tel" />
+            <PhoneField value={phone} onChange={setPhone} invalid={!!errors.phone} />
+            <input type="hidden" name="phone" value={phone} />
             {errors.phone && <p className="text-[12px] text-red-600">{errors.phone}</p>}
             <div className="grid grid-cols-2 gap-2">
               <select name="intent" className={input} defaultValue="">

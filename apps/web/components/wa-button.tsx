@@ -5,6 +5,7 @@ import { track } from "./analytics";
 
 /** Tell the team (Telegram) and analytics that someone opened WhatsApp, without slowing the tap down. */
 export function pingWa(kind: string, label: string) {
+  window.ssWa = Date.now();
   track("whatsapp_click", { method: kind, label });
   try {
     let sid = "";

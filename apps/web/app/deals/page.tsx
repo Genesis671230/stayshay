@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { cityMetadata } from "@/lib/city";
 import Link from "next/link";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/sections";
@@ -17,11 +17,11 @@ import { CARE_TREATMENTS } from "@/lib/services";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const generateMetadata = cityMetadata({
   title: "Dubai deals this month: homes, rides, trips and care at home",
   description: "Homes priced under similar ones nearby, private rides, day trips by car and care at home in Dubai, on one page. Offers show their real end date.",
   alternates: { canonical: "/deals" },
-};
+});
 
 const aed = (n: number) => `AED ${n.toLocaleString("en-US")}`;
 const offer = (d: Deal): RowCard => ({ key: d.key, title: d.title, line: d.line, photo: d.photo, tag: d.tag.charAt(0) + d.tag.slice(1).toLowerCase(), href: d.href, price: "See the offer" });

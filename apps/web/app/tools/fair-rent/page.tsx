@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
+import { cityMetadata } from "@/lib/city";
 import { ToolShell } from "@/components/tool-shell";
 import { FairRent } from "@/components/tools";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
+export const generateMetadata = cityMetadata({
   title: "Is my rent fair? Free Dubai rent checker for rooms and bed spaces",
   description: "Paste any ad or enter the rent: see if a bed space, partition, room or studio in Dubai is a steal, fair or overpriced, compared with live listings in the same area.",
   alternates: { canonical: "/tools/fair-rent" },
-};
+});
 
 export default function Page() {
   return (

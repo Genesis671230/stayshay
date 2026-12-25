@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import { CityText } from "@/components/city";
+import { cityMetadata } from "@/lib/city";
 import { CarLine } from "@/components/car-line";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/sections";
@@ -14,12 +15,12 @@ import { RENTAL_EXTRA, RENTAL_REQUIREMENTS } from "@/lib/ride-content";
 import { RP } from "@/lib/ride-photos";
 import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const generateMetadata = cityMetadata({
   title: "Car rental Dubai from AED 200/day · monthly from AED 1,100 · car lift & chauffeur",
   description: "Rent a car in Dubai, Abu Dhabi or Sharjah by the day, week or month, book a monthly car lift to work, or a chauffeur and luxury car. Deposit and km in writing, delivered. Quotes on WhatsApp.",
   alternates: { canonical: "/car-rental" },
   keywords: ["car rental dubai", "monthly car rental dubai", "car rental dubai no deposit", "car lift dubai", "car with driver dubai", "luxury car rental dubai", "car rental abu dhabi", "car rental sharjah"],
-};
+});
 
 const FAQ: [string, string][] = [
   ["What is the cheapest way to have a car in Dubai?", "For a month or more, monthly rental is usually cheapest: economy cars start from AED 1,100 a month with insurance and servicing included. If you only need to get to work, a shared monthly car lift seat (starting from AED 450 a month) costs even less."],
@@ -60,7 +61,7 @@ export default function Page() {
           </div>
         </section>
         <section className="mx-auto max-w-[1180px] px-4 pb-14 md:px-8">
-          <h2 className="font-display text-[26px] leading-[1.1] md:text-[36px]">Car rental prices in Dubai, 2026</h2>
+          <h2 className="font-display text-[26px] leading-[1.1] md:text-[36px]"><CityText>{"Car rental prices in Dubai, 2026"}</CityText></h2>
           <div className="mt-6">
             <RentalPriceTable rows={RENTAL_EXTRA["monthly-car-rental-dubai"].table!} note="Typical market prices before 5% VAT. Your quote names the company, the exact car, the deposit and the mileage." />
           </div>

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { cityMetadata } from "@/lib/city";
 import Link from "next/link";
 import { DocPage } from "@/components/doc-page";
 import { SellFlow } from "@/components/sell-flow";
@@ -6,11 +6,11 @@ import { saleAreas } from "@/lib/valuation";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const generateMetadata = cityMetadata({
   title: "What's my home worth? Free Dubai property valuation",
   description: "Get an instant price estimate for your Dubai apartment, villa or townhouse from homes for sale now, then a free valuation from Stayshay's team to sell or rent it out.",
   alternates: { canonical: "/sell" },
-};
+});
 
 const STEPS: [string, string][] = [
   ["Instant estimate", "From the asking prices of similar homes for sale in your area right now."],

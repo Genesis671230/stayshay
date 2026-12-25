@@ -1,6 +1,6 @@
+import { cityMetadata } from "@/lib/city";
 import Image from "next/image";
 import Link from "next/link";
-import type { Metadata } from "next";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/sections";
 import { MarketplaceProvider } from "@/components/marketplace";
@@ -13,11 +13,11 @@ import { PASS_PERKS, areaPhoto, rankedAreas } from "@/lib/community-meta";
 import { breadcrumbLd, faqLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
+export const generateMetadata = cityMetadata({
   title: "Neighbourhood communities in Dubai: meet roommates and residents before you move",
   description: "Join your Dubai neighbourhood’s Stayshay community: see every roommate profile, chat with residents, ask about buildings and landlords before you pay a deposit. AED 25 a month.",
   alternates: { canonical: "/community" },
-};
+});
 
 const FAQ: [string, string][] = [
   ["What is the Stayshay Pass?", "A monthly membership (AED 25) for one neighbourhood community. It unlocks every roommate profile on Stayshay, the community’s group chat and Q&A, the member list, and introductions to tenants by our team."],

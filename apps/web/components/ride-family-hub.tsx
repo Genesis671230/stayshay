@@ -193,7 +193,7 @@ export function RideFamilyHub({ f }: { f: RideFamily }) {
           </div>
         </section>
 
-        {f !== "car-service" && <GuideSections title={f === "car-lift" ? "Before you pay for a car lift" : "Landing in Dubai: what to know"} blocks={f === "car-lift" ? CAR_LIFT_HUB_GUIDE : AIRPORT_HUB_GUIDE} />}
+        {f !== "car-service" && <GuideSections title={f === "car-lift" ? "Before you pay for a car lift" : "Landing here: what to know"} blocks={f === "car-lift" ? CAR_LIFT_HUB_GUIDE : AIRPORT_HUB_GUIDE} />}
         <Guarantee />
         <MoveBundle />
         <section className="mx-auto max-w-[860px] px-4 pb-16 md:px-8">

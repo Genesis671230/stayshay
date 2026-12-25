@@ -1,5 +1,6 @@
 "use client";
 
+import { CityPicker } from "@/components/city";
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
@@ -59,7 +60,7 @@ const RENT: Tile[] = [
     photo: "/photos/ladies.jpg",
   },
   {
-    label: "Moving to Dubai",
+    label: "New in the UAE",
     href: "/move",
     hint: "Your first home, before you land",
     photo: "/photos/executive.jpg",
@@ -500,6 +501,7 @@ export function Header({ tone }: { tone?: "dark" | "photo" } = {}) {
         </div>
 
         <div className="flex items-center gap-2 justify-self-end">
+          <CityPicker light={overlay} className={`lg:max-[1399px]:hidden ${bare && !overlay ? "max-lg:text-white" : ""}`} />
           <Link href="/list" className={`hidden h-11 items-center whitespace-nowrap rounded-[12px] border px-4 text-[16px] font-semibold transition xl:inline-flex ${overlay ? "border-white/60 text-white hover:bg-white hover:text-ink" : "border-line-strong text-ink hover:border-ink"}`}>
             List your place
           </Link>
@@ -546,6 +548,7 @@ export function Header({ tone }: { tone?: "dark" | "photo" } = {}) {
                     {l}
                   </Link>
                 ))}
+                <div className="mx-3 my-2 min-[1400px]:hidden"><CityPicker row /></div>
                 <div className="my-2 h-px bg-line" />
                 {ACCOUNT_LINKS.map(([l, h, hint]) => (
                   <Link key={h} href={h} onClick={close} className="block px-5 py-2 hover:bg-surface">
@@ -636,6 +639,7 @@ export function Header({ tone }: { tone?: "dark" | "photo" } = {}) {
                 </button>
               </div>
 
+              <div className="mx-5 mb-3 mt-1"><CityPicker row /></div>
               <div className="mx-5 mt-1 grid grid-cols-4 gap-1 rounded-full bg-surface p-1">
                 {(
                   [

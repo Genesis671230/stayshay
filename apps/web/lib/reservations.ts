@@ -11,7 +11,7 @@ import { stripeEnabled, type CheckoutSession } from "./stripe";
  * from the website, the Shay chat, ChatGPT/Claude (MCP tool reserve_place) or a custom GPT (OpenAPI /api/reserve).
  * Stored in reservations.json. Paid = confirmed with Stripe (webhook or the return page), never trusted from the browser.
  */
-export type ReservationStatus = "pending_payment" | "reserved" | "paid" | "cancelled" | "refunded";
+export type ReservationStatus = "pending_payment" | "reserved" | "paid" | "moved_in" | "cancelled" | "refunded";
 
 export interface Reservation {
   id: string;
@@ -28,7 +28,9 @@ export interface Reservation {
   note?: string;
   userId?: string | null;
   ownerUserId?: string | null;
-  channel: "web" | "chat" | "mcp" | "api";
+  channel: "web" | "chat" | "mcp" | "api" | "admin";
+  /** Private to the team. */
+  adminNote?: string;
   src?: string | null;
   status: ReservationStatus;
   checkoutId?: string | null;
@@ -145,4 +147,18 @@ export async function reservationsFor(userId: string, email: string) {
     mine: all.filter((r) => r.userId === userId || (!!email && r.email === email.toLowerCase())).slice(0, 30),
     onMyListings: all.filter((r) => r.ownerUserId === userId && r.status !== "pending_payment" && r.status !== "cancelled").slice(0, 50),
   };
+}
+
+/** Admin: move a reservation along or correct it. Money states come from Stripe only, never from here. */
+export async function editReservation(id: string, patch: Partial<Pick<Reservation, "status" | "moveIn" | "adminNote" | "name" | "phone" | "email">>): Promise<Reservation | null> {
+  let found: Reservation | null = null;
+  await updateJson<Reservation[]>(FILE, [], (all) => all.map((r) => (r.id === id ? (found = { ...r, ...patch }) : r)));
+  return found;
+}
+
+/** Admin: a reservation taken by phone or WhatsApp. No fee, no message to anyone. */
+export async function addManualReservation(listing: Listing, v: Pick<Reservation, "name" | "phone" | "email" | "moveIn" | "adminNote">): Promise<Reservation> {
+  const r: Reservation = { id: `R${randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase()}`, listingId: listing.id, listingTitle: listing.title, type: listing.type, areaSlug: listing.areaSlug, rentAed: listing.priceAed, feeAed: 0, ...v, userId: null, ownerUserId: listing.ownerUserId ?? null, channel: "admin", src: null, status: "reserved", createdAt: new Date().toISOString() };
+  await updateJson<Reservation[]>(FILE, [], (all) => [r, ...all].slice(0, 20000));
+  return r;
 }

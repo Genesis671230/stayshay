@@ -1,10 +1,11 @@
 "use client";
 
+import { PhoneField } from "@/components/phone-field";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, CheckCircle2, Film, ImageIcon, ImagePlus, Loader2, Minus, Play, Plus, ShieldCheck, Star, UploadCloud, Video, X } from "lucide-react";
 import { QuickSignIn, useMe } from "@/components/quick-signin";
-import { AMENITY_LABEL, AREA_BY_SLUG, PHOTOS, TYPE_LABEL, coverFor, median, type Amenity, type Area, type Gender, type ListingType } from "@stayshay/core/src/client.ts";
+import { AMENITY_LABEL, AREA_BY_SLUG, PHOTOS, bedroomsIn, coverFor, median, type Amenity, type Area, type Gender, type ListingType } from "@stayshay/core/src/client.ts";
 import { AsideStat, FunnelShell, OptionCard } from "@/components/funnel";
 import { AreaCombobox } from "@/components/search-bar";
 import { useMarketplace } from "@/components/marketplace";
@@ -20,13 +21,23 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { Shay } from "@/components/shay";
 import { stayshayWhatsapp } from "@/lib/contact";
+import { shrink } from "@/lib/shrink";
+import { trackLead, trackStep } from "@/components/analytics";
 
-const TYPES: { type: ListingType; hint: string }[] = [
-  { type: "bed_space", hint: "Beds in a shared room" },
-  { type: "partition", hint: "Needs landlord consent and a permit" },
-  { type: "room", hint: "A private room in a shared flat" },
-  { type: "studio", hint: "A whole studio or apartment" },
+/** What people rent out, smallest first. Homes with bedrooms are stored as a studio (a whole home) with "2BHK" in the title. */
+const TYPES: { id: string; type: ListingType; label: string; hint: string; beds?: number; villa?: boolean }[] = [
+  { id: "bed_space", type: "bed_space", label: "Bed space", hint: "A bed in a shared room" },
+  { id: "partition", type: "partition", label: "Partition", hint: "Needs the landlord’s consent and a permit" },
+  { id: "room", type: "room", label: "Private room", hint: "A room in a shared flat" },
+  { id: "studio", type: "studio", label: "Studio", hint: "A whole studio" },
+  { id: "bhk1", type: "studio", label: "1 bedroom apartment", hint: "A whole flat", beds: 1 },
+  { id: "bhk2", type: "studio", label: "2 bedroom apartment", hint: "A whole flat", beds: 2 },
+  { id: "bhk3", type: "studio", label: "3 bedrooms or more", hint: "A whole flat", beds: 3 },
+  { id: "villa", type: "studio", label: "Villa or townhouse", hint: "A whole house", beds: 3, villa: true },
 ];
+const SHARED_BATHS = ["Shared Bathroom", "Private Bathroom", "Attached Bathroom"];
+const OWN_BATHS = ["1 bathroom", "2 bathrooms", "3 bathrooms or more"];
+const STEP_NAMES = ["", "kind", "area", "rent", "tenants", "photos", "contact"];
 const HOUSEHOLD: { v: Gender | "couple"; label: string }[] = [
   { v: "male", label: "Male" },
   { v: "female", label: "Female" },
@@ -35,10 +46,21 @@ const HOUSEHOLD: { v: Gender | "couple"; label: string }[] = [
 ];
 const TOTAL = 6;
 
-export function ListFunnel() {
+export function ListFunnel({ onExit }: { onExit?: () => void }) {
   const { all: LISTINGS } = useMarketplace();
   const [step, setStep] = useState(1);
-  const [type, setType] = useState<ListingType | null>(null);
+  const [kind, setKind] = useState<(typeof TYPES)[number] | null>(null);
+  const type = kind?.type ?? null;
+  const own = type === "studio";
+  const [beds, setBeds] = useState(1);
+  const [furnished, setFurnished] = useState(true);
+  const [size, setSize] = useState("");
+  const pickKind = (k: (typeof TYPES)[number]) => {
+    setKind(k);
+    setBeds(k.beds ?? 0);
+    setBathroom(k.type === "studio" ? OWN_BATHS[0] : SHARED_BATHS[0]);
+    if (k.type === "studio") setHousehold((h) => (h === "male" || h === "female" ? "any" : h));
+  };
   const [area, setArea] = useState<Area | null>(null);
   const [rent, setRent] = useState("");
   const [billsIncluded, setBills] = useState(true);
@@ -78,7 +100,11 @@ export function ListFunnel() {
       const d = JSON.parse(sessionStorage.getItem(DRAFT) ?? "null");
       if (!d) return;
       sessionStorage.removeItem(DRAFT);
-      setType(d.type);
+      const k = TYPES.find((x) => x.id === d.kind);
+      if (k) setKind(k);
+      setBeds(d.beds ?? 0);
+      setFurnished(d.furnished !== false);
+      setSize(d.size ?? "");
       setArea(d.areaSlug ? (AREA_BY_SLUG.get(d.areaSlug) ?? null) : null);
       setRent(d.rent);
       setBills(d.billsIncluded);
@@ -97,7 +123,7 @@ export function ListFunnel() {
   }, []);
   const saveDraft = () => {
     try {
-      sessionStorage.setItem(DRAFT, JSON.stringify({ type, areaSlug: area?.slug, rent, billsIncluded, deposit, spaces, household, photos, videos: readyVideos.map(({ preview: _p, ...v }) => v), title, description, bathroom, availability, amenities }));
+      sessionStorage.setItem(DRAFT, JSON.stringify({ kind: kind?.id, beds, furnished, size, areaSlug: area?.slug, rent, billsIncluded, deposit, spaces, household, photos, videos: readyVideos.map(({ preview: _p, ...v }) => v), title, description, bathroom, availability, amenities }));
     } catch {
       /* too big for session storage: they'll re-add photos */
     }
@@ -113,7 +139,8 @@ export function ListFunnel() {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const t = q.get("type");
-    if (t && TYPES.some((x) => x.type === t)) setType(t as ListingType);
+    const k = TYPES.find((x) => x.id === t || x.type === t);
+    if (k) pickKind(k);
     // Stayshay Manager's "List on Stayshay" also passes the area and asking rent of the empty space.
     const a = q.get("area") && AREA_BY_SLUG.get(q.get("area")!);
     if (a) setArea(a);
@@ -123,8 +150,10 @@ export function ListFunnel() {
   // Market guidance from live listings: same type, same area first, then city-wide.
   const market = useMemo(() => {
     if (!type) return null;
-    const local = area ? LISTINGS.filter((l) => l.type === type && l.areaSlug === area.slug) : [];
-    const pool = local.length >= 3 ? local : LISTINGS.filter((l) => l.type === type);
+    const same = LISTINGS.filter((l) => l.type === type && (type !== "studio" || (bedroomsIn(l) ?? 0) === (kind?.beds ?? 0)) && !kind?.villa);
+    if (same.length < 3) return null;
+    const local = area ? same.filter((l) => l.areaSlug === area.slug) : [];
+    const pool = local.length >= 3 ? local : same;
     const prices = pool.map((l) => l.priceAed);
     return {
       scope: local.length >= 3 && area ? area.name : "across the UAE",
@@ -134,7 +163,12 @@ export function ListFunnel() {
       high: prices.length ? Math.max(...prices) : null,
       billsShare: pool.length ? Math.round((pool.filter((l) => l.billsIncluded).length / pool.length) * 100) : 0,
     };
-  }, [type, area]);
+  }, [type, kind, area, LISTINGS]);
+
+  useEffect(() => {
+    if (step > 1 && step <= TOTAL) trackStep("list_home", step - 1, STEP_NAMES[step - 1], { home_kind: kind?.id });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one report per step
+  }, [step]);
 
   const submit = async () => {
     const e: Record<string, string> = {};
@@ -156,8 +190,9 @@ export function ListFunnel() {
         bedsAvailable: spaces,
         gender: household === "male" || household === "female" ? household : "any",
         occupancy: household === "couple" ? "couple" : undefined,
-        title,
-        description,
+        title: beds && bedroomsIn({ title }) !== beds ? `${beds}BHK ${kind?.villa ? "villa" : "apartment"}, ${title}` : title,
+        description: [description, own && size && `Size: ${Number(size).toLocaleString("en-US")} sq ft.`].filter(Boolean).join("\n"),
+        furnished,
         bathroom,
         availability,
         amenities,
@@ -177,6 +212,7 @@ export function ListFunnel() {
       if (j?.errors?.photos || j?.errors?.title) setStep(5);
       return;
     }
+    trackLead("owner", { home_kind: kind?.id, area: area?.slug });
     setSubmitted(j.id);
     setStep(7);
   };
@@ -184,7 +220,7 @@ export function ListFunnel() {
   // Curated brand interior behind the proof panel; listing photos stay on the option cards.
   const image = PHOTOS.hero[step % PHOTOS.hero.length];
   const aside = market?.median ? (
-    <AsideStat value={aed(market.median)} label={`Typical ${TYPE_LABEL[type!].toLowerCase()} rent ${market.scope}`} note={`Median of ${market.n} live listings. ${market.billsShare}% include bills.`} />
+    <AsideStat value={aed(market.median)} label={`Typical ${kind!.label.toLowerCase()} rent ${market.scope}`} note={`Median of ${market.n} live listings. ${market.billsShare}% include bills.`} />
   ) : (
     <AsideStat value="Free" label="to list on Stayshay" note="No commission, no card. Inquiries arrive on WhatsApp with move-in date and budget." />
   );
@@ -246,7 +282,7 @@ export function ListFunnel() {
             <div className="p-4">
               <p className="text-[15.5px] font-bold">{title}</p>
               <p className="text-[13px] text-muted">
-                {type ? TYPE_LABEL[type] : ""} · {area?.name}
+                {kind?.label}, {area?.name}
               </p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {billsIncluded && <Chip>Bills included</Chip>}
@@ -268,10 +304,10 @@ export function ListFunnel() {
   return (
     <>
       {step === 1 && (
-        <FunnelShell step={1} total={TOTAL} title="What are you renting out?" subtitle="List for free. Takes about two minutes." aside={aside} image={image} onNext={() => setStep(2)} nextDisabled={!type}>
-          <div className="space-y-3">
+        <FunnelShell step={1} total={TOTAL} title="What kind of place is it?" subtitle="Free to list. It takes about two minutes." aside={aside} image={image} onBack={onExit} onNext={() => setStep(2)} nextDisabled={!kind}>
+          <div className="grid gap-2 sm:grid-cols-2">
             {TYPES.map((t) => (
-              <OptionCard key={t.type} selected={type === t.type} onClick={() => setType(t.type)} title={TYPE_LABEL[t.type]} hint={t.hint} image={coverFor(LISTINGS, t.type, 1)} />
+              <OptionCard key={t.id} selected={kind?.id === t.id} onClick={() => pickKind(t)} title={t.label} hint={t.hint} />
             ))}
           </div>
         </FunnelShell>
@@ -286,9 +322,9 @@ export function ListFunnel() {
             <p className="mt-5 rounded-[16px] bg-surface px-4 py-3 text-[14px]">
               <span className="font-figure font-semibold">{LISTINGS.filter((l) => l.areaSlug === area.slug).length}</span> places are listed in {area.name} right now.
               {" "}
-              {LISTINGS.filter((l) => l.areaSlug === area.slug && l.type === type).length > 0 && (
+              {!own && LISTINGS.filter((l) => l.areaSlug === area.slug && l.type === type).length > 0 && (
                 <>
-                  <span className="font-figure font-semibold">{LISTINGS.filter((l) => l.areaSlug === area.slug && l.type === type).length}</span> of them are {TYPE_LABEL[type].toLowerCase()}s.
+                  <span className="font-figure font-semibold">{LISTINGS.filter((l) => l.areaSlug === area.slug && l.type === type).length}</span> of them are {kind?.label.toLowerCase()} homes.
                 </>
               )}
             </p>
@@ -331,13 +367,36 @@ export function ListFunnel() {
               </button>
             ))}
           </div>
+          <div className="mt-3 grid grid-cols-2 gap-1 rounded-[12px] bg-surface p-1">
+            {[true, false].map((b) => (
+              <button key={String(b)} type="button" aria-pressed={furnished === b} onClick={() => setFurnished(b)} className={cn("h-11 rounded-[8px] text-[14px] font-semibold", furnished === b ? "bg-brand text-white" : "text-ink")}>
+                {b ? "Furnished" : "Unfurnished"}
+              </button>
+            ))}
+          </div>
+          {own && (
+            <div className="mt-5 grid grid-cols-2 gap-4">
+              {kind?.beds === 3 && (
+                <div className="space-y-2">
+                  <Label htmlFor="beds">Bedrooms</Label>
+                  <select id="beds" value={beds} onChange={(e) => setBeds(Number(e.target.value))} className="h-12 w-full rounded-[12px] border border-line bg-white px-3 text-[16px]">
+                    {(kind.villa ? [1, 2, 3, 4, 5] : [3, 4, 5]).map((n) => <option key={n} value={n}>{n}</option>)}
+                  </select>
+                </div>
+              )}
+              <div className="space-y-2">
+                <Label htmlFor="size">Size in sq ft <span className="font-normal text-muted">(optional)</span></Label>
+                <Input id="size" className="h-12 text-[16px]" inputMode="numeric" value={size} onChange={(e) => setSize(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="850" />
+              </div>
+            </div>
+          )}
           <div className="mt-5 grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="deposit">Deposit (AED)</Label>
               <Input id="deposit" className="font-figure h-12 text-[16px]" inputMode="numeric" value={deposit} onChange={(e) => setDeposit(e.target.value.replace(/\D/g, ""))} placeholder="0" />
             </div>
             <div className="space-y-2">
-              <Label>{type === "bed_space" ? "Beds available" : "Spaces available"}</Label>
+              <Label>{type === "bed_space" ? "Beds available" : own ? "Homes like this" : "Spaces available"}</Label>
               <div className="flex h-12 items-center justify-between rounded-[14px] border border-border bg-white px-1.5">
                 <Button variant="ghost" size="icon" onClick={() => setSpaces(Math.max(1, spaces - 1))} aria-label="Fewer">
                   <Minus />
@@ -362,7 +421,7 @@ export function ListFunnel() {
           {type === "partition" && (
             <Card className="mt-6 flex gap-3 border-warn/20 bg-warn-bg/50 p-4 text-[13.5px] leading-relaxed text-ink-2">
               <ShieldCheck className="mt-0.5 size-4 shrink-0 text-warn" />
-              Partitions need the landlord’s written consent and a permit under Dubai’s shared-housing rules. You can share them after signing up to earn the Verified compliant badge.
+              Partitions need the landlord’s written consent and a permit under the shared-housing rules. You can share them after signing up to earn the Verified compliant badge.
             </Card>
           )}
         </FunnelShell>
@@ -391,7 +450,7 @@ export function ListFunnel() {
             <MediaUploader photos={photos} setPhotos={setPhotos} videos={videos} setVideos={setVideos} error={errors.photos} />
             <div className="space-y-2">
               <Label htmlFor="title">Title</Label>
-              <Input id="title" className="h-12 text-[15.5px]" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={type && area ? `${TYPE_LABEL[type]} near ${area.nearMetro ?? area.name} metro` : "e.g. Partition near Mall of the Emirates metro"} maxLength={100} />
+              <Input id="title" className="h-12 text-[15.5px]" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={kind && area ? `${kind.label} near ${area.nearMetro ?? area.name} metro` : "e.g. Partition near Mall of the Emirates metro"} maxLength={100} />
               {errors.title && <p className="text-[12.5px] font-medium text-warn">{errors.title}</p>}
             </div>
             <div className="space-y-2">
@@ -409,7 +468,7 @@ export function ListFunnel() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {["Shared Bathroom", "Private Bathroom", "Attached Bathroom"].map((o) => (
+                    {(own ? OWN_BATHS : SHARED_BATHS).map((o) => (
                       <SelectItem key={o} value={o}>
                         {o}
                       </SelectItem>
@@ -460,15 +519,15 @@ export function ListFunnel() {
       {step === 6 && (
         <FunnelShell step={6} total={TOTAL} title="Who should renters contact?" subtitle="Inquiries come to you on WhatsApp with name, move-in date and budget. Your number isn’t shown publicly." aside={aside} image={image} onBack={() => setStep(5)} onNext={submit} nextLabel="Submit for review" busy={busy}>
           <div className="space-y-5">
-            {!me && <QuickSignIn next="/list" google={google} onBeforeLeave={saveDraft} note="Track your listing and get inquiries faster." />}
+            {!me && <QuickSignIn next="/list?for=home" google={google} onBeforeLeave={saveDraft} note="Track your listing and get inquiries faster." />}
             <div className="space-y-2">
               <Label htmlFor="name">Your name</Label>
               <Input id="name" className="h-12 text-[15.5px]" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
               {errors.name && <p className="text-[12.5px] font-medium text-warn">{errors.name}</p>}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="phone">WhatsApp number</Label>
-              <Input id="phone" className="h-12 text-[15.5px]" type="tel" inputMode="tel" autoComplete="tel" placeholder="050 123 4567" value={phone} onChange={(e) => setPhone(e.target.value)} />
+              <Label>WhatsApp number</Label>
+              <PhoneField value={phone} onChange={setPhone} invalid={!!errors.phone} />
               {errors.phone && <p className="text-[12.5px] font-medium text-warn">{errors.phone}</p>}
             </div>
             <div className="space-y-2">
@@ -684,23 +743,3 @@ function MediaUploader({ photos, setPhotos, videos, setVideos, error }: { photos
 }
 
 /** Downscale a picked photo to ≤1600px JPEG (data URL) in the browser. */
-function shrink(file: File): Promise<string | null> {
-  return new Promise((resolve) => {
-    const img = new window.Image();
-    const url = URL.createObjectURL(file);
-    img.onload = () => {
-      const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
-      const c = document.createElement("canvas");
-      c.width = Math.round(img.width * scale);
-      c.height = Math.round(img.height * scale);
-      c.getContext("2d")?.drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url);
-      resolve(c.toDataURL("image/jpeg", 0.82));
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      resolve(null);
-    };
-    img.src = url;
-  });
-}

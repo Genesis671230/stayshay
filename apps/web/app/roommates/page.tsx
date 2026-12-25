@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import { CityText } from "@/components/city";
+import { cityMetadata } from "@/lib/city";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/sections";
 import { MarketplaceProvider } from "@/components/marketplace";
@@ -9,11 +10,11 @@ import { publicRoommates } from "@/lib/roommates";
 import { SITE } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
+export const generateMetadata = cityMetadata({
   title: "Find a roommate in Dubai: swipe, connect, move in",
   description: "Find a roommate or flatmate in Dubai and the UAE. Make a profile, swipe through checked people matched on budget, area and routine, match and message.",
   alternates: { canonical: "/roommates" },
-};
+});
 
 const FAQ = [
   ["Is it free?", "Making a profile, swiping your first 6 profiles and liking people are free. The Stayshay Pass (AED 25 a month, cancel any time) unlocks every profile and messaging."],
@@ -33,7 +34,7 @@ export default async function Page() {
       <main>
         <RoomieStage people={profiles.length} returnTo="/roommates" title="Find a roommate you’d actually live with." intro="Make your profile, swipe right on people who fit your budget, area and routine, and match. Your profile is live the moment you publish." />
         <section className="mx-auto max-w-[860px] px-4 py-14">
-          <h2 className="font-display text-[30px] leading-tight md:text-[38px]">Roommates in Dubai, the simple way</h2>
+          <h2 className="font-display text-[30px] leading-tight md:text-[38px]"><CityText>{"Roommates in Dubai, the simple way"}</CityText></h2>
           <div className="mt-6 divide-y divide-line">
             {FAQ.map(([q, a]) => (
               <details key={q} className="group py-4">

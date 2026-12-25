@@ -1,15 +1,15 @@
-import type { Metadata } from "next";
+import { cityMetadata } from "@/lib/city";
 import { ToolShell } from "@/components/tool-shell";
 import { SplitRent } from "@/components/split-rent";
 import { JsonLd } from "@/components/json-ld";
 import { faqLd } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const generateMetadata = cityMetadata({
   title: "Split rent with roommates: free fair rent calculator (Dubai, UAE)",
   description: "Split rent and bills fairly between flatmates by room size, own bathroom and balcony, or equally per person. Share the result in your flat’s WhatsApp group.",
   keywords: ["split rent calculator", "how to split rent with roommates", "rent split by room size", "roommate rent calculator Dubai", "fair rent split master bedroom", "split bills flatmates UAE"],
   alternates: { canonical: "/tools/split-rent" },
-};
+});
 
 const FAQ: [string, string][] = [
   ["What is the fairest way to split rent with roommates?", "Split the shared space (kitchen, hall, about a third of the rent) equally per person, and the rest by room size, with a small extra for an own bathroom or balcony. That is what this calculator does."],

@@ -4,7 +4,6 @@ import { useState } from "react";
 import { trackLead } from "./analytics";
 import { AREAS, AREA_BY_SLUG, FAMILY_HOMES, FAMILY_HOME_LABEL, leadMessage, validateLead, type FamilyHome } from "@stayshay/core/src/client.ts";
 import { stayshayWhatsapp } from "@/lib/contact";
-import { track } from "./analytics";
 import { pingWa } from "./wa-button";
 import { Icon } from "./ui";
 import { PhoneField } from "./phone-field";
@@ -56,8 +55,7 @@ export function FamilyForm({ home: initialHome = "2bhk", area, metro: initialMet
     setBusy(false);
     // Only say "received" when it was: a failed save used to look like a success, and the request was lost.
     if (!r?.ok) return setErrors({ form: "That didn’t send. Try again, or send it on WhatsApp." });
-    track("generate_lead", { method: "family_home", home, budget });
-    trackLead("family");
+    trackLead("family", { home, budget });
     setSent(leadMessage(check.value, areaName));
   };
 
@@ -171,7 +169,7 @@ export function FamilyForm({ home: initialHome = "2bhk", area, metro: initialMet
           </label>
           <label className="col-span-2 block">
             <span className="text-[13px] font-semibold uppercase tracking-wide text-muted">Moving from</span>
-            <input className={`${field} mt-2`} value={from} onChange={(e) => setFrom(e.target.value)} placeholder="e.g. London, Abu Dhabi, already in Dubai" maxLength={60} />
+            <input className={`${field} mt-2`} value={from} onChange={(e) => setFrom(e.target.value)} placeholder="e.g. London, Abu Dhabi, already here" maxLength={60} />
           </label>
         </div>
 

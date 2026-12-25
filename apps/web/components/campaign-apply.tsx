@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { CAMPAIGN, type CampaignTrack } from "@/lib/campaign";
 import { stayshayWhatsapp } from "@/lib/contact";
-import { track as ga } from "./analytics";
+import { trackLead } from "./analytics";
 import { pingWa } from "./wa-button";
 import { Icon } from "./ui";
 import { PhoneField } from "./phone-field";
@@ -29,7 +29,7 @@ export function CampaignApply({ initial = "referrals" }: { initial?: CampaignTra
     const j = res ? await res.json().catch(() => ({})) : {};
     setBusy(false);
     if (res?.ok) {
-      ga("generate_lead", { method: "campaign", track });
+      trackLead("campaign", { campaign_track: track });
       setDone(true);
     } else setErrors(j.errors ?? { form: "Something went wrong. Try WhatsApp instead." });
   };

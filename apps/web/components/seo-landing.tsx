@@ -1,3 +1,4 @@
+import { cityText } from "@/lib/city-data";
 import { AreaData } from "@/components/area-data";
 import { AreaRides } from "@/components/area-rides";
 import Link from "next/link";
@@ -80,7 +81,7 @@ export function SeoLanding({
               </span>
             ))}
           </nav>
-          <h1 className="font-display pt-4 text-[26px] leading-[1.12] text-ink md:pt-3 md:text-[40px]">{h1}</h1>
+          <h1 className="font-display pt-4 text-[26px] leading-[1.12] text-ink md:pt-3 md:text-[40px]">{area ? h1 : cityText(h1, "")}</h1>
           <p className="mb-3 mt-1 text-[15px] text-ink-2 md:mb-5">
             {stats ? `${stats.count} live now, from ${aed(stats.min)} a month` : homes.length ? "None live here today. These are close by." : "None live here today. Tell us what you need and we’ll look."}
           </p>

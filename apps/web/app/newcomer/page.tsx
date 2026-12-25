@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { cityMetadata } from "@/lib/city";
 import Image from "next/image";
 import Link from "next/link";
 import { fromPriceByType } from "@stayshay/core/src/client.ts";
@@ -16,12 +16,12 @@ import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 
 const PATH = "/newcomer";
-export const metadata: Metadata = {
+export const generateMetadata = cityMetadata({
   title: "Moving to Dubai? Room + airport pick-up + ride to work, sorted on one WhatsApp",
   description: "New to Dubai: get a bed space, room or studio, an airport pick-up and a monthly ride to work in one go. No commission, free bed space reservation, a real person on WhatsApp.",
   alternates: { canonical: PATH },
   openGraph: { images: ["/visuals/gen/chauffeur-arrivals.webp"] },
-};
+});
 
 const aed = (n: number) => `AED ${n.toLocaleString("en-US")}`;
 const ic = (k: string) => `/visuals/icons/${k}.webp`;
@@ -104,7 +104,7 @@ export default async function Page() {
             <Image src="/visuals/gen/chauffeur-arrivals.webp" alt="A driver waiting in the arrivals hall with a name board" fill priority sizes="100vw" className="object-cover object-[70%_30%] opacity-55" />
             <div className="absolute inset-0 bg-[linear-gradient(90deg,#06190f_35%,rgb(6_25_15/0.35))]" />
             <div className="relative mx-auto max-w-[1180px] px-5 py-16 md:px-10 md:py-24">
-              <p className="inline-flex items-center gap-2 rounded-full bg-[#ff5a36] px-3 py-1 text-[11.5px] font-extrabold uppercase tracking-[0.12em]">New to Dubai</p>
+              <p className="inline-flex items-center gap-2 rounded-full bg-[#ff5a36] px-3 py-1 text-[11.5px] font-extrabold uppercase tracking-[0.12em]">New here</p>
               <h1 className="font-display mt-4 max-w-[640px] text-[38px] leading-[1.04] md:text-[60px]">Land with a bed, a driver and a person who answers.</h1>
               <p className="mt-4 max-w-[560px] text-[17px] leading-relaxed text-white/85">
                 Your room reserved before you fly, a driver waiting in arrivals, and a monthly ride to work if you need one. One WhatsApp, AED 0 commission, bed spaces free to reserve.
@@ -127,7 +127,7 @@ export default async function Page() {
 
         <section className="mx-auto max-w-[1180px] px-4 py-14 md:px-8">
           <p className="text-[12.5px] font-extrabold uppercase tracking-[0.14em] text-[#e0431f]">The problem</p>
-          <h2 className="font-display mt-2 text-[30px] leading-[1.08] md:text-[42px]">Your first week in Dubai is where people lose money.</h2>
+          <h2 className="font-display mt-2 text-[30px] leading-[1.08] md:text-[42px]">The first week is where people lose money.</h2>
           <div className="mt-6 grid gap-3 md:grid-cols-3">
             {[
               ["Fake or bait listings", "Deposits paid on WhatsApp to people who don't own the room. We review every listing and you view before paying."],

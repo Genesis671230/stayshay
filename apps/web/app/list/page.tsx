@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { ListFunnel } from "@/components/list-funnel";
+import { cityMetadata } from "@/lib/city";
+import { Suspense } from "react";
+import { ListHub } from "@/components/list-hub";
 import { MarketplaceProvider } from "@/components/marketplace";
 import { getAllListings, slim } from "@/lib/store";
 import { currentUser } from "@/lib/auth";
@@ -8,18 +8,17 @@ import { hasListings } from "@/lib/owner";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "List your room, bed space or studio for free", description: "Owners and tenants: list a bed space, partition, room or studio in Dubai and the UAE for free. Reviewed by our team, shown to renters across the UAE.", alternates: { canonical: "/list" } };
+export const generateMetadata = cityMetadata({ title: "List your place, car or service for free", description: "List a bed space, room, apartment or villa, a car with or without a driver, or care at home. Free, checked by our team, and shown to people across the UAE.", alternates: { canonical: "/list" } });
 
-/** Owners who already listed something land on their listings; "List a place" there (?new=1) starts a new one. */
-export default async function Page({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
-  const { new: fresh } = await searchParams;
-  if (!fresh) {
-    const u = await currentUser();
-    if (u && (await hasListings(u.id))) redirect("/account#listings");
-  }
+/** Accommodation, Rides or Care first; each one then asks its own questions (list-hub.tsx). */
+export default async function Page() {
+  const u = await currentUser();
+  const mine = !!u && (await hasListings(u.id));
   return (
-    <MarketplaceProvider listings={slim(await getAllListings())}>
-      <ListFunnel />
+    <MarketplaceProvider listings={slim(await getAllListings())} syncUrl={false}>
+      <Suspense>
+        <ListHub mine={mine} />
+      </Suspense>
     </MarketplaceProvider>
   );
 }

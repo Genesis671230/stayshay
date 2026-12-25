@@ -1,5 +1,5 @@
+import { cityMetadata } from "@/lib/city";
 import Image from "next/image";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/sections";
@@ -8,11 +8,11 @@ import { PartnerCard } from "@/components/partner-card";
 import { publicPartners } from "@/lib/referrals";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
+export const generateMetadata = cityMetadata({
   title: "Partner brokers and agents in Dubai and the UAE",
   description: "Rental brokers and agents who work with Stayshay to find bed spaces, partitions, rooms and studios across Dubai, Sharjah and the UAE. No broker fee for renters.",
   alternates: { canonical: "/partners" },
-};
+});
 
 export default async function Page() {
   const partners = await publicPartners();

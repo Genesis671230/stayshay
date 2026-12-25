@@ -7,7 +7,7 @@ const CARDS: [string, string, string][] = [
   ["1BHK for couples", "/family/1bhk-apartment-dubai", "/photos/couples.jpg"],
   ["Family sharing", "/family/family-sharing-apartment-dubai", "/photos/room.jpg"],
   ["Near the metro", "/family/family-apartment-near-metro-dubai", "/photos/metro.jpg"],
-  ["Moving to Dubai", "/move", "/photos/areas/downtown-dubai.jpg"],
+  ["Moving to the UAE", "/move", "/photos/areas/downtown-dubai.jpg"],
 ];
 
 /** Families and people relocating: big photos, one line each, straight to the concierge pages. */

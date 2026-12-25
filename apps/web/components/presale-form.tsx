@@ -1,5 +1,7 @@
 "use client";
 
+import { PhoneField } from "@/components/phone-field";
+import { trackLead, trackStep } from "@/components/analytics";
 import { useState } from "react";
 import { PRESALE_PACKAGES, suggestPackage, type PresalePackageId } from "@/lib/presale-packages";
 import { track } from "./analytics";
@@ -53,7 +55,7 @@ export function PresaleForm({ cancelled }: { cancelled?: boolean }) {
     setErrors({});
     setPkg(suggestPackage(need[0], situation[0] ?? ""));
     setStep(2);
-    track("presale_step", { step: 2, need: need[0] });
+    trackStep("presale", 2, "need", { need: need[0] });
   };
 
   async function submit(packageId: PresalePackageId | "free") {
@@ -67,7 +69,8 @@ export function PresaleForm({ cancelled }: { cancelled?: boolean }) {
     const j = (await r?.json().catch(() => null)) as { ok?: boolean; id?: string; payUrl?: string | null; errors?: Record<string, string>; error?: string } | null;
     setBusy(false);
     if (!j?.ok) return setErrors(j?.errors ?? { form: j?.error ?? "Something went wrong. Please WhatsApp us." });
-    track(packageId === "free" ? "generate_lead" : "begin_checkout", { method: "presale", label: packageId });
+    if (packageId === "free") trackLead("presale", { package: packageId });
+    else track("begin_checkout", { method: "presale", label: packageId });
     if (j.payUrl) return void (location.href = j.payUrl);
     setDoneId(j.id ?? "");
     setStep(3);
@@ -149,7 +152,7 @@ export function PresaleForm({ cancelled }: { cancelled?: boolean }) {
             </label>
             <label className="block">
               <span className={label}>WhatsApp number</span>
-              <input className={input} value={f.phone} onChange={set("phone")} inputMode="tel" autoComplete="tel" placeholder="+971 or your number abroad" />
+              <PhoneField value={f.phone} onChange={(phone) => setF((x) => ({ ...x, phone }))} />
               {errors.phone && <span className="mt-1 block text-[13px] text-[#c62828]">{errors.phone}</span>}
             </label>
             <label className="block">

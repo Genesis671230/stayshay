@@ -1,5 +1,6 @@
 "use client";
 
+import { useCity } from "@/components/city";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AREAS, AREA_BY_SLUG, TYPE_LABEL, parseSearchQuery, searchAreas, type Area, type ListingType } from "@stayshay/core/src/client.ts";
@@ -24,7 +25,8 @@ export function AreaCombobox({ value, onChange }: { value: Area | null; onChange
   const id = useId();
   const { all } = useMarketplace();
   const countByArea = useMemo(() => all.reduce<Record<string, number>>((acc, l) => ((acc[l.areaSlug] = (acc[l.areaSlug] ?? 0) + 1), acc), {}), [all]);
-  const POPULAR = useMemo(() => [...AREAS].sort((a, b) => (countByArea[b.slug] ?? 0) - (countByArea[a.slug] ?? 0)).slice(0, 6), [countByArea]);
+  const { emirate } = useCity();
+  const POPULAR = useMemo(() => [...AREAS].sort((a, b) => Number(b.emirate === emirate) - Number(a.emirate === emirate) || (countByArea[b.slug] ?? 0) - (countByArea[a.slug] ?? 0)).slice(0, 7), [countByArea, emirate]);
   const [query, setQuery] = useState(value?.name ?? "");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -44,7 +46,7 @@ export function AreaCombobox({ value, onChange }: { value: Area | null; onChange
   }, []);
 
   const typed = query.trim() !== "" && query !== value?.name;
-  const options = useMemo(() => (typed ? searchAreas(AREAS, query).map((m) => m.area) : POPULAR), [query, typed, POPULAR]);
+  const options = useMemo(() => (typed ? searchAreas(AREAS, query).map((m) => m.area).sort((a, b) => Number(b.emirate === emirate) - Number(a.emirate === emirate)) : POPULAR), [query, typed, POPULAR, emirate]);
 
   const pick = (a: Area) => {
     onChange(a);
@@ -117,7 +119,7 @@ export function AreaCombobox({ value, onChange }: { value: Area | null; onChange
       </div>
 
       {open && (
-        <div className="absolute left-0 top-[calc(100%+14px)] z-30 w-[min(92vw,380px)] overflow-hidden rounded-[16px] border border-line bg-white shadow-[0_12px_32px_rgb(0_0_0/0.10)]">
+        <div className="absolute left-0 top-[calc(100%+14px)] z-30 w-full sm:w-[380px] overflow-hidden rounded-[16px] border border-line bg-white shadow-[0_12px_32px_rgb(0_0_0/0.10)]">
           <button type="button" onClick={nearMe} className="flex w-full items-center gap-3 border-b border-line px-4 py-3 text-left text-[14px] hover:bg-surface">
             <Icon name="pin" size={16} className="text-brass" />
             {locating ? "Finding the nearest area…" : "Near me"}

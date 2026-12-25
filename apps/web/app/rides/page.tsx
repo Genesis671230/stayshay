@@ -1,4 +1,6 @@
-import type { Metadata } from "next";
+import { SupplierRail } from "@/components/supplier-rail";
+import { liveSuppliers } from "@/lib/suppliers";
+import { cityMetadata } from "@/lib/city";
 import Link from "next/link";
 import { AskCard } from "@/components/ask-card";
 import { Asked, PhotoHero, PhotoRail, Section, Steps, WaLine } from "@/components/blocks";
@@ -13,11 +15,11 @@ import { RIDE_SERVICES } from "@/lib/fleet-data";
 import { SITE, faqLd } from "@/lib/seo";
 
 export const revalidate = 600;
-export const metadata: Metadata = {
+export const generateMetadata = cityMetadata({
   title: "Rides in Dubai: airport pick-up, desert safari, tours, students, limousines, weddings, fleets",
   description: "Private cars with professional chauffeurs for every plan in the UAE: airport pick-up, desert safari, city tours, weekend trips, student pick & drop, graduation limousines, corporate fleets and wedding cars. Book first, then get your quote.",
   alternates: { canonical: "/rides" },
-};
+});
 
 const LINE: Record<string, string> = {
   "desert-safari": "Collected from your door, dunes and dinner",
@@ -40,7 +42,7 @@ const FAQ: [string, string][] = [
   ["When do I get the quote?", "After you book. It appears on the same page and comes to your WhatsApp. Nothing is paid until you agree to it."],
 ];
 
-export default function Page() {
+export default async function Page() {
   const items = [
     { href: "/airport-pickup", name: "Airport pick-up", line: "Met in arrivals, with your flight followed" },
     { href: "/transfers", name: "City to city", line: "Between emirates and airports" },
@@ -50,6 +52,7 @@ export default function Page() {
     { href: "/flights", name: "Flight tracker", line: "See when it lands, then book the pick-up" },
     ...RIDE_SERVICES.map((s) => ({ href: `/rides/${s.key}`, name: s.name, line: LINE[s.key] ?? "" })),
   ];
+  const cars = await liveSuppliers("ride");
   return (
     <MarketplaceProvider listings={[]}>
       <Header tone="photo" />
@@ -61,6 +64,7 @@ export default function Page() {
         <Section title="What is it for?" more={["See all", "#plans"]}>
           <PhotoRail items={FOR} />
         </Section>
+        <SupplierRail items={cars} title="Cars and drivers with us" />
         <CarLine />
         <Section title="What happens after you book" className="!pt-0">
           <Steps items={["Your booking is saved and you get a reference.", "The quote appears on your screen and on WhatsApp.", "You say yes, and we send the driver and car details."]} />

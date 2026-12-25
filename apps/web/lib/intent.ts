@@ -65,6 +65,7 @@ export function leadIntent(kind: string, data: Record<string, unknown>, page: st
   const areas = Array.isArray(data.areaSlugs) ? (data.areaSlugs as string[]) : typeof data.areaSlug === "string" ? [data.areaSlug] : [];
   if (kind === "ride") return { type: "ride", area: String(data.mode === "rental" ? data.what ?? "" : `${data.from ?? ""} → ${data.to ?? ""}`).slice(0, 60) || undefined };
   if (kind === "service") return { type: "service", area: typeof data.area === "string" ? data.area.slice(0, 60) : undefined };
+  if (kind === "supplier") return { type: "supplier", area: typeof data.city === "string" && data.city ? data.city : undefined };
   if (kind === "owner") return { type: "owner", area: areas[0] };
   if (kind === "buyer" || kind === "sale") return { type: "buy" };
   if (kind === "family") return { type: "family", area: areas[0] };

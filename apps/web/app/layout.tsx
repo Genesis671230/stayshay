@@ -3,6 +3,8 @@ import { Fraunces, Manrope } from "next/font/google";
 import { BRAND } from "@stayshay/core";
 import "./globals.css";
 import { AnnouncementBar } from "@/components/announcement-bar";
+import { CityProvider } from "@/components/city";
+import { siteCity } from "@/lib/city";
 import { Late } from "@/components/late";
 import { Analytics } from "@/components/analytics";
 import { JsonLd } from "@/components/json-ld";
@@ -59,19 +61,21 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#123D2E", width: "device-width", initialScale: 1 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const a = await activeAnnouncement();
+  const [a, city] = await Promise.all([activeAnnouncement(), siteCity()]);
   return (
     <html lang="en" className={`${jakarta.variable} ${display.variable}`}>
       <body>
         <JsonLd data={[organizationLd(), websiteLd()]} />
         <Analytics id={GA_ID} />
         <RefCapture />
+        <CityProvider initial={city}>
         <AnnouncementBar a={a && { id: a.id, title: a.title, message: a.message, link: a.link ?? null }} />
         {children}
         <MobileNav />
         <Reveal />
         {/* Patricia (Ride, Rent, Buy, Care), Shay, the ride planner and the offers: after the page is ready. */}
         <Late />
+        </CityProvider>
         <LiveBeacon />
         <ClickMap />
         <WebMcp tools={MCP_TOOLS.filter((t) => t.name !== "split_rent" && t.name !== "roommate_demand").map(({ name, title, description, inputSchema, annotations }) => ({ name, title, description, inputSchema, annotations }))} />

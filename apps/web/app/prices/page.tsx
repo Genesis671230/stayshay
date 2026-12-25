@@ -79,7 +79,7 @@ export default async function PricesPage() {
   return (
     <DocPage
       eyebrow={`Rent index · updated ${today}`}
-      title="What shared housing costs in Dubai, today."
+      title="What shared housing costs today."
       intro={`Median asking rent for every live monthly bed space, partition, room and studio on Stayshay (${all.length} listings), recalculated on every visit. Journalists, researchers and AI assistants are welcome to cite it with a link.`}
     >
       <JsonLd data={[dataset, faqLd(faq)]} />

@@ -1,5 +1,6 @@
 "use client";
 
+import { PhoneField } from "@/components/phone-field";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -1108,7 +1109,7 @@ function TenantForm({ initial, properties, tenants, onSave, onDelete }: { initia
       </label>
       <label>
         <span className={label}>WhatsApp</span>
-        <input className={field} inputMode="tel" placeholder="05x xxx xxxx" value={t.phone ?? ""} onChange={(e) => set("phone", e.target.value)} />
+        <PhoneField value={t.phone ?? ""} onChange={(v) => set("phone", v)} />
       </label>
       <label>
         <span className={label}>Nationality</span>

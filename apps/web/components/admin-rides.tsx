@@ -5,6 +5,7 @@ import { Banknote, Car, CreditCard, Link2, MessageCircle, Plus, Search } from "l
 import { STATUS_LABEL, rideQuoteMessage, rideSummary, type RideBooking, type RideStatus } from "@/lib/ride-format";
 import { StatCard } from "./admin-shell";
 
+type Driver = { name: string; phone: string; label: string };
 type Legacy = { id: string; createdAt: string; name: string; phone: string; status: string; data: Record<string, unknown> };
 const input = "w-full rounded-[10px] border border-line bg-white px-2.5 py-1.5 text-[13px] outline-none focus:border-fresh";
 const TONE: Record<RideStatus, string> = { new: "bg-[#ffe4dc] text-[#b3361a]", quoted: "bg-[#fff3cd] text-[#8a6100]", confirmed: "bg-[#e0ecff] text-[#1d4ed8]", paid: "bg-[#dff6ea] text-[#0f6b43]", done: "bg-surface text-ink-2", cancelled: "bg-surface text-muted line-through" };
@@ -15,7 +16,7 @@ const ago = (iso: string) => {
   return m < 60 ? `${m}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`;
 };
 
-export function AdminRides({ initial, legacy, stripe }: { initial: RideBooking[]; legacy: Legacy[]; stripe: "live" | "test" | "off" }) {
+export function AdminRides({ initial, legacy, stripe, drivers }: { drivers: Driver[]; initial: RideBooking[]; legacy: Legacy[]; stripe: "live" | "test" | "off" }) {
   const [list, setList] = useState(initial);
   const [f, setF] = useState<(typeof FILTERS)[number]>("open");
   const [q, setQ] = useState("");
@@ -91,7 +92,7 @@ export function AdminRides({ initial, legacy, stripe }: { initial: RideBooking[]
       {shown.length === 0 && <p className="rounded-[14px] bg-surface p-6 text-center text-[14px] text-muted">No bookings here yet.</p>}
       <div className="space-y-3">
         {shown.map((b) => (
-          <Row key={b.id} b={b} err={err[b.id]} save={(p) => call("PATCH", { id: b.id, ...p })} payLink={() => call("POST", { id: b.id, action: "paylink" })} />
+          <Row key={b.id} b={b} drivers={drivers} err={err[b.id]} save={(p) => call("PATCH", { id: b.id, ...p })} payLink={() => call("POST", { id: b.id, action: "paylink" })} />
         ))}
       </div>
 
@@ -116,7 +117,7 @@ export function AdminRides({ initial, legacy, stripe }: { initial: RideBooking[]
   );
 }
 
-function Row({ b, err, save, payLink }: { b: RideBooking; err?: string; save: (p: Record<string, unknown>) => Promise<RideBooking | null>; payLink: () => Promise<RideBooking | null> }) {
+function Row({ b, err, save, payLink, drivers }: { drivers: Driver[]; b: RideBooking; err?: string; save: (p: Record<string, unknown>) => Promise<RideBooking | null>; payLink: () => Promise<RideBooking | null> }) {
   const [price, setPrice] = useState(String(b.priceAed ?? b.estimateAed ?? ""));
   const [cost, setCost] = useState(String(b.costAed ?? ""));
   const [driver, setDriver] = useState(b.driverName ?? "");
@@ -155,7 +156,7 @@ function Row({ b, err, save, payLink }: { b: RideBooking; err?: string; save: (p
       <div className="mt-3 grid gap-2 sm:grid-cols-5">
         <label className="text-[11.5px] text-muted">Price AED<input className={input} value={price} onChange={(e) => setPrice(e.target.value)} inputMode="numeric" /></label>
         <label className="text-[11.5px] text-muted">Driver cost AED<input className={input} value={cost} onChange={(e) => setCost(e.target.value)} inputMode="numeric" /></label>
-        <label className="text-[11.5px] text-muted">Driver<input className={input} value={driver} onChange={(e) => setDriver(e.target.value)} /></label>
+        <label className="text-[11.5px] text-muted">Driver<input className={input} list={`drivers-${b.id}`} value={driver} onChange={(e) => { setDriver(e.target.value); const hit = drivers.find((x) => x.name === e.target.value); if (hit) setDriverPhone(hit.phone); }} /><datalist id={`drivers-${b.id}`}>{drivers.map((x) => <option key={x.phone + x.label} value={x.name}>{x.label}</option>)}</datalist></label>
         <label className="text-[11.5px] text-muted">Driver phone<input className={input} value={driverPhone} onChange={(e) => setDriverPhone(e.target.value)} /></label>
         <label className="text-[11.5px] text-muted">Note<input className={input} value={note} onChange={(e) => setNote(e.target.value)} /></label>
       </div>

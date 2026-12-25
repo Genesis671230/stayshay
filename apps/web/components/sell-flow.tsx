@@ -1,5 +1,6 @@
 "use client";
 
+import { trackLead } from "@/components/analytics";
 import Link from "next/link";
 import { useState } from "react";
 import { track } from "./analytics";
@@ -50,7 +51,7 @@ export function SellFlow({ areas }: { areas: string[] }) {
     setBusy(false);
     if (r?.ok) {
       setSent(true);
-      track("sell_lead", { goal });
+      trackLead("sell", { goal });
     } else setErr("Please check your name and WhatsApp number (with country code).");
   };
 

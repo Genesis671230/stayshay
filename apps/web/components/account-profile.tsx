@@ -1,5 +1,6 @@
 "use client";
 
+import { PhoneField } from "@/components/phone-field";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Camera, Check, X } from "lucide-react";
@@ -104,7 +105,7 @@ function EditSheet({ user, complete, onClose }: { user: U; complete: boolean; on
         </label>
         <label className="mt-3 block">
           <span className="mb-1.5 block text-[13px] font-semibold">Phone / WhatsApp</span>
-          <input className={field} type="tel" inputMode="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} placeholder="050 123 4567" />
+          <PhoneField label="Phone or WhatsApp number" value={f.phone} onChange={(phone) => setF({ ...f, phone })} />
           {errors.phone && <span className="mt-1 block text-[12.5px] text-warn">{errors.phone}</span>}
         </label>
         <p className="mt-3 text-[12.5px] text-muted">Email: {user.email} (can’t be changed)</p>

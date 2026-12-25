@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { cityMetadata } from "@/lib/city";
 import Link from "next/link";
 import { BadgeCheck, Camera, Rocket, Star } from "lucide-react";
 import { Header } from "@/components/header";
@@ -8,11 +8,11 @@ import { JsonLd } from "@/components/json-ld";
 import { faqLd } from "@/lib/seo";
 import { stayshayWhatsapp } from "@/lib/contact";
 
-export const metadata: Metadata = {
+export const generateMetadata = cityMetadata({
   title: "Advertise your room, partition or bed space in Dubai | Featured listings",
   description: "List free on Stayshay. Want tenants faster? Feature your listing at the top of search and the homepage for AED 99 a week, or get photos and a video tour done for you.",
   alternates: { canonical: "/advertise" },
-};
+});
 
 /** Payment links come from env (Stripe Payment Links); without one the button opens WhatsApp. */
 const PLANS = [

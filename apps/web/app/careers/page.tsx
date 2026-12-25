@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { cityMetadata } from "@/lib/city";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -11,11 +11,11 @@ import { Faq } from "@/components/seo-blocks";
 import { HUBS, ROLES, TEAM_LABEL, type Team } from "@/lib/careers";
 import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const generateMetadata = cityMetadata({
   title: "Careers at Stayshay: real estate agents, stylists, therapists, technicians and drivers in Dubai",
   description: "Stayshay is hiring leasing agents with a strong landlord network, property consultants, hair stylists, nail technicians, massage and spa therapists, makeup artists, physios, technicians and chauffeurs across Dubai and Sharjah.",
   alternates: { canonical: "/careers" },
-};
+});
 
 const FAQ: [string, string][] = [
   ["Do I need a CV to apply?", "No. Fill in the short form or send a WhatsApp message. We call you, and ask for a CV or portfolio after that."],

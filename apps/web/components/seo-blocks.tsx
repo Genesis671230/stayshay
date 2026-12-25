@@ -91,7 +91,7 @@ const CTAS = {
   deals: { title: "See today's best deals", body: "Shay ranks every live listing against the going rate for its area.", href: "/deals", label: "Best deals" },
   ai: { title: "Ask Shay, here or in ChatGPT and Claude", body: "Search live Stayshay listings in plain words, wherever you chat.", href: "/ai", label: "How it works" },
   family: { title: "Looking for a 1BHK, 2BHK or 3BHK?", body: "Send your family's brief and get real options with prices on WhatsApp. Free for families.", href: "/family", label: "Find a family home" },
-  move: { title: "Moving to Dubai?", body: "Tell us your dates, family size and budget. We line up your first home before you land.", href: "/move", label: "Get relocation help" },
+  move: { title: "Moving to the UAE?", body: "Tell us your dates, family size and budget. We line up your first home before you land.", href: "/move", label: "Get relocation help" },
   own: { title: "Paying AED 5,000+ in rent?", body: "Tell us your monthly. We shortlist studios and 1BRs on developer payment plans that fit it, free.", href: "/own-a-studio#shortlist", label: "Get my free shortlist" },
   refer: { title: "Know someone who's moving?", body: "Share your Stayshay link and earn a reward when they move in. Brokers get a partner profile.", href: "/refer", label: "Refer & earn" },
 } as const;

@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import { CityText } from "@/components/city";
+import { cityMetadata } from "@/lib/city";
 import Link from "next/link";
 import { BadgeCheck, Camera, ClipboardList, Sofa, Star } from "lucide-react";
 import { median } from "@stayshay/core";
@@ -13,12 +14,12 @@ import { stayshayWhatsapp } from "@/lib/contact";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
+export const generateMetadata = cityMetadata({
   title: "Landlords in Dubai: find a tenant for your studio or apartment | Stayshay",
   description:
     "Own a studio, apartment or rooms in Dubai? Stayshay finds tenants, prepares and furnishes empty units, and does your photos and listing. Free proposal on WhatsApp, usually within the hour.",
   alternates: { canonical: "/landlords" },
-};
+});
 
 const OFFERS = [
   {
@@ -82,7 +83,7 @@ export default async function Landlords() {
         <section className="bg-[#06190f] text-white">
           <div className="mx-auto max-w-[720px] space-y-8 px-4 pb-12 pt-6 md:px-8 md:pb-16 md:pt-12">
             <div>
-              <span className="inline-flex rounded-full bg-white/10 px-3 py-1 text-[12px] font-bold uppercase tracking-[0.12em] text-[#b7f5d6] ring-1 ring-white/15">For landlords and owners in Dubai</span>
+              <span className="inline-flex rounded-full bg-white/10 px-3 py-1 text-[12px] font-bold uppercase tracking-[0.12em] text-[#b7f5d6] ring-1 ring-white/15"><CityText>{"For landlords and owners in Dubai"}</CityText></span>
               <h1 className="mt-4 text-[30px] font-extrabold leading-[1.08] tracking-[-0.03em] md:text-[44px]">
                 Your empty studio, rented. <span className="text-[#6ee7b7]">We find the tenant.</span>
               </h1>

@@ -8,6 +8,16 @@ import { trackClick } from "./track";
 import { Icon, aed } from "./ui";
 import { listingHref, placeKind } from "./listing-card";
 import { useMarketplace } from "./marketplace";
+import { useCity } from "./city";
+
+/** The homes in the visitor's city. When there are none yet, all of them, and the page says so. */
+function useCityHomes() {
+  const { all } = useMarketplace();
+  const { emirate, name } = useCity();
+  const mine = emirate ? all.filter((l) => (AREA_BY_SLUG.get(l.areaSlug)?.emirate ?? l.city) === emirate) : all;
+  const none = !!emirate && !mine.length;
+  return { homes: none ? all : mine, emirate, name, none };
+}
 
 const arrow = "absolute top-1/2 z-[2] hidden size-11 -translate-y-1/2 place-items-center rounded-full bg-white text-ink shadow-[0_2px_10px_rgb(11_42_31/.25)] transition hover:scale-105 active:scale-95 md:group-hover:grid md:group-focus-within:grid";
 
@@ -55,7 +65,7 @@ export function HomeCard({ l }: { l: Listing }) {
   );
 }
 
-function Rail({ title, href, items, filter, className = "" }: { title: string; href: string; items: Listing[]; filter?: React.ReactNode; className?: string }) {
+function Rail({ title, href, items, filter, note, className = "" }: { note?: string; title: string; href: string; items: Listing[]; filter?: React.ReactNode; className?: string }) {
   if (!items.length) return null;
   return (
     <section className={`mx-auto max-w-[1240px] px-5 pt-11 md:px-8 md:pt-16 ${className}`} data-track-section={`home_${href.replace(/\W+/g, "_")}`}>
@@ -63,6 +73,7 @@ function Rail({ title, href, items, filter, className = "" }: { title: string; h
         <h2 className="text-[20px] font-bold leading-tight text-ink md:text-[28px] md:tracking-[-0.02em]">{title}</h2>
         <Link href={href} aria-label={`See all: ${title}`} className="-my-3 shrink-0 py-3 text-[14px] font-semibold text-ink underline underline-offset-4 md:text-[16px]">See all</Link>
       </div>
+      {note && <p className="mt-1.5 text-[16px] text-ink-2">{note}</p>}
       {filter}
       <div className="no-scrollbar -mx-5 mt-4 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 md:mx-0 md:grid md:grid-cols-4 md:gap-x-6 md:gap-y-9 md:px-0">
         {items.map((l) => (
@@ -102,7 +113,7 @@ function pick(ls: Listing[], n: number) {
 
 /** The homepage's rows of homes. `first` is the mixed row at the top; the others follow lower down, without repeating a home. */
 export function Rails({ first = false }: { first?: boolean }) {
-  const { all } = useMarketplace();
+  const { homes: all, emirate, name, none } = useCityHomes();
   const [kind, setKind] = useState<ListingType | "">("");
   // A price under 40% of the usual one for its type is more often a typo than a bargain: it stays searchable, not featured.
   const usual = (t: ListingType) => median(all.filter((l) => l.type === t && l.priceAed > 0).map((l) => l.priceAed)) ?? 0;
@@ -114,7 +125,8 @@ export function Rails({ first = false }: { first?: boolean }) {
     const now = KINDS.find((k) => k.key === kind)!;
     return (
       <Rail
-        title="Homes by the month"
+        title={emirate && !none ? `Homes by the month in ${name}` : "Homes by the month"}
+        note={none ? `No homes in ${name} yet. These are from the rest of the UAE.` : undefined}
         href={now.href}
         items={kind ? of(kind, 8) : [top[0], top[6], top[1], top[7], ...top.slice(2, 6)].filter(Boolean)}
         filter={
@@ -141,7 +153,7 @@ export function Rails({ first = false }: { first?: boolean }) {
 
 /** Where the homes are: the busiest areas, one swipe row on phones. */
 export function Areas() {
-  const { all } = useMarketplace();
+  const { homes: all, emirate, name, none } = useCityHomes();
   const counts = new Map<string, Listing[]>();
   for (const l of all) if (AREA_BY_SLUG.has(l.areaSlug) && l.priceAed > 0) counts.set(l.areaSlug, [...(counts.get(l.areaSlug) ?? []), l]);
   const top = [...counts].sort((a, b) => b[1].length - a[1].length).slice(0, 8);
@@ -152,7 +164,7 @@ export function Areas() {
   return (
     <section className="mx-auto max-w-[1240px] px-5 pt-11 md:px-8 md:pt-16" data-track-section="home_areas">
       <div className="flex items-end justify-between gap-4">
-        <h2 className="text-[20px] font-bold leading-tight text-ink md:text-[28px]">Popular areas</h2>
+        <h2 className="text-[20px] font-bold leading-tight text-ink md:text-[28px]">{emirate && !none ? `Popular areas in ${name}` : "Popular areas"}</h2>
         <Link href="/areas" aria-label="See all areas" className="-my-3 shrink-0 py-3 text-[14px] font-semibold text-ink underline underline-offset-4 md:text-[16px]">See all</Link>
       </div>
       <div className="snap-x-strip no-scrollbar -mx-5 mt-4 flex gap-3 overflow-x-auto px-5 md:mx-0 md:grid md:grid-cols-4 md:gap-6 md:px-0">

@@ -1,6 +1,6 @@
 /**
- * Home services: maintenance and interiors. Every request goes straight to WhatsApp with the job typed out,
- * no forms. Prices are quoted per job on WhatsApp; nothing here promises a fixed price.
+ * Home services: care, maintenance and interiors. Every page starts with the order form (care-order.tsx), WhatsApp is
+ * the other way in. Prices are quoted per job; nothing here promises one.
  */
 
 export type ServiceGroup = "maintenance" | "care" | "interiors";
@@ -28,8 +28,8 @@ export interface Service {
 export const GROUP_LABEL: Record<ServiceGroup, string> = { maintenance: "Home, moving & repairs", care: "Beauty, spa & wellness at home", interiors: "Interiors & fit-out" };
 
 const COMMON_FAQ: [string, string][] = [
-  ["How do I book?", "Tap a job or the WhatsApp button. Your request opens in WhatsApp already typed out. Add a photo of the problem, your area and a time that suits you, and we reply with a quote and a slot."],
-  ["Do you cover my area?", "Dubai first (Deira, Bur Dubai, Karama, Al Barsha, JLT, Marina, JVC, Business Bay, Downtown, International City and more). Sharjah and Ajman on request: just ask on WhatsApp."],
+  ["How do I book?", "Choose the job, your area, a day and a time at the top of the page, then leave your WhatsApp number. We confirm who is coming and the price before anything starts. You can also send it on WhatsApp, with a photo if that helps."],
+  ["Do you cover my area?", "Write your area on the form and we tell you before anything is booked. Most visits today are in Dubai, from Deira and Bur Dubai to JLT, Marina, JVC and Business Bay. Other emirates are on request."],
   ["Who pays, tenant or landlord?", "For wear and tear in a rented home, check your tenancy contract: many landlords cover major repairs (AC, plumbing, electrical) and tenants cover small fixes. We can quote either party."],
 ];
 

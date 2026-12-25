@@ -1,5 +1,7 @@
 "use client";
 
+import { PhoneField } from "@/components/phone-field";
+import { trackLead } from "@/components/analytics";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AREAS, BRAND, TYPE_LABEL, filterListings, type Listing, type ListingType } from "@stayshay/core/src/client.ts";
@@ -186,7 +188,7 @@ function ChatContact({ onSend }: { onSend: (c: { name: string; phone: string }) 
       className="mt-2.5 grid gap-2"
     >
       <input className={field} aria-label="Your name" placeholder="Your name" autoComplete="name" minLength={2} required value={who.name} onChange={(e) => setWho({ ...who, name: e.target.value })} />
-      <input className={field} aria-label="WhatsApp number" placeholder="WhatsApp number" type="tel" autoComplete="tel" minLength={9} required value={who.phone} onChange={(e) => setWho({ ...who, phone: e.target.value })} />
+      <PhoneField value={who.phone} onChange={(phone) => setWho({ ...who, phone })} required />
       <button type="submit" className="h-12 rounded-[12px] bg-brand text-[16px] font-bold text-white">Send my request</button>
     </form>
   );
@@ -561,7 +563,7 @@ export function ShayChat({ launcher = true }: { launcher?: boolean } = {}) {
                   {m.wa && (
                     <ChatContact
                       onSend={(c) => {
-                        track("generate_lead", { method: "concierge_chat" });
+                        trackLead("chat");
                         setMsgs((all) => all.map((x) => ({ ...x, wa: undefined, chips: undefined })));
                         void sendAi(m.wa!, c);
                       }}
