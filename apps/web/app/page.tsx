@@ -10,9 +10,11 @@ import { CareSlider } from "@/components/care-slider";
 import { Header } from "@/components/header";
 import { HomePanel } from "@/components/home-panel";
 import { MarketplaceProvider } from "@/components/marketplace";
+import { OfferCards } from "@/components/offer-cards";
 import { MatchRequest } from "@/components/match-request";
 import { Faq, Footer } from "@/components/sections";
 import { Testimonials } from "@/components/testimonials";
+import { liveOffers } from "@/lib/offers";
 import { reviewStats } from "@/lib/reviews";
 import { drive, placeNamed } from "@/lib/geo";
 import { listSales, type PublicSale } from "@/lib/sales";
@@ -65,6 +67,7 @@ export default async function Home() {
         <Rails first />
         <Areas />
         <Rails />
+        <OfferCards offers={liveOffers()} slot="home_offers" className="pt-11 md:pt-16" />
         <div className={`${wrap} pt-11 md:pt-16`}>
           <AskDrawer hash="match" title="Rather have us look for you?" line="Tell us your budget and move-in date. We’ll send homes that fit on WhatsApp.">
             <MatchRequest formId="match-form" />

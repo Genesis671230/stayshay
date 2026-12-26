@@ -7,11 +7,13 @@ import { JsonLd } from "@/components/json-ld";
 import { Rail } from "@/components/rail";
 import { ListingCard } from "@/components/listing-card";
 import { DealTile, type RowCard } from "@/components/deal-cards";
+import { OfferCards } from "@/components/offer-cards";
 import { Countdown } from "@/components/countdown";
 import { getAllListings, slim } from "@/lib/store";
 import { itemListLd } from "@/lib/seo";
 import { rankDeals, type Listing } from "@stayshay/core";
 import { liveDeals, type Deal } from "@/lib/deals-config";
+import { liveOffers } from "@/lib/offers";
 import { readFleet } from "@/lib/fleet";
 import { CARE_TREATMENTS } from "@/lib/services";
 
@@ -99,6 +101,7 @@ export default async function DealsPage() {
             </nav>
           </div>
         </section>
+        <OfferCards offers={liveOffers()} slot="deals_offers" className="pt-6" />
         {studios.length > 0 && (
           <Rail id="studios" className="pt-8" title="Studios and apartments" sub="No commission to pay. Homes priced under similar ones nearby come first." more={<Link href="/rent/studios" className={all_}>See all</Link>}>
             {studios.map((l) => <div key={l.id} className="w-[78vw] max-w-[300px]"><ListingCard listing={l} /></div>)}
