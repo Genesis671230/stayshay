@@ -1,4 +1,6 @@
 import { AreaRides } from "@/components/area-rides";
+import { AskDrawer } from "@/components/ask-drawer";
+import { MatchRequest } from "@/components/match-request";
 import { ListingLife } from "@/components/listing-life";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -200,6 +202,15 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
                 <LocationMap listing={l} areaName={areaName} />
               </div>
             </section>
+
+            {!preview && (
+              <div className="border-b border-line py-8">
+                {/* Its own hash: "#match" on a page keeps the deal-alert card away. */}
+                <AskDrawer hash="similar" title="Not quite the one?" line={`Tell us your budget and move-in date. We’ll send similar homes around ${areaName} on WhatsApp.`}>
+                  <MatchRequest type={l.type === "roommate" ? undefined : l.type} area={area?.slug} areaName={area ? areaName : undefined} budget={l.priceAed} formId="similar-form" />
+                </AskDrawer>
+              </div>
+            )}
 
             {!preview && <ListingLife areaSlug={l.areaSlug} areaName={areaName} type={l.type} />}
 

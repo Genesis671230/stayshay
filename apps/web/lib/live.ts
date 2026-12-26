@@ -64,8 +64,10 @@ const MAX_VISIT_ALERTS_PER_HOUR = Number(process.env.LIVE_MAX_ALERTS_PER_HOUR ||
 const g = globalThis as unknown as { __live?: { sessions: Map<string, Session>; geo: Map<string, Geo>; alerts: number[]; surging: boolean; lastSurge: number } };
 const state = (g.__live ??= { sessions: new Map(), geo: new Map(), alerts: [], surging: false, lastSurge: 0 });
 
-const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|headless|lighthouse|pingdom|uptime|curl|wget|python|axios|node-fetch|go-http|monitor/i;
+const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|headless|lighthouse|pingdom|uptime|curl|wget|python|axios|node-fetch|go-http|monitor|ai-search/i;
 export const isBot = (ua: string) => !ua || BOT.test(ua);
+/** Logged before 26 Dec 2026: Cloudflare's AI Search crawler runs our scripts from a 1920px screen and counted as ~100 visitors a day. */
+const botRow = (r: { device?: string }) => !!r.device?.startsWith("Unknown · browser");
 
 export function device(ua: string, w?: number): string {
   const os = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? (/Mobile/.test(ua) ? "Android phone" : "Android tablet") : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "Mac" : /Linux/.test(ua) ? "Linux" : "Unknown";
@@ -321,7 +323,7 @@ export async function todayText(leads: { createdAt: string; kind: string }[]): P
         return null;
       }
     })
-    .filter((r): r is NonNullable<typeof r> => !!r && !r.admin);
+    .filter((r): r is NonNullable<typeof r> => !!r && !r.admin && !botRow(r));
   const ends = new Map<string, number>();
   for (const r of rows) if (r.end) ends.set(r.sid, Math.max(ends.get(r.sid) ?? 0, r.active ?? 0));
   for (const s of state.sessions.values()) if (!s.admin && !s.reported && day(s.first) === day()) ends.set(s.sid, Math.max(ends.get(s.sid) ?? 0, s.active));
@@ -367,7 +369,7 @@ export async function readVisits(days: number): Promise<(VisitRow & { day: strin
       if (!line) continue;
       try {
         const r = JSON.parse(line) as VisitRow;
-        if (!r.admin && !r.end && r.path) out.push({ ...r, day: d });
+        if (!r.admin && !r.end && r.path && !botRow(r)) out.push({ ...r, day: d });
       } catch {}
     }
   }

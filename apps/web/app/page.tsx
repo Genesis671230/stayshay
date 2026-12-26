@@ -63,6 +63,13 @@ export default async function Home() {
       <main className="pb-14">
         <HomePanel care={CARE_TREATMENTS.map((t) => ({ slug: t.slug, name: t.name }))} buyAreas={saleAreas(sales)} handovers={saleYears(sales)} />
         <Rails first />
+        <Areas />
+        <Rails />
+        <div className={`${wrap} pt-11 md:pt-16`}>
+          <AskDrawer hash="match" title="Rather have us look for you?" line="Tell us your budget and move-in date. We’ll send homes that fit on WhatsApp.">
+            <MatchRequest formId="match-form" />
+          </AskDrawer>
+        </div>
         {/* A computer gets the panels; a phone keeps one photo at a time. Hidden photos are never fetched. */}
         <Section title="Everything else you need" track="home_panels" className="max-lg:hidden">
           <ExplorePanels items={panels} />
@@ -89,13 +96,6 @@ export default async function Home() {
             <h2 className={`${h2} mb-4 max-md:sr-only`}>Weekends</h2>
             <PhotoCard photo="/visuals/trips/hatta.webp" title="Days out" line="Hatta, Jebel Jais, Khor Fakkan and the desert." cta="Plan a trip" href="/rides/weekend-trips" />
           </section>
-        </div>
-        <Areas />
-        <Rails />
-        <div className={`${wrap} pt-11 md:pt-16`}>
-          <AskDrawer hash="match" title="Rather have us look for you?" line="Tell us your budget and move-in date. We’ll send homes that fit on WhatsApp.">
-            <MatchRequest formId="match-form" />
-          </AskDrawer>
         </div>
         <Section title="More from Stayshay" track="home_also">
           <div className="mt-3 grid gap-x-8 md:grid-cols-2">

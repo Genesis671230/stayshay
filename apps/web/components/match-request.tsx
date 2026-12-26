@@ -17,9 +17,9 @@ const field = "h-12 w-full rounded-[14px] border border-line bg-white px-3.5 tex
 const inWeek = () => new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
 const BUDGET: Record<string, number> = { studio: 2500, room: 1800, partition: 1100, bed_space: 650 };
 
-export function MatchRequest({ type, area, areaName, compact = false, formId = "match" }: { type?: ListingType; area?: string; areaName?: string; compact?: boolean; formId?: string }) {
+export function MatchRequest({ type, area, areaName, compact = false, formId = "match", budget }: { /** Starting budget, e.g. the rent of the home being viewed. */ budget?: number; type?: ListingType; area?: string; areaName?: string; compact?: boolean; formId?: string }) {
   const noun = type ? TYPE_LABEL[type].toLowerCase() : "place";
-  const [f, setF] = useState({ type: type ?? "studio", budget: String(BUDGET[type ?? "studio"] ?? 1500), moveIn: inWeek(), household: "any", name: "", phone: "" });
+  const [f, setF] = useState({ type: type ?? "studio", budget: String(budget || (BUDGET[type ?? "studio"] ?? 1500)), moveIn: inWeek(), household: "any", name: "", phone: "" });
   const [state, setState] = useState<{ busy?: boolean; done?: boolean; errors?: Record<string, string> }>({});
   const set = (k: keyof typeof f, v: string) => setF((x) => ({ ...x, [k]: v }));
   const where = areaName ? ` in ${areaName}` : "";

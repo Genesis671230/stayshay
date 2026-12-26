@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 const ShayChat = dynamic(() => import("./shay-chat").then((m) => m.ShayChat), { ssr: false });
 const TeamHelp = dynamic(() => import("./team-help").then((m) => m.TeamHelp), { ssr: false });
 const RideSheet = dynamic(() => import("./ride-sheet").then((m) => m.RideSheet), { ssr: false });
-const RideOffer = dynamic(() => import("./ride-offer").then((m) => m.RideOffer), { ssr: false });
 const DealAlerts = dynamic(() => import("./deal-alerts").then((m) => m.DealAlerts), { ssr: false });
 const GoogleOneTap = dynamic(() => import("./google-one-tap").then((m) => m.GoogleOneTap), { ssr: false });
 const SignInNudge = dynamic(() => import("./signin-nudge").then((m) => m.SignInNudge), { ssr: false });
@@ -39,7 +38,6 @@ export function Late() {
       <ShayChat launcher={false} />
       <TeamHelp />
       <RideSheet />
-      <RideOffer />
       <DealAlerts />
       <GoogleOneTap />
       <SignInNudge />

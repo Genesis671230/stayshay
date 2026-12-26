@@ -508,7 +508,7 @@ export function Header({ tone }: { tone?: "dark" | "photo" } = {}) {
           <Link
             href="/deals"
             onClick={() => trackClick("header", "deals")}
-            className={`deal-btn h-10 ${tone ? "hidden" : "inline-flex lg:hidden"} items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[14px] font-bold transition active:scale-95 lg:px-4`}
+            className={`deal-btn h-10 ${tone ? "hidden" : "inline-flex max-[479px]:hidden lg:hidden"} items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[14px] font-bold transition active:scale-95 lg:px-4`}
           >
             <Icon name="tag" size={16} className="deal-tag" /> Deals
           </Link>

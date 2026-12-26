@@ -58,6 +58,8 @@ for d in days:
             e = json.loads(line)
         except ValueError:
             continue
+        if (e.get("device") or "").startswith("Unknown · browser"):
+            continue  # Cloudflare AI Search crawler, logged as a visitor until 26 Dec 2026
         if e.get("path") and e.get("sid") not in seen:
             seen.add(e["sid"])
             people[group(e.get("ref"))][d] += 1
