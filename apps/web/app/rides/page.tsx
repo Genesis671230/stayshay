@@ -11,6 +11,7 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/sections";
 import { MarketplaceProvider } from "@/components/marketplace";
 import { JsonLd } from "@/components/json-ld";
+import { inSeason } from "@/lib/getaways";
 import { RIDE_SERVICES } from "@/lib/fleet-data";
 import { SITE, faqLd } from "@/lib/seo";
 
@@ -62,7 +63,7 @@ export default async function Page() {
           <RideBooking mode="transfer" />
         </PhotoHero>
         <Section title="What is it for?" more={["See all", "#plans"]}>
-          <PhotoRail items={FOR} />
+          <PhotoRail items={inSeason() ? [{ photo: "/visuals/trips/jebel-jais.webp", title: "New Year", line: "The night out and the long weekend", href: "/new-year" }, ...FOR.filter((x) => x.title !== "Business")] : FOR} />
         </Section>
         <SupplierRail items={cars} title="Cars and drivers with us" />
         <CarLine />

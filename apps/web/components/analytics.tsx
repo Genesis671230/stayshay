@@ -26,7 +26,7 @@ const KINDS: [RegExp, string][] = [
   [/^\/$/, "home"],
   [/^\/(rent|search|metro|areas|neighbourhoods|stayfit|family|move|newcomer|move-in|prices)\b/, "homes"],
   [/^\/listing\b/, "home_detail"],
-  [/^\/(rides|transfers|car-rental|car-lift|airport-pickup|car-service)\b/, "rides"],
+  [/^\/(rides|trips|new-year|transfers|car-rental|car-lift|airport-pickup|car-service)\b/, "rides"],
   [/^\/flights\b/, "flights"],
   [/^\/(care|services|work)\b/, "care"],
   [/^\/(buy|own-a-studio|mortgage-calculator|sell)\b/, "buy"],

@@ -42,4 +42,4 @@ Replaced 2026-12-16 with the trailer "One tap" (script #1 in docs/film-scripts.m
 
 Added 2026-12-25: ../film/home.mp4, ride.mp4 and care.mp4 (with a .jpg first frame each) are silent scenes cut from our own ../film/stayshay-film.mp4, for the homepage on a computer.
 
-Added 2026-12-26 (Canva image generator), for the offer cards: ../offers/studio.webp, hold.webp, bed.webp, ride.webp. Text-free 3D illustrations, never listing photos. The words on the cards are real text from lib/offers.ts.
+Added 2026-12-26 (Canva image generator), for the offer cards: ../offers/studio.webp, hold.webp, bed.webp, ride.webp, new-year.webp. Text-free 3D illustrations, never listing photos. The words on the cards are real text from lib/offers.ts.

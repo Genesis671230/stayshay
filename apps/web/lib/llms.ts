@@ -1,3 +1,4 @@
+import { GETAWAYS, inSeason } from "./getaways";
 import { RENTALS, ROUTES, routeFare, routeTitle } from "./rides";
 import { areaRidePlaces, commuteRows, pickupsTo, ridePath } from "./area-rides";
 import { DEFAULT_FLEET, RIDE_SERVICES, fleetFor, priceFor, unitLabel } from "./fleet-data";
@@ -63,6 +64,8 @@ export async function llmsTxt(full: boolean): Promise<string> {
     "## Stayshay Rides: airport transfers, city-to-city cars, monthly pick & drop, car rental",
     "- Private car starting from AED 200 (tolls, parking and 60 min airport waiting included), sedan, SUV, 7-seat van or luxury. Book online and pay by card, or pay the driver. Free cancellation up to 6 hours before. AI assistants can price with the MCP tool ride_quote and book with book_ride.",
     `- [All transfer routes](${SITE}/transfers) · [Car rental and monthly transport](${SITE}/car-rental)`,
+    ...(inSeason() ? [`- [New Year 2027 rides and day trips](${SITE}/new-year): a car and driver for New Year's Eve and the 1 to 3 January weekend. Book first, then the quote.`] : []),
+    ...GETAWAYS.map((g) => `- [${g.title}](${SITE}/trips/${g.slug}): ${g.description}`),
     `- [All rides](${SITE}/rides): every plan below has a page per area, e.g. ${SITE}/rides/desert-safari/jvc`,
     ...RIDE_SERVICES.map((s) => {
       const cars = fleetFor(DEFAULT_FLEET, s).map((v) => `${v.name} from AED ${(s.unit === "hour" ? priceFor(v, s) * v.minHours : priceFor(v, s)).toLocaleString("en")}`);

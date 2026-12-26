@@ -14,6 +14,7 @@ import { OfferCards } from "@/components/offer-cards";
 import { MatchRequest } from "@/components/match-request";
 import { Faq, Footer } from "@/components/sections";
 import { Testimonials } from "@/components/testimonials";
+import { inSeason } from "@/lib/getaways";
 import { liveOffers } from "@/lib/offers";
 import { reviewStats } from "@/lib/reviews";
 import { drive, placeNamed } from "@/lib/geo";
@@ -56,7 +57,7 @@ export default async function Home() {
     { key: "rides", name: "Rides", title: "A car for every reason", line: "Airports, evenings, meetings and long roads, for one person or the whole family.", photo: "/visuals/film/ride.jpg", film: "/visuals/film/ride.mp4", cta: "Book a ride", href: "/rides", links: [["Airport pick-up", "/airport-pickup"], ["Car with driver", "/car-service"]] },
     { key: "lift", name: "Car lift", title: "A seat to work, every working day", line: "Give us home, work and your hours. We plan the route.", photo: "/visuals/gen/sharjah-commute.webp", cta: "Book a car lift", href: "/car-lift", links: [["School transport", "/rides/student-transport"]] },
     { key: "flights", name: "Flights", title: "See when it really lands", line: "Look up a flight anywhere in the world, or watch a whole airport.", photo: "/visuals/gen/departures-curb.webp", cta: "Track a flight", href: "/flights", links: [["Dubai arrivals", "/flights/dxb"]] },
-    { key: "trips", name: "Days out", title: "Days out", line: "Mountains, beaches and the desert, with a driver for the day.", photo: "/visuals/trips/hatta.webp", cta: "Plan a trip", href: "/rides/weekend-trips", links: [["Desert safari", "/rides/desert-safari"], ["City tours", "/rides/city-tours"]] },
+    { key: "trips", name: "Days out", title: inSeason() ? "New Year days out" : "Days out", line: "Mountains, beaches and the desert, with a driver for the day.", photo: "/visuals/trips/hatta.webp", cta: "Plan a trip", href: inSeason() ? "/new-year" : "/rides/weekend-trips", links: [["Desert safari", "/rides/desert-safari"], ["City tours", "/rides/city-tours"]] },
     ...(invest ? [{ key: "invest", name: "Invest", ...invest, remote: true, cta: "See the project", links: [["All homes for sale", "/buy"]] as [string, string][] }] : []),
   ];
   return (
@@ -97,7 +98,7 @@ export default async function Home() {
           )}
           <section className="px-5 pt-11 md:px-0 md:pt-16" data-track-section="home_trips">
             <h2 className={`${h2} mb-4 max-md:sr-only`}>Weekends</h2>
-            <PhotoCard photo="/visuals/trips/hatta.webp" title="Days out" line="Hatta, Jebel Jais, Khor Fakkan and the desert." cta="Plan a trip" href="/rides/weekend-trips" />
+            <PhotoCard photo="/visuals/trips/hatta.webp" title={inSeason() ? "New Year days out" : "Days out"} line="Hatta, Jebel Jais, Khor Fakkan and the desert." cta="Plan a trip" href={inSeason() ? "/new-year" : "/rides/weekend-trips"} />
           </section>
         </div>
         <Section title="More from Stayshay" track="home_also">
