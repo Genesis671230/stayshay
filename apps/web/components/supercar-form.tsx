@@ -1,22 +1,24 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import type { RideLive } from "@/lib/ride-format";
 import { MAX_DAYS, aed, dayCount, offFor, rentTotal } from "@/lib/car-money";
 import { trackBooking, trackLead } from "./analytics";
 import { trackClick } from "./track";
-import { DayField, PickField, TextField, dayLabel, fieldBox, fieldName, mainButton, onWhite, uaeDate, useToday } from "./fields";
+import { DayField, PickField, TextField, dayLabel, fieldBox, fieldName, mainButton, onDark, onWhite, uaeDate, useToday } from "./fields";
 import { FormSuccess, WaInstead } from "./form-success";
 import { PhoneField } from "./phone-field";
 import { PlaceInput, type Spot } from "./place-input";
 import { Choice, Stepper } from "./ride-form-parts";
 import { RideLiveCard } from "./ride-live";
 
-export interface FormCar { slug: string; name: string; day: number }
+export interface FormCar { slug: string; name: string; day: number; photo?: string }
+const LENGTHS = [1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 30];
 const OCCASIONS = ["Birthday", "Proposal", "Anniversary", "New Year", "Just because"];
 
 /** Pick a car and the days, see the total at once. Saved as a ride booking; the server works the total out again. */
-export function SupercarForm({ cars, car, surprise, withDriver = false, startDays = 1 }: { cars: FormCar[]; car: string; surprise?: string; withDriver?: boolean; startDays?: number }) {
+export function SupercarForm({ cars, car, surprise, withDriver = false, startDays = 1, look = "card", onCar }: { /** "bare": inside a card that is already there. "dark": the wide bar on the homepage. */ look?: "card" | "bare" | "dark"; onCar?: (c: FormCar) => void; cars: FormCar[]; car: string; surprise?: string; withDriver?: boolean; startDays?: number }) {
   const today = useToday();
   const [slug, setSlug] = useState(car);
   const [days, setDays] = useState(startDays);
@@ -31,6 +33,11 @@ export function SupercarForm({ cars, car, surprise, withDriver = false, startDay
   const [state, setState] = useState<{ busy?: boolean; done?: string; key?: string; ride?: RideLive; errors?: Record<string, string>; error?: string }>({});
 
   const c = cars.find((x) => x.slug === slug) ?? cars[0];
+  const choose = (s: string) => {
+    setSlug(s);
+    const next = cars.find((x) => x.slug === s);
+    if (next) (onCar?.(next), trackClick("supercar_pick", next.name));
+  };
   const total = rentTotal(c, days);
   const date = day || (today ? uaeDate(1) : "");
   const what = driver ? `${c.name} with a driver` : `${c.name}, self-drive`;
@@ -39,7 +46,8 @@ export function SupercarForm({ cars, car, surprise, withDriver = false, startDay
   const message = [`Hi Stayshay, I'd like to book: ${what}`, `When: ${when}`, `Bring it to: ${place.name}`, !driver && `Total I saw: ${aed(total)} with VAT`, note].filter(Boolean).join("\n");
   const err = state.errors ?? {};
   const alert = (t?: string) => t && <p role="alert" className="mt-1 text-[14px] text-[#b3380c]">{t}</p>;
-  const shell = "scroll-mt-24 rounded-[16px] bg-white p-4 text-ink shadow-[0_8px_24px_rgb(11_42_31/0.10)]";
+  const dark = look === "dark";
+  const shell = dark ? "rounded-[16px] bg-white p-4 text-ink lg:max-w-[560px] lg:p-5" : look === "bare" ? "text-ink" : "scroll-mt-24 rounded-[16px] bg-white p-4 text-ink shadow-[0_8px_24px_rgb(11_42_31/0.10)]";
 
   const send = async () => {
     setState({ busy: true });
@@ -59,7 +67,7 @@ export function SupercarForm({ cars, car, surprise, withDriver = false, startDay
   if (state.done)
     return (
       <FormSuccess
-        id="book"
+        id={look === "card" ? "book" : undefined}
         title={`Thank you, ${who.name.trim().split(" ")[0]}. Your request is in.`}
         refId={state.done}
         rows={[["Car", c.name], ["When", when], ...(driver ? [] : [["Total with VAT", aed(total)] as [string, string]])]}
@@ -77,9 +85,9 @@ export function SupercarForm({ cars, car, surprise, withDriver = false, startDay
 
   return (
     <form
-      id="book"
+      id={look === "card" ? "book" : undefined}
       data-track-section={`supercar_form_${step}`}
-      className={shell}
+      className={dark && step === 1 ? "" : shell}
       onSubmit={(e) => {
         e.preventDefault();
         if (step === 2) return void send();
@@ -90,9 +98,45 @@ export function SupercarForm({ cars, car, surprise, withDriver = false, startDay
       }}
     >
       <input type="text" name="website" value={who.website} onChange={(e) => setWho({ ...who, website: e.target.value })} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden />
-      {step === 1 ? (
+      {step === 1 && dark ? (
+        <>
+          {c.photo && (
+            <div key={c.slug} className="photo-in relative mb-2 aspect-[5/2] overflow-hidden rounded-[12px] lg:hidden">
+              <Image src={c.photo} alt={c.name} fill sizes="100vw" className="no-reveal object-cover" />
+            </div>
+          )}
+          <div className="bar grid gap-2 text-ink">
+            <PickField label="Car" value={c.slug} onChange={(e) => choose(e.target.value)}>
+              {cars.map((x) => <option key={x.slug} value={x.slug}>{x.name}</option>)}
+            </PickField>
+            <div className="grid grid-cols-2 gap-2 lg:contents">
+              <DayField label="From" value={date} min={today} onChange={setDay} />
+              <PickField label="For" value={days} onChange={(e) => setDays(Number(e.target.value))}>
+                {LENGTHS.map((n) => <option key={n} value={n}>{dayCount(n)}</option>)}
+              </PickField>
+            </div>
+            <PlaceInput label="Bring it to" value={place} onChange={setPlace} locate placeholder="Hotel, home or airport" />
+            <button type="submit" data-track="supercar_next" className={`hidden lg:flex ${mainButton} ${onDark}`}>{driver ? "Get my quote" : "Book this car"}</button>
+          </div>
+          {err.from && <p role="alert" className="mt-1.5 text-[14px] text-[#ffd3c2] lg:text-white">{err.from}</p>}
+          <div className="mt-3 flex flex-col gap-3 text-white lg:mt-4 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-6">
+            <p aria-live="polite" className="text-[16px] leading-snug lg:order-3">
+              {driver ? "Car and driver in one price, sent after you book." : <><b className="font-figure text-[24px] tracking-[-0.02em]">{aed(total)}</b> for {dayCount(days)}, VAT included{offFor(days) ? `, ${offFor(days)}% off` : ""}</>}
+            </p>
+            <button type="submit" data-track="supercar_next" className={`lg:hidden ${mainButton} ${onDark}`}>{driver ? "Get my quote" : "Book this car"}</button>
+            <div className="grid grid-cols-2 gap-1.5 [&>button]:w-full lg:[&>button]:w-auto lg:flex" role="group" aria-label="Who drives">
+              <Choice dark on={!driver} onClick={() => setDriver(false)}>I’ll drive</Choice>
+              <Choice dark on={driver} onClick={() => setDriver(true)}>With a driver</Choice>
+            </div>
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[16px]">
+              <input type="checkbox" checked={secret} onChange={(e) => setSecret(e.target.checked)} className="size-5 accent-[#c8f169]" />
+              It’s a surprise for someone
+            </label>
+          </div>
+        </>
+      ) : step === 1 ? (
         <div className="grid gap-2">
-          <PickField label="Car" value={c.slug} onChange={(e) => setSlug(e.target.value)}>
+          <PickField label="Car" value={c.slug} onChange={(e) => choose(e.target.value)}>
             {cars.map((x) => <option key={x.slug} value={x.slug}>{x.name}</option>)}
           </PickField>
           <div className="grid grid-cols-2 gap-2">
@@ -158,7 +202,7 @@ export function SupercarForm({ cars, car, surprise, withDriver = false, startDay
           <WaInstead text={message} kind="ride" label={what} line="rides" />
         </div>
       )}
-      <p className="mt-3 text-center text-[14px] text-ink-2">Nothing to pay now.</p>
+      <p className={`mt-3 text-center text-[14px] ${dark && step === 1 ? "text-[#cfdcd5] lg:text-left lg:text-white" : "text-ink-2"}`}>Nothing to pay now.</p>
     </form>
   );
 }

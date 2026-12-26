@@ -17,7 +17,7 @@ import { track } from "./analytics";
  * Also remembers where the visitor first came from (ss_src cookie) so every lead in admin/Telegram says it.
  */
 // Never over a decision (listing, reserve, booking) or where a request form is already on the page.
-const SKIP = /^\/(admin|login|account|manager|list|listing|reserve|flights|rides|trips|new-year|ride-status|transfers|airport-pickup|car-lift|car-service|car-rental|wallet|messages|win|stayfit|find|still-available)/;
+const SKIP = /^\/(admin|login|account|manager|list|listing|reserve|flights|rides|supercars|trips|new-year|ride-status|transfers|airport-pickup|car-lift|car-service|car-rental|wallet|messages|win|stayfit|find|still-available)/;
 const AI = /chatgpt|openai|perplexity|gemini|claude|copilot|bing/;
 const WANTS = ["Bed space", "Partition", "Room", "Studio", "1BHK+"] as const;
 const FROM_PATH: [RegExp, (typeof WANTS)[number]][] = [

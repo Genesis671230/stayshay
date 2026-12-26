@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { RideLive } from "@/lib/ride-format";
 import { NYE, inSeason, nyeOpen, type TripOption } from "@/lib/getaways";
 import { trackBooking, trackLead } from "./analytics";
@@ -30,6 +30,12 @@ export function TripForm({ trips, trip, night = false }: { trips: TripOption[]; 
   const [who, setWho] = useState({ name: "", phone: "", website: "" });
   const [step, setStep] = useState(1);
   const [state, setState] = useState<{ busy?: boolean; done?: string; key?: string; ride?: RideLive; errors?: Record<string, string>; error?: string }>({});
+
+  // A day picked on the homepage comes along in the address.
+  useEffect(() => {
+    const d = new URLSearchParams(location.search).get("date") ?? "";
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d) && d >= uaeDate()) setF((o) => ({ ...o, date: d }));
+  }, []);
 
   const eve = to === NYE;
   const option = trips.find((t) => t.name === to);

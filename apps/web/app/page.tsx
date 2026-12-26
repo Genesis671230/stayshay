@@ -14,12 +14,14 @@ import { OfferCards } from "@/components/offer-cards";
 import { MatchRequest } from "@/components/match-request";
 import { Faq, Footer } from "@/components/sections";
 import { Testimonials } from "@/components/testimonials";
-import { inSeason } from "@/lib/getaways";
+import { SupercarRail } from "@/components/supercar-rail";
+import { GETAWAYS, inSeason, nyeOpen } from "@/lib/getaways";
+import { SUPERCARS_FIRST } from "@/lib/supercars";
 import { liveOffers } from "@/lib/offers";
 import { reviewStats } from "@/lib/reviews";
 import { drive, placeNamed } from "@/lib/geo";
 import { listSales, type PublicSale } from "@/lib/sales";
-import { aed, saleAreas, saleYears } from "@/lib/sales-format";
+import { aed } from "@/lib/sales-format";
 import { CARE_TREATMENTS } from "@/lib/services";
 import { getAllListings, slim } from "@/lib/store";
 
@@ -54,8 +56,8 @@ export default async function Home() {
   const [listings, reviews, sales] = await Promise.all([getAllListings(), reviewStats(), listSales()]);
   const invest = toInvest(sales);
   const panels: Panel[] = [
-    { key: "rides", name: "Rides", title: "A car for every reason", line: "Airports, evenings, meetings and long roads, for one person or the whole family.", photo: "/visuals/film/ride.jpg", film: "/visuals/film/ride.mp4", cta: "Book a ride", href: "/rides", links: [["Airport pick-up", "/airport-pickup"], ["Car with driver", "/car-service"]] },
-    { key: "lift", name: "Car lift", title: "A seat to work, every working day", line: "Give us home, work and your hours. We plan the route.", photo: "/visuals/gen/sharjah-commute.webp", cta: "Book a car lift", href: "/car-lift", links: [["School transport", "/rides/student-transport"]] },
+    { key: "rides", name: "Rides", title: "A car for every reason", line: "Airports, evenings, meetings and long roads, for one person or the whole family.", photo: "/visuals/film/ride.jpg", film: "/visuals/film/ride.mp4", cta: "Book a ride", href: "/rides", links: [["Airport pick-up", "/airport-pickup"], ["Car with driver", "/car-service"], ["Car lift", "/car-lift"]] },
+    { key: "supercars", name: "Supercars", title: "A supercar for the day", line: "Lamborghini, Ferrari or Rolls-Royce, brought to your door.", photo: "/visuals/cars/lamborghini-huracan-evo-spyder.webp", cta: "See the cars", href: "/supercars", links: [["Surprise someone", "/supercars/surprise-ride"], ["Convertibles", "/supercars/convertible-rental-dubai"]] },
     { key: "flights", name: "Flights", title: "See when it really lands", line: "Look up a flight anywhere in the world, or watch a whole airport.", photo: "/visuals/gen/departures-curb.webp", cta: "Track a flight", href: "/flights", links: [["Dubai arrivals", "/flights/dxb"]] },
     { key: "trips", name: "Days out", title: inSeason() ? "New Year days out" : "Days out", line: "Mountains, beaches and the desert, with a driver for the day.", photo: "/visuals/trips/hatta.webp", cta: "Plan a trip", href: inSeason() ? "/new-year" : "/trips", links: [["Desert safari", "/rides/desert-safari"], ["City tours", "/rides/city-tours"]] },
     ...(invest ? [{ key: "invest", name: "Invest", ...invest, remote: true, cta: "See the project", links: [["All homes for sale", "/buy"]] as [string, string][] }] : []),
@@ -64,10 +66,11 @@ export default async function Home() {
     <MarketplaceProvider listings={slim(listings)}>
       <Header tone="dark" />
       <main className="pb-14">
-        <HomePanel care={CARE_TREATMENTS.map((t) => ({ slug: t.slug, name: t.name }))} buyAreas={saleAreas(sales)} handovers={saleYears(sales)} />
+        <HomePanel care={CARE_TREATMENTS.map((t) => ({ slug: t.slug, name: t.name }))} cars={SUPERCARS_FIRST.map(({ slug, name, day, photo }) => ({ slug, name, day, photo }))} tours={GETAWAYS.map(({ slug, name }) => ({ slug, name }))} eve={nyeOpen()} />
         <Rails first />
         <Areas />
         <Rails />
+        <SupercarRail track="home_supercars" />
         <OfferCards offers={liveOffers()} slot="home_offers" className="pt-11 md:pt-16" />
         <div className={`${wrap} pt-11 md:pt-16`}>
           <AskDrawer hash="match" title="Rather have us look for you?" line="Tell us your budget and move-in date. We’ll send homes that fit on WhatsApp.">

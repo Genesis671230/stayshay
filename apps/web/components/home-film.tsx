@@ -10,7 +10,8 @@ const SCENES: Record<string, { photo: string; film?: string; loop?: boolean }> =
   lift: { photo: "/visuals/gen/sharjah-commute.webp" },
   flights: { photo: "/visuals/gen/departures-curb.webp" },
   care: { photo: "/visuals/film/care.jpg", film: "/visuals/film/care.mp4" },
-  buy: { photo: "/visuals/places/downtown.webp" },
+  supercars: { photo: "/visuals/cars/lamborghini-urus.webp" },
+  tours: { photo: "/visuals/trips/jebel-jais.webp" },
 };
 
 /** True only where moving pictures are welcome: a wide screen, motion allowed, data saver off. */
@@ -45,7 +46,7 @@ export function Clip({ src, loop = false, on, className = "" }: { src: string; l
   return <video ref={ref} src={src} muted playsInline loop={loop} preload="auto" aria-hidden tabIndex={-1} onPlaying={() => setReady(true)} className={`absolute inset-0 size-full object-cover transition-opacity duration-500 ${ready ? "" : "opacity-0"} ${className}`} />;
 }
 
-export function HomeFilm({ scene }: { scene: string }) {
+export function HomeFilm({ scene, photo }: { scene: string; /** Shown in place of the scene’s own photo, like the car just picked. */ photo?: string }) {
   const film = useFilm();
   const [stopped, setStopped] = useState(false);
   // A scene is fetched the first time its tab is opened, then kept, so going back is instant.
@@ -59,7 +60,7 @@ export function HomeFilm({ scene }: { scene: string }) {
           const on = k === scene;
           return (
             <div key={k} className={`absolute inset-0 transition-opacity duration-700 ease-out ${on ? "" : "opacity-0"}`}>
-              <div className={`absolute inset-0 bg-cover bg-center ${on && !s.film ? "film-drift" : ""}`} style={{ backgroundImage: `url(${s.photo})` }} />
+              <div className={`absolute inset-0 bg-cover bg-center ${on && !s.film ? "film-drift" : ""}`} style={{ backgroundImage: `url(${(on && photo) || s.photo})` }} />
               {film && s.film && <Clip src={s.film} loop={s.loop} on={on && !stopped} />}
             </div>
           );

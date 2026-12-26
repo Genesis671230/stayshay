@@ -168,6 +168,7 @@ const TABS: { key: "homes" | "rides" | "care"; label: string; icon: string; href
 ];
 
 const RIDES = [
+  { label: "Supercars", hint: "72 cars, your total at once", href: "/supercars", icon: "/visuals/icons/chauffeur.webp" },
   { label: "Airport transfers", hint: "DXB, DWC, AUH and Sharjah", href: "/transfers", icon: "/visuals/icons/airport.webp" },
   { label: "Flight tracker", hint: "Landing time, terminal, bags", href: "/flights", icon: "/visuals/icons/airport.webp" },
   { label: "Monthly car lift", hint: "Same driver to work every day", href: "/car-lift", icon: "/visuals/icons/monthly.webp" },

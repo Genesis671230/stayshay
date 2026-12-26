@@ -4,28 +4,30 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
-import { ArrowLeftRight, Building2, Car, Heart, House, Plane, type LucideIcon } from "lucide-react";
+import { Car, Gauge, Heart, House, Mountain, Plane, type LucideIcon } from "lucide-react";
 import { AREAS, searchAreas } from "@stayshay/core/src/client.ts";
 import { DayField, PickField, TextField, fieldBox, fieldName, fieldValue, mainButton, onDark, uaeDate, useToday } from "./fields";
 import { HomeFilm } from "./home-film";
 import { useMarketplace } from "./marketplace";
+import { Choice } from "./ride-form-parts";
+import type { FormCar } from "./supercar-form";
 import { trackClick } from "./track";
 
 // The ride form brings the route map with it, so it loads when its tab is opened. The space it needs is held.
 const RideBooking = dynamic(() => import("./ride-booking").then((m) => m.RideBooking), { loading: () => <div className="h-[280px]" /> });
+const SupercarForm = dynamic(() => import("./supercar-form").then((m) => m.SupercarForm), { loading: () => <div className="h-[280px]" /> });
 
-type Tab = "homes" | "rides" | "lift" | "flights" | "care" | "buy";
+type Tab = "homes" | "rides" | "supercars" | "tours" | "flights" | "care";
 /** `quick` are one-tap ways in, shown under the form on a computer. */
 const TABS: { key: Tab; name: string; icon: LucideIcon; title: string; sub: string; quick: [string, string][] }[] = [
-  { key: "homes", name: "Homes", icon: House, title: "Your next home, by the month", sub: "", quick: [["Studios", "/rent/studios"], ["Private rooms", "/rent/rooms"], ["Bed spaces", "/rent/bed-space"], ["Family homes", "/family"], ["Near the metro", "/metro"]] },
-  { key: "rides", name: "Rides", icon: Car, title: "Door to door, at your time", sub: "Book in a minute. Your quote follows on this page and on WhatsApp.", quick: [["Airport pick-up", "/airport-pickup"], ["City to city", "/transfers"], ["Car with driver", "/car-service"], ["Rent a car", "/car-rental"]] },
-  { key: "lift", name: "Car lift", icon: ArrowLeftRight, title: "To work and back, every working day", sub: "Give us home, work and your hours. We plan the route and send a monthly quote.", quick: [["How car lift works", "/car-lift"], ["School transport", "/rides/student-transport"], ["For a whole team", "/rides/corporate-fleet"]] },
+  { key: "homes", name: "Homes", icon: House, title: "Your next home, by the month", sub: "", quick: [["Studios", "/rent/studios"], ["Private rooms", "/rent/rooms"], ["Bed spaces", "/rent/bed-space"], ["Family homes", "/family"], ["Near the metro", "/metro"], ["Homes for sale", "/buy"]] },
+  { key: "rides", name: "Rides", icon: Car, title: "Door to door, at your time", sub: "Book in a minute. Your quote follows on this page and on WhatsApp.", quick: [["Airport pick-up", "/airport-pickup"], ["City to city", "/transfers"], ["Car with driver", "/car-service"], ["Rent a car", "/car-rental"], ["Car lift", "/car-lift"]] },
+  { key: "supercars", name: "Supercars", icon: Gauge, title: "Your dream car, at your door", sub: "Pick from 72 cars and see your total at once. Drive it yourself or take a driver.", quick: [["All cars and prices", "/supercars"], ["Gift for him", "/supercars/gift-for-him"], ["Gift for her", "/supercars/gift-for-her"], ["Surprise ride", "/supercars/surprise-ride"], ["VIP chauffeur", "/supercars/vip-chauffeur-dubai"]] },
+  { key: "tours", name: "Tours", icon: Mountain, title: "A day out, with your own chauffeur", sub: "Mountains, beaches and the desert. Collected from your door and brought home.", quick: [["All tours", "/trips"], ["Jebel Jais", "/trips/jebel-jais"], ["Hatta", "/trips/hatta"], ["Desert safari", "/rides/desert-safari"]] },
   { key: "flights", name: "Flights", icon: Plane, title: "Follow any flight, anywhere", sub: "Landing time, terminal and baggage belt. Then book the pick-up.", quick: [["Dubai DXB", "/flights/dxb"], ["Abu Dhabi AUH", "/flights/auh"], ["Sharjah SHJ", "/flights/shj"], ["All airports", "/flights"]] },
   { key: "care", name: "Care", icon: Heart, title: "Care that comes to your door", sub: "Choose what you need and a time. We bring everything.", quick: [["Hair", "/services/hair-salon-at-home"], ["Massage", "/services/massage-at-home"], ["Nails", "/services/manicure-at-home"], ["Physiotherapy", "/services/physiotherapy-at-home"], ["Home repairs", "/services"]] },
-  { key: "buy", name: "Buy", icon: Building2, title: "Own a home, one payment at a time", sub: "New projects and ready homes, with their payment plans.", quick: [["Ready now", "/buy?handover=ready"], ["All projects", "/buy"], ["Sell a home", "/sell"]] },
 ];
 const RENTS = [1000, 1500, 2500, 4000, 6000, 10000];
-const PRICES = [500_000, 750_000, 1_000_000, 1_500_000, 2_000_000, 3_000_000, 5_000_000];
 const query = (q: Record<string, string>) => {
   const p = new URLSearchParams(Object.entries(q).filter(([, v]) => v));
   return p.size ? `?${p}` : "";
@@ -86,13 +88,16 @@ function Go({ children }: { children: string }) {
 }
 
 /** The top of the homepage: pick what you need, and the headline and the form follow. */
-export function HomePanel({ care, buyAreas, handovers }: { care: { slug: string; name: string }[]; buyAreas: string[]; handovers: string[] }) {
+const EVE = "new-year";
+export function HomePanel({ care, cars, tours, eve }: { care: { slug: string; name: string }[]; cars: FormCar[]; tours: { slug: string; name: string }[]; /** New Year’s Eve can still be booked. */ eve: boolean }) {
   const router = useRouter();
   const homes = useMarketplace().all.length;
   const today = useToday();
   const [tab, setTab] = useState<Tab>("homes");
   const [where, setWhere] = useState({ text: "", slug: "" });
-  const [v, setV] = useState({ movein: "", rent: "", flight: "", flyOn: "", job: "", careAt: "", careOn: "", buyAt: "", price: "", ready: "" });
+  const [v, setV] = useState({ movein: "", rent: "", flight: "", flyOn: "", job: "", careAt: "", careOn: "", tour: "", tourOn: "" });
+  const [daily, setDaily] = useState(false);
+  const [car, setCar] = useState(cars.find((c) => c.slug === "lamborghini-urus-s") ?? cars[0]);
   const set = (k: keyof typeof v) => (x: string) => setV((o) => ({ ...o, [k]: x }));
   const on = (k: keyof typeof v) => (e: { target: { value: string } }) => set(k)(e.target.value);
   const go = (href: string) => (e: React.FormEvent) => {
@@ -114,8 +119,27 @@ export function HomePanel({ care, buyAreas, handovers }: { care: { slug: string;
         <Go>See homes</Go>
       </form>
     ),
-    rides: <RideBooking key="rides" mode="transfer" bare dark />,
-    lift: <RideBooking key="lift" mode="monthly" what="Monthly car lift" city="UAE" bare dark />,
+    rides: (
+      <>
+        <div className="mb-3 grid grid-cols-2 gap-1.5 [&>button]:w-full lg:flex lg:[&>button]:w-auto" role="group" aria-label="How often">
+          <Choice dark on={!daily} onClick={() => (setDaily(false), trackClick("home_ride_kind", "one ride"))}>One ride</Choice>
+          <Choice dark on={daily} onClick={() => (setDaily(true), trackClick("home_ride_kind", "car lift"))}>Every working day</Choice>
+        </div>
+        {daily ? <RideBooking key="lift" mode="monthly" what="Monthly car lift" city="UAE" bare dark /> : <RideBooking key="rides" mode="transfer" bare dark />}
+      </>
+    ),
+    supercars: <SupercarForm cars={cars} car={car.slug} look="dark" onCar={setCar} />,
+    tours: (
+      <form className="bar grid gap-2" onSubmit={go(`${v.tour === EVE ? "/new-year" : `/trips/${v.tour || tours[0].slug}`}${query({ date: v.tour === EVE ? "" : v.tourOn })}#book`)}>
+        <PickField label="Where to" value={v.tour} onChange={on("tour")} required>
+          <option value="" disabled>Choose a place</option>
+          {eve && <option value={EVE}>New Year’s Eve, there and back</option>}
+          {tours.map((t) => <option key={t.slug} value={t.slug}>{t.name}</option>)}
+        </PickField>
+        <DayField label="When" value={v.tourOn} min={today} onChange={set("tourOn")} empty="Any day" />
+        <Go>Plan this tour</Go>
+      </form>
+    ),
     flights: (
       <form className="bar grid gap-2" onSubmit={(e) => go(`/flights${query({ flight: v.flight.replace(/\s/g, "").toUpperCase(), date: v.flyOn || uaeDate() })}`)(e)}>
         <TextField label="Flight number" placeholder="EK 203" value={v.flight} onChange={on("flight")} autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={9} required />
@@ -134,36 +158,16 @@ export function HomePanel({ care, buyAreas, handovers }: { care: { slug: string;
         <Go>Choose a time</Go>
       </form>
     ),
-    buy: (
-      <form className="bar grid gap-2" onSubmit={go(`/buy${query({ area: v.buyAt, max: v.price, handover: v.ready })}`)}>
-        <PickField label="Where" value={v.buyAt} onChange={on("buyAt")}>
-          <option value="">Any area</option>
-          {buyAreas.map((a) => <option key={a}>{a}</option>)}
-        </PickField>
-        <div className="grid grid-cols-2 gap-2 lg:contents">
-          <PickField label="Budget" value={v.price} onChange={on("price")}>
-            <option value="">Any</option>
-            {PRICES.map((n) => <option key={n} value={n}>Up to {n < 1e6 ? `${n / 1e3}K` : `${n / 1e6}M`}</option>)}
-          </PickField>
-          <PickField label="Handover" value={v.ready} onChange={on("ready")}>
-            <option value="">Any time</option>
-            <option value="ready">Ready now</option>
-            {handovers.map((y) => <option key={y} value={y}>By end of {y}</option>)}
-          </PickField>
-        </div>
-        <Go>See projects</Go>
-      </form>
-    ),
   };
   const now = TABS.find((t) => t.key === tab)!;
   const sub = tab === "homes" ? (homes ? `${homes.toLocaleString("en-US")} homes to rent across the UAE today.` : "") : now.sub;
   return (
     <section className="relative z-[1] bg-brand-deep text-white" data-track-section="home_panel">
-      <HomeFilm scene={tab} />
+      <HomeFilm scene={tab === "rides" && daily ? "lift" : tab} photo={tab === "supercars" ? car.photo : undefined} />
       <div className="relative mx-auto max-w-[1240px] pb-7 pt-1.5 lg:flex lg:min-h-[max(620px,min(86vh,780px))] lg:flex-col lg:justify-end lg:px-8 lg:pb-12 lg:pt-28">
         <div role="group" aria-label="What do you need?" className="no-scrollbar flex overflow-x-auto px-3 lg:order-2 lg:mt-8 lg:w-fit lg:gap-1 lg:rounded-full lg:bg-[rgb(11_42_31/.62)] lg:p-1.5 lg:backdrop-blur-md">
           {TABS.map((t) => (
-            <button key={t.key} type="button" aria-pressed={tab === t.key} onClick={() => (setTab(t.key), trackClick("home_tab", t.key))} className={`flex h-[64px] min-w-[56px] flex-1 shrink-0 flex-col items-center justify-center gap-1.5 whitespace-nowrap rounded-[12px] px-1 text-[12px] font-semibold transition duration-300 lg:h-12 lg:flex-none lg:flex-row lg:gap-2.5 lg:rounded-full lg:px-5 lg:text-[16px] ${tab === t.key ? "bg-white text-ink" : "text-white hover:bg-white/15"}`}>
+            <button key={t.key} type="button" aria-pressed={tab === t.key} onClick={() => (setTab(t.key), trackClick("home_tab", t.key))} className={`flex h-[64px] min-w-[52px] flex-auto shrink-0 flex-col items-center justify-center gap-1.5 whitespace-nowrap rounded-[12px] px-1 text-[12px] font-semibold transition duration-300 lg:h-12 lg:flex-none lg:flex-row lg:gap-2.5 lg:rounded-full lg:px-5 lg:text-[16px] ${tab === t.key ? "bg-white text-ink" : "text-white hover:bg-white/15"}`}>
               <t.icon size={22} strokeWidth={1.8} aria-hidden className="lg:size-5" /> {t.name}
             </button>
           ))}

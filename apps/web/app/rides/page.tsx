@@ -5,7 +5,9 @@ import Link from "next/link";
 import { AskCard } from "@/components/ask-card";
 import { Asked, PhotoHero, PhotoRail, Section, Steps, WaLine } from "@/components/blocks";
 import { Icon } from "@/components/ui";
-import { RideBooking } from "@/components/ride-booking";
+import { RidesForm } from "@/components/rides-form";
+import { SupercarRail } from "@/components/supercar-rail";
+import { formCars } from "@/components/supercar-page";
 import { CarLine } from "@/components/car-line";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/sections";
@@ -62,11 +64,12 @@ export default async function Page() {
       <JsonLd data={[faqLd(FAQ), { "@context": "https://schema.org", "@type": "ItemList", name: "Stayshay rides in the UAE", itemListElement: items.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x.name, url: `${SITE}${x.href}` })) }]} />
       <main className="pb-14" data-track-section="rides_index">
         <PhotoHero photo="/visuals/gen/door-pickup.webp" title="A car for every reason" sub="Airports, evenings, meetings and long roads.">
-          <RideBooking mode="transfer" />
+          <RidesForm cars={formCars} />
         </PhotoHero>
         <Section title="What is it for?" more={["See all", "#plans"]}>
           <PhotoRail items={inSeason() ? [{ photo: "/visuals/trips/jebel-jais.webp", title: "New Year", line: "The night out and the long weekend", href: "/new-year" }, ...FOR.filter((x) => x.title !== "Business" && x.title !== "Another emirate")] : FOR.filter((x) => x.title !== "Business")} />
         </Section>
+        <SupercarRail track="rides_supercars" />
         <SupplierRail items={cars} title="Cars and drivers with us" />
         <CarLine />
         <Section title="What happens after you book" className="!pt-0">

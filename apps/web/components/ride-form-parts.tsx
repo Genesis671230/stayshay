@@ -9,9 +9,9 @@ export type Day = { pick: "today" | "tomorrow" | "date"; date: string };
 export const dubaiDay = (n = 0) => new Date(Date.now() + 4 * 3_600_000 + n * 86_400_000).toISOString().slice(0, 10);
 export const dayIso = (d: Day) => (d.pick === "date" ? d.date : dubaiDay(d.pick === "today" ? 0 : 1));
 
-export function Choice({ on, onClick, children, small = false }: { on: boolean; onClick: () => void; children: React.ReactNode; small?: boolean }) {
+export function Choice({ on, onClick, children, small = false, dark = false }: { on: boolean; onClick: () => void; children: React.ReactNode; small?: boolean; /** On a dark photo or panel. */ dark?: boolean }) {
   return (
-    <button type="button" aria-pressed={on} onClick={onClick} className={`shrink-0 rounded-[12px] border font-semibold transition active:scale-[.97] ${small ? "h-9 px-3 text-[13px]" : "h-11 px-3.5 text-[14px]"} ${on ? "border-brand bg-brand text-white" : "border-line bg-white text-ink-2 hover:border-brand/40"}`}>
+    <button type="button" aria-pressed={on} onClick={onClick} className={`shrink-0 rounded-[12px] border font-semibold transition active:scale-[.97] ${small ? "h-9 px-3 text-[13px]" : "h-11 px-3.5 text-[14px]"} ${dark ? (on ? "border-white bg-white text-ink" : "border-white/45 bg-[rgb(11_42_31/.45)] text-white hover:border-white") : on ? "border-brand bg-brand text-white" : "border-line bg-white text-ink-2 hover:border-brand/40"}`}>
       {children}
     </button>
   );
