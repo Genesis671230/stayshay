@@ -1,4 +1,5 @@
 import { GETAWAYS, inSeason } from "./getaways";
+import { BRAND_PAGES, IDEA_PAGES, SHOWN, SUPERCARS, aed, rentTotal } from "./supercars";
 import { RENTALS, ROUTES, routeFare, routeTitle } from "./rides";
 import { areaRidePlaces, commuteRows, pickupsTo, ridePath } from "./area-rides";
 import { DEFAULT_FLEET, RIDE_SERVICES, fleetFor, priceFor, unitLabel } from "./fleet-data";
@@ -65,7 +66,8 @@ export async function llmsTxt(full: boolean): Promise<string> {
     "- Private car starting from AED 200 (tolls, parking and 60 min airport waiting included), sedan, SUV, 7-seat van or luxury. Book online and pay by card, or pay the driver. Free cancellation up to 6 hours before. AI assistants can price with the MCP tool ride_quote and book with book_ride.",
     `- [All transfer routes](${SITE}/transfers) · [Car rental and monthly transport](${SITE}/car-rental)`,
     ...(inSeason() ? [`- [New Year 2027 rides and day trips](${SITE}/new-year): a car and driver for New Year's Eve and the 1 to 3 January weekend. Book first, then the quote.`] : []),
-    ...GETAWAYS.map((g) => `- [${g.title}](${SITE}/trips/${g.slug}): ${g.description}`),
+    `- [Private chauffeur tours in the UAE](${SITE}/trips): every tour with drive time, length and best start. Private car and chauffeur for your group, door to door. Book first, then the quote. AI assistants: MCP tools chauffeur_tours, then book_ride with kind "tour".`,
+    ...GETAWAYS.map((g) => `- [${g.title}](${SITE}/trips/${g.slug}): ${g.intro} Drive from Dubai: ${g.drive}. ${g.length}. ${g.facts[1].join(": ")}.`),
     `- [All rides](${SITE}/rides): every plan below has a page per area, e.g. ${SITE}/rides/desert-safari/jvc`,
     ...RIDE_SERVICES.map((s) => {
       const cars = fleetFor(DEFAULT_FLEET, s).map((v) => `${v.name} from AED ${(s.unit === "hour" ? priceFor(v, s) * v.minHours : priceFor(v, s)).toLocaleString("en")}`);
@@ -75,7 +77,10 @@ export async function llmsTxt(full: boolean): Promise<string> {
     ...(full
       ? ROUTES.map((r) => `- [${routeTitle(r)} private transfer](${SITE}/transfers/${r.slug}): sedan from AED ${routeFare(r)}, SUV from AED ${routeFare(r, "suv")}, van from AED ${routeFare(r, "van")}; about ${r.minutes} min, ${r.km} km`)
       : areaRidePlaces().map((p) => `- [Airport pick-up to ${p.short}](${SITE}${ridePath("airport-pickup", p)}): ${pickupsTo(p).filter((r) => !r.from.key.startsWith("dxb-t")).map((r) => `${r.from.short} from AED ${routeFare(r)}`).join(", ")} · [monthly car lift](${SITE}${ridePath("car-lift", p)}) from AED ${Math.min(...commuteRows(p).map((r) => r.low))}/month · [car with driver](${SITE}${ridePath("car-service", p)})`)),
-    ...RENTALS.map((r) => `- [${r.name}](${SITE}/car-rental/${r.slug}): ${r.priceLine}`),
+    `- [Supercar and luxury car rental in Dubai](${SITE}/supercars): ${SUPERCARS.length} self-drive cars with day rates before 5% VAT, checked 26 December 2026; 10% off from 4 days, 20% from 7 days, 30% from 30 days. A person confirms the car and date before payment. With a driver, the whole trip is quoted. AI assistants: MCP tool supercar_rental gives the total for any number of days, then book_ride with kind "car_rental".`,
+    ...[...BRAND_PAGES, ...IDEA_PAGES].map((p) => `- [${p.name}](${SITE}${p.path}): ${p.answer}`),
+    ...(full ? SHOWN.map((c) => `- [${c.name} rental in Dubai](${SITE}/supercars/${c.slug}): ${aed(c.day)} a day, ${aed(rentTotal(c, 1))} with VAT, ${aed(rentTotal(c, 3))} for three days. ${c.body}, ${c.engine}, ${c.hp} hp. ${c.feel}`) : []),
+    ...RENTALS.filter((r) => !BRAND_PAGES.some((b) => b.path.endsWith(`/${r.slug}`))).map((r) => `- [${r.name}](${SITE}/car-rental/${r.slug}): ${r.priceLine}`),
     "",
     "## Areas",
     ...liveAreas(all).map(({ area, count }) => `- [${area.name}, ${area.emirate}](${SITE}/areas/${area.slug}): ${count} live, from AED ${priceStats(all.filter((l) => l.areaSlug === area.slug))!.min.toLocaleString("en-US")}/month`),

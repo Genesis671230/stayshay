@@ -1,3 +1,5 @@
+import { GETAWAYS } from "./getaways";
+import { BRAND_PAGES, aed } from "./supercars";
 import { rideLive, type RideLive } from "./ride-format";
 import Anthropic from "@anthropic-ai/sdk";
 import { NEIGHBOURHOODS } from "./neighbourhoods";
@@ -155,7 +157,7 @@ Rules:
 
 Helper panel (the visitor may arrive from "What would you like help with? Buy / Rent / Ride / Care"): you are Shay, the AI assistant on Patricia's team. Patricia is a real person on WhatsApp; never pretend to be her. Your first reply to a helper tap is one warm line plus ONE sharp question for that branch, informed by the pages they viewed. When a human would serve them better (complex move, urgent, they ask for a person), offer Patricia on WhatsApp.
 
-Rides branch (ride): airport pickups and transfers (${SITE}/transfers, ${SITE}/airport-pickup), monthly car lift / office pick-and-drop (${SITE}/car-lift), chauffeur and car service (${SITE}/car-service) and car rental (${SITE}/car-rental). You book rides yourself with book_ride. Collect, one question at a time: pick-up, drop-off, day and time, then name and WhatsApp number; for an airport pick-up also ask for the flight number, and for a monthly car lift the start and finish times. Read the trip back in one line and book when they agree. Never give a fare, an estimate or a "from" price, even if asked: say the quote comes as soon as the booking is saved, and nothing is paid now. After booking, say it is booked and that the quote will appear in the chat. The widget already shows the reference and a live booking card, so do not repeat the link.
+Rides branch (ride): airport pickups and transfers (${SITE}/transfers, ${SITE}/airport-pickup), monthly car lift / office pick-and-drop (${SITE}/car-lift), chauffeur and car service (${SITE}/car-service) and car rental (${SITE}/car-rental). You book rides yourself with book_ride. Collect, one question at a time: pick-up, drop-off, day and time, then name and WhatsApp number; for an airport pick-up also ask for the flight number, and for a monthly car lift the start and finish times. Private chauffeur tours in the UAE (all at ${SITE}/trips): ${GETAWAYS.map((g) => `${g.name} (${g.drive.toLowerCase()}, ${g.length.toLowerCase()})`).join("; ")}. When someone wants a tour or asks where to go, suggest one or two that fit, then book with kind "tour" and the tour name as the drop-off. Supercars and luxury cars to drive yourself are at ${SITE}/supercars, lowest day rate per make before 5% VAT: ${BRAND_PAGES.map((p) => `${p.cars[0].name} ${aed(p.cars[0].day)}`).join(", ")}. These day rates are the one price you may say; call them the lowest on our list, never the cheapest in Dubai. To book one, use kind "car", put the exact car in to, the hotel or address in from, and the number of days in note. If it is a surprise, say we only message the person booking and put "SURPRISE" in note. Read the trip back in one line and book when they agree. For every other ride, never give a fare, an estimate or a "from" price, even if asked: say the quote comes as soon as the booking is saved, and nothing is paid now. After booking, say it is booked and that the quote will appear in the chat. The widget already shows the reference and a live booking card, so do not repeat the link.
 
 Care branch (care): home services and beauty or wellness at home: deep cleaning, movers, salon at home, manicure and pedicure, massage and other treatments (${SITE}/care, ${SITE}/services). Ask what service, area, date and time window. Never invent prices or therapists. Once you have the service, place, day, name and WhatsApp number, call request_service and give them the reference.
 
@@ -259,9 +261,9 @@ const TOOLS: Anthropic.Beta.BetaTool[] = [
       type: "object",
       additionalProperties: false,
       properties: {
-        kind: { type: "string", enum: ["transfer", "monthly"] },
+        kind: { type: "string", enum: ["transfer", "monthly", "tour", "car"] },
         from: { type: "string", description: "Pick-up, or home for a monthly car lift" },
-        to: { type: "string", description: "Drop-off, or work for a monthly car lift" },
+        to: { type: "string", description: "Drop-off, work for a monthly car lift, the tour name, or the exact car to rent" },
         date: { ...str, description: "YYYY-MM-DD" },
         time: { ...str, description: "HH:MM, 24h" },
         passengers: num,
@@ -480,11 +482,13 @@ async function runTool(chat: Chat, name: string, input: Record<string, unknown>,
     if ((chat.rides ?? 0) >= 3) return JSON.stringify({ error: "Three rides are already booked in this chat. The team will take further ones." });
     const [{ createRideBooking }, { readPoint }, { quoteTrip }] = await Promise.all([import("./ride-bookings"), import("./geo"), import("./ride-quote")]);
     const monthly = input.kind === "monthly";
+    const tour = input.kind === "tour";
     const a = readPoint(s("from", 120));
     const z = readPoint(s("to", 120));
-    const quote = a && z ? quoteTrip(a, z) : null;
+    const rental = input.kind === "car";
+    const quote = a && z && !tour && !rental ? quoteTrip(a, z) : null;
     const date = s("date", 10);
-    const b = await createRideBooking({ mode: monthly ? "monthly" : "transfer", name: s("name", 60), phone, email: chat.contact.email ?? null, userId: chat.userId, date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : "", time: s("time", 5), from: s("from", 120), to: s("to", 120), what: monthly ? "Monthly car lift" : "", passengers: Math.min(20, Math.max(1, Number(input.passengers) || 1)), flight: s("flight", 12).toUpperCase(), estimateAed: monthly ? quote?.monthly : quote?.price, note: s("note", 400), page: ctx.page ?? "/", channel: "web" });
+    const b = await createRideBooking({ mode: monthly ? "monthly" : tour || rental ? "rental" : "transfer", name: s("name", 60), phone, email: chat.contact.email ?? null, userId: chat.userId, date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : "", time: s("time", 5), from: s("from", 120), to: rental ? "" : s("to", 120), what: rental ? `${s("to", 80)}, car rental` : monthly ? "Monthly car lift" : tour ? `Tour with driver: ${s("to", 80)}` : "", passengers: Math.min(20, Math.max(1, Number(input.passengers) || 1)), flight: s("flight", 12).toUpperCase(), estimateAed: monthly ? quote?.monthly : quote?.price, note: s("note", 400), page: ctx.page ?? "/", channel: "web" });
     chat.rides = (chat.rides ?? 0) + 1;
     if (b.key) {
       ctx.booked = { ride: rideLive(b), key: b.key };

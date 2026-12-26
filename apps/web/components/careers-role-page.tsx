@@ -21,6 +21,9 @@ export function roleMetadata(r: Role, h?: Hub): Metadata {
   return { title, description, keywords: r.keywords, alternates: { canonical: `/careers/${r.slug}${h ? `/${h.slug}` : ""}` }, openGraph: { title, description, images: [r.photo] } };
 }
 
+/** The area the person works in. The UAE has no postal codes; 00000 is what its address forms use. */
+const jobPlace = (h: Hub) => ({ "@type": "Place", address: { "@type": "PostalAddress", streetAddress: h.covers, addressLocality: h.city, addressRegion: h.city, postalCode: "00000", addressCountry: "AE" } });
+
 export function CareersRolePage({ r, h }: { r: Role; h?: Hub }) {
   const where = h ? h.name : "Dubai, Sharjah and Ajman";
   const path = `/careers/${r.slug}${h ? `/${h.slug}` : ""}`;
@@ -35,7 +38,8 @@ export function CareersRolePage({ r, h }: { r: Role; h?: Hub }) {
     validThrough: VALID_THROUGH,
     employmentType: r.employment,
     hiringOrganization: { "@type": "Organization", name: "Stayshay", sameAs: SITE, logo: `${SITE}/icon.png` },
-    jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: h ? h.city : "Dubai", addressRegion: h ? h.city : "Dubai", addressCountry: "AE" } },
+    jobLocation: h ? jobPlace(h) : HUBS.map(jobPlace),
+    ...(r.salary ? { baseSalary: { "@type": "MonetaryAmount", currency: "AED", value: { "@type": "QuantitativeValue", minValue: r.salary.min, maxValue: r.salary.max, unitText: r.salary.per } } } : {}),
     directApply: true,
     url: `${SITE}${path}`,
   };
@@ -80,7 +84,7 @@ export function CareersRolePage({ r, h }: { r: Role; h?: Hub }) {
             </div>
             <div className="mt-8 rounded-[20px] bg-brand-deep p-5 text-white">
               <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#8fe3bd]">Pay</p>
-              <p className="mt-1 text-[15.5px]">{r.pay}</p>
+              <p className="mt-1 text-[15.5px]">{r.salary ? `AED ${r.salary.min.toLocaleString("en-US")} to ${r.salary.max.toLocaleString("en-US")} a ${r.salary.per.toLowerCase()}. ` : ""}{r.pay}</p>
               <p className="mt-2 text-[13px] text-white/70">{r.employment.map((e) => ({ FULL_TIME: "Full-time", PART_TIME: "Part-time", CONTRACTOR: "Freelance / partner" })[e]).join(" · ")}</p>
             </div>
           </div>

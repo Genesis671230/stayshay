@@ -35,6 +35,7 @@ const FOR = [
   { photo: "/visuals/gen/terminal-arrivals.webp", title: "Airport", line: "Met inside arrivals", href: "/airport-pickup" },
   { photo: "/visuals/rides/fleet-stretch.webp", title: "Celebrations", line: "Stretch and large cars", href: "/rides/wedding-cars" },
   { photo: "/visuals/rides/chauffeur.webp", title: "Business", line: "A driver for the day or the team", href: "/rides/corporate-fleet" },
+  { photo: "/visuals/trips/khor-fakkan.webp", title: "UAE tours", line: "Beaches, mountains and old towns", href: "/trips" },
   { photo: "/visuals/gen/highway-night.webp", title: "Another emirate", line: "City to city, one way or return", href: "/transfers" },
 ];
 const FAQ: [string, string][] = [
@@ -49,6 +50,7 @@ export default async function Page() {
     { href: "/transfers", name: "City to city", line: "Between emirates and airports" },
     { href: "/car-lift", name: "Monthly car lift", line: "To work and back, every working day" },
     { href: "/car-service", name: "Car with driver", line: "By the hour or the day" },
+    { href: "/supercars", name: "Rent a supercar", line: "Lamborghini, Ferrari and Rolls-Royce day rates" },
     { href: "/car-rental", name: "Rent a car", line: "Drive yourself, by the day or month" },
     { href: "/flights", name: "Flight tracker", line: "See when it lands, then book the pick-up" },
     ...RIDE_SERVICES.map((s) => ({ href: `/rides/${s.key}`, name: s.name, line: LINE[s.key] ?? "" })),
@@ -63,7 +65,7 @@ export default async function Page() {
           <RideBooking mode="transfer" />
         </PhotoHero>
         <Section title="What is it for?" more={["See all", "#plans"]}>
-          <PhotoRail items={inSeason() ? [{ photo: "/visuals/trips/jebel-jais.webp", title: "New Year", line: "The night out and the long weekend", href: "/new-year" }, ...FOR.filter((x) => x.title !== "Business")] : FOR} />
+          <PhotoRail items={inSeason() ? [{ photo: "/visuals/trips/jebel-jais.webp", title: "New Year", line: "The night out and the long weekend", href: "/new-year" }, ...FOR.filter((x) => x.title !== "Business" && x.title !== "Another emirate")] : FOR.filter((x) => x.title !== "Business")} />
         </Section>
         <SupplierRail items={cars} title="Cars and drivers with us" />
         <CarLine />

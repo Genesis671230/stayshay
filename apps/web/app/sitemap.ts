@@ -3,6 +3,7 @@ import type { MetadataRoute } from "next";
 import { POSTS } from "@/lib/blog";
 import { ALL_GUIDES } from "@/lib/guides";
 import { GETAWAYS, inSeason } from "@/lib/getaways";
+import { IDEA_PAGES, SHOWN } from "@/lib/supercars";
 import { SERVICES } from "@/lib/services";
 import { HUBS, ROLES } from "@/lib/careers";
 import { RENTALS, ROUTES } from "@/lib/rides";
@@ -61,7 +62,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...ROLES.flatMap((r) => HUBS.map((h) => page(`/careers/${r.slug}/${h.slug}`, 0.5, "weekly"))),
     ...SERVICES.map((s) => page(`/services/${s.slug}`, 0.7, "monthly")),
     ...(inSeason() ? [page("/new-year", 0.9)] : []),
+    page("/trips", 0.9, "weekly"),
     ...GETAWAYS.map((g) => page(`/trips/${g.slug}`, 0.8, "weekly")),
+    page("/supercars", 0.9, "weekly"),
+    ...IDEA_PAGES.map((p) => page(p.path, 0.8, "weekly")),
+    ...SHOWN.map((c) => page(`/supercars/${c.slug}`, 0.7, "weekly")),
     page("/transfers", 0.8, "weekly"),
     page("/flights", 0.7, "monthly"),
     ...AIRPORTS.map((a) => page(`/flights/${a.slug}`, 0.6, "monthly")),

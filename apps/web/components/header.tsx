@@ -163,7 +163,7 @@ type Menu = "homes" | "rides" | "care" | "acct" | null;
 
 const TABS: { key: "homes" | "rides" | "care"; label: string; icon: string; href: string; on: string[] }[] = [
   { key: "homes", label: "Homes", icon: "/visuals/icons/key.webp", href: "/rent/studios", on: ["/", "/rent", "/search", "/family", "/metro", "/move", "/listing", "/areas", "/neighbourhoods"] },
-  { key: "rides", label: "Rides", icon: "/visuals/icons/monthly.webp", href: "/rides", on: ["/rides", "/trips", "/new-year", "/flights", "/transfers", "/car-rental", "/car-lift", "/airport-pickup", "/car-service"] },
+  { key: "rides", label: "Rides", icon: "/visuals/icons/monthly.webp", href: "/rides", on: ["/rides", "/trips", "/supercars", "/new-year", "/flights", "/transfers", "/car-rental", "/car-lift", "/airport-pickup", "/car-service"] },
   { key: "care", label: "Care", icon: "/visuals/icons/care.webp", href: "/care", on: ["/care", "/services"] },
 ];
 

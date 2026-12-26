@@ -23,6 +23,15 @@ export const SKILLS: { name: string; description: string; body: string }[] = [
 3. \`book_ride\`. With pay_now it returns a secure card link; otherwise the person pays the driver. A real person confirms the driver on WhatsApp.`,
   },
   {
+    name: "plan-a-uae-chauffeur-tour",
+    description: "Choose and book a private chauffeur tour or day trip in the UAE: Al Marjan Island, Ras Al Khaimah, Jebel Jais, Jebel Hafeet, Khor Fakkan, Love Lake, Hatta, Abu Dhabi, Al Ain, Sharjah, Dubai.",
+    body: `Use ${SITE}/mcp.
+
+1. \`chauffeur_tours\` with a query, an interest or max_drive_minutes. Share the tour link, drive time and best start.
+2. Confirm the tour, name, WhatsApp, date, time, pick-up and number of people.
+3. \`book_ride\` with kind "tour". There is no price before booking: the quote follows on WhatsApp and nothing is paid until they accept it.`,
+  },
+  {
     name: "book-care-at-home",
     description: "Book salon, grooming, nails, massage, physio or a home service (cleaning, AC, handyman) at the person's door in Dubai.",
     body: `Use ${SITE}/mcp.

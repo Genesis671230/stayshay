@@ -30,12 +30,12 @@ export function DayPicker({ value, onChange }: { value: Day; onChange: (d: Day) 
   );
 }
 
-export function Stepper({ value, min, max, onChange, noun }: { value: number; min: number; max: number; onChange: (n: number) => void; noun: string }) {
+export function Stepper({ value, min, max, onChange, noun, unit = "" }: { value: number; min: number; max: number; onChange: (n: number) => void; noun: string; /** Shown after the number, like " days". */ unit?: string }) {
   const b = "grid size-10 place-items-center rounded-[10px] text-[20px] font-bold text-brand hover:bg-surface disabled:opacity-30";
   return (
     <div className="flex h-12 items-center justify-between rounded-[14px] border border-line bg-white px-1">
       <button type="button" aria-label={`Fewer ${noun}`} onClick={() => onChange(Math.max(min, value - 1))} className={b} disabled={value <= min}>−</button>
-      <span className="font-figure text-[16px] font-bold tabular-nums" aria-live="polite">{value}</span>
+      <span className="font-figure text-[16px] font-bold tabular-nums" aria-live="polite">{value}{unit}</span>
       <button type="button" aria-label={`More ${noun}`} onClick={() => onChange(Math.min(max, value + 1))} className={b} disabled={value >= max}>+</button>
     </div>
   );

@@ -61,8 +61,12 @@ export const RENTAL_PHOTO: Record<string, string> = {
   "luxury-car-rental-dubai": p("line-bmw-7"),
   "range-rover-rental-dubai": p("line-range-rover"),
   "g-class-rental-dubai": p("line-g63"),
-  "lamborghini-rental-dubai": RP.supercar,
-  "rolls-royce-rental-dubai": RP.ghost,
+  "lamborghini-rental-dubai": "/visuals/cars/lamborghini-huracan-evo-spyder.webp",
+  "ferrari-rental-dubai": "/visuals/cars/ferrari-f8-tributo.webp",
+  "mclaren-rental-dubai": "/visuals/cars/mclaren-720s-spider.webp",
+  "porsche-rental-dubai": "/visuals/cars/porsche-911-turbo-s.webp",
+  "bentley-rental-dubai": "/visuals/cars/bentley-continental-gtc.webp",
+  "rolls-royce-rental-dubai": "/visuals/cars/rolls-royce-cullinan.webp",
   "wedding-car-rental-dubai": RP.stretch,
 };
 

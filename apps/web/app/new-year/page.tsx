@@ -7,7 +7,7 @@ import { JsonLd } from "@/components/json-ld";
 import { MarketplaceProvider } from "@/components/marketplace";
 import { Footer } from "@/components/sections";
 import { TripForm } from "@/components/trip-form";
-import { GETAWAYS, NYE_TIMES, inSeason, nyeOpen } from "@/lib/getaways";
+import { GETAWAYS, NYE_TIMES, inSeason, nyeOpen, tripOption } from "@/lib/getaways";
 import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -18,15 +18,16 @@ export const metadata: Metadata = { title, description, alternates: { canonical:
 const FAQ: [string, string][] = [
   ["Can the car drop us at Burj Khalifa on New Year’s Eve?", "Only before the roads close, from 16:00. We suggest a 15:00 pick-up or earlier. Afterwards you walk out to a meeting point outside the closed area, which we agree with you before the day."],
   ["When is the New Year holiday?", "Friday 1 January 2027 is a public holiday for government and private companies. With a Saturday and Sunday weekend that makes three days."],
-  ["Do you sell fireworks tickets, tours or hotels?", "No. You book the car and the driver with us. Tickets, boats, guides and hotels are yours to choose and book."],
+  ["What is included?", "A private car, your chauffeur, fuel and tolls, for your group only. Entry tickets, boats and meals are paid where you use them."],
   ["When do I pay?", "After you accept the quote. You can pay by card online. If we can’t confirm a car, you pay nothing."],
 ];
 
 export default function Page() {
-  if (!inSeason()) redirect("/rides/weekend-trips");
+  if (!inSeason()) redirect("/trips");
   const eve = nyeOpen();
   const trips = [
-    ...GETAWAYS.map((g) => ({ photo: g.photo, title: g.name, line: g.line, href: `/trips/${g.slug}` })),
+    ...GETAWAYS.filter((g) => ["hatta", "jebel-jais", "khor-fakkan", "al-marjan-island", "oman-musandam"].includes(g.slug)).map((g) => ({ photo: g.photo, title: g.name, line: g.line, href: `/trips/${g.slug}` })),
+    { photo: "/visuals/cars/new-year.webp", title: "A supercar", line: "Lamborghini, Ferrari or Rolls-Royce for the day", href: "/supercars/new-year" },
     { photo: "/visuals/trips/desert-camp.webp", title: "Desert evening", line: "Dunes and dinner, your group only", href: "/rides/desert-safari" },
     { photo: "/visuals/gen/family-van.webp", title: "Another emirate", line: "To family or a hotel, one way or return", href: "/transfers" },
   ];
@@ -36,9 +37,9 @@ export default function Page() {
       <JsonLd data={[faqLd(FAQ), breadcrumbLd([["Home", "/"], ["Rides", "/rides"], ["New Year", "/new-year"]]), { "@context": "https://schema.org", "@type": "ItemList", name: title, itemListElement: trips.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x.title, url: `${SITE}${x.href}` })) }]} />
       <main className="pb-14" data-track-section="new_year">
         <PhotoHero photo="/visuals/gen/highway-night.webp" title={eve ? "Your New Year, driven" : "A long weekend, driven"} sub={eve ? "A driver for the night, or for the long weekend after it." : "A car and driver for the New Year weekend."}>
-          <TripForm trips={GETAWAYS.map(({ name, border }) => ({ name, border }))} night />
+          <TripForm trips={GETAWAYS.map(tripOption)} night />
         </PhotoHero>
-        <Section title="Three days off, 1 to 3 January">
+        <Section title="Three days off, 1 to 3 January" more={["All tours", "/trips"]}>
           <PhotoRail items={trips} wide />
         </Section>
         {eve && (

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { RideLive } from "@/lib/ride-format";
-import { NYE, inSeason, nyeOpen } from "@/lib/getaways";
+import { NYE, inSeason, nyeOpen, type TripOption } from "@/lib/getaways";
 import { trackBooking, trackLead } from "./analytics";
 import { trackClick } from "./track";
 import { DayField, PickField, TextField, TimeField, dayLabel, fieldBox, fieldName, mainButton, onWhite, uaeDate, useToday } from "./fields";
@@ -13,13 +13,13 @@ import { Choice } from "./ride-form-parts";
 import { RideLiveCard } from "./ride-live";
 
 const NIGHT = ["Take us there and bring us home", "Drop-off only", "Keep the car for the evening"];
-const DAY = ["One day, there and back", "Two days", "One way"];
+const DAY = ["Half day, there and back", "Full day, there and back", "Two days", "One way"];
 const EXTRAS = ["Child seat", "Extra stops", "Lots of luggage", "Older relative"];
 const PEOPLE = ["1", "2", "3", "4", "5", "6", "7", "8 to 12", "More than 12"];
 const later = (a: string, b: string) => (a > b ? a : b);
 
 /** Books a car with a driver for a trip or New Year's Eve. Saved as a ride booking; the quote and pay link follow. */
-export function TripForm({ trips, trip, night = false }: { trips: { name: string; border?: boolean }[]; trip?: string; /** Offer New Year's Eve too, and start on it. */ night?: boolean }) {
+export function TripForm({ trips, trip, night = false }: { trips: TripOption[]; trip?: string; /** Offer New Year's Eve too, and start on it. */ night?: boolean }) {
   const today = useToday();
   const canNight = night && nyeOpen();
   const [to, setTo] = useState(trip ?? (canNight ? NYE : trips[0].name));
@@ -32,13 +32,14 @@ export function TripForm({ trips, trip, night = false }: { trips: { name: string
   const [state, setState] = useState<{ busy?: boolean; done?: string; key?: string; ride?: RideLive; errors?: Record<string, string>; error?: string }>({});
 
   const eve = to === NYE;
-  const border = !!trips.find((t) => t.name === to)?.border;
+  const option = trips.find((t) => t.name === to);
+  const border = !!option?.border;
   // Suggested day: the Eve itself, the holiday Friday while it is still ahead, else tomorrow.
   const suggested = !today ? "" : eve ? later("2026-12-31", today) : inSeason() ? later("2027-01-01", uaeDate(1)) : uaeDate(1);
   const date = eve ? suggested : f.date || suggested;
-  const time = f.time || (eve ? "15:00" : "08:00");
+  const time = f.time || (eve ? "15:00" : option?.start ?? "08:00");
   const ways = eve ? NIGHT : DAY;
-  const how = ways.includes(f.how) ? f.how : ways[border ? 1 : 0];
+  const how = ways.includes(f.how) ? f.how : ways[eve ? 0 : { "Half day": 0, "Full day": 1, "Two days": 2 }[option?.length ?? "Full day"]];
   const dest = eve ? venue.name.trim() : to;
   const what = eve ? `${NYE} ride` : `Trip to ${to}`;
   const when = `${dayLabel(date, today)} ${time}`;

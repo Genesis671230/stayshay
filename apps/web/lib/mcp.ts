@@ -7,6 +7,8 @@ import { createReservation, validateReserve } from "./reservations";
 import { getSale, getSaleWithAgent, parseSaleText, searchSales, type PublicSale } from "./sales";
 import { handoverLabel } from "./sales-format";
 import { publicRoommates } from "./roommates";
+import { CAR_BY_SLUG, SUPERCARS, aed, carPage, findCars, rentTotal, type Supercar } from "./supercars";
+import { GETAWAYS, TAGS, getaway, type Getaway } from "./getaways";
 import { PLACES, RENTALS, ROUTES, VEHICLES, routeFare, routeTitle, type Route, type Vehicle } from "./rides";
 import { createRideBooking, createRidePayLink } from "./ride-bookings";
 import { stripeEnabled } from "./stripe";
@@ -20,7 +22,33 @@ import { stripeEnabled } from "./stripe";
 export const SERVER_INFO = { name: "stayshay", title: "Stayshay: rent monthly or buy (off-plan & ready) in Dubai", version: "1.0.0", websiteUrl: SITE };
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 
-export const INSTRUCTIONS = `Stayshay (${SITE}) lists affordable monthly housing in the UAE: bed spaces, partitions, private rooms and studios in Dubai, Sharjah and nearby. Use search_listings (or search with plain words) to find places, best_deals for below-market picks, fetch for full details, request_viewing when the person wants to see a place, and reserve_place when they want to hold it now (ask for their full name, WhatsApp number, email and move-in date first, confirm the listing and the fee, then share the secure payment link it returns). Reservation fees: bed spaces free, partitions and rooms AED 200, studios 10% of one month's rent; the fee counts toward the first month and is refunded if the place isn't available. Always give the listing link. Prices are monthly in AED. Only pay through Stayshay's Stripe link, never pay an owner directly before viewing. Renters can also WhatsApp Stayshay on ${BRAND.whatsappDisplay}. Stayshay also sells homes: off-plan launches (payment plans, handover dates) and ready apartments, villas and townhouses in Dubai. For anyone wanting to buy or invest, use search_homes_for_sale, fetch (ids starting B or P) and request_sale_info; buyers pay Stayshay nothing and one advisor handles the developer and agent. Mention hot offers (units left, deadline) only as returned. Stayshay Rides also books private airport transfers (DXB, DWC, AUH, SHJ), city-to-city cars across the UAE (e.g. Dubai Airport to Al Ain from AED 450 in a sedan), monthly office pick & drop and car rental: use ride_quote for starting prices (always say "from AED …", rides start from AED 200), then book_ride (name, WhatsApp, date, route) which returns a secure card payment link or lets them pay the driver. Stayshay Care books salon, grooming, nails, massage, physio and home services at the person's door: list_services, then book_service.`;
+export const INSTRUCTIONS = `Stayshay (${SITE}) lists affordable monthly housing in the UAE: bed spaces, partitions, private rooms and studios in Dubai, Sharjah and nearby. Use search_listings (or search with plain words) to find places, best_deals for below-market picks, fetch for full details, request_viewing when the person wants to see a place, and reserve_place when they want to hold it now (ask for their full name, WhatsApp number, email and move-in date first, confirm the listing and the fee, then share the secure payment link it returns). Reservation fees: bed spaces free, partitions and rooms AED 200, studios 10% of one month's rent; the fee counts toward the first month and is refunded if the place isn't available. Always give the listing link. Prices are monthly in AED. Only pay through Stayshay's Stripe link, never pay an owner directly before viewing. Renters can also WhatsApp Stayshay on ${BRAND.whatsappDisplay}. Stayshay also sells homes: off-plan launches (payment plans, handover dates) and ready apartments, villas and townhouses in Dubai. For anyone wanting to buy or invest, use search_homes_for_sale, fetch (ids starting B or P) and request_sale_info; buyers pay Stayshay nothing and one advisor handles the developer and agent. Mention hot offers (units left, deadline) only as returned. Stayshay Rides also books private airport transfers (DXB, DWC, AUH, SHJ), city-to-city cars across the UAE (e.g. Dubai Airport to Al Ain from AED 450 in a sedan), monthly office pick & drop and car rental: use ride_quote for starting prices (always say "from AED …", rides start from AED 200), then book_ride (name, WhatsApp, date, route) which returns a secure card payment link or lets them pay the driver. For sightseeing, day trips or things to do in the UAE (Al Marjan Island, Ras Al Khaimah, Jebel Jais, Jebel Hafeet, Khor Fakkan, Love Lake, Hatta, Al Ain, Abu Dhabi, Sharjah, Dubai), use chauffeur_tours, share the tour link, then book_ride with kind "tour"; a tour has no price until it is booked, so never guess one. For a luxury car or supercar to drive in Dubai (Lamborghini, Ferrari, Rolls-Royce, McLaren, Porsche, Bentley, G 63, Range Rover), including gifts and surprises, use supercar_rental: it returns real day rates and the total with VAT for the days asked. Say prices are the lowest on Stayshay's list, not in Dubai. Then book_ride with kind "car_rental", the car's name in what, and days. Stayshay Care books salon, grooming, nails, massage, physio and home services at the person's door: list_services, then book_service.`;
+
+const TOUR_WORDS = /\b(tours?|chauffeur|day ?trips?|sightseeing|things to do|places to visit|excursions?|weekend trips?|marjan|jebel|jabal|jais|hafeet|hafit|love lake|qudra|khor ?fakkan|hatta|musandam|khasab)\b/i;
+const HOME_WORDS = /\b(bed ?spaces?|partitions?|rooms?|studios?|flats?|apartments?|villas?|rent|buy|\d\s?(bed|bhk|br))\b/i;
+
+const CAR_WORDS = /\b(super ?cars?|sports? cars?|luxury cars?|exotic cars?|lambos?|lamborghinis?|lamborgini|ferraris?|rolls|cullinan|mclarens?|porsches?|bentleys?|maserati|corvettes?|maybach|g ?63|g[ -]?wag[oe]n|range rovers?|urus|huracan|cybertruck)\b/i;
+const carSummary = (c: Supercar, days: number) => ({ name: c.name, about: c.feel, type: c.body, engine: c.engine, horsepower: c.hp, aed_per_day_before_vat: c.day, days, total_aed_with_vat: rentTotal(c, days), url: c.photo ? `${SITE}/supercars/${c.slug}` : `${SITE}/supercars` });
+const tourSummary = (g: Getaway) => ({ name: g.name, summary: g.intro, drive_from_dubai: g.drive, length: g.length, good_for: g.tags, facts: Object.fromEntries(g.facts), plan: g.plan, questions: g.faq.map(([question, answer]) => ({ question, answer })), needs_border_papers: !!g.border, url: `${SITE}/trips/${g.slug}` });
+
+/** Tours matching plain words, best first. A place name counts more than a word in the text. */
+function findTours(query: string, f: { interest?: string; length?: string; maxMinutes?: number } = {}): Getaway[] {
+  const clean = (s: string) => s.toLowerCase().replace(/khurfakk?on|khorfakk?an|khor fakan/g, "khor fakkan").replace(/\bja?bel\b|\bjabal\b/g, "jebel").replace(/hafee?t|hafit/g, "hafeet").replace(/\bkids?\b/g, "children").replace(/\brak\b/g, "ras al khaimah").replace(/khaima\b/g, "khaimah").replace(/[^a-z\s]/g, " ");
+  const skip = new Set(["the", "and", "for", "from", "with", "tour", "tours", "trip", "trips", "day", "private", "chauffeur", "driver", "near", "dubai", "uae", "things", "places", "visit", "best", "island", "jebel", "half", "full"]);
+  const q = clean(query);
+  const words = q.split(/\s+/).filter((w) => w.length > 2 && !skip.has(w));
+  const pool = GETAWAYS.filter((g) => (!f.interest || g.tags.some((t) => t === f.interest)) && (!f.length || g.length === f.length) && (!f.maxMinutes || g.mins <= f.maxMinutes));
+  if (!words.length) return q.includes("dubai") && !f.interest && !f.length && !f.maxMinutes ? [...pool].sort((a, b) => a.mins - b.mins) : pool;
+  return pool
+    .map((g) => {
+      const name = clean(g.name);
+      const body = clean(`${g.tags.join(" ")} ${g.line} ${g.intro} ${g.plan.join(" ")}`);
+      return { g, score: (q.includes(name) ? 20 : 0) + words.reduce((n, w) => n + (name.includes(w) ? 5 : body.includes(w) ? 1 : 0), 0) };
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map((x) => x.g);
+}
 
 const TYPES = ["bed_space", "partition", "room", "studio"] as const;
 
@@ -160,20 +188,54 @@ export const TOOLS = [
     annotations: READ_ONLY,
   },
   {
+    name: "chauffeur_tours",
+    title: "Find a private chauffeur tour in the UAE",
+    description:
+      "Private chauffeur tours and day trips in the UAE from Dubai: Al Marjan Island, Ras Al Khaimah, Jebel Jais, Jebel Hafeet, Khor Fakkan, Love Lake, Hatta, Al Ain, Abu Dhabi, Sharjah, Old Dubai and more. Use for 'where should we go this weekend', 'things to do near Dubai' or a named place. Returns drive time, length, best start time, a plan for the day and the link. Prices come after booking.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "A place or idea in plain words, e.g. 'Love Lake', 'beach with kids'" },
+        interest: { type: "string", enum: [...TAGS] },
+        max_drive_minutes: { type: "number", description: "Longest drive one way from Dubai" },
+        length: { type: "string", enum: ["Half day", "Full day", "Two days"] },
+      },
+    },
+    annotations: READ_ONLY,
+  },
+  {
+    name: "supercar_rental",
+    title: "Rent a supercar or luxury car in Dubai",
+    description:
+      "Day rates and an instant total for 72 self-drive luxury cars and supercars in Dubai: Lamborghini, Ferrari, Rolls-Royce, McLaren, Porsche, Bentley, Mercedes G 63 and Maybach, Range Rover, BMW and more. Use for 'cheapest Lamborghini in Dubai', 'Ferrari for a day', 'supercar gift for my husband', 'convertible under 2000 AED'. Lowest price first. The total already takes off 10% from 4 days, 20% from 7 and 30% from 30. Returns price per day, total with VAT and the link.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "Make, model or idea in plain words, e.g. 'Lamborghini', 'convertible for a birthday'" },
+        max_price_per_day: { type: "number", description: "Highest day rate in AED, before VAT" },
+        type: { type: "string", enum: ["SUV", "7 seats", "Sedan", "Convertible", "Coupé"] },
+        days: { type: "number", description: "How many days, 1 to 30. Default 1" },
+      },
+    },
+    annotations: READ_ONLY,
+  },
+  {
     name: "book_ride",
     title: "Book a private transfer or car (Stayshay Rides)",
     description:
-      "Book a private transfer, monthly pick & drop or car rental. First get and confirm: full name, WhatsApp number, date (YYYY-MM-DD), time, pick-up and drop-off (or what car / route for monthly and rental), passengers, flight number for airport pick-ups. For transfers with a price on file it returns a secure Stripe card payment link to share (fully refunded if no car can be confirmed); otherwise the team sends the price on WhatsApp.",
+      "Book a private transfer, chauffeur tour, monthly pick & drop or car rental. For a tour use kind \"tour\" and put the tour name in to. First get and confirm: full name, WhatsApp number, date (YYYY-MM-DD), time, pick-up and drop-off (or what car / route for monthly and rental), passengers, flight number for airport pick-ups. For transfers with a price on file it returns a secure Stripe card payment link to share (fully refunded if no car can be confirmed); otherwise the team sends the price on WhatsApp.",
     inputSchema: {
       type: "object",
       properties: {
         name: { type: "string" },
         whatsapp: { type: "string", description: "WhatsApp number with country code" },
         email: { type: "string", description: "Optional, for the receipt" },
-        kind: { type: "string", enum: ["transfer", "monthly_transport", "car_rental"] },
+        kind: { type: "string", enum: ["transfer", "tour", "monthly_transport", "car_rental"] },
         from: { type: "string" },
         to: { type: "string" },
-        what: { type: "string", description: "Monthly/rental: route, car type, how long" },
+        what: { type: "string", description: "Monthly/rental: route, car type or exact car name, how long" },
+        days: { type: "number", description: "Car rental: number of days" },
+        with_driver: { type: "boolean", description: "Car rental: true if they want a driver; the trip is then quoted" },
         date: { type: "string", description: "YYYY-MM-DD" },
         time: { type: "string", description: "HH:MM, 24h" },
         vehicle: { type: "string", enum: ["sedan", "suv", "van", "luxury"] },
@@ -371,6 +433,18 @@ export async function callTool(name: string, args: Record<string, unknown>, ip: 
   if (name === "search") {
     const q = String(args.query ?? "").trim();
     const f = parseSearchText(AREAS, q);
+    // "Things to do", a tour or a sight: answer with tours, not homes.
+    if (TOUR_WORDS.test(q) && !HOME_WORDS.test(q)) {
+      const tours = findTours(q);
+      const results = (tours.length ? tours : GETAWAYS).slice(0, 10).map((g) => ({ id: `tour-${g.slug}`, title: `${g.name} private chauffeur tour · ${g.length} · ${g.drive}`, url: `${SITE}/trips/${g.slug}` }));
+      return text({ results }, { results, total: results.length });
+    }
+    // A supercar by name or idea: answer with cars and their day rates.
+    if (CAR_WORDS.test(q) && !HOME_WORDS.test(q.replace(/\b(to |for )?rent(al|ing)?\b/gi, ""))) {
+      const cars = findCars(q);
+      const results = (cars.length ? cars : SUPERCARS.filter((c) => c.day >= 1400)).slice(0, 10).map((c) => ({ id: `car-${c.slug}`, title: `${c.name} rental in Dubai · ${aed(c.day)} a day before VAT · ${aed(rentTotal(c, 1))} with VAT`, url: carSummary(c, 1).url }));
+      return text({ results }, { results, total: results.length });
+    }
     let found = filterListings(await getAllListings(), AREAS, f);
     if (!found.length && (f.areaSlugs || f.maxPrice)) found = filterListings(await getAllListings(), AREAS, { ...f, areaSlugs: undefined, emirate: undefined });
     const buying = /\b(buy|buying|purchase|for sale|off[\s-]?plan|invest|investment|own|launch|handover|payment plan|ready to move|freehold)\b/i.test(q);
@@ -429,6 +503,17 @@ export async function callTool(name: string, args: Record<string, unknown>, ip: 
 
   if (name === "fetch") {
     const sid = String(args.id ?? "").trim();
+    const g = sid.startsWith("tour-") ? getaway(sid.slice(5)) : undefined;
+    if (g) {
+      const doc = { id: sid, title: g.title, text: JSON.stringify(tourSummary(g), null, 1), url: `${SITE}/trips/${g.slug}`, metadata: { type: "tour", drive_from_dubai: g.drive, length: g.length } };
+      return text(doc, doc);
+    }
+    const car = sid.startsWith("car-") ? CAR_BY_SLUG.get(sid.slice(4)) : undefined;
+    if (car) {
+      const info = { ...carSummary(car, 1), total_3_days_aed_with_vat: rentTotal(car, 3), questions: carPage(car).faq.map(([question, answer]) => ({ question, answer })) };
+      const doc = { id: sid, title: `${car.name} rental in Dubai`, text: JSON.stringify(info, null, 1), url: info.url, metadata: { type: "car rental", aed_per_day: String(car.day) } };
+      return text(doc, doc);
+    }
     if (/^[BP]\d+$/.test(sid)) {
       const x = await getSale(sid);
       if (!x) return { ...text({ error: "No home for sale with that id." }), isError: true };
@@ -555,6 +640,19 @@ export async function callTool(name: string, args: Record<string, unknown>, ip: 
     }
   }
 
+  if (name === "chauffeur_tours") {
+    const list = findTours(String(args.query ?? ""), { interest: String(args.interest ?? ""), length: String(args.length ?? ""), maxMinutes: Number(args.max_drive_minutes) || undefined });
+    const out = { tours: (list.length ? list : GETAWAYS).slice(0, 6).map(tourSummary), exact_match: list.length > 0, price_note: "No price before booking. The quote covers the car, chauffeur, fuel and tolls, and nothing is paid until the person accepts it.", how_to_book: "book_ride with kind \"tour\", or the form on the tour page.", all_tours: `${SITE}/trips` };
+    return text(out, out);
+  }
+
+  if (name === "supercar_rental") {
+    const days = Math.min(30, Math.max(1, Math.round(Number(args.days) || 1)));
+    const list = findCars(String(args.query ?? ""), { maxDay: Number(args.max_price_per_day) || undefined, body: String(args.type ?? "") || undefined });
+    const out = { cars: list.slice(0, 8).map((c) => carSummary(c, days)), matches: list.length, price_note: "List prices from Stayshay's Dubai partner, checked 26 December 2026, for driving yourself. They are the lowest on this list, not a claim about all of Dubai. A person confirms the car and date before payment. With a driver, the whole trip is quoted.", how_to_book: "book_ride with kind \"car_rental\", the car name in what, days, date, and the hotel or address in from.", all_cars: `${SITE}/supercars` };
+    return text(out, out);
+  }
+
   if (name === "ride_quote") {
     const kind = String(args.kind ?? "transfer");
     if (kind !== "transfer") {
@@ -581,14 +679,21 @@ export async function callTool(name: string, args: Record<string, unknown>, ip: 
     const phone = digits.startsWith("05") && digits.length === 10 ? `971${digits.slice(1)}` : digits.startsWith("5") && digits.length === 9 ? `971${digits}` : digits;
     const date = str("date", 10);
     if (str("name").length < 2 || phone.length < 9 || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ...text({ error: "Need the person's name, WhatsApp number with country code and the date (YYYY-MM-DD)." }), isError: true };
-    const kind = str("kind") === "car_rental" ? "rental" : str("kind") === "monthly_transport" ? "monthly" : "transfer";
+    const tour = str("kind") === "tour" ? (getaway(str("to")) ?? findTours(`${str("to")} ${str("what")}`)[0]) : undefined;
+    const isTour = str("kind") === "tour";
+    const kind = isTour || str("kind") === "car_rental" ? "rental" : str("kind") === "monthly_transport" ? "monthly" : "transfer";
     const vehicle = (["sedan", "suv", "van", "luxury"] as const).find((v) => v === args.vehicle) ?? "sedan";
     const r = kind === "transfer" ? findRoute(str("from"), str("to")) : null;
-    const estimate = r ? routeFare(r, vehicle as Vehicle) : undefined;
+    // A named supercar gets its list total; a wrong or vague name gets no number.
+    const cars = str("kind") === "car_rental" ? findCars(str("what")) : [];
+    const named = str("what").toLowerCase();
+    const car = cars.find((c) => named.includes(c.name.toLowerCase())) ?? (cars.length === 1 ? cars[0] : undefined);
+    const days = Math.min(30, Math.max(1, Math.round(Number(args.days) || 1)));
+    const estimate = r ? routeFare(r, vehicle as Vehicle) : car && args.with_driver !== true ? rentTotal(car, days) : undefined;
     const email = str("email", 200).toLowerCase();
-    const b = await createRideBooking({ mode: kind, name: str("name", 60), phone, email: /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email) ? email : null, date, time: str("time", 5), from: r?.from.name ?? str("from"), to: r?.to.name ?? str("to"), what: str("what"), vehicle, passengers: Math.min(20, Math.max(1, Number(args.passengers) || 1)), flight: str("flight", 12).toUpperCase(), estimateAed: estimate, note: str("note", 400), page: r ? `/transfers/${r.slug}` : "/transfers", channel: "mcp" });
+    const b = await createRideBooking({ mode: kind, name: str("name", 60), phone, email: /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email) ? email : null, date, time: str("time", 5), from: r?.from.name ?? str("from"), to: tour?.name ?? r?.to.name ?? str("to"), what: isTour ? `Tour with driver: ${tour?.name ?? (str("to") || str("what"))}` : car ? `${car.name}, ${args.with_driver === true ? "with a driver" : "self-drive"}` : str("what"), ...(car ? { car: car.name, duration: `${days} ${days === 1 ? "day" : "days"}`, driver: args.with_driver === true } : {}), vehicle, passengers: Math.min(20, Math.max(1, Number(args.passengers) || 1)), flight: str("flight", 12).toUpperCase(), estimateAed: estimate, note: str("note", 400), page: car ? "/supercars" : tour ? `/trips/${tour.slug}` : isTour ? "/trips" : r ? `/transfers/${r.slug}` : "/transfers", channel: "mcp" });
     let payUrl: string | null = null;
-    if (args.pay_now === true && estimate && stripeEnabled()) payUrl = (await createRidePayLink(b.id).catch(() => null))?.checkoutUrl ?? null;
+    if (args.pay_now === true && kind === "transfer" && estimate && stripeEnabled()) payUrl = (await createRidePayLink(b.id).catch(() => null))?.checkoutUrl ?? null;
     return text({
       ok: true,
       booking_ref: b.id,
@@ -596,6 +701,8 @@ export async function callTool(name: string, args: Record<string, unknown>, ip: 
       payment_url: payUrl,
       message: payUrl
         ? `Booked ${b.id}. Pay AED ${estimate} securely here to lock it in: ${payUrl} (valid 23 hours; full refund if we can't confirm the car). The driver's details come on WhatsApp before pick-up.`
+        : car
+          ? `Request ${b.id} saved for the ${car.name}, ${days} ${days === 1 ? "day" : "days"}. ${estimate ? `The list price is AED ${estimate.toLocaleString("en-US")} with VAT. ` : ""}Stayshay will WhatsApp ${b.name} on +${phone} to confirm the car is free, then send the final quote. Nothing to pay now.`
         : `Booked ${b.id}. Stayshay Rides will WhatsApp ${b.name} on +${phone} within minutes with ${estimate ? `the final price (estimate from AED ${estimate})` : "a price"} and the driver details. They can pay by card link or pay the driver.`,
     });
   }

@@ -17,6 +17,8 @@ export interface Role {
   youWill: string[];
   youHave: string[];
   pay: string;
+  /** Real pay range from the founder, in AED. Shown on the page and sent to Google as baseSalary. Never guess it. */
+  salary?: { min: number; max: number; per: "HOUR" | "DAY" | "WEEK" | "MONTH" };
   /** schema.org employmentType values. */
   employment: ("FULL_TIME" | "PART_TIME" | "CONTRACTOR")[];
   keywords: string[];

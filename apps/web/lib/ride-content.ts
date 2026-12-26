@@ -163,11 +163,13 @@ const BUDGET_TABLE: [string, string][] = [
 ];
 
 const PREMIUM_TABLE: [string, string][] = [
-  ["Mercedes E class / BMW 5 series", "Starting from AED 600 / day"],
-  ["Range Rover Sport / Mercedes GLE", "Starting from AED 900 / day"],
-  ["Mercedes G 63 (G-Class)", "Starting from AED 1,200 / day"],
-  ["Rolls-Royce Ghost / Cullinan", "Starting from AED 1,800 / day (Ghost) · from AED 2,500 (Cullinan)"],
-  ["Lamborghini Urus / Huracán", "Starting from AED 2,000 / day"],
+  ["BMW 530Li", "Starting from AED 600 / day"],
+  ["Mercedes S 500", "Starting from AED 1,200 / day"],
+  ["Range Rover Sport", "Starting from AED 1,400 / day"],
+  ["Mercedes-AMG G 63", "Starting from AED 1,600 / day"],
+  ["Rolls-Royce Ghost / Cullinan", "Starting from AED 2,800 / day (Ghost) · from AED 3,600 (Cullinan)"],
+  ["Lamborghini Urus / Huracán", "Starting from AED 3,000 / day"],
+  ["Ferrari Roma", "Starting from AED 3,000 / day"],
   ["Chauffeur in an S class", "Quoted per trip, per hour or per day"],
 ];
 
@@ -218,6 +220,10 @@ export const RENTAL_EXTRA: Record<string, RentalExtra> = {
   "luxury-car-rental-dubai": { tier: "premium", table: PREMIUM_TABLE },
   "rolls-royce-rental-dubai": { tier: "premium", table: PREMIUM_TABLE },
   "lamborghini-rental-dubai": { tier: "premium", table: PREMIUM_TABLE },
+  "ferrari-rental-dubai": { tier: "premium", table: PREMIUM_TABLE },
+  "mclaren-rental-dubai": { tier: "premium", table: PREMIUM_TABLE },
+  "porsche-rental-dubai": { tier: "premium", table: PREMIUM_TABLE },
+  "bentley-rental-dubai": { tier: "premium", table: PREMIUM_TABLE },
   "g-class-rental-dubai": { tier: "premium", table: PREMIUM_TABLE },
   "range-rover-rental-dubai": { tier: "premium", table: PREMIUM_TABLE },
   "wedding-car-rental-dubai": { tier: "premium", table: PREMIUM_TABLE },
@@ -226,7 +232,7 @@ export const RENTAL_EXTRA: Record<string, RentalExtra> = {
 export const rentalExtra = (r: Rental): RentalExtra => RENTAL_EXTRA[r.slug] ?? { tier: r.period === "month" ? "monthly" : "budget" };
 
 /** "Monthly car rental in Dubai" → "monthly car rental in Dubai", but keep brands and places capitalised. */
-export const phrase = (name: string) => (/^(Rolls|Lamborghini|Mercedes|Range|Sharjah|Ajman|Abu|SUV|Dubai)/.test(name) ? name : name[0].toLowerCase() + name.slice(1));
+export const phrase = (name: string) => (/^(Rolls|Lamborghini|Ferrari|McLaren|Porsche|Bentley|Mercedes|Range|Sharjah|Ajman|Abu|SUV|Dubai)/.test(name) ? name : name[0].toLowerCase() + name.slice(1));
 
 export function rentalGuide(r: Rental): GuideBlock[] {
   const x = rentalExtra(r);

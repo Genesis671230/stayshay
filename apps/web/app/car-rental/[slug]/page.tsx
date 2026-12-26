@@ -14,6 +14,8 @@ import { Icon } from "@/components/ui";
 import { RENTALS, RENTAL_BY_SLUG, RENTAL_FAQ, ROUTES, type Rental } from "@/lib/rides";
 import { phrase, rentalExtra, rentalGuide } from "@/lib/ride-content";
 import { RENTAL_PHOTO, RP } from "@/lib/ride-photos";
+import { SupercarPage } from "@/components/supercar-page";
+import { BRAND_PAGE } from "@/lib/supercars";
 import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
 
 export function generateStaticParams() {
@@ -27,6 +29,8 @@ function heroPhoto(r: Rental): string {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const r = RENTAL_BY_SLUG.get((await params).slug);
   if (!r) return {};
+  const b = BRAND_PAGE.get(r.slug);
+  if (b) return { title: b.title, description: b.description, keywords: r.keywords, alternates: { canonical: b.path }, openGraph: { title: b.title, description: b.description, images: [b.photo] } };
   return { title: r.title, description: r.description, keywords: r.keywords, alternates: { canonical: `/car-rental/${r.slug}` }, openGraph: { title: r.title, description: r.description, images: [heroPhoto(r)] } };
 }
 
@@ -41,6 +45,8 @@ const HERO_POINTS: Record<string, string[]> = {
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const r = RENTAL_BY_SLUG.get((await params).slug);
   if (!r) notFound();
+  const brand = BRAND_PAGE.get(r.slug);
+  if (brand) return <SupercarPage p={brand} />;
   const x = rentalExtra(r);
   const premium = x.tier === "premium";
   const guide = rentalGuide(r);

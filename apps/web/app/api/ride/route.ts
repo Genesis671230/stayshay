@@ -5,6 +5,7 @@ import { stripeEnabled } from "@/lib/stripe";
 import { SITE } from "@/lib/seo";
 import { VEHICLES, quoteFare } from "@/lib/rides";
 import { readPoint } from "@/lib/geo";
+import { CAR_BY_SLUG, rentTotal } from "@/lib/supercars";
 import { quoteTrip } from "@/lib/ride-quote";
 import { currentUser } from "@/lib/auth";
 import { appendEvent } from "@/lib/events";
@@ -49,7 +50,9 @@ export async function POST(req: Request) {
   const trip = mode === "transfer" && a && z ? quoteTrip(a, z) : null;
   // First-ride offer: once per WhatsApp number.
   const first = !!trip?.offer && !(await readRideBookings()).some((r) => r.status !== "cancelled" && r.phone.replace(/\D/g, "") === phone.replace(/\D/g, ""));
-  const estimate = mode === "transfer" ? (trip && !vehicle ? (first ? trip.offer!.price : trip.price) : known ? quoteFare(s("from"), s("to"), known) : undefined) : mode === "monthly" && a && z ? quoteTrip(a, z)?.monthly : Number(b.estimate) > 0 ? Math.round(Number(b.estimate)) : undefined;
+  // Self-drive luxury cars: list price for the days, worked out here. With a driver it is quoted by a person.
+  const rented = mode === "rental" ? CAR_BY_SLUG.get(s("carSlug", 60)) : undefined;
+  const estimate = rented ? (b.driver === true ? undefined : rentTotal(rented, Number(b.days) || 1)) : mode === "transfer" ? (trip && !vehicle ? (first ? trip.offer!.price : trip.price) : known ? quoteFare(s("from"), s("to"), known) : undefined) : mode === "monthly" && a && z ? quoteTrip(a, z)?.monthly : Number(b.estimate) > 0 ? Math.round(Number(b.estimate)) : undefined;
   const rec = await createRideBooking({
     mode: mode === "monthly" ? "monthly" : mode === "rental" ? (/month|transport|pick/i.test(s("what")) && !/rental/i.test(s("what")) ? "monthly" : "rental") : "transfer",
     name,
@@ -69,7 +72,7 @@ export async function POST(req: Request) {
     ...(b.toAt && z ? { toAt: { lat: z.lat, lng: z.lng } } : {}),
     ...(trip && !vehicle && first ? { offerPct: trip.offer!.pct } : {}),
     what: s("what"),
-    car: s("car", 40),
+    car: rented?.name ?? s("car", 40),
     duration: s("duration", 40),
     driver: b.driver === true,
     note: s("note", 400),
