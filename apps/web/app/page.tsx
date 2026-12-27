@@ -23,7 +23,7 @@ import { drive, placeNamed } from "@/lib/geo";
 import { listSales, type PublicSale } from "@/lib/sales";
 import { aed } from "@/lib/sales-format";
 import { CARE_TREATMENTS } from "@/lib/services";
-import { getAllListings, slim } from "@/lib/store";
+import { forHome, getAllListings } from "@/lib/store";
 
 // Admin listings appear as soon as they are saved.
 export const dynamic = "force-dynamic";
@@ -63,7 +63,7 @@ export default async function Home() {
     ...(invest ? [{ key: "invest", name: "Invest", ...invest, remote: true, cta: "See the project", links: [["All homes for sale", "/buy"]] as [string, string][] }] : []),
   ];
   return (
-    <MarketplaceProvider listings={slim(listings)}>
+    <MarketplaceProvider listings={forHome(listings)}>
       <Header tone="dark" />
       <main className="pb-14">
         <HomePanel care={CARE_TREATMENTS.map((t) => ({ slug: t.slug, name: t.name }))} cars={SUPERCARS_FIRST.map(({ slug, name, day, photo }) => ({ slug, name, day, photo }))} tours={GETAWAYS.map(({ slug, name }) => ({ slug, name }))} eve={nyeOpen()} />

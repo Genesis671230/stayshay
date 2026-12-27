@@ -24,7 +24,8 @@ export { cleanTitle, looksRaw } from "./title.ts";
 export { checkContact, type ContactCheck, type ContactReason } from "./contact-guard.ts";
 
 const homebook = homebookJson as unknown as HomebookFile;
-const imported = homebook.listings.filter((l) => l.priceAed > 0 && l.photos.length > 0).map(fromHomebook);
+// Outside this range the rent is a typing mistake at the source (AED 1, AED 12,001,300).
+const imported = homebook.listings.filter((l) => l.priceAed >= 200 && l.priceAed <= 50_000 && l.photos.length > 0).map(fromHomebook);
 const merged = mergeAreas(areasJson as Area[], homebook, imported);
 
 export const AREAS: Area[] = merged.areas;

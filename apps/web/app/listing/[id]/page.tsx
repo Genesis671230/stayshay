@@ -5,8 +5,8 @@ import { ListingLife } from "@/components/listing-life";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AREA_BY_SLUG, TYPE_LABEL, TYPE_LABEL_PLURAL, isVerifiedCompliant, whoLabel, similarListings } from "@stayshay/core";
-import { getAllListings, getListing, getListingsForAdmin, slim } from "@/lib/store";
+import { AREA_BY_SLUG, TYPE_LABEL, TYPE_LABEL_PLURAL, isVerifiedCompliant, whoLabel, similarListings, type Listing } from "@stayshay/core";
+import { getAllListings, getListing, getListingsForAdmin, getTaken, slim } from "@/lib/store";
 import { adminAllowed } from "@/lib/admin-guard";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/sections";
@@ -25,8 +25,9 @@ import { breadcrumbLd, listingLd, rentPath } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const l = await getListing((await params).id);
-  if (!l) return {};
+  const id = (await params).id;
+  const l = await getListing(id);
+  if (!l) return (await getTaken(id)) ? { title: "This home is taken", robots: { index: false, follow: true } } : {};
   const area = AREA_BY_SLUG.get(l.areaSlug)?.name ?? l.areaName ?? "UAE";
   return {
     title: `${l.title} · ${aed(l.priceAed)}/month · ${area}`,
@@ -45,12 +46,34 @@ function Fact({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
+/** An old link to a home someone has moved into: say so, then show what is free nearby. */
+async function Taken({ l }: { l: Listing }) {
+  const similar = similarListings(await getAllListings(), l, 8);
+  const area = AREA_BY_SLUG.get(l.areaSlug)?.name ?? l.areaName ?? "the UAE";
+  return (
+    <MarketplaceProvider listings={slim(similar)}>
+      <Header />
+      <main className="mx-auto max-w-[1240px] px-5 pb-14 pt-8 md:px-8 md:pt-12" data-track-section="listing_taken">
+        <h1 className="text-[28px] font-bold leading-tight tracking-[-0.02em] md:text-[40px]">This home is taken</h1>
+        <p className="mt-2 max-w-[640px] text-[16px] leading-snug text-ink-2 md:text-[18px]">{l.typeName ?? TYPE_LABEL[l.type]} in {area}, {aed(l.priceAed)} a month. These are similar and still listed.</p>
+        <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">{slim(similar).map((x) => <ListingCard key={x.id} listing={x} />)}</div>
+        <Link href={rentPath(l.type, l.areaSlug)} className="mt-8 inline-flex h-14 items-center justify-center rounded-[14px] bg-brand px-8 text-[16px] font-bold text-white">See more in {area}</Link>
+      </main>
+      <Footer />
+    </MarketplaceProvider>
+  );
+}
+
 export default async function ListingPage({ params }: { params: Promise<{ id: string }> }) {
   const id = (await params).id;
   // Admins can preview listings that aren't public yet (pending review, hidden, rented).
   const live = await getListing(id);
   const l = live ?? ((await adminAllowed()) ? (await getListingsForAdmin()).find((x) => x.id.toLowerCase() === id.toLowerCase()) : undefined);
-  if (!l) notFound();
+  if (!l) {
+    const gone = await getTaken(id);
+    if (gone) return <Taken l={gone} />;
+    notFound();
+  }
   const preview = !live;
   const all = await getAllListings();
 

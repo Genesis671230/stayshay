@@ -46,6 +46,8 @@ export interface HomebookListing {
   updatedAt: string;
   description: string[];
   photos: string[];
+  /** No longer in the source’s published list (ISO). Kept so its old link can say "taken" and show similar homes. */
+  goneAt?: string;
 }
 
 export interface HomebookFile {
@@ -143,7 +145,7 @@ export function fromHomebook(l: HomebookListing): Listing {
     features: l.features,
     views: l.views,
     postedAt: l.postedAt,
-    status: "live",
+    status: l.goneAt ? "rented" : "live",
   };
 }
 

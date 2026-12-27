@@ -1,7 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
-import { AREA_BY_SLUG, LISTINGS, bedroomsIn, median, cleanTitle, normalizeRefCode, publicListerName, honestType, stripPhones, whoLabel, type Listing, type ListingStatus } from "@stayshay/core";
+import { AREA_BY_SLUG, LISTINGS, bedroomsIn, isFeatured, median, cleanTitle, normalizeRefCode, publicListerName, honestType, stripPhones, whoLabel, type Listing, type ListingStatus } from "@stayshay/core";
 import type { CloseReason } from "./followup";
 import { withCover } from "./covers";
 
@@ -171,13 +171,41 @@ function publicCopy(l: Listing): Listing {
  * (the listing page loads its own full copy). Keeps the HTML light on phones.
  */
 export function slim(listings: Listing[]): Listing[] {
-  return listings.map(({ descriptionLines: _d, features: _f, preferredNationality: _n, preferredTenant, description, photos, ...l }) => ({
+  // Only the detail page shows these, and it reads the full listing.
+  /* eslint-disable @typescript-eslint/no-unused-vars */
+  return listings.map(({ descriptionLines: _d, features: _f, preferredNationality: _n, views: _v, noticePeriod: _np, sleepingSet: _s, flatmates: _fm, minimumStay: _ms, balcony: _b, maxCapacity: _mc, preferredTenant, description, photos, ...l }) => ({
     ...l,
     fits: l.fits !== undefined ? l.fits : whoLabel({ ...l, preferredTenant, description }),
-    description: description.slice(0, 140),
+    description: description.slice(0, 90),
     photos: photos.slice(0, 4),
     ...(l.videos?.length ? { videos: l.videos.slice(0, 1) } : {}),
   }));
+}
+
+/**
+ * The homepage only draws a few rows but counts every home. The newest of each kind in each city go in full; the rest
+ * carry just what the counts need, so the page stays light however many homes there are.
+ */
+export function forHome(listings: Listing[], each = 14): Listing[] {
+  const n = new Map<string, number>();
+  const full = new Set(
+    [...listings]
+      .sort((a, b) => Number(isFeatured(b)) - Number(isFeatured(a)) || (b.postedAt ?? "").localeCompare(a.postedAt ?? ""))
+      .filter((l) => {
+        if (l.photos.length < 3 || !l.priceAed) return false;
+        const k = `${l.type}|${AREA_BY_SLUG.get(l.areaSlug)?.emirate ?? l.city}`;
+        n.set(k, (n.get(k) ?? 0) + 1);
+        return n.get(k)! <= each;
+      })
+      .map((l) => l.id),
+  );
+  const rest = (l: Listing) => ({ id: l.id, type: l.type, title: "", areaSlug: l.areaSlug, city: l.city, priceAed: l.priceAed, photos: l.photos.slice(0, 1), compliance: l.compliance, amenities: l.amenities, gender: l.gender, occupancy: l.occupancy }) as Listing;
+  return listings.map((l) => (full.has(l.id) ? slim([l])[0] : rest(l)));
+}
+
+/** A home that was public and is now taken, for its old link. */
+export async function getTaken(id: string): Promise<Listing | undefined> {
+  return (await getListingsForAdmin()).find((l) => l.status === "rented" && l.id.toLowerCase() === id.toLowerCase());
 }
 
 export async function getListing(id: string): Promise<Listing | undefined> {

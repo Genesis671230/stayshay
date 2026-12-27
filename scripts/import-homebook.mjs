@@ -8,7 +8,7 @@
 //
 // Re-runnable: photos already on disk are skipped.
 
-import { mkdir, writeFile, stat } from "node:fs/promises";
+import { mkdir, readFile, writeFile, stat } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -305,16 +305,28 @@ async function main() {
     });
   }
 
+  // Homes that left the source's list stay for 120 days, marked gone: never shown as available, but an old link still
+  // opens a "taken" page with similar homes instead of a 404.
+  const file = join(ROOT, "packages/core/src/data/homebook.json");
+  const before = JSON.parse(await readFile(file, "utf8").catch(() => '{"listings":[]}')).listings;
+  const now = new Set(listings.map((l) => l.id));
+  // With --limit the rest are only unpicked, so only what is missing from the whole list counts as gone.
+  const published = new Set(allProps.map((p) => `HB${p.id}`));
+  const gone = before
+    .filter((l) => !now.has(l.id) && !published.has(l.id))
+    .map((l) => ({ ...l, goneAt: l.goneAt ?? new Date().toISOString() }))
+    .filter((l) => Date.now() - Date.parse(l.goneAt) < 120 * 86400_000);
+  if (listings.length < 50) throw new Error(`only ${listings.length} homes came back, keeping the old file`);
+
   const out = {
     importedAt: new Date().toISOString(),
     source: "homebook.ae (owner permission, private testing)",
     count: listings.length,
     areas: [...areaCount.entries()].map(([slug, v]) => ({ slug, ...v })),
-    listings,
+    listings: [...listings, ...gone],
   };
-  const file = join(ROOT, "packages/core/src/data/homebook.json");
   await writeFile(file, JSON.stringify(out));
-  console.log(`listings: ${listings.length} · areas: ${areaCount.size} · photos ok ${photosOk}, failed ${photosFail} → ${file}`);
+  console.log(`listings: ${listings.length} · gone: ${gone.length} · areas: ${areaCount.size} · photos ok ${photosOk}, failed ${photosFail} → ${file}`);
   if (WITH_IMAGES) execFileSync(process.execPath, [join(ROOT, "scripts/normalize-photos.mjs")], { stdio: "inherit" });
 }
 
