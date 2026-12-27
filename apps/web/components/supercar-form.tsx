@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
 import type { RideLive } from "@/lib/ride-format";
 import { MAX_DAYS, aed, dayCount, offFor, rentTotal } from "@/lib/car-money";
@@ -100,11 +99,6 @@ export function SupercarForm({ cars, car, surprise, withDriver = false, startDay
       <input type="text" name="website" value={who.website} onChange={(e) => setWho({ ...who, website: e.target.value })} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden />
       {step === 1 && dark ? (
         <>
-          {c.photo && (
-            <div key={c.slug} className="photo-in relative mb-2 aspect-[5/2] overflow-hidden rounded-[12px] lg:hidden">
-              <Image src={c.photo} alt={c.name} fill sizes="100vw" className="no-reveal object-cover" />
-            </div>
-          )}
           <div className="bar grid gap-2 text-ink">
             <PickField label="Car" value={c.slug} onChange={(e) => choose(e.target.value)}>
               {cars.map((x) => <option key={x.slug} value={x.slug}>{x.name}</option>)}

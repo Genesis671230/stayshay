@@ -166,21 +166,21 @@ export function HomePanel({ care, cars, tours, eve }: { care: { slug: string; na
       <HomeFilm scene={tab === "rides" && daily ? "lift" : tab} photo={tab === "supercars" ? car.photo : undefined} />
       <div className="relative mx-auto max-w-[1240px] pb-7 pt-1.5 lg:flex lg:min-h-[max(620px,min(86vh,780px))] lg:flex-col lg:justify-end lg:px-8 lg:pb-12 lg:pt-28">
         <div role="group" aria-label="What do you need?" className="no-scrollbar flex overflow-x-auto px-3 lg:order-2 lg:mt-8 lg:w-fit lg:gap-1 lg:rounded-full lg:bg-[rgb(11_42_31/.62)] lg:p-1.5 lg:backdrop-blur-md">
-          {TABS.map((t) => (
-            <button key={t.key} type="button" aria-pressed={tab === t.key} onClick={() => (setTab(t.key), trackClick("home_tab", t.key))} className={`flex h-[64px] min-w-[52px] flex-auto shrink-0 flex-col items-center justify-center gap-1.5 whitespace-nowrap rounded-[12px] px-1 text-[12px] font-semibold transition duration-300 lg:h-12 lg:flex-none lg:flex-row lg:gap-2.5 lg:rounded-full lg:px-5 lg:text-[16px] ${tab === t.key ? "bg-white text-ink" : "text-white hover:bg-white/15"}`}>
-              <t.icon size={22} strokeWidth={1.8} aria-hidden className="lg:size-5" /> {t.name}
+          {TABS.map((t, i) => (
+            <button key={t.key} type="button" aria-pressed={tab === t.key} onClick={() => (setTab(t.key), trackClick("home_tab", t.key))} className={`flex h-[64px] min-w-[52px] flex-auto shrink-0 flex-col items-center justify-center gap-1.5 whitespace-nowrap rounded-[12px] px-1 text-[12px] font-semibold transition duration-300 active:scale-95 lg:h-12 lg:flex-none lg:flex-row lg:gap-2.5 lg:rounded-full lg:px-5 lg:text-[16px] ${tab === t.key ? "bg-white text-ink" : "text-white hover:bg-white/15"}`}>
+              <t.icon size={22} strokeWidth={1.8} aria-hidden className={`tab-icon tab-${t.key} lg:size-5`} style={{ animationDelay: tab === t.key ? "0s" : `${2 + i * 1.6}s` }} /> {t.name}
             </button>
           ))}
         </div>
         <div key={tab} className="hero-in lg:order-1">
-          <h1 className="mt-5 min-h-[70px] px-5 text-[32px] font-bold leading-[1.1] tracking-[-0.03em] text-balance lg:mt-0 lg:min-h-0 lg:max-w-[820px] lg:px-0 lg:text-[68px] lg:leading-[1.02] lg:tracking-[-0.04em]">{now.title}</h1>
+          <h1 className="mt-5 flex min-h-[168px] items-end px-5 pb-1 text-[32px] font-bold leading-[1.1] tracking-[-0.03em] text-balance lg:mt-0 lg:block lg:min-h-0 lg:pb-0 lg:max-w-[820px] lg:px-0 lg:text-[68px] lg:leading-[1.02] lg:tracking-[-0.04em]">{now.title}</h1>
           {sub && <p className="mt-4 hidden text-[20px] leading-snug lg:block">{sub}</p>}
         </div>
         <div className="mt-4 px-5 lg:order-3 lg:px-0">{forms[tab]}</div>
-        <ul key={`${tab}-quick`} className="hero-in mt-5 hidden flex-wrap items-center gap-x-6 text-[16px] font-semibold lg:order-4 lg:flex">
+        <ul key={`${tab}-quick`} className="hero-in no-scrollbar mt-4 flex items-center gap-2 overflow-x-auto px-5 text-[14px] font-semibold lg:order-4 lg:mt-5 lg:flex-wrap lg:gap-x-6 lg:gap-y-0 lg:px-0 lg:text-[16px]">
           {now.quick.map(([name, href]) => (
-            <li key={href}>
-              <Link href={href} onClick={() => trackClick("home_quick", href)} className="inline-flex h-11 items-center underline decoration-white/40 underline-offset-[6px] transition hover:decoration-lime">{name}</Link>
+            <li key={href} className="shrink-0">
+              <Link href={href} onClick={() => trackClick("home_quick", href)} className="inline-flex h-11 items-center rounded-full bg-white/12 px-4 transition active:scale-95 lg:rounded-none lg:bg-transparent lg:px-0 lg:underline lg:decoration-white/40 lg:underline-offset-[6px] lg:hover:decoration-lime">{name}</Link>
             </li>
           ))}
         </ul>

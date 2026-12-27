@@ -862,4 +862,17 @@ body:has(.sheet-up) .team-bubble { display: none; }
 /* The open photo panel takes the room; the others keep their name in view (components/explore-panels.tsx). */
 .panel { flex: 1 1 0; transition: flex-grow .6s cubic-bezier(.2, .8, .2, 1); }
 .panel[data-on="true"] { flex-grow: 4.2; }
-@media (prefers-reduced-motion: reduce) { .hero-in, .film-drift, .photo-in { animation: none; } .panel { transition: none; } }
+/* Homepage tabs: one icon at a time makes its own small move, so the eye finds the row. A tapped tab moves at once. */
+.tab-icon { animation: tab-hop 9.6s cubic-bezier(.3, .7, .3, 1) infinite; }
+.tab-rides { animation-name: tab-drive; }
+.tab-supercars { animation-name: tab-rev; }
+.tab-tours { animation-name: tab-rise; }
+.tab-flights { animation-name: tab-fly; }
+.tab-care { animation-name: tab-beat; }
+@keyframes tab-hop { 3% { transform: translateY(-5px); } 6% { transform: translateY(1px) scale(1.06, .94); } 9%, 100% { transform: none; } }
+@keyframes tab-drive { 3% { transform: translateX(-4px); } 7% { transform: translateX(7px) rotate(-3deg); } 11%, 100% { transform: none; } }
+@keyframes tab-rev { 2% { transform: rotate(-16deg); } 5% { transform: rotate(20deg); } 8% { transform: rotate(-6deg); } 11%, 100% { transform: none; } }
+@keyframes tab-rise { 4% { transform: translateY(-4px) scale(1.16); } 10%, 100% { transform: none; } }
+@keyframes tab-fly { 5% { transform: translate(6px, -6px) rotate(-8deg); } 11%, 100% { transform: none; } }
+@keyframes tab-beat { 2%, 6% { transform: scale(1.24); } 4% { transform: scale(1); } 9%, 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tab-icon, .hero-in, .film-drift, .photo-in { animation: none; } .panel { transition: none; } }

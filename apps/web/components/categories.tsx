@@ -128,7 +128,7 @@ export function Rails({ first = false }: { first?: boolean }) {
         title={emirate && !none ? `Homes by the month in ${name}` : "Homes by the month"}
         note={none ? `No homes in ${name} yet. These are from the rest of the UAE.` : undefined}
         href={now.href}
-        items={kind ? of(kind, 8) : [top[0], top[6], top[1], top[7], ...top.slice(2, 6)].filter(Boolean)}
+        items={kind ? of(kind, 12) : [top[0], top[6], top[1], top[7], ...top.slice(2, 6)].filter(Boolean)}
         filter={
           <div role="group" aria-label="Kind of home" className="no-scrollbar -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 md:mx-0 md:px-0">
             {KINDS.map((k) => (
@@ -147,6 +147,10 @@ export function Rails({ first = false }: { first?: boolean }) {
     <>
       <Rail className="lg:hidden" title="Private rooms and partitions" href="/search?type=room,partition" items={[...rest("room", 4), ...rest("partition", 4)]} />
       <Rail className="lg:hidden" title="Bed spaces" href="/rent/bed-space" items={rest("bed_space", 8)} />
+      <Rail className="lg:hidden" title="More studios" href="/rent/studios" items={rest("studio", 8)} />
+      <div className="px-5 pt-7 lg:hidden">
+        <Link href="/search" onClick={() => trackClick("home_all_homes", "search")} className="flex h-14 items-center justify-center rounded-[14px] bg-brand text-[16px] font-bold text-white transition active:scale-[.98]">See all {all.length.toLocaleString("en-US")} homes</Link>
+      </div>
     </>
   );
 }

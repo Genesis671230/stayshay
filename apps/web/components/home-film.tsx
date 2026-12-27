@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 
-/** What plays behind the homepage panel on a computer. Film scenes are cut from our own film; the rest are photos. */
+/** What plays behind the homepage panel. Film scenes are cut from our own film (`-phone` files are the small square cuts); the rest are photos. */
 const SCENES: Record<string, { photo: string; film?: string; loop?: boolean }> = {
   homes: { photo: "/visuals/film/home.jpg", film: "/visuals/film/home.mp4", loop: true },
   rides: { photo: "/visuals/film/ride.jpg", film: "/visuals/film/ride.mp4" },
@@ -14,19 +14,19 @@ const SCENES: Record<string, { photo: string; film?: string; loop?: boolean }> =
   tours: { photo: "/visuals/trips/jebel-jais.webp" },
 };
 
-/** True only where moving pictures are welcome: a wide screen, motion allowed, data saver off. */
-export function useFilm() {
-  const [ok, setOk] = useState(false);
+/** Where moving pictures are welcome (motion allowed, data saver off): "wide", "phone" when asked for, or false. */
+export function useFilm(phones = false) {
+  const [ok, setOk] = useState<false | "wide" | "phone">(false);
   useEffect(() => {
     const wide = matchMedia("(min-width: 1024px)");
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     const save = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
-    const set = () => setOk(wide.matches && !still.matches && !save);
+    const set = () => setOk(still.matches || save ? false : wide.matches ? "wide" : phones && "phone");
     set();
     wide.addEventListener("change", set);
     still.addEventListener("change", set);
     return () => (wide.removeEventListener("change", set), still.removeEventListener("change", set));
-  }, []);
+  }, [phones]);
   return ok;
 }
 
@@ -47,25 +47,28 @@ export function Clip({ src, loop = false, on, className = "" }: { src: string; l
 }
 
 export function HomeFilm({ scene, photo }: { scene: string; /** Shown in place of the scene’s own photo, like the car just picked. */ photo?: string }) {
-  const film = useFilm();
+  const film = useFilm(true);
   const [stopped, setStopped] = useState(false);
   // A scene is fetched the first time its tab is opened, then kept, so going back is instant.
   const [seen, setSeen] = useState<string[]>([scene]);
   if (!seen.includes(scene)) setSeen([...seen, scene]);
   return (
     <>
-      <div className="absolute inset-0 hidden overflow-hidden bg-brand-deep lg:block" aria-hidden>
+      <div className="absolute inset-x-0 top-0 h-[330px] overflow-hidden bg-brand-deep lg:inset-0 lg:h-auto" aria-hidden>
         {seen.map((k) => {
           const s = SCENES[k];
           const on = k === scene;
           return (
             <div key={k} className={`absolute inset-0 transition-opacity duration-700 ease-out ${on ? "" : "opacity-0"}`}>
-              <div className={`absolute inset-0 bg-cover bg-center ${on && !s.film ? "film-drift" : ""}`} style={{ backgroundImage: `url(${(on && photo) || s.photo})` }} />
-              {film && s.film && <Clip src={s.film} loop={s.loop} on={on && !stopped} />}
+              {([["lg:hidden", s.film ? s.photo.replace(".jpg", "-phone.jpg") : (on && photo) || s.photo], ["max-lg:hidden", (on && photo) || s.photo]] as const).map(([show, src]) => (
+                <div key={show} className={`absolute inset-0 bg-cover bg-center ${show} ${on && !s.film ? "film-drift" : ""}`} style={{ backgroundImage: `url(${src})` }} />
+              ))}
+              {film && s.film && <Clip key={film} src={film === "phone" ? s.film.replace(".mp4", "-phone.mp4") : s.film} loop={s.loop || film === "phone"} on={on && !stopped} />}
             </div>
           );
         })}
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(11_42_31/.45),transparent_60%),linear-gradient(180deg,rgb(11_42_31/.62),rgb(11_42_31/.12)_30%,rgb(11_42_31/.5)_58%,rgb(11_42_31/.88))]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(11_42_31/.72),rgb(11_42_31/.3)_26%,rgb(11_42_31/.2)_48%,rgb(11_42_31/.72)_80%,var(--color-brand-deep))] lg:hidden" />
+        <div className="absolute inset-0 hidden lg:block bg-[linear-gradient(90deg,rgb(11_42_31/.45),transparent_60%),linear-gradient(180deg,rgb(11_42_31/.62),rgb(11_42_31/.12)_30%,rgb(11_42_31/.5)_58%,rgb(11_42_31/.88))]" />
       </div>
       {film && SCENES[scene].loop && (
         <button type="button" onClick={() => setStopped(!stopped)} aria-label={stopped ? "Play the film" : "Pause the film"} className="absolute right-8 top-24 z-10 hidden size-11 place-items-center rounded-full bg-black/30 text-white transition hover:bg-black/50 lg:grid">
