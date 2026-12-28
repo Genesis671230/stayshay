@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   typescript: { ignoreBuildErrors: process.env.SKIP_TYPECHECK === "1" },
   // The server is slow while it builds; 60 s per page was too short and pages were retried (Dec 28).
   staticPageGenerationTimeout: 180,
+  // Fewer pages at once keeps the build under the server's memory (killed twice on Dec 28 at eight at a time).
+  experimental: { staticGenerationMaxConcurrency: Number(process.env.BUILD_PAGES_AT_ONCE) || 8 },
   transpilePackages: ["@stayshay/core"],
   images: {
     remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],

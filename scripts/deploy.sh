@@ -30,7 +30,12 @@ ssh "$HOST" 'set -e
   W=apps/web
   rm -rf $W/.next-new $W/.next-prev
   mkdir -p $W/.next-new && { [ -d $W/.next/cache ] && cp -r $W/.next/cache $W/.next-new/cache || true; }
-  B=0; SKIP_TYPECHECK=1 NEXT_DIST_DIR=.next-new NODE_OPTIONS=--max-old-space-size=1280 nice -n 15 npm run build > /tmp/stayshay-build.log 2>&1 || B=$?
+  # Two steps, so the compiler gives its memory back before the 1,100 pages are prepared (one step was killed for
+  # memory twice on Dec 28). The restart frees what the running site has piled up over the day.
+  pm2 restart stayshay --update-env > /dev/null
+  node scripts/ensure-data.mjs > /dev/null 2>&1 || true
+  build() { (cd $W && SKIP_TYPECHECK=1 NEXT_DIST_DIR=.next-new BUILD_PAGES_AT_ONCE=2 NODE_OPTIONS=--max-old-space-size=1280 nice -n 15 npx next build --experimental-build-mode $1); }
+  B=0; { build compile && build generate; } > /tmp/stayshay-build.log 2>&1 || B=$?
   git checkout -- $W/next-env.d.ts 2>/dev/null || true   # the build rewrites it for the side folder; keep git pull clean
   # A killed build leaves its page worker running and holding memory: stop only the Stayshay one.
   [ $B -eq 0 ] || pkill -u "$USER" -f "workspace/stayshay/node_modules/next/dist/compiled/[j]est-worker" || true
