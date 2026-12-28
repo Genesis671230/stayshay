@@ -5,6 +5,8 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/sections";
 import { MarketplaceProvider } from "@/components/marketplace";
 import { Icon, aed } from "@/components/ui";
+import { RentersBoard } from "@/components/renters-board";
+import { publicBoard } from "@/lib/board";
 import { countLooking, getWanted } from "@/lib/wanted";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +21,7 @@ const MONTH = (d: string) => new Date(d).toLocaleDateString("en-GB", { day: "num
 
 export default async function WantedPage({ searchParams }: { searchParams: Promise<{ area?: string }> }) {
   const { area: picked } = await searchParams;
-  const [all, looking] = await Promise.all([getWanted(), countLooking()]);
+  const [all, looking, board] = await Promise.all([getWanted(), countLooking(), publicBoard()]);
   const count = new Map<string, number>();
   for (const w of all) for (const a of w.areaSlugs) if (AREA_BY_SLUG.has(a)) count.set(a, (count.get(a) ?? 0) + 1);
   const areas = [...count].sort((a, b) => b[1] - a[1]).slice(0, 14);
@@ -44,7 +46,9 @@ export default async function WantedPage({ searchParams }: { searchParams: Promi
             <Link key={slug} href={`/wanted?area=${slug}`} rel="nofollow" className={`${chip} ${here.length && area?.slug === slug ? "border-brand bg-brand text-white" : "border-line text-ink"}`}>{AREA_BY_SLUG.get(slug)!.name} <span className="ml-1.5 font-normal">{n}</span></Link>
           ))}
         </nav>
-        <ul className="mt-6 grid gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3">
+        <RentersBoard key={area?.slug ?? "all"} posts={area ? board.filter((p) => p.areaSlug === area.slug) : board} area={area?.slug} />
+        <h2 className="mt-10 text-[24px] font-bold tracking-[-0.02em] text-ink">What renters asked us for</h2>
+        <ul className="mt-4 grid gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3">
           {show.map((w, i) => {
             const names = w.areaSlugs.map((a) => AREA_BY_SLUG.get(a)?.name).filter(Boolean) as string[];
             const go = here.length ? area!.slug : w.areaSlugs.find((a) => AREA_BY_SLUG.has(a))!;
@@ -69,7 +73,7 @@ export default async function WantedPage({ searchParams }: { searchParams: Promi
           </div>
           <Link href="/list?for=home" className="mt-4 inline-flex h-[52px] shrink-0 items-center rounded-[14px] bg-brand px-7 text-[16px] font-bold text-white md:mt-0">List your place</Link>
         </section>
-        <p className="mt-6 text-[14px] text-ink-2">We never show a renter&rsquo;s name or number. Looking for a home yourself? <Link href="/search" className="font-semibold text-ink underline underline-offset-4">See homes</Link></p>
+        <p className="mt-6 text-[14px] text-ink-2">We never show a renter&rsquo;s number or full name. Looking for a home yourself? <Link href="/search" className="font-semibold text-ink underline underline-offset-4">See homes</Link></p>
       </main>
       <Footer />
     </MarketplaceProvider>

@@ -40,7 +40,7 @@ export function MatchRequest({ type, area, areaName, compact = false, formId = "
   if (state.done)
     return (
       <FormSuccess id={formId} title="Request received" wa={`Hi Stayshay, I just asked for ${ask} Name: ${f.name}.`} cta="Message our team" kind="match_24h" label={`${f.type} ${area ?? ""}`}>
-        You’ll get verified options on WhatsApp within 24 hours, usually much sooner.
+        You’ll get options on WhatsApp within 24 hours, usually sooner. You can also <a href={`/wanted${area ? `?area=${area}` : ""}#board`} className="font-semibold underline underline-offset-4">meet others looking here</a>.
       </FormSuccess>
     );
 

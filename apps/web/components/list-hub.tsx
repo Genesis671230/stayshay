@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
 import { ListFunnel } from "./list-funnel";
 import { SupplierFunnel } from "./supplier-funnel";
+import { stayshayWhatsapp } from "@/lib/contact";
 import { trackClick } from "./track";
 import { Logo } from "./ui";
 
@@ -54,6 +55,11 @@ export function ListHub({ mine, looking = 0 }: { mine: boolean; looking?: number
             <span className="shrink-0 underline underline-offset-4">See what they want</span>
           </Link>
         )}
+        <p className="mt-6 text-[16px] text-ink-2">
+          Three or more places?{" "}
+          <a href={stayshayWhatsapp("Hi Stayshay, I manage several places and want to list them. Here are my ads and photos:")} target="_blank" rel="noopener noreferrer" onClick={() => trackClick("list_choice", "many_places")} className="font-semibold text-ink underline underline-offset-4">Send us your ads on WhatsApp</a>{" "}
+          and we list them for you, free.
+        </p>
         {mine && <p className="mt-6 text-[16px] text-ink-2">Already listed something? <Link href="/account#listings" className="font-semibold text-ink underline underline-offset-4">See your places</Link></p>}
       </main>
     </div>

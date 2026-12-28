@@ -9,6 +9,8 @@ import { MarketplaceProvider } from "@/components/marketplace";
 import { JsonLd } from "@/components/json-ld";
 import { LandlordForm } from "@/components/landlord-form";
 import { faqLd } from "@/lib/seo";
+import { countLooking } from "@/lib/wanted";
+import { EmptyCost } from "@/components/empty-cost";
 import { getAllListings } from "@/lib/store";
 import { stayshayWhatsapp } from "@/lib/contact";
 
@@ -71,7 +73,7 @@ const FAQ: [string, string][] = [
 ];
 
 export default async function Landlords() {
-  const live = await getAllListings();
+  const [live, looking] = await Promise.all([getAllListings(), countLooking()]);
   const studios = live.filter((l) => l.type === "studio");
   const studioMedian = median(studios.map((l) => l.priceAed));
 
@@ -85,10 +87,10 @@ export default async function Landlords() {
             <div>
               <span className="inline-flex rounded-full bg-white/10 px-3 py-1 text-[12px] font-bold uppercase tracking-[0.12em] text-[#b7f5d6] ring-1 ring-white/15"><CityText>{"For landlords and owners in Dubai"}</CityText></span>
               <h1 className="mt-4 text-[30px] font-extrabold leading-[1.08] tracking-[-0.03em] md:text-[44px]">
-                Your empty studio, rented. <span className="text-[#6ee7b7]">We find the tenant.</span>
+                Keep your rooms full, <span className="text-[#6ee7b7]">whatever the season.</span>
               </h1>
               <p className="mt-4 max-w-[560px] text-[17px] text-white/75">
-                Hundreds of renters a day search Stayshay, and many arrive from ChatGPT. Tell us about your place and we&apos;ll send a proposal: who it suits, what rent to ask, and how fast we can fill it.
+                {looking > 1 ? `${looking} renters asked us for a home in the last 30 days, and many found us through ChatGPT. ` : ""}Tell us about your place and we&apos;ll send a proposal: who it suits, what rent to ask, and which renters to show it to.
               </p>
               <ul className="mt-6 space-y-2 text-[15px] text-white/85">
                 <li>✓ Free proposal, no obligation</li>
@@ -106,13 +108,15 @@ export default async function Landlords() {
               <a href={stayshayWhatsapp("Hi Stayshay, I'm a landlord and want a tenant for my place.")} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex h-12 items-center rounded-[14px] bg-whatsapp px-5 text-[15px] font-bold text-white">
                 Or talk on WhatsApp
               </a>
-              <Link href="/wanted" className="ml-5 inline-flex h-12 items-center text-[16px] font-semibold text-white underline underline-offset-4">See who is looking now</Link>
+              <Link href="/wanted" className="mt-3 flex h-11 w-fit items-center text-[16px] font-semibold text-white underline underline-offset-4">See who is looking now</Link>
             </div>
             <div className="text-ink" id="proposal">
               <LandlordForm />
             </div>
           </div>
         </section>
+
+        <EmptyCost />
 
         <section className="mx-auto max-w-[1180px] px-4 py-14 md:px-8">
           <h2 className="text-[28px] font-bold tracking-[-0.02em]">What we can do for you</h2>

@@ -1,5 +1,6 @@
 import { CityText } from "@/components/city";
 import { cityMetadata } from "@/lib/city";
+import Link from "next/link";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/sections";
 import { MarketplaceProvider } from "@/components/marketplace";
@@ -35,6 +36,7 @@ export default async function Page() {
         <RoomieStage people={profiles.length} returnTo="/roommates" title="Find a roommate you’d actually live with." intro="Make your profile, swipe right on people who fit your budget, area and routine, and match. Your profile is live the moment you publish." />
         <section className="mx-auto max-w-[860px] px-4 py-14">
           <h2 className="font-display text-[30px] leading-tight md:text-[38px]"><CityText>{"Roommates in Dubai, the simple way"}</CityText></h2>
+          <p className="mt-4 text-[16px] text-ink-2">Prefer to just say what you need? <Link href="/wanted#board" className="font-semibold text-ink underline underline-offset-4">Write to other renters</Link>, free and without a profile.</p>
           <div className="mt-6 divide-y divide-line">
             {FAQ.map(([q, a]) => (
               <details key={q} className="group py-4">

@@ -52,6 +52,14 @@ export async function POST(req: Request) {
     return ok();
   }
 
+  const bd = cmd.match(/^bd(ok|no):([\w-]{8})$/);
+  if (bd) {
+    const { setBoardStatus } = await import("@/lib/board");
+    const p = await setBoardStatus(bd[2], bd[1] === "ok" ? "live" : "hidden");
+    await say(p ? (bd[1] === "ok" ? `${esc(p.name)}'s message is on the renters' board.` : `${esc(p.name)}'s message is hidden.`) : "Message not found.");
+    return ok();
+  }
+
   const to = cmd.match(/^to:([\w-]{36})$/);
   if (to && u.callback_query) {
     const { sendPending } = await import("@/lib/chat-relay");

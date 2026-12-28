@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { denyUnlessAdmin } from "@/lib/admin-guard";
+import { setBoardStatus } from "@/lib/board";
 import { readPasses, readPosts, setPostHidden } from "@/lib/community";
 
 export const dynamic = "force-dynamic";
@@ -16,6 +17,6 @@ export async function POST(req: Request) {
   if (deny) return deny;
   const b = (await req.json().catch(() => ({}))) as { id?: string; hidden?: boolean };
   if (!b.id) return NextResponse.json({ ok: false }, { status: 400 });
-  await setPostHidden(b.id, !!b.hidden);
+  if (!(await setBoardStatus(b.id, b.hidden ? "hidden" : "live"))) await setPostHidden(b.id, !!b.hidden);
   return NextResponse.json({ ok: true });
 }
