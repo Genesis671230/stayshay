@@ -70,6 +70,9 @@ export interface ListingOverride {
   featuredUntil?: string | null;
   /** Last time the lister or the team confirmed it is still available (ISO). */
   confirmedAt?: string;
+  /** Rent and deposit the owner gave us after the import, so a re-import doesn't bring the old figure back. */
+  priceAed?: number;
+  deposit?: number;
   updatedAt: string;
 }
 export const readOverrides = () => readJson<Record<string, ListingOverride>>("overrides.json", {});
@@ -87,7 +90,7 @@ export async function getListingsForAdmin(): Promise<Listing[]> {
   return [...admin, ...LISTINGS].map((l) => {
     const o = overrides[l.id];
     return o
-      ? { ...l, ...(o.status && { status: o.status }), ...(o.bedsAvailable != null && { bedsAvailable: o.bedsAvailable }), ...(o.committed && { demand: { interested: 0, committed: o.committed } }), ...(o.featuredUntil !== undefined && { featuredUntil: o.featuredUntil }), ...(o.confirmedAt && { confirmedAt: o.confirmedAt }) }
+      ? { ...l, ...(o.status && { status: o.status }), ...(o.priceAed && { priceAed: o.priceAed }), ...(o.deposit != null && { deposit: o.deposit }), ...(o.bedsAvailable != null && { bedsAvailable: o.bedsAvailable }), ...(o.committed && { demand: { interested: 0, committed: o.committed } }), ...(o.featuredUntil !== undefined && { featuredUntil: o.featuredUntil }), ...(o.confirmedAt && { confirmedAt: o.confirmedAt }) }
       : l;
   });
 }
@@ -203,9 +206,20 @@ export function forHome(listings: Listing[], each = 14): Listing[] {
   return listings.map((l) => (full.has(l.id) ? slim([l])[0] : rest(l)));
 }
 
-/** A home that was public and is now taken, for its old link. */
+/**
+ * A home that was public and no longer is (rented, reserved, or hidden by the team), for its old link. A hidden home
+ * counts only when it was public before: imported, or confirmed by us. Never one still waiting for review.
+ */
 export async function getTaken(id: string): Promise<Listing | undefined> {
-  return (await getListingsForAdmin()).find((l) => l.status === "rented" && l.id.toLowerCase() === id.toLowerCase());
+  const l = (await getListingsForAdmin()).find((x) => x.id.toLowerCase() === id.toLowerCase());
+  if (!l) return undefined;
+  if (l.status === "rented" || l.status === "reserved") return l;
+  return l.status === "draft" && (/^HB/i.test(l.id) || !!l.confirmedAt) ? l : undefined;
+}
+
+/** A home we once published and later deleted: its record is gone but the team's note on it is still there. */
+export async function wasListed(id: string): Promise<boolean> {
+  return !!(await readOverrides())[id.toUpperCase()]?.confirmedAt;
 }
 
 export async function getListing(id: string): Promise<Listing | undefined> {

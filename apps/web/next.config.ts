@@ -55,6 +55,17 @@ const nextConfig: NextConfig = {
       // Old/guessed area slugs seen 404ing in the logs.
       { source: "/areas/barsha-heights-tecom", destination: "/areas/al-barsha-heights", permanent: true },
       { source: "/areas/tecom", destination: "/areas/al-barsha-heights", permanent: true },
+      { source: "/areas/barsha-heights", destination: "/areas/al-barsha-heights", permanent: true },
+      { source: "/areas/silicon-oasis", destination: "/areas/dubai-silicon-oasis-dso", permanent: true },
+      { source: "/areas/dubai-silicon-oasis", destination: "/areas/dubai-silicon-oasis-dso", permanent: true },
+      { source: "/areas/al-nahda-2", destination: "/areas/al-nahda-dubai", permanent: true },
+      { source: "/areas/al-qusais-1", destination: "/areas/al-qusais", permanent: true },
+      { source: "/areas/al-muraqqabat", destination: "/areas/muraqqabat", permanent: true },
+      // Guessed housing addresses that were 404s on Dec 28.
+      { source: "/rent", destination: "/search", permanent: false },
+      { source: "/rent/studio", destination: "/rent/studios", permanent: true },
+      { source: "/rent/bed-spaces", destination: "/rent/bed-space", permanent: true },
+      { source: "/list-your-place", destination: "/list", permanent: true },
       // Ride addresses people and AI assistants guess (Dec 20: /monthly-car-lift and friends were 404s).
       { source: "/monthly-car-lift", destination: "/car-lift", permanent: true },
       { source: "/monthly-car-lift/:area", destination: "/car-lift/:area", permanent: true },
