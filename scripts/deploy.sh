@@ -32,6 +32,8 @@ ssh "$HOST" 'set -e
   mkdir -p $W/.next-new && { [ -d $W/.next/cache ] && cp -r $W/.next/cache $W/.next-new/cache || true; }
   B=0; SKIP_TYPECHECK=1 NEXT_DIST_DIR=.next-new NODE_OPTIONS=--max-old-space-size=1280 nice -n 15 npm run build > /tmp/stayshay-build.log 2>&1 || B=$?
   git checkout -- $W/next-env.d.ts 2>/dev/null || true   # the build rewrites it for the side folder; keep git pull clean
+  # A killed build leaves its page worker running and holding memory: stop only the Stayshay one.
+  [ $B -eq 0 ] || pkill -u "$USER" -f "workspace/stayshay/node_modules/next/dist/compiled/[j]est-worker" || true
   [ $B -eq 0 ] || { tail -30 /tmp/stayshay-build.log; rm -rf $W/.next-new; echo "build failed ($B); live site untouched"; exit 1; }
   [ -f $W/.next-new/BUILD_ID ] || { echo "build produced no BUILD_ID, not swapping"; exit 1; }
   { [ -d $W/.next ] && mv $W/.next $W/.next-prev || true; } && mv $W/.next-new $W/.next

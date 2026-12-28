@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   // The 2 GB server runs out of memory type-checking during a build (Dec 21: the build was OOM-killed and the live
   // site stalled). deploy.sh type-checks locally first, then builds on the server with SKIP_TYPECHECK=1.
   typescript: { ignoreBuildErrors: process.env.SKIP_TYPECHECK === "1" },
+  // The server is slow while it builds; 60 s per page was too short and pages were retried (Dec 28).
+  staticPageGenerationTimeout: 180,
   transpilePackages: ["@stayshay/core"],
   images: {
     remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
