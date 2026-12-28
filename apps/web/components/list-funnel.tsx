@@ -192,6 +192,24 @@ export function ListFunnel({ onExit }: { onExit?: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one report per step
   }, [step]);
 
+  // Real renters who asked for this in the last 30 days (a number only).
+  const [waiting, setWaiting] = useState<{ key: string; same: number; area: number } | null>(null);
+  const wantKey = type && area ? `${type}&area=${area.slug}` : "";
+  useEffect(() => {
+    if (!wantKey) return;
+    let on = true;
+    fetch(`/api/wanted?type=${wantKey}`)
+      .then((r) => r.json())
+      .then((j) => on && setWaiting({ key: wantKey, same: j.same ?? 0, area: j.area ?? 0 }))
+      .catch(() => {});
+    return () => {
+      on = false;
+    };
+  }, [wantKey]);
+  const want = waiting?.key === wantKey ? waiting : null;
+  const people = (n: number) => `${n} ${n === 1 ? "renter" : "renters"}`;
+  const [told, setTold] = useState(0);
+
   const submit = async () => {
     const e: Record<string, string> = {};
     if (name.trim().length < 2) e.name = "Enter your name";
@@ -235,6 +253,7 @@ export function ListFunnel({ onExit }: { onExit?: () => void }) {
       return;
     }
     trackLead("owner", { home_kind: kind?.id, area: area?.slug });
+    setTold(Number(j.waiting) || 0);
     setSubmitted(j.id);
     setStep(7);
   };
@@ -257,6 +276,7 @@ export function ListFunnel({ onExit }: { onExit?: () => void }) {
           <p className="mt-3 max-w-[540px] text-[15.5px] leading-relaxed text-ink-2">
             Our team checks every listing before it goes public, usually within a few hours. We’ll WhatsApp you on {phone} when it’s live, or if we need anything.
           </p>
+          {told > 0 && <p className="mt-4 max-w-[540px] rounded-[16px] bg-mint px-4 py-3 text-[16px] font-semibold text-ink">{people(told)} asked us for a home like this. We tell them about yours when it goes live.</p>}
           <ol className="mt-8 space-y-5">
             {[
               ["Review", "We check the photos, price and details, and may tidy up the title."],
@@ -349,8 +369,13 @@ export function ListFunnel({ onExit }: { onExit?: () => void }) {
           <div className="rounded-[16px] border border-line px-4 py-3">
             <AreaCombobox value={area} onChange={setArea} />
           </div>
+          {!!want?.area && (
+            <p className="mt-5 rounded-[16px] bg-mint px-4 py-3 text-[16px] font-semibold text-ink">
+              {want.same ? `${people(want.same)} asked us for a ${kind?.label.toLowerCase()} in ${area?.name} in the last 30 days.` : `${people(want.area)} asked us for a home in ${area?.name} in the last 30 days.`}
+            </p>
+          )}
           {area && type && (
-            <p className="mt-5 rounded-[16px] bg-surface px-4 py-3 text-[14px]">
+            <p className="mt-3 rounded-[16px] bg-surface px-4 py-3 text-[14px]">
               <span className="font-figure font-semibold">{LISTINGS.filter((l) => l.areaSlug === area.slug).length}</span> places are listed in {area.name} right now.
               {" "}
               {!own && LISTINGS.filter((l) => l.areaSlug === area.slug && l.type === type).length > 0 && (

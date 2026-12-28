@@ -115,7 +115,7 @@ export function PhotoGrid({ listing }: { listing: Listing }) {
           )}
         </div>
       </div>
-      {open != null && <Lightbox media={media} start={open} title={listing.title} onClose={() => setOpen(null)} />}
+      {open != null && <Lightbox media={media} start={open} listing={listing} onClose={() => setOpen(null)} />}
     </>
   );
 }
@@ -136,7 +136,8 @@ function VideoTile({ media }: { media: Extract<Media, { kind: "video" }> }) {
   );
 }
 
-function Lightbox({ media, start, title, onClose }: { media: Media[]; start: number; title: string; onClose: () => void }) {
+function Lightbox({ media, start, listing, onClose }: { media: Media[]; start: number; listing: Listing; onClose: () => void }) {
+  const title = listing.title;
   const [i, setI] = useState(start);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -219,6 +220,22 @@ function Lightbox({ media, start, title, onClose }: { media: Media[]; start: num
             )}
           </button>
         ))}
+      </div>
+      {/* Half of listing visitors open the photos (Dec 28) and had no way to act from here. */}
+      <div className="flex items-center justify-between gap-4 bg-white px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 md:justify-center md:gap-10">
+        <p className="min-w-0 leading-tight text-ink">
+          <span className="block whitespace-nowrap text-[18px] font-bold">{aed(listing.priceAed)}</span>
+          <span className="block truncate text-[14px] text-ink-2">a month{listing.billsIncluded ? ", bills included" : ""}</span>
+        </p>
+        <a
+          href={stayshayWhatsapp(whatsappMessage(listing, {}), { listing: listing.id })}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => pingWa("photos", `${listing.id} · ${listing.title}`)}
+          className="inline-flex h-12 shrink-0 items-center gap-2 rounded-[12px] bg-whatsapp px-5 text-[16px] font-bold text-white"
+        >
+          <Icon name="whatsapp" size={18} /> Ask to visit
+        </a>
       </div>
     </div>,
     document.body,
@@ -487,10 +504,9 @@ export function MobileBookingBar({ listing }: { listing: Listing }) {
   return (
     <>
       <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-line bg-white px-4 py-3 lg:hidden">
-        <p className="leading-tight">
-          <span className="font-figure text-[18px] font-semibold">{aed(listing.priceAed)}</span>
-          <span className="text-[13px] text-muted"> / month</span>
-          <span className="block text-[12px] text-muted">{confirmedLabel(listing) ?? listing.availability ?? "Monthly"}</span>
+        <p className="min-w-0 leading-tight">
+          <span className="block whitespace-nowrap text-[18px] font-bold">{aed(listing.priceAed)}</span>
+          <span className="block text-[14px] text-ink-2">a month</span>
         </p>
         <span className="flex items-center gap-2">
           {reservationFee(listing) === null ? (

@@ -18,6 +18,7 @@ export * from "./deals.ts";
 export * from "./referral.ts";
 export * from "./manager.ts";
 export * from "./insights.ts";
+export * from "./wanted.ts";
 export { PHOTOS, freshDate, similarListings, coverFor, median, type PhotoSet } from "./util.ts";
 export { publicListerName, stripPhones } from "./text.ts";
 export { cleanTitle, looksRaw } from "./title.ts";

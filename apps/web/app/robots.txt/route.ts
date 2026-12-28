@@ -10,7 +10,7 @@ export const dynamic = "force-static";
 
 const DISALLOW = ["/admin", "/api/", "/account", "/login", "/*?_rsc=", "/*&_rsc="];
 const AI_ALLOW = ["/", "/api/listings", "/api/public/", "/llms.txt", "/llms-full.txt", "/openapi.json", "/auth.md", "/.well-known/"];
-const AI_BOTS = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "Claude-SearchBot", "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended", "Bingbot"];
+const AI_BOTS = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "Claude-SearchBot", "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended", "Bingbot", "Meta-WebIndexer", "Meta-ExternalAgent", "Meta-ExternalFetcher", "xAI-SearchBot", "GrokBot"];
 
 export function GET() {
   const block = (agent: string, allow: string[]) => [`User-Agent: ${agent}`, "Content-Signal: search=yes, ai-input=yes, ai-train=yes", ...allow.map((a) => `Allow: ${a}`), ...DISALLOW.map((d) => `Disallow: ${d}`)].join("\n");

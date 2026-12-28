@@ -40,6 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/find", 0.7, "monthly"),
     page("/list", 0.7, "monthly"),
     page("/landlords", 0.7, "weekly"),
+    page("/wanted", 0.7, "daily"),
     page("/blog", 0.8, "weekly"),
     page("/news", 0.7, "daily"),
     page("/mortgage-calculator", 0.8, "monthly"),

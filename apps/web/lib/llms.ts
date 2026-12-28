@@ -45,6 +45,7 @@ export async function llmsTxt(full: boolean): Promise<string> {
     `- [Feature a listing](${SITE}/advertise): list free; Featured from AED 99/week`,
     `- [Landlords](${SITE}/landlords): owners of studios, apartments and rooms get a free proposal: tenant finding (fee only when a tenant signs), furnish-and-list, done-for-you photos and listing. Stayshay never collects rent or deposits`,
     `- [List a place for free](${SITE}/list)`,
+    `- [Renters looking now](${SITE}/wanted): real renter requests by area, budget and move-in date (no names or numbers), so owners can offer a home that fits`,
     "",
     "## Buy property in Dubai (off-plan and ready)",
     `- [All homes for sale](${SITE}/buy): ${sales.length} homes, ${sales.filter((x) => x.kind === "project").length} new off-plan projects, ${sales.filter((x) => x.status === "ready").length} ready homes. Upfront costs (DLD 4%, agency, trustee, mortgage) shown on every page. One Stayshay advisor handles the developer and agent; free for buyers.`,

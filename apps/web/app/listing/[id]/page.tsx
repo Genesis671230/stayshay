@@ -5,7 +5,7 @@ import { ListingLife } from "@/components/listing-life";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AREA_BY_SLUG, TYPE_LABEL, TYPE_LABEL_PLURAL, isVerifiedCompliant, whoLabel, similarListings, type Listing } from "@stayshay/core";
+import { AREA_BY_SLUG, TYPE_LABEL, TYPE_LABEL_PLURAL, confirmedLabel, isVerifiedCompliant, whoLabel, similarListings, type Listing } from "@stayshay/core";
 import { getAllListings, getListing, getListingsForAdmin, getTaken, slim, wasListed } from "@/lib/store";
 import { adminAllowed } from "@/lib/admin-guard";
 import { Header } from "@/components/header";
@@ -135,14 +135,14 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
               <span className="font-figure">{aed(l.priceAed)}</span> <span className="text-[15px] font-normal text-ink-2">/month{l.billsIncluded ? ", bills included" : ""}</span>
             </p>
             <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-ink-2">
-              <span>{typeLabel} · {shareTag(l)}</span>
+              <span>{shareTag(l).toLowerCase().startsWith(typeLabel.toLowerCase()) ? shareTag(l) : `${typeLabel} · ${shareTag(l)}`}</span>
               <span className="flex items-center gap-1.5"><Icon name="pin" size={15} /> {areaName}{l.city && l.city !== areaName ? `, ${l.city}` : ""}</span>
               {l.metro && (
                 <span className="flex items-center gap-1.5">
                   <Icon name="train" size={15} /> {l.metro}{l.nearMetroMinutes != null ? ` · ${l.nearMetroMinutes} min walk` : ""}
                 </span>
               )}
-              {updatedOn(l) && <span>Updated {updatedOn(l)}</span>}
+              {confirmedLabel(l) ? <span className="font-semibold text-verified">{confirmedLabel(l)}</span> : updatedOn(l) && <span>Updated {updatedOn(l)}</span>}
               <span className="font-figure text-muted">Ref {l.id}</span>
             </p>
           </div>

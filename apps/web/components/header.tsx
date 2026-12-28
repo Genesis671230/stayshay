@@ -177,6 +177,7 @@ const RIDES = [
 
 const ACCOUNT_LINKS: [string, string, string?][] = [
   ["List your place", "/list", "Free for owners and tenants"],
+  ["Renters looking now", "/wanted", "For owners: who needs a home"],
   ["Landlords", "/landlords"],
   ["Buy a home", "/buy", "Off-plan and ready"],
   ["Roommates", "/roommates"],

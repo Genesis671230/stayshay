@@ -241,7 +241,7 @@ export function TeamHelp() {
 
   return (
     // Desktop search shows Patricia in the right rail already.
-    <div className={`fixed right-3 z-[60] flex flex-col items-end gap-2 md:right-6 ${lift} ${path.startsWith("/search") && !open ? "lg:hidden" : ""} ${(isRidePath(path) || !hidesMobileNav(path)) && !open ? "max-md:hidden" : ""}`}>
+    <div className={`fixed right-3 z-[60] flex flex-col items-end gap-2 md:right-6 ${lift} ${path.startsWith("/search") && !open ? "lg:hidden" : ""} ${(isRidePath(path) || path.startsWith("/listing/") || !hidesMobileNav(path)) && !open ? "max-md:hidden" : ""}`}>
       {open && (
         <div
           role="dialog"

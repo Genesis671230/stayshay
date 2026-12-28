@@ -1,3 +1,4 @@
+import { rentersFor } from "@/lib/wanted";
 import { NextResponse } from "next/server";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -120,11 +121,13 @@ export async function POST(req: Request) {
   };
   await upsertAdminListing(listing);
 
+  // Renters already asking for this: their names go to the team's alert only, the owner sees a number.
+  const renters = await rentersFor({ type: listing.type, areaSlug: listing.areaSlug, rent: price, household: couple ? "couple" : gender }).catch(() => []);
   await addLead(
     "owner",
-    { kind: "owner", type: listing.type, areaSlug: listing.areaSlug, rent: price, billsIncluded: listing.billsIncluded, deposit: listing.deposit, spaces: listing.bedsAvailable, household: couple ? "couple" : gender, name, phone: phone!, listingId: id },
+    { kind: "owner", ...(renters.length ? { rentersWaiting: `${renters.length}: ${renters.slice(0, 5).map((r) => `${r.name.split(" ")[0]} +${r.phone.replace(/\D/g, "")}`).join(", ")}` } : {}), type: listing.type, areaSlug: listing.areaSlug, rent: price, billsIncluded: listing.billsIncluded, deposit: listing.deposit, spaces: listing.bedsAvailable, household: couple ? "couple" : gender, name, phone: phone!, listingId: id },
     { listingId: id, listingTitle: listing.title, source: d.source === "app" ? "app" : "web", userId: user?.id ?? null, email: user?.email ?? (typeof d.listerEmail === "string" && /\S+@\S+\.\S+/.test(d.listerEmail) ? d.listerEmail : null) },
   );
 
-  return NextResponse.json({ ok: true, id, status: "pending_review", photos: photos.length, videos: videos.length });
+  return NextResponse.json({ ok: true, id, status: "pending_review", waiting: renters.length, photos: photos.length, videos: videos.length });
 }

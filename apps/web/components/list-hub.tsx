@@ -17,7 +17,7 @@ const CHOICES: { id: For; name: string; line: string; photo: string }[] = [
 ];
 
 /** The first question on /list. The answer lives in the address (?for=ride), so Back works and each one can be linked to. */
-export function ListHub({ mine }: { mine: boolean }) {
+export function ListHub({ mine, looking = 0 }: { mine: boolean; looking?: number }) {
   const q = useSearchParams();
   // Older links go straight to homes: ?type=studio from the site, ?area and ?price from Stayshay Manager.
   const picked = (["home", "ride", "care"] as const).find((x) => x === q.get("for")) ?? (q.get("type") || q.get("area") || q.get("price") ? "home" : null);
@@ -48,6 +48,12 @@ export function ListHub({ mine }: { mine: boolean }) {
             </button>
           ))}
         </div>
+        {looking > 1 && (
+          <Link href="/wanted" onClick={() => trackClick("list_choice", "wanted")} className="mt-5 flex items-center justify-between gap-4 rounded-[16px] bg-mint px-5 py-4 text-[16px] font-semibold leading-snug text-ink">
+            <span>{looking} renters asked us for a home in the last 30 days</span>
+            <span className="shrink-0 underline underline-offset-4">See what they want</span>
+          </Link>
+        )}
         {mine && <p className="mt-6 text-[16px] text-ink-2">Already listed something? <Link href="/account#listings" className="font-semibold text-ink underline underline-offset-4">See your places</Link></p>}
       </main>
     </div>

@@ -158,3 +158,18 @@ test("freshDate uses the latest real date and similarListings lifts the fresher 
   const l = { ...base, id: "x" };
   assert.deepEqual(similarListings([l, { ...l, id: "old", updatedAt: "2025-01-01T00:00:00Z" }, { ...l, id: "new", updatedAt: now }], l).map((x) => x.id), ["new", "old"]);
 });
+
+test("wanted: owners see what renters want, never who they are", async () => {
+  const { fitsHome, openTenants, toWanted } = await import("./wanted.ts");
+  const now = Date.parse("2026-12-28T10:00:00Z");
+  const lead = (o: Record<string, unknown> = {}, d: Record<string, unknown> = {}) => ({ kind: "tenant", status: "new", createdAt: "2026-12-26T08:00:00Z", name: "Sara K", phone: "971501234567", ...o, data: { types: ["partition"], areaSlugs: ["al-karama"], budget: 1500, moveIn: "2027-01-05", household: "female", name: "Sara K", phone: "971501234567", ...d } });
+  assert.equal(openTenants([lead(), lead({ createdAt: "2026-12-20T08:00:00Z" })], now).length, 1); // one per person
+  assert.equal(openTenants([lead({ status: "closed" }), lead({ createdAt: "2026-11-01T08:00:00Z" }), lead({}, { moveIn: "2026-12-01" }), lead({ kind: "alert" })], now).length, 0);
+  const w = toWanted(lead());
+  assert.ok(!/Sara|97150/.test(JSON.stringify(w)));
+  const home = { type: "partition" as const, areaSlug: "al-karama" };
+  assert.equal(fitsHome(w, { ...home, rent: 1600 }), true);
+  assert.equal(fitsHome(w, { ...home, rent: 2000 }), false);
+  assert.equal(fitsHome(w, { ...home, household: "male" }), false);
+  assert.equal(fitsHome(w, { ...home, areaSlug: "deira" }), false);
+});

@@ -106,6 +106,7 @@ export default async function Landlords() {
               <a href={stayshayWhatsapp("Hi Stayshay, I'm a landlord and want a tenant for my place.")} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex h-12 items-center rounded-[14px] bg-whatsapp px-5 text-[15px] font-bold text-white">
                 Or talk on WhatsApp
               </a>
+              <Link href="/wanted" className="ml-5 inline-flex h-12 items-center text-[16px] font-semibold text-white underline underline-offset-4">See who is looking now</Link>
             </div>
             <div className="text-ink" id="proposal">
               <LandlordForm />
