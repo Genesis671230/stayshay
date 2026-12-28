@@ -8,7 +8,8 @@ export const dynamic = "force-dynamic";
 
 export const generateMetadata = cityMetadata({
   title: "What's my home worth? Free Dubai property valuation",
-  description: "Get an instant price estimate for your Dubai apartment, villa or townhouse from homes for sale now, then a free valuation from Stayshay's team to sell or rent it out.",
+  description: "Get an instant price estimate for your Dubai apartment, villa or townhouse, then a free valuation from our team to sell it or rent it out.",
+  openGraph: { images: ["/photos/living.jpg"] },
   alternates: { canonical: "/sell" },
 });
 

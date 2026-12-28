@@ -12,8 +12,9 @@ import { HUBS, ROLES, TEAM_LABEL, type Team } from "@/lib/careers";
 import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
 
 export const generateMetadata = cityMetadata({
-  title: "Careers at Stayshay: real estate agents, stylists, therapists, technicians and drivers in Dubai",
-  description: "Stayshay is hiring leasing agents with a strong landlord network, property consultants, hair stylists, nail technicians, massage and spa therapists, makeup artists, physios, technicians and chauffeurs across Dubai and Sharjah.",
+  title: "Jobs at Stayshay: agents, stylists, drivers, technicians",
+  description: "Work with Stayshay in Dubai and Sharjah: leasing agents, property consultants, stylists, therapists, technicians and chauffeurs. Apply in a minute.",
+  openGraph: { images: ["/visuals/careers/real-estate-leasing-agent.webp"] },
   alternates: { canonical: "/careers" },
 });
 

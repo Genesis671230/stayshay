@@ -5,7 +5,7 @@ import { ToolShell } from "@/components/tool-shell";
 
 export const dynamic = "force-dynamic";
 export const generateMetadata = cityMetadata({
-  title: "Free tools for renting in Dubai: rent checker, budget, Roommate Swipe, StayFit",
+  title: "Free Dubai rent tools: fair rent, budget, move-in cost",
   description: "Free tools for finding a room in Dubai: check if a rent is fair, work out your budget from your salary, swipe through roommates, and find places with a gym.",
   alternates: { canonical: "/tools" },
 });

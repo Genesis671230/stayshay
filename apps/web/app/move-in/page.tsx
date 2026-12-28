@@ -18,8 +18,8 @@ export const dynamic = "force-dynamic";
 
 const PATH = "/move-in";
 export const generateMetadata = cityMetadata({
-  title: "Move-in Match: we find your room or studio in Dubai in 24 hours, or you pay nothing",
-  description: "Tell us your budget, work area and move-in date. A real person sends checked rooms, partitions, bed spaces or studios in 24 hours, books the viewings and checks the contract. Full refund if you don't find a place you accept.",
+  title: "Move-in Match: your Dubai room found in 24 hours",
+  description: "Tell us your budget, work area and date. A real person sends checked homes in 24 hours and books viewings. Full refund if none suits you.",
   alternates: { canonical: PATH },
   openGraph: { images: ["/visuals/gen/chauffeur-arrivals.webp"] },
 });

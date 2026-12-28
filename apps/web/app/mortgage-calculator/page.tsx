@@ -4,8 +4,8 @@ import { DocPage } from "@/components/doc-page";
 import { MortgageCalculator } from "@/components/mortgage-calculator";
 
 export const metadata: Metadata = {
-  title: "UAE mortgage calculator: monthly payment, down payment and DLD fees",
-  description: "Work out your Dubai mortgage: monthly payment, minimum down payment under UAE Central Bank rules (20% for residents, 50% off-plan), DLD 4% and every bank fee, and the income banks look for.",
+  title: "UAE mortgage calculator: payment, deposit and fees",
+  description: "Work out a UAE mortgage: monthly payment, minimum down payment, the 4% DLD fee, bank fees and the income banks look for.",
   alternates: { canonical: "/mortgage-calculator" },
 };
 

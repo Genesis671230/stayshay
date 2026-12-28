@@ -12,7 +12,8 @@ import { breadcrumbLd, faqLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Flight tracker: live landing time, terminal and bags",
-  description: "See every flight at the UAE's airports, or follow one by its number anywhere in the world. See when it lands, its terminal and baggage belt, then book a UAE airport pick-up with the flight filled in.",
+  description: "Follow any flight by number, or see every arrival at UAE airports: landing time, terminal and baggage belt. Then book your pick-up.",
+  openGraph: { images: ["/visuals/gen/terminal-arrivals.webp"] },
   alternates: { canonical: "/flights" },
 };
 

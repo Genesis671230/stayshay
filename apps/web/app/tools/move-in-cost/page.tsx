@@ -7,8 +7,8 @@ import { faqLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Dubai move-in cost calculator: deposit, agency fee, Ejari, DEWA",
-  description: "How much cash do you need to rent a flat in Dubai? Enter the rent and cheques: first cheque, security deposit, agency fee + VAT, Ejari and DEWA deposit in one total.",
+  title: "Dubai move-in cost calculator: deposit, Ejari, DEWA",
+  description: "How much cash do you need to rent in Dubai? See the first cheque, deposit, agency fee with VAT, Ejari and DEWA in one total.",
   keywords: ["Dubai move in cost calculator", "how much to rent apartment Dubai upfront", "Dubai security deposit rent", "agency fee Dubai rent", "Ejari fee", "DEWA deposit", "2BHK upfront cost Dubai"],
   alternates: { canonical: "/tools/move-in-cost" },
 };

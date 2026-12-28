@@ -16,8 +16,9 @@ import { RIDE_FAQ, ROUTES } from "@/lib/rides";
 import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Dubai airport transfer: price in seconds | DXB, AUH, Dubai to Abu Dhabi",
-  description: "Book a private airport pick-up or city-to-city car in Dubai, Abu Dhabi and Sharjah. Instant estimate, Salik included, flight tracking, 60 min free waiting. DXB, AUH, DWC and SHJ.",
+  title: "Dubai airport transfer: DXB, AUH and Dubai to Abu Dhabi",
+  description: "Book a private airport pick-up or city-to-city car in Dubai, Abu Dhabi and Sharjah. Salik included, flight tracked, 60 minutes of free waiting.",
+  openGraph: { images: ["/visuals/gen/chauffeur-arrivals.webp"] },
   alternates: { canonical: "/transfers" },
   keywords: ["dubai airport transfer", "abu dhabi airport to dubai taxi", "dubai to abu dhabi car service", "dxb airport pick up", "private driver dubai"],
 };

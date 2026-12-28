@@ -14,8 +14,9 @@ import { breadcrumbLd, faqLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 export const generateMetadata = cityMetadata({
-  title: "Neighbourhood communities in Dubai: meet roommates and residents before you move",
-  description: "Join your Dubai neighbourhood’s Stayshay community: see every roommate profile, chat with residents, ask about buildings and landlords before you pay a deposit. AED 25 a month.",
+  title: "Dubai neighbourhood communities and roommates",
+  description: "Meet people in your Dubai neighbourhood before you move: see roommate profiles, and ask residents about buildings and landlords.",
+  openGraph: { images: ["/photos/roommates.jpg"] },
   alternates: { canonical: "/community" },
 });
 

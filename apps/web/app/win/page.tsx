@@ -16,8 +16,8 @@ const endsLabel = ends.toLocaleDateString("en-GB", { day: "numeric", month: "lon
 const aed = (n: number) => `AED ${n.toLocaleString("en-US")}`;
 
 export const metadata: Metadata = {
-  title: `Win AED 500 to ${CAMPAIGN.grandPrize.toLocaleString("en-US")}: the Stayshay Challenge for referrers, agents and owners`,
-  description: `Refer renters, list rooms, bring family apartment leads or partner as an agent. Earn from AED 500 per challenge, and the top performer wins AED ${CAMPAIGN.grandPrize.toLocaleString("en-US")}. Ends ${endsLabel}.`,
+  title: `Win AED 500 to ${CAMPAIGN.grandPrize.toLocaleString("en-US")}: the Stayshay Challenge`,
+  description: `Refer renters, list rooms or partner as an agent. Earn from AED 500 per challenge. The top performer wins AED ${CAMPAIGN.grandPrize.toLocaleString("en-US")}. Ends ${endsLabel}.`,
   alternates: { canonical: "/win" },
 };
 

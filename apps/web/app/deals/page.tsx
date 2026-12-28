@@ -20,8 +20,9 @@ import { CARE_TREATMENTS } from "@/lib/services";
 export const dynamic = "force-dynamic";
 
 export const generateMetadata = cityMetadata({
-  title: "Dubai deals this month: homes, rides, trips and care at home",
+  title: "Dubai deals: homes, rides, trips and care at home",
   description: "Homes priced under similar ones nearby, private rides, day trips by car and care at home in Dubai, on one page. Offers show their real end date.",
+  openGraph: { images: ["/photos/furnished-living.jpg"] },
   alternates: { canonical: "/deals" },
 });
 

@@ -14,8 +14,9 @@ import { GROUP_LABEL, SERVICES, type ServiceGroup } from "@/lib/services";
 import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
 
 export const generateMetadata = cityMetadata({
-  title: "Home services in Dubai: salon, massage, bridal makeup, AC, cleaning, fit-out",
-  description: "Hair salon, manicure, pedicure, massage, spa, bridal makeup and physio at home, plus AC service, plumbing, electrical, painting, deep cleaning, pest control, movers, interior design, renovation, partitions, curtains and furnishing in Dubai. One tap to WhatsApp, quote before anyone comes.",
+  title: "Home services in Dubai: AC, cleaning, repairs, salon",
+  description: "AC, plumbing, electrical, painting, cleaning, movers and renovation in Dubai, plus salon and massage at home. Get a quote before anyone comes.",
+  openGraph: { images: ["/photos/svc-handyman.jpg"] },
   alternates: { canonical: "/services" },
 });
 

@@ -3,7 +3,8 @@ import Link from "next/link";
 import { BRAND } from "@stayshay/core";
 import { DocPage } from "@/components/doc-page";
 
-export const metadata: Metadata = { title: "About", alternates: { canonical: "/about" } };
+export const metadata: Metadata = { title: "About Stayshay: homes, rides and care in one place", description: "Why Stayshay exists: a good home, a ride to work and help at home in the UAE at a price people can plan for, with the full cost shown first.", openGraph: { images: ["/photos/furnished-living.jpg"] },
+  alternates: { canonical: "/about" } };
 
 export default function About() {
   return (

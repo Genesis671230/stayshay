@@ -4,8 +4,8 @@ import { DocPage } from "@/components/doc-page";
 import { SITE } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Use Stayshay in ChatGPT, Claude and other AI assistants",
-  description: "Search live UAE bed spaces, partitions, rooms and studios from ChatGPT or Claude. Add the Stayshay MCP connector in one minute and ask Shay for the best deals.",
+  title: "Use Stayshay in ChatGPT, Claude and other AI apps",
+  description: "Ask ChatGPT or Claude for a monthly home or a ride in the UAE and get live Stayshay results. Add the free connector in about a minute.",
   alternates: { canonical: "/ai" },
 };
 

@@ -12,7 +12,7 @@ import { COMMON_FAQ, IDEA_PAGES, SUPERCARS, SUPERCARS_FIRST, aed } from "@/lib/s
 import { breadcrumbLd, faqLd } from "@/lib/seo";
 
 const low = (b: string) => SUPERCARS.find((c) => c.brand === b)!;
-const title = "Supercar rental Dubai: Lamborghini, Ferrari and Rolls-Royce prices per day";
+const title = "Supercar rental Dubai: Lamborghini, Ferrari, prices per day";
 const description = `Compare ${SUPERCARS.length} luxury cars and supercars to rent in Dubai. Lamborghini from ${aed(low("Lamborghini").day)} a day, Ferrari from ${aed(low("Ferrari").day)}, Rolls-Royce from ${aed(low("Rolls-Royce").day)}. See your total at once.`;
 export const metadata: Metadata = { title, description, alternates: { canonical: "/supercars" }, openGraph: { title, description, images: ["/visuals/cars/lamborghini-huracan-evo-spyder.webp"] } };
 

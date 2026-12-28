@@ -5,7 +5,7 @@ import { SeoLanding } from "@/components/seo-landing";
 import { byPrice } from "@/lib/guide-homes";
 import { getAllListings } from "@/lib/store";
 import { COLLECTION_BY_SLUG, type Collection } from "@/lib/collections";
-import { DEMAND_AREAS, DEMAND_TYPES, TYPE_BY_SLUG, TYPE_KEYWORDS, ctrDescription, ctrTitle, landingFaq, placeName, priceStats, rentPath, typeTitle } from "@/lib/seo";
+import { DEMAND_AREAS, DEMAND_TYPES, TYPE_BY_SLUG, TYPE_KEYWORDS, ctrDescription, ctrTitle, landingFaq, placeName, priceStats, rentPath, typeTitle, clip } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -40,12 +40,13 @@ export async function generateMetadata({ params }: { params: Promise<{ type: str
     const base = named(col.c, col.type);
     const title = s ? `${s.count >= 3 ? `${s.count} ${base[0].toLowerCase()}${base.slice(1)}` : base} from AED ${s.min.toLocaleString("en-US")}` : base;
     const path = `${rentPath(col.type)}/${col.c.slug}`;
+    const description = clip(`${base}${s ? ` from AED ${s.min.toLocaleString("en-US")} a month` : ""}. ${col.c.description}`);
     return {
       title,
-      description: s ? `${s.count} ${label}: ${col.c.description}` : col.c.description,
+      description,
       keywords: col.c.keywords,
       alternates: { canonical: path },
-      openGraph: { title, url: path },
+      openGraph: { title, description, url: path, images: [col.c.photo ?? "/photos/room.jpg"] },
       robots: s ? undefined : { index: false, follow: true },
     };
   }
@@ -63,7 +64,7 @@ export async function generateMetadata({ params }: { params: Promise<{ type: str
     description,
     keywords: TYPE_KEYWORDS[r.type].map((k) => `${k} ${r.area.name}`),
     alternates: { canonical: rentPath(r.type, r.area.slug) },
-    openGraph: { title, description, url: rentPath(r.type, r.area.slug), images: listings[0]?.photos[0] ? [listings[0].photos[0]] : undefined },
+    openGraph: { title, description, url: rentPath(r.type, r.area.slug), images: [listings[0]?.photos[0] ?? "/opengraph-image"] },
     // Other empty combinations stay reachable for visitors but out of the index until they have listings.
     robots: s || demand ? undefined : { index: false, follow: true },
   };

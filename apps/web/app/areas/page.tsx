@@ -9,8 +9,9 @@ import { aed } from "@/components/ui";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Areas: monthly rent in every Dubai and Sharjah neighbourhood",
+  title: "Rent by area: Dubai, Sharjah and the UAE",
   description: "Browse monthly bed spaces, partitions, rooms and studios by area across Dubai, Sharjah and the UAE, with live starting prices.",
+  openGraph: { images: ["/photos/area-deira.jpg"] },
   alternates: { canonical: "/areas" },
 };
 

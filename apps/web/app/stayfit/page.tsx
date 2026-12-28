@@ -5,7 +5,7 @@ import { landingFaq } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 export const generateMetadata = cityMetadata({
-  title: "StayFit: rooms, partitions and studios in Dubai with a gym or pool",
+  title: "StayFit: Dubai rooms and studios with a gym or pool",
   description: "Monthly rooms, bed spaces, partitions and studios in Dubai buildings with a gym or swimming pool. Save on a gym membership by living where you train.",
   alternates: { canonical: "/stayfit" },
 });

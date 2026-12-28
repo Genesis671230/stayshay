@@ -17,9 +17,9 @@ import { stayshayWhatsapp } from "@/lib/contact";
 export const revalidate = 3600;
 
 export const generateMetadata = cityMetadata({
-  title: "Landlords in Dubai: find a tenant for your studio or apartment | Stayshay",
-  description:
-    "Own a studio, apartment or rooms in Dubai? Stayshay finds tenants, prepares and furnishes empty units, and does your photos and listing. Free proposal on WhatsApp, usually within the hour.",
+  title: "Landlords in Dubai: find a tenant for your home",
+  description: "Own a studio, apartment or rooms in Dubai? We find tenants, prepare and furnish empty units, and do the photos and listing. Free proposal on WhatsApp.",
+  openGraph: { images: ["/photos/furnished-studio.jpg"] },
   alternates: { canonical: "/landlords" },
 });
 

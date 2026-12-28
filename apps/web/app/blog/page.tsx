@@ -9,8 +9,9 @@ import { coverFor } from "./cover";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Guides: renting rooms, bed spaces and studios in the UAE",
-  description: "Live price guides, area guides and safety tips for renting monthly bed spaces, partitions, rooms and studios in Dubai and Sharjah.",
+  title: "UAE living guides: rent, areas, moving and costs",
+  description: "Plain guides to living in the UAE: what rent really costs, which area suits you, moving in, getting to work and staying safe from scams.",
+  openGraph: { images: ["/photos/metro-walk.jpg"] },
   alternates: { canonical: "/blog", types: { "application/rss+xml": "/blog/rss.xml" } },
 };
 

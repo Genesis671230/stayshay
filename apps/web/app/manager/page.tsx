@@ -17,8 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return user
     ? { title: "Stayshay Manager", robots: { index: false, follow: false } }
     : {
-        title: "Bed space and partition management software for Dubai owners — free",
-        description: "Track tenants, rent collection, DEWA, Wi-Fi, cleaner and your rent to the landlord for every apartment. See who's late and what you really make each month. Free with Stayshay.",
+        title: "Free software to manage bed spaces and partitions",
+        description: "Track tenants, rent, DEWA, Wi-Fi and cleaning for every apartment. See who's late and what you really make each month. Free with Stayshay.",
         alternates: { canonical: "/manager" },
       };
 }

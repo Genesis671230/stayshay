@@ -12,7 +12,8 @@ import { RENT_TYPES, faqLd, landingFaq, liveAreas, rentPath } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Search rooms, bed spaces, partitions and studios", description: "Search every live monthly bed space, partition, private room and studio on Stayshay by area, budget, metro and more.", alternates: { canonical: "/search" } };
+export const metadata: Metadata = { title: "Search monthly rooms, bed spaces and studios", description: "Search every live monthly bed space, partition, private room and studio on Stayshay by area, budget, metro and more.", openGraph: { images: ["/photos/room.jpg"] },
+  alternates: { canonical: "/search" } };
 
 const GUIDES: [string, string][] = [
   ["/blog/cheap-bed-space-dubai", "Cheap bed space in Dubai: real prices"],

@@ -11,8 +11,9 @@ import { countLooking, getWanted } from "@/lib/wanted";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Renters looking for a room, partition or studio now | Stayshay",
+  title: "Renters looking for a room, partition or studio now",
   description: "Real requests from renters in Dubai and the UAE: the area, budget and move-in date they want. Have a place that fits? List it free and we tell them.",
+  openGraph: { images: ["/photos/room.jpg"] },
   alternates: { canonical: "/wanted" },
 };
 

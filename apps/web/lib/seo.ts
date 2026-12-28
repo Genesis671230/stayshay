@@ -1,6 +1,16 @@
 import { SHARED_HOUSING_FAQ, leaseFaq } from "./market-facts";
 import { AREAS, AREA_BY_SLUG, BRAND, TYPE_LABEL, TYPE_LABEL_PLURAL, TYPE_SLUG, freshDate, type Area, type Listing, type ListingType } from "@stayshay/core";
 
+/** Search results show about 158 characters: end at a full sentence when one fits, else at a whole word. */
+export function clip(text: string, max = 158): string {
+  const t = text.replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  const stop = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("? "));
+  if (stop >= 120) return cut.slice(0, stop + 1);
+  return `${cut.slice(0, cut.lastIndexOf(" ", max - 2)).replace(/[\s,;:(–-]+$/, "")}…`;
+}
+
 /** Canonical origin for links, sitemaps, JSON-LD, the MCP server and llms.txt. */
 export const SITE = (process.env.PUBLIC_BASE_URL || `https://${BRAND.domain}`).replace(/\/$/, "");
 
@@ -69,7 +79,7 @@ export function organizationLd() {
     url: SITE,
     logo: { "@type": "ImageObject", url: `${SITE}/brand/icon-512.png`, width: 512, height: 512 },
     email: BRAND.supportEmail,
-    description: "UAE marketplace for affordable monthly bed spaces, partitions, private rooms, studios and roommates.",
+    description: "Everyday living in the UAE in one place: monthly rooms, bed spaces, partitions and studios, airport pick-ups and car lifts, cars and supercars, homes to buy, and salon, care and repairs at home.",
     areaServed: ["Dubai", "Sharjah", "Abu Dhabi", "Ajman", "United Arab Emirates"],
     contactPoint: [{ "@type": "ContactPoint", telephone: `+${BRAND.whatsapp}`, contactType: "customer support", availableLanguage: ["English", "Arabic", "Hindi", "Urdu"] }],
     sameAs: Object.values(BRAND.social).filter(Boolean),
@@ -108,9 +118,10 @@ export function updatedOn(l: Listing): string | null {
 export function listingSummary(l: Listing): string {
   const n = (v: number) => `AED ${v.toLocaleString("en-US")}`;
   const area = areaName(l);
+  const city = AREA_BY_SLUG.get(l.areaSlug)?.emirate ?? l.city;
   const on = updatedOn(l);
   return [
-    `${l.typeName ?? TYPE_LABEL[l.type]} in ${area}${l.city && l.city !== area ? `, ${l.city}` : ""} for ${n(l.priceAed)}${l.priceMaxAed ? ` to ${n(l.priceMaxAed)}` : ""} a month${l.billsIncluded ? ", bills included" : ""}.`,
+    `${l.typeName ?? TYPE_LABEL[l.type]} in ${area}${city && !area.includes(city) ? `, ${city}` : ""} for ${n(l.priceAed)}${l.priceMaxAed ? ` to ${n(l.priceMaxAed)}` : ""} a month${l.billsIncluded ? ", bills included" : ""}.`,
     l.deposit ? `${n(l.deposit)} deposit.` : "No deposit.",
     l.metro ? `${l.nearMetroMinutes ? `${l.nearMetroMinutes} min walk to` : "Near"} ${l.metro.replace(/\s*metro.*$/i, "")} metro.` : "",
     l.availability ? `${l.availability}.` : "",
@@ -221,9 +232,9 @@ export function ctrTitle(place: string, s: PriceStats | null, type?: ListingType
 }
 
 export function ctrDescription(place: string, s: PriceStats | null, type?: ListingType): string {
-  const what = type ? NOUN[type][1] : "rooms, bed spaces and studios";
-  if (!s) return `Looking for ${what} in ${place}? Tell us your budget and move-in date and we WhatsApp you verified options within 24 hours. No commission, real photos, viewings this week.`;
-  return `${s.count} verified ${what} in ${place} from AED ${short(s.min)}/month (typical AED ${short(s.median)}). Real photos, bills and deposit shown, 0% commission. Not the one? Get matched in 24h.`;
+  const what = type ? NOUN[type][s?.count === 1 ? 0 : 1].toLowerCase() : "rooms, bed spaces and studios";
+  if (!s) return `Looking for ${what} in ${place}? Tell us your budget and move-in date and we WhatsApp you options within 24 hours. No commission, real photos, viewings this week.`;
+  return `${s.count} ${what} in ${place} from AED ${short(s.min)}/month${s.count > 2 ? ` (typical AED ${short(s.median)})` : ""}. Bills and deposit shown, 0% commission.`;
 }
 
 export const placeName = (a: Area) => (a.emirate === "Dubai" ? a.name : `${a.name}, ${a.emirate}`);

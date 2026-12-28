@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Stayshay: monthly rooms, bed spaces, partitions and studios across the UAE";
+export const alt = "Stayshay: homes, rides, cars and care across the UAE";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -17,9 +17,9 @@ export default function OgImage() {
           <div style={{ fontSize: 44, fontWeight: 600, letterSpacing: -1, color: "#F6F3EC" }}>stayshay</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.05, letterSpacing: -2 }}>Dubai’s best addresses.</div>
-          <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.05, letterSpacing: -2, color: "#8fe3bd" }}>For a share of the rent.</div>
-          <div style={{ fontSize: 30, marginTop: 28, color: "rgba(255,255,255,0.85)" }}>Bed spaces · Partitions · Rooms · Studios · Roommates — Dubai & UAE</div>
+          <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.05, letterSpacing: -2 }}>A good life</div>
+          <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.05, letterSpacing: -2, color: "#8fe3bd" }}>that costs less.</div>
+          <div style={{ fontSize: 30, marginTop: 28, color: "rgba(255,255,255,0.85)" }}>Monthly homes · Rides · Supercars · Care at home · Homes to buy</div>
         </div>
       </div>
     ),

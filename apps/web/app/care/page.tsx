@@ -12,8 +12,9 @@ import { CARE_TREATMENTS, SERVICES, childrenOf } from "@/lib/services";
 import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
 
 export const generateMetadata = cityMetadata({
-  title: "Beauty, spa & wellness at home in Dubai: hair salon, manicure, pedicure, massage, bridal makeup",
-  description: "Hair salon, men's grooming, manicure, pedicure, bridal makeup, facials, waxing, massage, spa, physiotherapy and elderly care at home in Dubai. Women professionals on request, price on WhatsApp before the visit.",
+  title: "Beauty, spa and care at home in Dubai",
+  description: "Hair, nails, massage, bridal makeup, physiotherapy and elderly care at your home in Dubai. Ask for a woman professional. Price before the visit.",
+  openGraph: { images: ["/visuals/care/hair-salon-at-home.webp"] },
   alternates: { canonical: "/care" },
 });
 

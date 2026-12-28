@@ -15,7 +15,7 @@ import { routeGuide } from "@/lib/ride-content";
 import { RP } from "@/lib/ride-photos";
 import { Icon } from "@/components/ui";
 import { RIDE_FAQ, ROUTES, ROUTE_BY_SLUG, VEHICLES, routeFare, fromOffer, isAirport, relatedRoutes, spotFor, routeAnswer, routeH1, routeTitle } from "@/lib/rides";
-import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
+import { SITE, breadcrumbLd, faqLd, clip } from "@/lib/seo";
 
 /** Hero photo by route type: terminal, Abu Dhabi, departures, old town, Sharjah, or the city at night. */
 function routePhoto(r: (typeof ROUTES)[number]): string {
@@ -38,10 +38,10 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const r = ROUTE_BY_SLUG.get((await params).slug);
   if (!r) return {};
-  const title = `${routeTitle(r)} taxi & private transfer from AED ${routeFare(r)}`;
+  const title = `${routeTitle(r)} transfer from AED ${routeFare(r)}`;
   return {
     title,
-    description: routeAnswer(r).slice(0, 158),
+    description: clip(routeAnswer(r)),
     alternates: { canonical: `/transfers/${r.slug}` },
     keywords: [`${r.from.short} to ${r.to.short} taxi`, `${r.from.short} to ${r.to.short} transfer`, `${r.from.short} to ${r.to.short} car`, `${r.from.short} to ${r.to.short} price`],
     openGraph: { title, description: routeAnswer(r), images: [RIDE_HERO] },

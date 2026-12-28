@@ -13,8 +13,9 @@ import { aed, handoverLabel } from "@/lib/sales-format";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Buy property in Dubai: off-plan projects and ready homes",
+  title: "Buy property in Dubai: off-plan and ready homes",
   description: "Off-plan launches and ready apartments in Dubai, with payment plans and upfront costs. Ask Stayshay and we handle the developer and agent for you.",
+  openGraph: { images: ["/photos/areas/downtown-dubai.jpg"] },
   alternates: { canonical: "/buy" },
 };
 

@@ -19,7 +19,7 @@ import { RP } from "@/lib/ride-photos";
 import { drive } from "@/lib/geo";
 import { PLACES, fromAed, fromOffer, pointOf, routeFare, spotFor, type Place } from "@/lib/rides";
 import { airportPin } from "@/lib/trips";
-import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
+import { SITE, breadcrumbLd, faqLd, clip } from "@/lib/seo";
 import {
   FAMILY_META,
   HOURLY,
@@ -46,7 +46,7 @@ const aed = (n: number) => `AED ${n.toLocaleString("en")}`;
 export function areaRideMetadata(f: RideFamily, p: Place): Metadata {
   const m = FAMILY_META[f];
   const brief = f === "car-lift" ? liftBrief(p.area) : undefined;
-  const description = (brief?.lead ?? (f === "airport-pickup" ? pickupAnswer(p) : f === "car-lift" ? liftAnswer(p) : serviceAnswer(p))).slice(0, 158);
+  const description = clip(brief?.lead ?? (f === "airport-pickup" ? pickupAnswer(p) : f === "car-lift" ? liftAnswer(p) : serviceAnswer(p)));
   return {
     title: m.title(p),
     description,

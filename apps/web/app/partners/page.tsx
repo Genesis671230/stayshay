@@ -10,7 +10,8 @@ import { publicPartners } from "@/lib/referrals";
 export const dynamic = "force-dynamic";
 export const generateMetadata = cityMetadata({
   title: "Partner brokers and agents in Dubai and the UAE",
-  description: "Rental brokers and agents who work with Stayshay to find bed spaces, partitions, rooms and studios across Dubai, Sharjah and the UAE. No broker fee for renters.",
+  description: "Brokers and agents who work with Stayshay across Dubai, Sharjah and the UAE. Send us homes or renters. No broker fee for renters.",
+  openGraph: { images: ["/photos/partners.jpg"] },
   alternates: { canonical: "/partners" },
 });
 

@@ -44,8 +44,8 @@ function fromPrice(f: RideFamily, p: Place): number {
 
 const HUBS: Record<RideFamily, Hub> = {
   "airport-pickup": {
-    title: `Airport pick-up in Dubai, Sharjah & Abu Dhabi from AED ${PRICE_FLOOR}: every area`,
-    description: "Private airport pick-up from DXB, DWC, SHJ or AUH to your building in any UAE area. Driver waits in arrivals with your name, flight tracking, tolls included. Starting prices for every area.",
+    title: `Airport pick-up in Dubai and the UAE from AED ${PRICE_FLOOR}`,
+    description: "Private pick-up from DXB, DWC, SHJ or AUH to your building. The driver waits in arrivals with your name, tracks your flight, and tolls are included.",
     h1: "Airport pick-up to any area in the UAE",
     eyebrow: "Airport pick-up",
     answer: `Book a private car from Dubai (DXB), Al Maktoum (DWC), Sharjah (SHJ) or Abu Dhabi (AUH) airport straight to your building. Pick-ups start from AED ${PRICE_FLOOR}; we confirm the final price on WhatsApp before you land, with Salik, parking and 60 minutes of waiting included.`,
@@ -60,8 +60,8 @@ const HUBS: Record<RideFamily, Hub> = {
     cardPhoto: (p) => (p.emirate === "Abu Dhabi" ? RP.auhArrivals : p.emirate === "Sharjah" || p.emirate === "Ajman" ? RP.nightArrival : RP.terminal),
   },
   "car-lift": {
-    title: "Monthly car lift in Dubai, Sharjah & Ajman from AED 450: pick & drop to work",
-    description: "Monthly car lift and pick & drop to work from every area in Dubai, Sharjah, Ajman and Abu Dhabi. Same driver, same time, licensed operators. Starting prices per area.",
+    title: "Monthly car lift in Dubai and Sharjah from AED 450",
+    description: "Monthly pick and drop to work from every area in Dubai, Sharjah, Ajman and Abu Dhabi. Same driver, same time, licensed operators.",
     h1: "Monthly car lift to work, from any area",
     eyebrow: "Monthly car lift",
     answer: "A car lift is a seat in a licensed shared car or van that picks you up at the same time every working day and brings you home. The monthly quote depends on the distance and your hours, and follows once you book. Pick your area below for its roads, drive times and pick-up points.",
@@ -76,8 +76,8 @@ const HUBS: Record<RideFamily, Hub> = {
     cardPhoto: (p) => (p.emirate === "Sharjah" || p.emirate === "Ajman" ? RP.sharjahCommute : p.metro ? RP.metroPickup : RP.commute),
   },
   "car-service": {
-    title: `Car with driver in Dubai from AED ${PRICE_FLOOR}: hourly, full day, every area`,
-    description: "Hire a car with a driver in any area of Dubai, Sharjah or Abu Dhabi by the hour, the day or the trip. Viewings, shopping, family days, office runs. Starting prices per area.",
+    title: `Car with driver in Dubai from AED ${PRICE_FLOOR}, hourly or full day`,
+    description: "Hire a car with a driver in Dubai, Sharjah or Abu Dhabi by the hour, the day or the trip, for viewings, shopping, family days and office runs.",
     h1: "Car with driver, in every area",
     eyebrow: "Car with driver",
     answer: `Hire a private car with a professional driver by the hour (3-hour minimum), the full day or the trip. Prices start from AED ${PRICE_FLOOR}, with Salik included and the driver's details on WhatsApp before pick-up. Choose your area for trip prices and times.`,

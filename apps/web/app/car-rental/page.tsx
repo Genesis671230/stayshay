@@ -16,8 +16,9 @@ import { RP } from "@/lib/ride-photos";
 import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
 
 export const generateMetadata = cityMetadata({
-  title: "Car rental Dubai from AED 200/day · monthly from AED 1,100 · car lift & chauffeur",
-  description: "Rent a car in Dubai, Abu Dhabi or Sharjah by the day, week or month, book a monthly car lift to work, or a chauffeur and luxury car. Deposit and km in writing, delivered. Quotes on WhatsApp.",
+  title: "Car rental Dubai: daily from AED 200, monthly deals",
+  description: "Rent a car in Dubai, Abu Dhabi or Sharjah by the day, week or month, delivered to you. Deposit and km limit in writing before you pay.",
+  openGraph: { images: ["/visuals/rides/line-land-cruiser.webp"] },
   alternates: { canonical: "/car-rental" },
   keywords: ["car rental dubai", "monthly car rental dubai", "car rental dubai no deposit", "car lift dubai", "car with driver dubai", "luxury car rental dubai", "car rental abu dhabi", "car rental sharjah"],
 });

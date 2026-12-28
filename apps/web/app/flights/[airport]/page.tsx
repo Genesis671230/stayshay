@@ -25,8 +25,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const a = await find(params);
   if (!a) return {};
   return {
-    title: `${a.code} arrivals and departures: ${a.name}`,
-    description: `Every flight landing at and leaving ${a.name} (${a.code}) today, with times and terminals. See how far it is by road to nearby areas and cities, and book a pick-up.`,
+    title: `${a.name} (${a.code}): arrivals and departures`,
+    description: `Every flight landing at and leaving ${a.name} (${a.code}) today, with times and terminals. Then book your pick-up.`,
+    openGraph: { images: ["/visuals/gen/terminal-arrivals.webp"] },
     alternates: { canonical: `/flights/${a.slug}` },
   };
 }

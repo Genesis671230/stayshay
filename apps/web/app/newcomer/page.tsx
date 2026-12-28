@@ -17,8 +17,8 @@ export const dynamic = "force-dynamic";
 
 const PATH = "/newcomer";
 export const generateMetadata = cityMetadata({
-  title: "Moving to Dubai? Room + airport pick-up + ride to work, sorted on one WhatsApp",
-  description: "New to Dubai: get a bed space, room or studio, an airport pick-up and a monthly ride to work in one go. No commission, free bed space reservation, a real person on WhatsApp.",
+  title: "Moving to Dubai? Room, airport pick-up, ride to work",
+  description: "New to Dubai: a bed space, room or studio, an airport pick-up and a monthly ride to work, arranged together by a real person on WhatsApp.",
   alternates: { canonical: PATH },
   openGraph: { images: ["/visuals/gen/chauffeur-arrivals.webp"] },
 });

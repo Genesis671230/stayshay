@@ -10,9 +10,10 @@ import { BRAND } from "@stayshay/core";
 import { faqLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Own a studio in Dubai from AED 4,500 a month | Payment plans",
-  description: "Stop paying rent forever. Own a studio in Dubai on a developer payment plan from about AED 4,500 a month. Free shortlist of projects from licensed developers.",
+  title: "Own a studio in Dubai from AED 4,500 a month",
+  description: "Own a studio in Dubai on a developer payment plan from about AED 4,500 a month. Free shortlist of projects from licensed developers.",
   keywords: ["own a studio in Dubai", "buy studio Dubai payment plan", "1% monthly payment plan Dubai", "off-plan studio Dubai", "rent to own Dubai", "cheapest studio to buy in Dubai"],
+  openGraph: { images: ["/photos/studio.jpg"] },
   alternates: { canonical: "/own-a-studio" },
 };
 

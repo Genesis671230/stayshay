@@ -174,7 +174,7 @@ const hub: Guide = {
   path: "/neighbourhoods",
   title: "Best neighbourhoods in Dubai for expats (studio, 1BHK, 2BHK)",
   h1: "The best neighbourhoods in Dubai for people moving here",
-  description: "Where to live in Dubai as a newcomer: Dubai Marina, Downtown, Business Bay, Palm Jumeirah, JLT, JVC, Dubai Hills and City Walk compared for transport, lifestyle and studio, 1BHK and 2BHK homes.",
+  description: "Where to live in Dubai as a newcomer: Marina, Downtown, Business Bay, JLT, JVC and Dubai Hills compared for transport, lifestyle and rent.",
   keywords: ["best neighbourhoods in Dubai for expats", "where to live in Dubai", "best area to live in Dubai", "Dubai Marina vs Downtown", "1BHK Dubai Marina", "2BHK Downtown Dubai", "studio apartment Business Bay", "luxury apartment Dubai rent", "moving to Dubai where to live"],
   eyebrow: "Moving to Dubai · neighbourhood guide",
   answer: "For most people moving to Dubai, the top neighbourhoods are Dubai Marina (beach and tram), Downtown Dubai (city centre, Burj Khalifa), Business Bay (canal-side, next to Downtown and DIFC), JLT (calmer, Red Line metro), JVC (more space), and for high-end living Palm Jumeirah, Dubai Hills Estate and City Walk. Choose by where you'll work and whether you'll drive. Stayshay finds furnished or long-term studios, 1BHK and 2BHK homes in all of them for free.",

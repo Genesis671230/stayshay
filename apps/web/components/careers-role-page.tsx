@@ -9,15 +9,15 @@ import { CareersApply } from "@/components/careers-apply";
 import { Icon } from "@/components/ui";
 import { HUBS, POSTED, ROLES, TEAM_LABEL, VALID_THROUGH, applyText, type Hub, type Role, type Team } from "@/lib/careers";
 import type { WaRoute } from "@/lib/contact";
-import { SITE, breadcrumbLd } from "@/lib/seo";
+import { SITE, breadcrumbLd, clip } from "@/lib/seo";
 
 /** Which WhatsApp team hires for a role. */
 export const LINE_FOR_TEAM: Record<Team, WaRoute> = { homes: "home", care: "care", services: "care", rides: "rides" };
 
 export function roleMetadata(r: Role, h?: Hub): Metadata {
   const where = h ? h.name : "Dubai & Sharjah";
-  const title = `${r.title} jobs in ${where} | Stayshay careers`;
-  const description = `${r.summary} Apply in a minute.`.slice(0, 158);
+  const title = `${r.title} jobs in ${where}`;
+  const description = clip(h ? `${r.title} work in ${h.name}. ${r.summary}` : r.summary);
   return { title, description, keywords: r.keywords, alternates: { canonical: `/careers/${r.slug}${h ? `/${h.slug}` : ""}` }, openGraph: { title, description, images: [r.photo] } };
 }
 

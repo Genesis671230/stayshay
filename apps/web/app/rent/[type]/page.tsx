@@ -13,8 +13,8 @@ export async function generateMetadata({ params }: { params: Promise<{ type: str
   if (!type) return {};
   const s = priceStats((await getAllListings()).filter((l) => l.type === type));
   const title = s && s.count >= 3 ? ctrTitle("Dubai & UAE", s, type) : `${typeTitle(type)}${s ? ` from AED ${s.min.toLocaleString("en-US")}` : ""}`;
-  const description = `${s ? `${s.count} ` : ""}verified ${TYPE_LABEL_PLURAL[type].toLowerCase()} for monthly rent in Dubai, Sharjah and across the UAE. Real prices, bills and deposit shown up front. Free for renters.`;
-  return { title, description, keywords: TYPE_KEYWORDS[type], alternates: { canonical: rentPath(type) }, openGraph: { title, description, url: rentPath(type) } };
+  const description = `${s ? `${s.count} ` : ""}${TYPE_LABEL_PLURAL[type].toLowerCase()} for monthly rent in Dubai, Sharjah and across the UAE. Real prices, bills and deposit shown up front. Free for renters.`;
+  return { title, description, keywords: TYPE_KEYWORDS[type], alternates: { canonical: rentPath(type) }, openGraph: { title, description, url: rentPath(type), images: [`/photos/${{ bed_space: "bed-space", partition: "partition", room: "room", studio: "studio", roommate: "roommates" }[type]}.jpg`] } };
 }
 
 export default async function RentTypePage({ params }: { params: Promise<{ type: string }> }) {

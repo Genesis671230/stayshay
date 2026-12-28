@@ -20,7 +20,7 @@ import { MarketplaceProvider } from "@/components/marketplace";
 import { OwnInstead } from "@/components/own-instead";
 import { UpsellList, UpsellStrip } from "@/components/side-rail";
 import { JsonLd } from "@/components/json-ld";
-import { breadcrumbLd, listingLd, listingSummary, rentPath, updatedOn } from "@/lib/seo";
+import { breadcrumbLd, listingLd, listingSummary, rentPath, updatedOn, clip } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -30,8 +30,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!l) return (await getTaken(id)) || (await wasListed(id)) ? { title: "This home is taken", robots: { index: false, follow: true } } : {};
   const area = AREA_BY_SLUG.get(l.areaSlug)?.name ?? l.areaName ?? "UAE";
   return {
-    title: `${l.title} · ${aed(l.priceAed)}/month · ${area}`,
-    description: `${listingSummary(l)} ${l.description}`.trim().slice(0, 220),
+    title: `${l.title} · ${aed(l.priceAed)}/month${l.title.toLowerCase().includes(area.toLowerCase()) ? "" : ` · ${area}`}`,
+    description: clip(`${listingSummary(l)} ${l.description}`),
     alternates: { canonical: `/listing/${l.id.toLowerCase()}` },
     openGraph: { title: `${l.title} · ${aed(l.priceAed)}/month`, url: `/listing/${l.id.toLowerCase()}`, images: l.photos[0] ? [{ url: l.photos[0].startsWith("/") ? `/_next/image?url=${encodeURIComponent(l.photos[0])}&w=1200&q=70` : l.photos[0], alt: l.title }] : [] },
   };

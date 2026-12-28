@@ -14,6 +14,7 @@ export const dynamic = "force-dynamic";
 export const generateMetadata = cityMetadata({
   title: "Find a roommate in Dubai: swipe, connect, move in",
   description: "Find a roommate or flatmate in Dubai and the UAE. Make a profile, swipe through checked people matched on budget, area and routine, match and message.",
+  openGraph: { images: ["/photos/roommates.jpg"] },
   alternates: { canonical: "/roommates" },
 });
 

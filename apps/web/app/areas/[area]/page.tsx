@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ area: str
     description,
     keywords: [`room for rent ${area.name}`, `bed space ${area.name}`, `partition ${area.name}`, `studio ${area.name}`, `cheap apartment ${area.name}`, ...area.aliases.map((a) => `room ${a}`)],
     alternates: { canonical: `/areas/${area.slug}` },
-    openGraph: { title, description, url: `/areas/${area.slug}`, images: listings[0]?.photos[0] ? [listings[0].photos[0]] : undefined },
+    openGraph: { title, description, url: `/areas/${area.slug}`, images: [listings[0]?.photos[0] ?? "/opengraph-image"] },
     robots: s ? undefined : { index: false, follow: true },
   };
 }

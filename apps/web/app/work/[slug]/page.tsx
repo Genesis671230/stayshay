@@ -12,7 +12,7 @@ import { ExpertiseBand, ProjectCard } from "@/components/work-showcase";
 import { PROJECTS, PROJECT_BY_SLUG, allImages, imgSize, workMessage } from "@/lib/portfolio";
 import { ProjectGallery, ViewerTrigger, type Pattern } from "@/components/project-gallery";
 import { SERVICE_BY_SLUG } from "@/lib/services";
-import { SITE, breadcrumbLd } from "@/lib/seo";
+import { SITE, breadcrumbLd, clip } from "@/lib/seo";
 
 export function generateStaticParams() {
   return PROJECTS.map((x) => ({ slug: x.slug }));
@@ -21,8 +21,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const x = PROJECT_BY_SLUG.get((await params).slug);
   if (!x) return {};
-  const title = `${x.name}: ${x.category.toLowerCase()} ${x.scope.toLowerCase()} in ${x.location}`;
-  return { title, description: x.summary.slice(0, 158), alternates: { canonical: `/work/${x.slug}` }, openGraph: { title, description: x.summary, images: [x.cover] } };
+  const title = `${x.name}: ${x.scope.toLowerCase()}, ${x.location.replace(/, Dubai$/, "")}`;
+  return { title, description: clip(x.summary), alternates: { canonical: `/work/${x.slug}` }, openGraph: { title, description: x.summary, images: [x.cover] } };
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {

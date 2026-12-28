@@ -15,7 +15,7 @@ import { SITE, breadcrumbLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Our work: villa, penthouse and office fit-out in Dubai",
-  description: "Selected interior design, villa renovation and office fit-out projects by the Stayshay design & build team: Jumeirah Islands, The Greens, Dubai Marina, Dubai Hills. 15+ years of experience.",
+  description: "Interior design, villa renovation and office fit-out by the Stayshay design and build team in Jumeirah Islands, The Greens, Dubai Marina and Dubai Hills.",
   alternates: { canonical: "/work" },
   openGraph: { images: [PROJECTS[1].cover] },
 };

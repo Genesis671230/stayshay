@@ -12,8 +12,8 @@ import { GETAWAYS, TAGS, tripOption } from "@/lib/getaways";
 import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
 
 export const revalidate = 600;
-const title = "Private chauffeur tours in the UAE: Al Marjan Island, Jebel Hafeet, Khor Fakkan, Love Lake";
-const description = "Private tours from Dubai with your own chauffeur: Al Marjan Island, Ras Al Khaimah, Jebel Jais, Jebel Hafeet, Khor Fakkan, Love Lake, Hatta, Abu Dhabi and more. Compare drive times, then book.";
+const title = "UAE day trips and private tours with a driver";
+const description = "Private tours from Dubai with your own chauffeur to Jebel Jais, Hatta, Khor Fakkan, Jebel Hafeet, Abu Dhabi and more. Compare drive times, then book.";
 export const metadata: Metadata = { title, description, alternates: { canonical: "/trips" }, openGraph: { title, description, images: ["/visuals/trips/khor-fakkan.webp"] } };
 
 const FAQ: [string, string][] = [

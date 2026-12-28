@@ -19,8 +19,9 @@ import { SITE, faqLd } from "@/lib/seo";
 
 export const revalidate = 600;
 export const generateMetadata = cityMetadata({
-  title: "Rides in Dubai: airport pick-up, desert safari, tours, students, limousines, weddings, fleets",
-  description: "Private cars with professional chauffeurs for every plan in the UAE: airport pick-up, desert safari, city tours, weekend trips, student pick & drop, graduation limousines, corporate fleets and wedding cars. Book first, then get your quote.",
+  title: "Rides in Dubai: airport, tours, safari and weddings",
+  description: "A private car and driver for any plan in the UAE: airport pick-up, desert safari, city tours, student runs and weddings. Book, then get your quote.",
+  openGraph: { images: ["/visuals/rides/chauffeur.webp"] },
   alternates: { canonical: "/rides" },
 });
 

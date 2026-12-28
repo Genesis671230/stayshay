@@ -12,7 +12,7 @@ import { RideRequest } from "@/components/ride-request";
 import { areaRidePlaces, nearbyPlaces, ridePath } from "@/lib/area-rides";
 import { RIDE_SERVICES, unitLabel, type RideService, type Vehicle } from "@/lib/fleet-data";
 import { legs, pricedCars, ridePagePath } from "@/lib/ride-pages";
-import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
+import { SITE, breadcrumbLd, faqLd, clip } from "@/lib/seo";
 import { fromOffer, type Place } from "@/lib/rides";
 
 const wrap = "mx-auto max-w-[1180px] px-4 md:px-8";
@@ -20,7 +20,7 @@ const aed = (n: number) => `AED ${n.toLocaleString("en")}`;
 
 export function rideServiceMetadata(s: RideService, p?: Place): Metadata {
   const where = p?.short ?? "Dubai";
-  const description = s.answer(where).slice(0, 158);
+  const description = clip(s.answer(where));
   return { title: s.title(where), description, alternates: { canonical: ridePagePath(s, p) }, openGraph: { title: s.title(where), description, images: [s.photo] } };
 }
 

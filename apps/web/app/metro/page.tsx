@@ -9,8 +9,9 @@ import { STATIONS, nearStation } from "@/lib/collections";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Bed spaces, partitions and rooms near every Dubai Metro station",
-  description: "Find a monthly bed space, partition, room or studio near your Dubai Metro station: Union, Al Rigga, ADCB, BurJuman, Stadium, Mall of the Emirates and more. Live prices.",
+  title: "Rooms and bed spaces near every Dubai Metro station",
+  description: "Find a monthly bed space, partition, room or studio near your Dubai Metro station, from Union and Al Rigga to Mall of the Emirates. Live prices.",
+  openGraph: { images: ["/photos/metro-station.jpg"] },
   alternates: { canonical: "/metro" },
 };
 

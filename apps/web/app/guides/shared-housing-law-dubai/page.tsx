@@ -11,8 +11,8 @@ const PATH = "/guides/shared-housing-law-dubai";
 const UPDATED = "2026-12-14";
 
 export const metadata: Metadata = {
-  title: "Dubai shared housing law 2026 (Law No. 4): what bed space and room tenants must check",
-  description: "Dubai's Law No. 4 of 2026 explained for tenants: permits from Dubai Municipality, no subletting beds, DLD registry and rent indicator, fines up to AED 1M, and the 6 things to check before you pay.",
+  title: "Dubai shared housing law 2026: what tenants must check",
+  description: "Dubai's Law No. 4 of 2026 for tenants: permits, no subletting of beds, the DLD registry, fines up to AED 1M, and 6 things to check before you pay.",
   alternates: { canonical: PATH },
   openGraph: { images: ["/visuals/gen/shared-room.webp"] },
 };

@@ -18,6 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ station: 
     title,
     description: `${st ? `${st.count} ` : ""}bed spaces, partitions, rooms and studios near ${s.name} metro station (${s.line} Line), Dubai. Monthly rent, bills and deposit shown. Free viewings, no broker fee.`,
     keywords: [`bed space near ${s.name} metro`, `partition near ${s.name} metro`, `room near ${s.name} metro station`, `${s.name} metro bed space`],
+    openGraph: { images: ["/photos/metro-station.jpg"] },
     alternates: { canonical: `/metro/${s.slug}` },
     robots: st ? undefined : { index: false, follow: true },
   };

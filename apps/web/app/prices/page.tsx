@@ -10,8 +10,8 @@ import { RENT_TYPES, SITE, faqLd, rentPath } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Dubai shared housing rent index: live bed space, partition, room and studio prices",
-  description: "Live median monthly rent for bed spaces, partitions, rooms and studios in Dubai and the UAE, by area, with sample sizes, bills and deposit shares. Free to cite.",
+  title: "Dubai rent index: bed space, room and studio prices",
+  description: "Live median rent for bed spaces, partitions, rooms and studios in Dubai and the UAE, by area, with sample sizes. Free to cite.",
   alternates: { canonical: "/prices" },
 };
 

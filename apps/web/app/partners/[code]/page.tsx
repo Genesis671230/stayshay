@@ -8,7 +8,7 @@ import { RefCapture } from "@/components/ref-capture";
 import { JsonLd } from "@/components/json-ld";
 import { partnerByCode } from "@/lib/referrals";
 import { stayshayWhatsapp } from "@/lib/contact";
-import { SITE, breadcrumbLd } from "@/lib/seo";
+import { SITE, breadcrumbLd, clip } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ code: str
   const where = p.areas.length ? ` in ${p.areas.slice(0, 3).join(", ")}` : " in the UAE";
   return {
     title: `${p.name} — rental partner${where}`,
-    description: `${p.name} helps people find bed spaces, partitions, rooms and studios${where} with Stayshay. ${p.bio}`.slice(0, 158),
+    description: clip(`${p.name} helps people find bed spaces, partitions, rooms and studios${where} with Stayshay. ${p.bio}`),
     alternates: { canonical: `/partners/${p.code.toLowerCase()}` },
     openGraph: p.photo ? { images: [{ url: p.photo }] } : undefined,
   };

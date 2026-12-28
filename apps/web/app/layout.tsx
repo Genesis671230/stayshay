@@ -22,9 +22,9 @@ import { GA_ID, SITE, organizationLd, websiteLd } from "@/lib/seo";
 const display = Fraunces({ subsets: ["latin"], axes: ["SOFT", "opsz"], variable: "--font-display-face", display: "swap" });
 const jakarta = Manrope({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 
-const title = `${BRAND.name} — Rooms, Bed Spaces & Studios for Monthly Rent in UAE`;
+const title = `${BRAND.name}: Monthly Rooms & Studios, Rides and Home Care in UAE`;
 const description =
-  "Find verified monthly rooms, bed spaces, partitions and studios in Dubai and across the UAE. See landlord consent and permit status, filter by budget and metro, and WhatsApp the lister directly.";
+  "Live well for less in the UAE: monthly rooms, bed spaces and studios, airport pick-ups and car lifts, supercars, and salon, care and repairs at your home.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
@@ -33,14 +33,15 @@ export const metadata: Metadata = {
   applicationName: BRAND.name,
   keywords: [
     "bed space Dubai", "partition Dubai", "room for rent Dubai", "monthly room rent Dubai", "cheap apartment Dubai",
-    "studio for rent monthly Dubai", "sharing room Dubai", "bed space Sharjah", "roommate Dubai", "cheap rooms UAE",
+    "studio for rent monthly Dubai", "bed space Sharjah", "roommate Dubai", "airport pick up Dubai", "car lift Dubai", "supercar rental Dubai", "salon at home Dubai",
   ],
   alternates: {
     types: { "application/rss+xml": `${SITE}/blog/rss.xml` },
   },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
-  openGraph: { title, description, siteName: BRAND.name, type: "website", locale: "en_AE", url: SITE, images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: BRAND.name }] },
-  twitter: { card: "summary_large_image", title, description },
+  // No title or description here: each page then shares its own, not the homepage's.
+  openGraph: { siteName: BRAND.name, type: "website", locale: "en_AE", images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: BRAND.name }] },
+  twitter: { card: "summary_large_image" },
   // Google shows the favicon next to search results: give it PNGs (multiples of 48px) and a favicon.ico, all the new mark.
   icons: {
     icon: [

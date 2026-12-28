@@ -4,7 +4,7 @@ import type { Amenity, Lifestyle, ListingType } from "./types.ts";
 export const BRAND = {
   name: "Stayshay",
   domain: "stayshay.com",
-  tagline: "Monthly rooms, bed spaces and studios across the UAE.",
+  tagline: "Homes, rides and care across the UAE.",
   supportEmail: "hello@stayshay.com",
   /** The one public number, for homes, buying, rides and care. */
   whatsapp: "971502598096",

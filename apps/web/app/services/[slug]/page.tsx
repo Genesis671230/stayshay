@@ -11,7 +11,7 @@ import { SupplierRail } from "@/components/supplier-rail";
 import { Icon } from "@/components/ui";
 import { WorkShowcase } from "@/components/work-showcase";
 import { inSiteCity } from "@/lib/city";
-import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
+import { SITE, breadcrumbLd, faqLd, clip } from "@/lib/seo";
 import { SERVICES, SERVICE_BY_SLUG, childrenOf, serviceMessage } from "@/lib/services";
 import { liveSuppliers } from "@/lib/suppliers";
 
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!s) return {};
   return inSiteCity({
     title: s.h1,
-    description: s.answer.slice(0, 158),
+    description: clip(s.answer),
     keywords: s.keywords,
     alternates: { canonical: `/services/${s.slug}` },
     openGraph: { title: s.h1, description: s.answer, images: [s.photo] },

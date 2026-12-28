@@ -4,8 +4,8 @@ import { BudgetTool } from "@/components/tools";
 
 export const dynamic = "force-dynamic";
 export const generateMetadata = cityMetadata({
-  title: "How much rent can I afford in Dubai? Salary to rent calculator",
-  description: "Slide your salary and see a comfortable monthly rent, how many bed spaces, partitions, rooms and studios fit your budget, and the areas where it goes furthest.",
+  title: "How much rent can I afford in Dubai? Calculator",
+  description: "Slide your salary to see a comfortable rent in Dubai, how many homes fit your budget, and the areas where it goes furthest.",
   alternates: { canonical: "/tools/budget" },
 });
 

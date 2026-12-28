@@ -13,8 +13,8 @@ import { faqLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Refer & earn — rewards for brokers, agents and friends",
-  description: `Earn AED ${REFERRAL_REWARDS.tenant_move_in} for every renter and AED ${REFERRAL_REWARDS.owner_first_fill} for every owner you bring to Stayshay who moves in or fills a bed. Free partner profile for brokers and agents in Dubai and the UAE.`,
+  title: "Refer and earn: rewards for brokers and friends",
+  description: `Earn AED ${REFERRAL_REWARDS.tenant_move_in} for every renter and AED ${REFERRAL_REWARDS.owner_first_fill} for every owner you bring to Stayshay once they move in or fill a bed.`,
   alternates: { canonical: "/refer" },
 };
 

@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "UAE property, rent and transport news today",
-  description: "The latest Dubai and UAE real estate, rent, mortgage and transport headlines from Arabian Business, The National, Gulf Business, Khaleej Times and Construction Week, updated through the day.",
+  description: "Today's Dubai and UAE property, rent, mortgage and transport headlines from The National, Gulf Business, Khaleej Times and more, in one place.",
   alternates: { canonical: "/news" },
 };
 

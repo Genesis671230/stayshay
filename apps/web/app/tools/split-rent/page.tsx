@@ -5,7 +5,7 @@ import { JsonLd } from "@/components/json-ld";
 import { faqLd } from "@/lib/seo";
 
 export const generateMetadata = cityMetadata({
-  title: "Split rent with roommates: free fair rent calculator (Dubai, UAE)",
+  title: "Split rent with roommates: free fair calculator",
   description: "Split rent and bills fairly between flatmates by room size, own bathroom and balcony, or equally per person. Share the result in your flat’s WhatsApp group.",
   keywords: ["split rent calculator", "how to split rent with roommates", "rent split by room size", "roommate rent calculator Dubai", "fair rent split master bedroom", "split bills flatmates UAE"],
   alternates: { canonical: "/tools/split-rent" },

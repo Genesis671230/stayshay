@@ -223,7 +223,7 @@ export const FAMILY_META: Record<RideFamily, { label: string; eyebrow: string; t
   "car-service": {
     label: "Car with driver",
     eyebrow: "Car with driver",
-    title: (p) => `Car with driver in ${p.short}: hourly from AED 200, trips from AED ${Math.min(...tripRows(p).map((r) => r.sedan))}`,
+    title: (p) => `Car with driver in ${p.short} from AED ${Math.min(...tripRows(p).map((r) => r.sedan))}`,
     h1: (p) => `Car with driver in ${p.short}`,
   },
 };

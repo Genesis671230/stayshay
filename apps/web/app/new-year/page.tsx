@@ -11,8 +11,8 @@ import { GETAWAYS, NYE_TIMES, inSeason, nyeOpen, tripOption } from "@/lib/getawa
 import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
-const title = "New Year 2027 rides and day trips in the UAE with a private driver";
-const description = "A car and driver for New Year’s Eve in Dubai, and day trips for the 1 to 3 January weekend: Hatta, Jebel Jais, Khor Fakkan, Abu Dhabi, Al Ain and Musandam. Book, then get your quote.";
+const title = "New Year 2027 in the UAE: private rides and day trips";
+const description = "A car and driver for New Year’s Eve in Dubai, and day trips for the 1 to 3 January weekend to Hatta, Jebel Jais, Khor Fakkan and Musandam.";
 export const metadata: Metadata = { title, description, alternates: { canonical: "/new-year" }, openGraph: { title, description, images: ["/visuals/gen/highway-night.webp"] } };
 
 const FAQ: [string, string][] = [

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { BRAND } from "@stayshay/core";
 import { DocPage } from "@/components/doc-page";
 
-export const metadata: Metadata = { title: "Privacy policy", alternates: { canonical: "/privacy" } };
+export const metadata: Metadata = { title: "Privacy policy", description: "What Stayshay collects when you search, list or book, why, who sees it, and how to have it deleted.", alternates: { canonical: "/privacy" } };
 
 export default function Privacy() {
   return (

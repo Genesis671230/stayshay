@@ -5,7 +5,8 @@ import { getAllListings, slim } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Find me a room: tell us your budget and area, get matches on WhatsApp", description: "Tell Stayshay your budget, area and move-in date and get matching bed spaces, partitions, rooms and studios on WhatsApp. Free.", alternates: { canonical: "/find" } };
+export const metadata: Metadata = { title: "Find me a room: matches on WhatsApp, free", description: "Tell Stayshay your budget, area and move-in date and get matching bed spaces, partitions, rooms and studios on WhatsApp. Free.", openGraph: { images: ["/photos/room.jpg"] },
+  alternates: { canonical: "/find" } };
 
 export default async function Page() {
   return (
