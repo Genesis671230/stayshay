@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, CheckCircle2, Film, ImageIcon, ImagePlus, Loader2, Minus, Play, Plus, ShieldCheck, Star, UploadCloud, Video, X } from "lucide-react";
 import { QuickSignIn, useMe } from "@/components/quick-signin";
-import { AMENITY_LABEL, AREA_BY_SLUG, PHOTOS, bedroomsIn, coverFor, median, type Amenity, type Area, type Gender, type ListingType } from "@stayshay/core/src/client.ts";
+import { AMENITY_LABEL, AREAS, AREA_BY_SLUG, PHOTOS, bedroomsIn, coverFor, median, parseListingMessage, type Amenity, type Area, type Gender, type ListingType } from "@stayshay/core/src/client.ts";
 import { AsideStat, FunnelShell, OptionCard } from "@/components/funnel";
 import { AreaCombobox } from "@/components/search-bar";
 import { useMarketplace } from "@/components/marketplace";
@@ -93,6 +93,28 @@ export function ListFunnel({ onExit }: { onExit?: () => void }) {
       setEmail((v) => v || me.email);
     }
   }, [me]);
+
+  // An owner's Facebook or WhatsApp ad fills the form; they land on the first question it did not answer.
+  const [ad, setAd] = useState("");
+  const fillFromAd = () => {
+    const p = parseListingMessage(ad, AREAS);
+    const bhk = Number(ad.match(/\b([1-9])\s*(?:bhk|bed\s?rooms?\b)/i)?.[1] ?? 0);
+    const k = TYPES.find((x) => x.id === (/\bvilla\b/i.test(ad) && bhk ? "villa" : bhk ? `bhk${Math.min(bhk, 3)}` : p.type));
+    const a = p.areaSlug ? AREA_BY_SLUG.get(p.areaSlug) : undefined;
+    if (k) pickKind(k);
+    if (a) setArea(a);
+    if (p.priceAed) setRent(String(p.priceAed));
+    if (p.deposit != null) setDeposit(String(p.deposit));
+    setBills(!!p.billsIncluded);
+    const who = /\bcouples?\b/i.test(ad) && !/\b(single|solo|bachelor|famil)/i.test(ad) ? "couple" : (p.gender ?? "any");
+    setHousehold(k?.type === "studio" && (who === "male" || who === "female") ? "any" : who);
+    if (p.title) setTitle(p.title);
+    if (p.description) setDescription(p.description);
+    if (p.listerPhone) setPhone((v) => v || `+${p.listerPhone}`);
+    setStep(!k ? 1 : !a ? 2 : !p.priceAed ? 3 : who === "any" ? 4 : 5);
+    trackStep("list_home", 1, "pasted_ad", { home_kind: k?.id });
+    window.scrollTo({ top: 0 });
+  };
 
   // Back from Google sign-in: put everything back where it was.
   useEffect(() => {
@@ -305,6 +327,15 @@ export function ListFunnel({ onExit }: { onExit?: () => void }) {
     <>
       {step === 1 && (
         <FunnelShell step={1} total={TOTAL} title="What kind of place is it?" subtitle="Free to list. It takes about two minutes." aside={aside} image={image} onBack={onExit} onNext={() => setStep(2)} nextDisabled={!kind}>
+          <div className="mb-6 rounded-[16px] border border-line p-4">
+            <Label htmlFor="ad" className="text-[16px] font-bold">Already posted it on Facebook or WhatsApp?</Label>
+            <p className="mt-1 text-[14px] text-ink-2">Paste your ad here and we fill in the form. You check it before you send.</p>
+            <Textarea id="ad" rows={3} value={ad} onChange={(e) => setAd(e.target.value)} maxLength={4000} placeholder="Partition in Al Barsha 1, AED 1,400, bills included" className="mt-3 text-[16px]" />
+            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+              <Button type="button" onClick={fillFromAd} disabled={ad.trim().length < 15} className="h-11 px-5 text-[15px]">Fill in the form</Button>
+              <a href={stayshayWhatsapp("Hi Stayshay, please list my place. I'm sending the photos, rent and area here.")} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center text-[15px] font-semibold text-ink underline underline-offset-4">Or send it to us on WhatsApp</a>
+            </div>
+          </div>
           <div className="grid gap-2 sm:grid-cols-2">
             {TYPES.map((t) => (
               <OptionCard key={t.id} selected={kind?.id === t.id} onClick={() => pickKind(t)} title={t.label} hint={t.hint} />

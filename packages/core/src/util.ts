@@ -12,14 +12,7 @@ export interface PhotoSet {
 
 export const PHOTOS = photosJson as PhotoSet;
 
-/** Same area first, then same type, closest price. */
-export function similarListings(listings: Listing[], l: Listing, n = 4): Listing[] {
-  return listings.filter((x) => x.id !== l.id)
-    .map((x) => ({ x, s: (x.areaSlug === l.areaSlug ? 0 : 2) + (x.type === l.type ? 0 : 1) + Math.abs(x.priceAed - l.priceAed) / 2000 }))
-    .sort((a, b) => a.s - b.s)
-    .slice(0, n)
-    .map((r) => r.x);
-}
+export { freshDate, similarListings } from "./fresh.ts";
 
 /** A real listing photo for a type (verified listings with several photos first), for category and funnel art. */
 export function coverFor(listings: Listing[], type: Listing["type"], offset = 0): string | undefined {

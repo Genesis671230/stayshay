@@ -130,7 +130,7 @@ export function SupplierFunnel({ kind, onExit }: { kind: SupplierKind; onExit: (
     photos: ride ? ["Show the car", "Outside, inside and the boot. Daylight works best."] : ["Show your work", "A photo of you or your work. You can skip this."],
     person: ride ? ["Who drives?", "Customers only see the first name."] : ["Who comes to the home?", "Customers only see the first name or business name."],
     area: ["Where do you work, and for how much?", "Prices are for our team only. Leave one empty if you don’t offer it."],
-    contact: ["Where do we send jobs?", "Your number stays private. Only our team uses it."],
+    contact: ["How can we reach you?", "We message you on WhatsApp when your listing is live and when a customer asks for you. Your number stays private."],
   };
   return (
     <FunnelShell step={at + 1} total={steps.length} title={TITLE[step][0]} subtitle={TITLE[step][1]} image={image} onBack={() => (at ? setAt(at - 1) : onExit())} onNext={() => void next()} nextLabel={step === "contact" ? "Send for review" : "Continue"} busy={busy}>

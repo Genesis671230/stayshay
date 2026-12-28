@@ -118,6 +118,8 @@ export interface Listing {
   descriptionLines?: string[];
   views?: number | null;
   postedAt?: string;
+  /** When the lister last changed or renewed the ad at the source (ISO). */
+  updatedAt?: string;
   /** Real demand, last 30 days: distinct people who asked about it, and people the team has confirmed are moving in. */
   demand?: { interested: number; committed: number };
   /** When the lister or the team last confirmed it is still available (ISO). */

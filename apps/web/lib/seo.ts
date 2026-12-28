@@ -1,5 +1,5 @@
 import { SHARED_HOUSING_FAQ, leaseFaq } from "./market-facts";
-import { AREAS, AREA_BY_SLUG, BRAND, TYPE_LABEL, TYPE_LABEL_PLURAL, TYPE_SLUG, type Area, type Listing, type ListingType } from "@stayshay/core";
+import { AREAS, AREA_BY_SLUG, BRAND, TYPE_LABEL, TYPE_LABEL_PLURAL, TYPE_SLUG, freshDate, type Area, type Listing, type ListingType } from "@stayshay/core";
 
 /** Canonical origin for links, sitemaps, JSON-LD, the MCP server and llms.txt. */
 export const SITE = (process.env.PUBLIC_BASE_URL || `https://${BRAND.domain}`).replace(/\/$/, "");
@@ -96,6 +96,28 @@ export function breadcrumbLd(items: [string, string][]) {
   };
 }
 
+/** "23 December 2026", or null when we have no real date. */
+export function updatedOn(l: Listing): string | null {
+  return freshDate(l)?.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dubai" }) ?? null;
+}
+
+/**
+ * The home in one short paragraph. ChatGPT shows single homes as cards with rent, bills, deposit, walk to the metro and
+ * the date (seen Dec 28 2026), so those facts come first and in words.
+ */
+export function listingSummary(l: Listing): string {
+  const n = (v: number) => `AED ${v.toLocaleString("en-US")}`;
+  const area = areaName(l);
+  const on = updatedOn(l);
+  return [
+    `${l.typeName ?? TYPE_LABEL[l.type]} in ${area}${l.city && l.city !== area ? `, ${l.city}` : ""} for ${n(l.priceAed)}${l.priceMaxAed ? ` to ${n(l.priceMaxAed)}` : ""} a month${l.billsIncluded ? ", bills included" : ""}.`,
+    l.deposit ? `${n(l.deposit)} deposit.` : "No deposit.",
+    l.metro ? `${l.nearMetroMinutes ? `${l.nearMetroMinutes} min walk to` : "Near"} ${l.metro.replace(/\s*metro.*$/i, "")} metro.` : "",
+    l.availability ? `${l.availability}.` : "",
+    on ? `Updated ${on}.` : "",
+  ].filter(Boolean).join(" ");
+}
+
 export function listingLd(l: Listing) {
   const area = areaName(l);
   return {
@@ -103,9 +125,10 @@ export function listingLd(l: Listing) {
     "@type": "RealEstateListing",
     name: l.title,
     url: listingUrl(l),
-    description: l.description.slice(0, 500),
+    description: `${listingSummary(l)} ${l.description}`.trim().slice(0, 600),
     image: l.photos.slice(0, 6).map(absolute),
     datePosted: l.postedAt,
+    dateModified: freshDate(l)?.toISOString(),
     about: {
       "@type": l.type === "studio" ? "Apartment" : "Room",
       name: l.title,

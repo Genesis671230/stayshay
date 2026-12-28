@@ -176,7 +176,7 @@ function publicCopy(l: Listing): Listing {
 export function slim(listings: Listing[]): Listing[] {
   // Only the detail page shows these, and it reads the full listing.
   /* eslint-disable @typescript-eslint/no-unused-vars */
-  return listings.map(({ descriptionLines: _d, features: _f, preferredNationality: _n, views: _v, noticePeriod: _np, sleepingSet: _s, flatmates: _fm, minimumStay: _ms, balcony: _b, maxCapacity: _mc, preferredTenant, description, photos, ...l }) => ({
+  return listings.map(({ descriptionLines: _d, updatedAt: _u, features: _f, preferredNationality: _n, views: _v, noticePeriod: _np, sleepingSet: _s, flatmates: _fm, minimumStay: _ms, balcony: _b, maxCapacity: _mc, preferredTenant, description, photos, ...l }) => ({
     ...l,
     fits: l.fits !== undefined ? l.fits : whoLabel({ ...l, preferredTenant, description }),
     description: description.slice(0, 90),

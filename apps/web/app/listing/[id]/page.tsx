@@ -20,7 +20,7 @@ import { MarketplaceProvider } from "@/components/marketplace";
 import { OwnInstead } from "@/components/own-instead";
 import { UpsellList, UpsellStrip } from "@/components/side-rail";
 import { JsonLd } from "@/components/json-ld";
-import { breadcrumbLd, listingLd, rentPath } from "@/lib/seo";
+import { breadcrumbLd, listingLd, listingSummary, rentPath, updatedOn } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const area = AREA_BY_SLUG.get(l.areaSlug)?.name ?? l.areaName ?? "UAE";
   return {
     title: `${l.title} · ${aed(l.priceAed)}/month · ${area}`,
-    description: `${TYPE_LABEL[l.type]} in ${area} for ${aed(l.priceAed)}/month${l.billsIncluded ? ", bills included" : ""}${l.deposit ? "" : ", no deposit"}. ${l.description}`.slice(0, 160),
+    description: `${listingSummary(l)} ${l.description}`.trim().slice(0, 220),
     alternates: { canonical: `/listing/${l.id.toLowerCase()}` },
     openGraph: { title: `${l.title} · ${aed(l.priceAed)}/month`, url: `/listing/${l.id.toLowerCase()}`, images: l.photos[0] ? [{ url: l.photos[0].startsWith("/") ? `/_next/image?url=${encodeURIComponent(l.photos[0])}&w=1200&q=70` : l.photos[0], alt: l.title }] : [] },
   };
@@ -142,6 +142,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
                   <Icon name="train" size={15} /> {l.metro}{l.nearMetroMinutes != null ? ` · ${l.nearMetroMinutes} min walk` : ""}
                 </span>
               )}
+              {updatedOn(l) && <span>Updated {updatedOn(l)}</span>}
               <span className="font-figure text-muted">Ref {l.id}</span>
             </p>
           </div>
@@ -172,6 +173,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
             <section className="mt-8 border-b border-line pb-8">
               <h2 className="font-display text-[24px]">About this {TYPE_LABEL[l.type].toLowerCase()}</h2>
               <div className="mt-3 space-y-2 text-[15.5px] leading-relaxed text-ink-2">
+                <p>{listingSummary(l)}</p>
                 {(l.descriptionLines?.length ? l.descriptionLines : [l.description]).map((line, i) => (
                   <p key={i}>{line}</p>
                 ))}

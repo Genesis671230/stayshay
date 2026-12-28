@@ -1,3 +1,4 @@
+import { freshDate } from "@stayshay/core";
 import { AIRPORTS } from "@/lib/flight-format";
 import type { MetadataRoute } from "next";
 import { POSTS } from "@/lib/blog";
@@ -90,6 +91,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Proven-demand studio and room pages, indexed even while empty (24h match).
     ...[...DEMAND_AREAS].flatMap((slug) => [...DEMAND_TYPES].filter((t) => !areas.some(({ area, types }) => area.slug === slug && types[t])).map((t) => page(rentPath(t, slug), 0.7))),
     ...POSTS.map((p) => ({ url: `${SITE}/blog/${p.slug}`, lastModified: new Date(p.updated), changeFrequency: "weekly" as const, priority: 0.7 })),
-    ...all.map((l) => ({ url: listingUrl(l), lastModified: l.postedAt ? new Date(l.postedAt) : now, changeFrequency: "daily" as const, priority: 0.6, images: l.photos.slice(0, 3).map(absolute) })),
+    ...all.map((l) => ({ url: listingUrl(l), lastModified: freshDate(l) ?? now, changeFrequency: "daily" as const, priority: 0.6, images: l.photos.slice(0, 3).map(absolute) })),
   ];
 }

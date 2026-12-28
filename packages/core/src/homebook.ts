@@ -145,6 +145,7 @@ export function fromHomebook(l: HomebookListing): Listing {
     features: l.features,
     views: l.views,
     postedAt: l.postedAt,
+    updatedAt: l.updatedAt,
     status: l.goneAt ? "rented" : "live",
   };
 }

@@ -137,3 +137,24 @@ test("JVC finds homes filed under the import's Jumeirah Village Circle, and the 
   assert.equal(filterListings([{ ...base, areaSlug: "jvc" }], areas, { areaSlugs: ["jumeirah-village-circle"] }).length, 1);
   assert.equal(filterListings([jvc], areas, { areaSlugs: ["jlt"] }).length, 0);
 });
+
+test("reads real Facebook ads owners paste into the listing form", () => {
+  const a = parseListingMessage("NO BROKER FEES | Couples Partition | Barsha 1st | 0502814993 | Rent Starting 2300 - 2600", areas);
+  assert.equal(a.type, "partition");
+  assert.equal(a.priceAed, 2300);
+  assert.equal(a.listerPhone, "971502814993");
+  const b = parseListingMessage("Master room with balcony at Al Barsha 1 near DIC metro station. 4500/month. +971557378851 WhatsApp for more details", areas);
+  assert.equal(b.type, "room");
+  assert.equal(b.priceAed, 4500);
+  assert.equal(b.areaSlug, "al-barsha-1");
+  assert.equal(parseListingMessage("Call and WhatsApp 0508681078 Available New Loft Type & Capsule Partition Ready to Move In", areas).priceAed, undefined);
+});
+
+test("freshDate uses the latest real date and similarListings lifts the fresher of two equal homes", async () => {
+  const { freshDate, similarListings } = await import("./fresh.ts");
+  assert.equal(freshDate({ postedAt: "2025-01-02T00:00:00Z", updatedAt: "2025-03-04T00:00:00Z" })?.toISOString().slice(0, 10), "2025-03-04");
+  assert.equal(freshDate({}), null);
+  const now = new Date().toISOString();
+  const l = { ...base, id: "x" };
+  assert.deepEqual(similarListings([l, { ...l, id: "old", updatedAt: "2025-01-01T00:00:00Z" }, { ...l, id: "new", updatedAt: now }], l).map((x) => x.id), ["new", "old"]);
+});
