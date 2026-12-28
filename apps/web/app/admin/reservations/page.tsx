@@ -3,6 +3,8 @@ import { AREA_BY_SLUG } from "@stayshay/core";
 import { AdminLogin } from "@/components/admin";
 import { AdminReservations } from "@/components/admin-reservations";
 import { adminAllowed } from "@/lib/admin-guard";
+import { bookingPath } from "@/lib/booking-link";
+import { SITE } from "@/lib/seo";
 import { readReservations } from "@/lib/reservations";
 import { readRideBookings } from "@/lib/ride-bookings";
 import { SERVICES } from "@/lib/services";
@@ -19,7 +21,7 @@ export default async function Page() {
   const [homes, leads, rides, suppliers] = await Promise.all([readReservations(), readLeads(), readRideBookings(), readSuppliers()]);
   return (
     <AdminReservations
-      homes={homes.map((r) => ({ ...r, area: AREA_BY_SLUG.get(r.areaSlug)?.name ?? r.areaSlug }))}
+      homes={homes.map((r) => ({ ...r, area: AREA_BY_SLUG.get(r.areaSlug)?.name ?? r.areaSlug, link: `${SITE}${bookingPath(r.id)}` }))}
       visits={leads.filter((l) => l.kind === "service")}
       ridesOpen={rides.filter((r) => ["new", "quoted", "confirmed", "paid"].includes(r.status)).length}
       services={SERVICES.map((s) => [s.slug, s.name])}

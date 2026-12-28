@@ -3,11 +3,14 @@ import { NextResponse } from "next/server";
 import { normalizePhone } from "@stayshay/core";
 import { denyUnlessAdmin } from "@/lib/admin-guard";
 import { addManualReservation, editReservation, readReservations, type ReservationStatus } from "@/lib/reservations";
+import { bookingPath } from "@/lib/booking-link";
+import { SITE } from "@/lib/seo";
 import { SERVICE_BY_SLUG } from "@/lib/services";
 import { getListingsForAdmin, readLeads, updateJson, updateLeadData, type LeadRecord, type LeadStatus } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const linked = <T extends { id: string }>(r: T) => ({ ...r, link: `${SITE}${bookingPath(r.id)}` });
 const text = (b: Record<string, unknown>, k: string, n = 80) => (typeof b[k] === "string" ? (b[k] as string).trim().slice(0, n) : "");
 
 /** Add a home reservation or a care visit taken by phone. Rides have their own page. */
@@ -26,7 +29,7 @@ export async function POST(req: Request) {
     const ref = text(b, "listing", 20).replace(/^#/, "").toUpperCase();
     const listing = (await getListingsForAdmin()).find((l) => l.id.toUpperCase() === ref);
     if (!listing) return bad("No home has that number. Copy it from Listings.");
-    return NextResponse.json({ ok: true, home: await addManualReservation(listing, { name, phone, email: text(b, "email", 200), moveIn: date, adminNote: text(b, "note", 500) }) });
+    return NextResponse.json({ ok: true, home: linked(await addManualReservation(listing, { name, phone, email: text(b, "email", 200), moveIn: date, adminNote: text(b, "note", 500) })) });
   }
   const s = SERVICE_BY_SLUG.get(text(b, "service", 60));
   if (!s) return bad("Choose the service.");
@@ -51,8 +54,8 @@ export async function PATCH(req: Request) {
     const status = HOME.find((s) => s === b.status);
     // A paid one can finish or be cancelled here, but it can't be turned into "unpaid", and paid is Stripe's word.
     if (status === "reserved" && (old?.status === "paid" || old?.status === "pending_payment" || old?.paidAt)) return NextResponse.json({ ok: false, error: "Payment status comes from Stripe" }, { status: 422 });
-    const home = await editReservation(id, { ...(status && { status }), ...(DAY.test(text(b, "date", 10)) && { moveIn: text(b, "date", 10) }), ...(typeof b.note === "string" && { adminNote: text(b, "note", 500) }) });
-    return home ? NextResponse.json({ ok: true, home }) : NextResponse.json({ ok: false, error: "Not found" }, { status: 404 });
+    const home = await editReservation(id, { ...(status && { status }), ...(typeof b.ownerOk === "boolean" && { ownerOkAt: b.ownerOk ? new Date().toISOString() : null }), ...(DAY.test(text(b, "date", 10)) && { moveIn: text(b, "date", 10) }), ...(typeof b.note === "string" && { adminNote: text(b, "note", 500) }) });
+    return home ? NextResponse.json({ ok: true, home: linked(home) }) : NextResponse.json({ ok: false, error: "Not found" }, { status: 404 });
   }
   const old = (await readLeads()).find((l) => l.id === id && l.kind === "service");
   if (!old) return NextResponse.json({ ok: false, error: "Not found" }, { status: 404 });

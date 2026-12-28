@@ -147,6 +147,7 @@ function Row({ b, err, save, payLink, drivers }: { drivers: Driver[]; b: RideBoo
         <span className="text-[13px] text-ink-2">{b.name}</span>
         <span className="text-[12px] text-muted">+{b.phone}{b.email ? ` · ${b.email}` : ""}</span>
         <span className="text-[12px] text-muted">· {ago(b.createdAt)} · {b.channel}{b.src ? ` · ${b.src}` : ""}</span>
+        {b.customerConfirmedAt && <span className="rounded-full bg-[#dff6ea] px-2.5 py-0.5 text-[12px] font-bold text-[#0f6b43]">Customer said yes</span>}
         {b.paidAt && <span className="ml-auto rounded-full bg-[#dff6ea] px-2.5 py-0.5 text-[12px] font-bold text-[#0f6b43]">AED {b.paidAed} paid</span>}
       </div>
       <p className="mt-1.5 text-[14px] font-semibold">{rideSummary(b)}</p>
@@ -169,7 +170,7 @@ function Row({ b, err, save, payLink, drivers }: { drivers: Driver[]; b: RideBoo
           </button>
         )}
         <a href={wa(b.phone, rideQuoteMessage(b))} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center gap-1 rounded-full bg-whatsapp px-3 text-[12.5px] font-semibold text-white">
-          <MessageCircle size={14} /> Send {b.checkoutUrl ? "price + pay link" : "price"}
+          <MessageCircle size={14} /> {b.priceAed && !b.customerConfirmedAt && !b.paidAt ? "Ask to confirm" : "Send"} {b.checkoutUrl ? "· price + pay link" : b.priceAed ? "· price" : "booking link"}
         </a>
         {b.driverPhone && (
           <a href={wa(b.driverPhone, `New job ${b.id}: ${rideSummary(b)}. Customer ${b.name} +${b.phone}.${b.note ? ` Note: ${b.note}` : ""}`)} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center gap-1 rounded-full border border-line px-3 text-[12.5px] font-semibold">

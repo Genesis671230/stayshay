@@ -60,6 +60,13 @@ export function trackBooking(id: string, value?: number) {
   track("booking_saved", { transaction_id: id, page: location.pathname, ...(value ? { value, currency: "AED" } : {}) });
 }
 
+/** The address without a booking's private key (?k=, ?t=): that never goes to Google. */
+const cleanUrl = () => {
+  const u = new URL(location.href);
+  for (const p of ["k", "t"]) u.searchParams.delete(p);
+  return u.href;
+};
+
 function PageViews({ id }: { id: string }) {
   const path = usePathname();
   const last = useRef("");
@@ -69,7 +76,8 @@ function PageViews({ id }: { id: string }) {
     if (last.current === path || path.startsWith("/admin")) return;
     const t = setTimeout(() => {
       last.current = path;
-      track("page_view", { page_location: location.href, page_title: document.title, send_to: id });
+      window.gtag?.("set", { page_location: cleanUrl() });
+      track("page_view", { page_location: cleanUrl(), page_title: document.title, send_to: id });
     }, 150);
     return () => clearTimeout(t);
   }, [id, path]);
@@ -130,7 +138,7 @@ export function Analytics({ id }: { id: string }) {
     <>
       <Script src={`https://www.googletagmanager.com/gtag/js?id=${id}`} strategy="afterInteractive" />
       <Script id="gtag-init" strategy="afterInteractive">
-        {`if(!/(^|\\.)stayshay\\.com$/.test(location.hostname))window['ga-disable-${id}']=true;window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config','${id}',{send_page_view:false});`}
+        {`if(!/(^|\\.)stayshay\\.com$/.test(location.hostname))window['ga-disable-${id}']=true;window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());var u=new URL(location.href);u.searchParams.delete('k');u.searchParams.delete('t');gtag('set',{page_location:u.href});gtag('config','${id}',{send_page_view:false});`}
       </Script>
       <PageViews id={id} />
     </>

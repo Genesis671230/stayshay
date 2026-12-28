@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { normalizePhone } from "@stayshay/core";
 import { adminAllowed } from "@/lib/admin-guard";
+import { withRideKey } from "@/lib/booking-link";
 import { createRideBooking, createRidePayLink, readRideBookings, updateRideBooking, type RideStatus } from "@/lib/ride-bookings";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +10,7 @@ const STATUSES: RideStatus[] = ["new", "quoted", "confirmed", "paid", "done", "c
 /** Admin: list ride bookings. */
 export async function GET() {
   if (!(await adminAllowed())) return NextResponse.json({ ok: false }, { status: 401 });
-  return NextResponse.json({ ok: true, bookings: await readRideBookings() });
+  return NextResponse.json({ ok: true, bookings: (await readRideBookings()).map(withRideKey) });
 }
 
 /** Admin: add a booking taken by phone/WhatsApp, or create a Stripe pay link ({ id, action: "paylink" }). */
@@ -19,7 +20,7 @@ export async function POST(req: Request) {
   const s = (k: string, n = 120) => (typeof b[k] === "string" ? (b[k] as string).trim().slice(0, n) : "");
   if (b.action === "paylink") {
     try {
-      return NextResponse.json({ ok: true, booking: await createRidePayLink(s("id", 20)) });
+      return NextResponse.json({ ok: true, booking: withRideKey(await createRidePayLink(s("id", 20))) });
     } catch (e) {
       const m = (e as Error).message;
       return NextResponse.json({ ok: false, error: m === "no_price" ? "Set a price first" : m === "stripe_off" ? "Stripe is not configured" : m }, { status: 400 });
@@ -31,7 +32,7 @@ export async function POST(req: Request) {
   const mode = b.mode === "rental" || b.mode === "monthly" ? b.mode : "transfer";
   const rec = await createRideBooking({ mode, name: s("name", 60), phone, email: s("email", 200) || null, date: s("date", 10) || new Date().toISOString().slice(0, 10), time: s("time", 5), from: s("from"), to: s("to"), what: s("what"), vehicle: s("vehicle", 20) || "sedan", note: s("note", 400), estimateAed: price, channel: "admin" });
   const next = price ? await updateRideBooking(rec.id, { priceAed: price }) : rec;
-  return NextResponse.json({ ok: true, booking: next });
+  return NextResponse.json({ ok: true, booking: next && withRideKey(next) });
 }
 
 /** Admin: set price, driver, cost, status, note. */
@@ -56,5 +57,5 @@ export async function PATCH(req: Request) {
   if ("costAed" in b) patch.costAed = num("costAed");
   const next = await updateRideBooking(id, patch);
   if (!next) return NextResponse.json({ ok: false, error: "not_found" }, { status: 404 });
-  return NextResponse.json({ ok: true, booking: next });
+  return NextResponse.json({ ok: true, booking: withRideKey(next) });
 }

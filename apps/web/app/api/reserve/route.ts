@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { currentUser, siteUrl } from "@/lib/auth";
 import { getListing } from "@/lib/store";
 import { createReservation, validateReserve } from "@/lib/reservations";
+import { bookingPath } from "@/lib/booking-link";
 import { FEE_TERMS, reservationFee } from "@/lib/reserve-fee";
 
 export const dynamic = "force-dynamic";
@@ -37,7 +38,7 @@ export async function POST(req: Request) {
   const channel = b.channel === "chat" || b.channel === "mcp" || b.channel === "api" ? b.channel : "web";
   try {
     const r = await createReservation({ listing, ...check.value, note: typeof b.note === "string" ? b.note : undefined, userId: user?.id ?? null, channel }, siteUrl(req));
-    return NextResponse.json({ ok: true, reservationId: r.id, feeAed: r.feeAed, status: r.status, paymentUrl: r.checkoutUrl ?? null, terms: FEE_TERMS }, { headers: cors });
+    return NextResponse.json({ ok: true, reservationId: r.id, feeAed: r.feeAed, status: r.status, paymentUrl: r.checkoutUrl ?? null, bookingUrl: `${siteUrl(req)}${bookingPath(r.id)}`, terms: FEE_TERMS }, { headers: cors });
   } catch (e) {
     console.error("[reserve]", e);
     return NextResponse.json({ ok: false, error: "payments_unavailable" }, { status: 503, headers: cors });

@@ -495,7 +495,7 @@ async function runTool(chat: Chat, name: string, input: Record<string, unknown>,
       chat.booked = [...(chat.booked ?? []), { id: b.id, key: b.key, at: new Date().toISOString() }];
     }
     chat.contact = { ...chat.contact, name: b.name, phone };
-    return JSON.stringify({ booked: true, reference: b.id, follow_link: `${SITE}/ride-status/${b.id}?k=${b.key}`, next: "The quote appears on that link and on WhatsApp. Nothing to pay now." });
+    return JSON.stringify({ booked: true, reference: b.id, follow_link: `${SITE}/booking/${b.id}?k=${b.key}`, next: "The quote appears on that link and on WhatsApp. Nothing to pay now." });
   }
 
   if (name === "track_flight") {

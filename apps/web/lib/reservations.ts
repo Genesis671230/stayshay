@@ -3,6 +3,7 @@ import { AREA_BY_SLUG, type Listing } from "@stayshay/core";
 import { addLead, readJson, srcFromRequest, updateJson } from "./store";
 import { esc, notify } from "./telegram";
 import { reservationFee } from "./reserve-fee";
+import { bookingKeyOk } from "./booking-link";
 import { SITE } from "./seo";
 import { stripeEnabled, type CheckoutSession } from "./stripe";
 
@@ -37,6 +38,10 @@ export interface Reservation {
   checkoutUrl?: string | null;
   createdAt: string;
   paidAt?: string | null;
+  /** The team checked with the owner that the home is free. Only then can the renter confirm. */
+  ownerOkAt?: string | null;
+  /** The renter said yes to the move-in day on their booking page. A new day clears it. */
+  renterConfirmedAt?: string | null;
 }
 
 const FILE = "reservations.json";
@@ -150,10 +155,38 @@ export async function reservationsFor(userId: string, email: string) {
 }
 
 /** Admin: move a reservation along or correct it. Money states come from Stripe only, never from here. */
-export async function editReservation(id: string, patch: Partial<Pick<Reservation, "status" | "moveIn" | "adminNote" | "name" | "phone" | "email">>): Promise<Reservation | null> {
+export async function editReservation(id: string, patch: Partial<Pick<Reservation, "status" | "moveIn" | "adminNote" | "name" | "phone" | "email" | "ownerOkAt">>): Promise<Reservation | null> {
   let found: Reservation | null = null;
-  await updateJson<Reservation[]>(FILE, [], (all) => all.map((r) => (r.id === id ? (found = { ...r, ...patch }) : r)));
+  await updateJson<Reservation[]>(FILE, [], (all) => all.map((r) => (r.id === id ? (found = { ...r, ...patch, ...(patch.moveIn && patch.moveIn !== r.moveIn ? { renterConfirmedAt: null } : {}) }) : r)));
   return found;
+}
+
+/** One reservation, for the person holding its link. */
+export async function homeForKey(id: string, key: string): Promise<Reservation | null> {
+  if (!/^R[0-9A-F]{8}$/.test(id) || !bookingKeyOk(id, key)) return null;
+  return (await readReservations()).find((r) => r.id === id) ?? null;
+}
+
+/** The renter says yes to the move-in day they were looking at, once the owner has said the home is free. Safe to call twice. */
+export async function confirmHome(id: string, key: string, seenDay: string): Promise<{ ok: boolean; booking: Reservation } | null> {
+  if (!(await homeForKey(id, key))) return null;
+  let found: Reservation | undefined;
+  let ok = false;
+  let first = false;
+  await updateJson<Reservation[]>(FILE, [], (all) => all.map((r) => {
+      if (r.id !== id) return r;
+      ok = !!r.ownerOkAt && r.moveIn === seenDay && (r.status === "reserved" || r.status === "paid");
+      first = ok && !r.renterConfirmedAt;
+      return (found = first ? { ...r, renterConfirmedAt: new Date().toISOString() } : r);
+    }));
+  if (!found) return null;
+  if (first) {
+    notify([`✅ <b>RENTER CONFIRMED home ${found.id}</b>`, `${esc(found.listingTitle)} · AED ${found.rentAed} a month`, `${esc(found.name)} · +${esc(found.phone.replace(/\D/g, ""))}`, `Move-in ${esc(found.moveIn)}. Tell the owner and agree the time.`].join("\n"), {
+      urgent: true,
+      buttons: [[{ text: "WhatsApp renter", url: `https://wa.me/${found.phone.replace(/\D/g, "")}` }, { text: "Open reservations", url: `${SITE}/admin/reservations` }]],
+    });
+  }
+  return { ok, booking: found };
 }
 
 /** Admin: a reservation taken by phone or WhatsApp. No fee, no message to anyone. */

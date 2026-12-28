@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { RideLive } from "@/lib/ride-format";
+import { ConfirmBooking } from "./confirm-booking";
 
 const money = (n: number) => `AED ${n.toLocaleString("en-US")}`;
 const STEPS = ["Received", "Quote", "Driver"];
@@ -37,7 +38,7 @@ export function RideLiveCard({ ride, k, head = false }: { ride: RideLive; k: str
       {head && (
         <div className="mb-4">
           <p className="flex items-baseline justify-between gap-3">
-            <b className="text-[16px]">{r.status === "done" ? "Ride finished" : r.monthly ? "Car lift booked" : "Ride booked"}</b>
+            <b className="text-[16px]">{r.status === "done" ? (r.selfDrive ? "Rental finished" : "Ride finished") : r.selfDrive ? "Car booked" : r.monthly ? "Car lift booked" : "Ride booked"}</b>
             <span className="text-[14px] text-ink-2">Ref {r.id}</span>
           </p>
           <p className="mt-1 text-[14px] leading-snug text-ink-2">{tripLine(r)}</p>
@@ -48,9 +49,14 @@ export function RideLiveCard({ ride, k, head = false }: { ride: RideLive; k: str
           <p className="text-[14px] font-semibold text-ink-2">Your quote</p>
           <p className="font-figure mt-1 text-[28px] font-bold leading-none tracking-[-0.02em] text-ink">{money(r.priceAed)}<span className="text-[14px] font-semibold text-ink-2">{per}</span></p>
           {r.driver && <p className="mt-2 text-[14px] text-ink-2">Your driver is {r.driver}.</p>}
+          {!over && r.status !== "paid" && (
+            <ConfirmBooking id={r.id} k={k} seen={r.priceAed} done={!!r.confirmedAt} onRide={setR} note="Nothing is charged when you tap. You can still change the time on WhatsApp.">
+              {r.selfDrive ? "You confirmed. We arrange the handover with you on WhatsApp." : r.driver ? "You confirmed. See you at the pick-up." : "You confirmed. Your driver’s name comes next."}
+            </ConfirmBooking>
+          )}
         </div>
       ) : step === 2 ? (
-        <p className="text-[16px] font-bold text-ink">{r.driver ? `Your driver is ${r.driver}.` : "Your ride is confirmed."}</p>
+        <p className="text-[16px] font-bold text-ink">{r.driver ? `Your driver is ${r.driver}.` : r.selfDrive ? "Your car is confirmed." : "Your ride is confirmed."}</p>
       ) : (
         <>
           <p className="price-wait text-[16px] font-bold text-ink">Preparing your quote</p>
@@ -63,7 +69,7 @@ export function RideLiveCard({ ride, k, head = false }: { ride: RideLive; k: str
         {STEPS.map((s, i) => (
           <li key={s} aria-current={i === step ? "step" : undefined} className={`text-[12px] leading-tight ${i <= step ? "font-semibold text-ink" : "text-muted"}`}>
             <span className={`mb-2 block h-1 rounded-full ${i <= step ? "bg-brand" : "bg-line-strong"}`} />
-            {s}
+            {i === 2 && r.selfDrive ? "Handover" : s}
           </li>
         ))}
       </ol>

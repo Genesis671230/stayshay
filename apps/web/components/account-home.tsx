@@ -50,7 +50,7 @@ const Rides = ({ rides }: { rides: MyRide[] }) => (
     {rides.map(({ ride, k }) => (
       <li key={ride.id}>
         <RideLiveCard head ride={ride} k={k} />
-        <Link href={`/ride-status/${ride.id}?k=${k}`} className="inline-flex h-11 items-center text-[14px] font-semibold underline underline-offset-4">Open booking {ride.id}</Link>
+        <Link href={`/booking/${ride.id}?k=${k}`} className="inline-flex h-11 items-center text-[14px] font-semibold underline underline-offset-4">Open booking {ride.id}</Link>
       </li>
     ))}
   </ul>

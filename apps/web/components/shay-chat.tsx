@@ -84,7 +84,7 @@ export function Text({ text }: { text: string }) {
       {parts.map((p, i) =>
         /^https?:\/\//.test(p) ? (
           <a key={i} href={p.replace(/^https:\/\/stayshay\.com/, "") || "/"} className="font-semibold text-brand underline underline-offset-2">
-            {/\/listing\/([a-z0-9]+)/i.test(p) ? `View ${p.match(/\/listing\/([a-z0-9]+)/i)![1].toUpperCase()}` : /\/ride-status\//.test(p) ? "Follow your booking" : p.replace(/^https?:\/\/(www\.)?/, "")}
+            {/\/listing\/([a-z0-9]+)/i.test(p) ? `View ${p.match(/\/listing\/([a-z0-9]+)/i)![1].toUpperCase()}` : /\/(ride-status|booking)\//.test(p) ? "Follow your booking" : p.replace(/^https?:\/\/(www\.)?/, "")}
           </a>
         ) : (
           <span key={i}>{p}</span>

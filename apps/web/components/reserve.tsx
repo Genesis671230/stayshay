@@ -43,7 +43,7 @@ function ReserveSheet({ listing, fee, onClose }: { listing: Listing; fee: number
   const [f, setF] = useState({ name: "", phone: "", email: "", moveIn: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState<string | null>(null);
+  const [done, setDone] = useState<{ id: string; link?: string } | null>(null);
 
   useEffect(() => {
     if (me) setF((x) => ({ ...x, name: x.name || me.name, email: x.email || me.email, phone: x.phone || (me.phone ? `+${me.phone}` : "") }));
@@ -69,7 +69,7 @@ function ReserveSheet({ listing, fee, onClose }: { listing: Listing; fee: number
     setBusy(false);
     if (j?.ok) {
       trackLead("reservation", { listing_id: listing.id });
-      return setDone(j.reservationId);
+      return setDone({ id: j.reservationId, link: j.bookingUrl });
     }
     setErrors(j?.errors ?? { form: "Payments are briefly unavailable. Please WhatsApp us and we’ll hold it for you." });
   }
@@ -90,7 +90,7 @@ function ReserveSheet({ listing, fee, onClose }: { listing: Listing; fee: number
           </button>
         </div>
         {done ? (
-          <FormSuccess className="mt-5" title="Reservation received" refId={done} wa={`Hi Stayshay, I just reserved ${listing.title}. Ref ${done}.`} kind="reserve" label={`${done} ${listing.title}`}>
+          <FormSuccess className="mt-5" title="Reservation received" refId={done.id} wa={`Hi Stayshay, I just reserved ${listing.title}. Ref ${done.id}.`} kind="reserve" label={`${done.id} ${listing.title}`} extra={done.link && <a href={done.link} className="mt-5 flex h-[52px] items-center justify-center rounded-[12px] border border-line-strong text-[16px] font-bold">Open your booking</a>}>
             The team will WhatsApp you within a few hours to confirm the viewing and move-in.
           </FormSuccess>
         ) : (

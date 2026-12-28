@@ -6,6 +6,7 @@ import { AREA_BY_SLUG, LAYOUT_LABEL, SPACE_LABEL, TYPE_LABEL, portfolioReport, t
 import { walletEnabled } from "@/lib/wallet";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/sections";
+import { bookingPath } from "@/lib/booking-link";
 import { AccountHome, type MyRequest, type MyRide } from "@/components/account-home";
 import { MarketplaceProvider } from "@/components/marketplace";
 import { ProfileCard, SignOut } from "@/components/account-profile";
@@ -220,7 +221,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             <ul className="divide-y divide-line rounded-[16px] border border-line bg-white">
               {reservations.map((r) => (
                 <li key={r.id} className="flex items-center justify-between gap-3 p-4 text-[14px]">
-                  <Link href={`/listing/${r.listingId.toLowerCase()}`} className="min-w-0">
+                  <Link href={bookingPath(r.id)} className="min-w-0">
                     <b className="block truncate">{r.listingTitle}</b>
                     <span className="text-[12.5px] text-muted">
                       Ref {r.id} · move-in {r.moveIn} · {r.feeAed ? `AED ${r.feeAed}` : "free"}

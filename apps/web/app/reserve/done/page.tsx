@@ -4,6 +4,7 @@ import { Header } from "@/components/header";
 import { MarketplaceProvider } from "@/components/marketplace";
 import { getCheckoutSession } from "@/lib/stripe";
 import { confirmPaid } from "@/lib/reservations";
+import { bookingPath } from "@/lib/booking-link";
 import { FEE_TERMS } from "@/lib/reserve-fee";
 import { BRAND } from "@stayshay/core";
 
@@ -35,8 +36,8 @@ export default async function Done({ searchParams }: { searchParams: Promise<{ s
             <p className="mt-4 rounded-[14px] bg-surface p-4 text-left text-[13.5px] text-ink-2">
               <b>What happens next:</b> the team confirms with the owner and WhatsApps you on +{r.phone} with the viewing and move-in details, usually within a few hours. {FEE_TERMS}
             </p>
-            <Link href="/account" className="mt-6 inline-flex h-12 items-center rounded-[12px] bg-brand px-6 text-[15px] font-semibold text-white">
-              See my reservations
+            <Link href={bookingPath(r.id)} className="mt-6 inline-flex h-12 items-center rounded-[12px] bg-brand px-6 text-[15px] font-semibold text-white">
+              Open your booking
             </Link>
           </div>
         ) : (

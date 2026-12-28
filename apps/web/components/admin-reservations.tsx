@@ -9,7 +9,7 @@ import { SLOTS } from "./care-order";
 import { DayField, PickField, TextField, fieldBox, fieldName } from "./fields";
 import { PhoneField } from "./phone-field";
 
-type Home = Reservation & { area?: string };
+type Home = Reservation & { area?: string; link?: string };
 type Pro = { name: string; phone: string; title: string; jobs: string[] };
 const btn = "inline-flex h-11 items-center gap-1.5 rounded-[12px] px-3.5 text-[14px] font-semibold";
 const line = `${btn} border border-line bg-white text-ink hover:border-ink`;
@@ -79,6 +79,7 @@ function HomeRow({ r, put }: { r: Home; put: (r: Home) => void }) {
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h3 className="text-[16px] font-bold">{r.name}</h3>
         <span className="rounded-[8px] bg-mint px-2 py-0.5 text-[12px] font-bold text-brand">{HOME[r.status]}</span>
+        {!over && r.ownerOkAt && <span className="rounded-[8px] bg-mint px-2 py-0.5 text-[12px] font-bold text-brand">{r.renterConfirmedAt ? "Renter said yes" : "Owner said yes"}</span>}
         <span className="text-[14px] text-ink-2">{r.id}</span>
       </div>
       <p className="mt-1 text-[14px]"><Link href={`/listing/${r.listingId.toLowerCase()}`} target="_blank" className="font-semibold underline underline-offset-4">{r.listingTitle}</Link>{r.area && `, ${r.area}`}, AED {r.rentAed.toLocaleString("en-US")} a month</p>
@@ -89,10 +90,11 @@ function HomeRow({ r, put }: { r: Home; put: (r: Home) => void }) {
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {(date !== r.moveIn || note !== (r.adminNote ?? "")) && <button onClick={() => void save({ date, note })} className={`${btn} bg-brand text-white`}>Save changes</button>}
+        {!over && r.status !== "pending_payment" && <button onClick={() => void save({ ownerOk: !r.ownerOkAt })} className={line}>{r.ownerOkAt ? "Owner changed their mind" : "Owner said yes"}</button>}
         {!over && r.status !== "pending_payment" && <button onClick={() => void save({ status: "moved_in" })} className={line}>Moved in</button>}
         {!over && <button onClick={() => void save({ status: "cancelled" })} className={line}>Cancel</button>}
         {r.status === "cancelled" && !r.paidAt && !r.feeAed && <button onClick={() => void save({ status: "reserved" })} className={line}>Bring back</button>}
-        <a href={wa(r.phone, `Hi ${r.name.split(" ")[0]}, this is Stayshay about your reservation ${r.id}: ${r.listingTitle}.`)} target="_blank" rel="noreferrer" className={line}><MessageCircle className="size-4" /> WhatsApp</a>
+        <a href={wa(r.phone, `Hi ${r.name.split(" ")[0]}, this is Stayshay about your reservation ${r.id}: ${r.listingTitle}.${!over && r.link ? (r.ownerOkAt && !r.renterConfirmedAt ? ` The owner says it is free. See it and confirm here: ${r.link}` : ` Your booking: ${r.link}`) : ""}`)} target="_blank" rel="noreferrer" className={line}><MessageCircle className="size-4" /> {!over && r.ownerOkAt && !r.renterConfirmedAt ? "Ask to confirm" : "WhatsApp"}</a>
         <span role="status" className="text-[14px] text-ink-2">{msg}</span>
       </div>
       {r.status !== "cancelled" && r.paidAt && <p className="mt-2 text-[14px] text-ink-2">Paid with Stripe. Cancelling here does not send the money back: refund it in Stripe.</p>}

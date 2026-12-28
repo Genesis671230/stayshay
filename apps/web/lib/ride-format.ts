@@ -57,8 +57,10 @@ export interface RideBooking {
   src?: string | null;
   refCode?: string | null;
   adminNote?: string;
-  /** Lets the person who booked, and nobody else, follow the request (/ride-status/<id>?k=). */
+  /** Lets the person who booked, and nobody else, follow the request (/booking/<id>?k=). */
   key?: string;
+  /** The customer said yes to priceAed on their booking page. A new price clears it. */
+  customerConfirmedAt?: string | null;
   /** First time the team answered: a price, a driver or a new status. Stops the customer's timer. */
   answeredAt?: string;
   /** The ad click that brought them (Google click id, campaign, keyword, first page). */
@@ -66,6 +68,8 @@ export interface RideBooking {
   /** Unanswered-request reminders sent to the team (followups cron): 15 min, then 2 h. */
   reminders?: number;
 }
+
+export const isSelfDrive = (b: Pick<RideBooking, "mode" | "driver" | "what">) => b.mode === "rental" && !b.driver && !/driver|chauffeur|tour|limo|wedding|safari/i.test(b.what ?? "");
 
 /** What the customer's own status card shows. No phone numbers, no costs, no notes. */
 export interface RideLive {
@@ -79,10 +83,14 @@ export interface RideLive {
   date?: string;
   time?: string;
   monthly: boolean;
+  /** A car they drive themselves: no driver to wait for. */
+  selfDrive?: boolean;
   estimateAed?: number;
   offerPct?: number;
   priceAed?: number;
   driver?: string;
+  /** They said yes to the price above. */
+  confirmedAt?: string;
 }
 export const rideLive = (b: RideBooking): RideLive => ({
   id: b.id,
@@ -95,10 +103,12 @@ export const rideLive = (b: RideBooking): RideLive => ({
   date: b.date || undefined,
   time: b.time || undefined,
   monthly: b.mode === "monthly",
+  selfDrive: isSelfDrive(b) || undefined,
   estimateAed: b.estimateAed,
   offerPct: b.offerPct,
   priceAed: b.priceAed,
   driver: b.driverName?.split(" ")[0] || undefined,
+  confirmedAt: b.customerConfirmedAt ?? undefined,
 });
 
 export const STATUS_LABEL: Record<RideStatus, string> = { new: "New", quoted: "Quoted", confirmed: "Confirmed", paid: "Paid", done: "Done", cancelled: "Cancelled" };
@@ -117,7 +127,7 @@ export function rideQuoteMessage(b: RideBooking): string {
   if (b.priceAed) lines.push(`Your price: AED ${b.priceAed}, tolls and parking included.`);
   if (b.checkoutUrl) lines.push(`Pay securely by card to lock it in: ${b.checkoutUrl}`);
   else lines.push("You can pay the driver in cash or by card.");
-  if (b.key) lines.push(`Follow your booking: https://stayshay.com/ride-status/${b.id}?k=${b.key}`);
+  if (b.key) lines.push(`${b.priceAed && !b.customerConfirmedAt && !b.paidAt ? "See your booking and confirm it here" : "Your booking"}: https://stayshay.com/booking/${b.id}?k=${b.key}`);
   if (b.driverName) lines.push(`Your driver: ${b.driverName}${b.driverPhone ? `, ${b.driverPhone}` : ""}.`);
   return lines.join("\n");
 }

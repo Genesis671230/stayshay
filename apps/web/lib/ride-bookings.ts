@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { adFromRequest, readJson, refCodeFromRequest, srcFromRequest, updateJson } from "./store";
 import { esc, notify } from "./telegram";
+import { bookingKeyOk } from "./booking-link";
 import { SITE } from "./seo";
 import { rideSummary } from "./ride-format";
 import { getCheckoutSession, stripeEnabled, stripeCall, type CheckoutSession } from "./stripe";
@@ -50,15 +51,45 @@ export async function updateRideBooking(id: string, patch: Partial<Pick<RideBook
       if (b.id !== id) return b;
       const now = new Date().toISOString();
       const answered = b.answeredAt ?? (patch.priceAed || patch.driverName || (patch.status && patch.status !== "new") ? now : undefined);
-      return (found = { ...b, ...patch, answeredAt: answered, updatedAt: now });
+      // They said yes to the old price, not to this one.
+      const again = "priceAed" in patch && patch.priceAed !== b.priceAed ? { customerConfirmedAt: null } : {};
+      return (found = { ...b, ...patch, ...again, answeredAt: answered, updatedAt: now });
     }));
   return found;
 }
 
 /** One booking, for the person holding its key. */
 export async function rideForKey(id: string, key: string): Promise<RideBooking | null> {
-  if (!/^T[0-9A-F]{7}$/.test(id) || !/^[0-9a-f]{16}$/.test(key)) return null;
-  return (await readRideBookings()).find((b) => b.id === id && b.key === key) ?? null;
+  if (!/^T[0-9A-F]{7}$/.test(id) || !key) return null;
+  const b = (await readRideBookings()).find((x) => x.id === id);
+  return b && (b.key ? b.key === key : bookingKeyOk(id, key)) ? b : null;
+}
+
+/**
+ * The customer says yes to the price they were looking at. If the team changed it meanwhile, nothing is confirmed and
+ * the page shows the new one. Safe to call twice; the team hears about it once.
+ */
+export async function confirmRide(id: string, key: string, seenAed: number): Promise<{ ok: boolean; booking: RideBooking } | null> {
+  if (!(await rideForKey(id, key))) return null;
+  let found: RideBooking | undefined;
+  let ok = false;
+  let first = false;
+  await updateJson<RideBooking[]>(FILE, [], (all) => all.map((b) => {
+      if (b.id !== id) return b;
+      ok = !!b.priceAed && b.priceAed === seenAed && b.status !== "cancelled" && b.status !== "done";
+      first = ok && !b.customerConfirmedAt;
+      const now = new Date().toISOString();
+      return (found = first ? { ...b, customerConfirmedAt: now, updatedAt: now } : b);
+    }));
+  if (!found) return null;
+  if (first) {
+    const digits = found.phone.replace(/\D/g, "");
+    notify([`✅ <b>CUSTOMER CONFIRMED ride ${found.id}</b> · AED ${found.priceAed}`, `${esc(found.name)} · +${esc(digits)}`, esc(rideSummary(found)), found.driverName ? `Driver: ${esc(found.driverName)}` : "⚠️ No driver assigned yet: assign one now."].join("\n"), {
+      urgent: true,
+      buttons: [[{ text: "WhatsApp customer", url: `https://wa.me/${digits}` }, { text: "Open rides", url: `${SITE}/admin/rides` }]],
+    });
+  }
+  return { ok, booking: found };
 }
 
 /** Count a "no reply yet" reminder (followups cron). */
