@@ -14,6 +14,7 @@ import { MatchRequest } from "./match-request";
 import { AskDrawer } from "./ask-drawer";
 import { HomesList } from "./homes-list";
 import { RoomFunnel } from "./room-funnel";
+import { nearMeForType, nearMePath } from "@/lib/near-me";
 import { RENT_TYPES, breadcrumbLd, faqLd, itemListLd, liveAreas, priceStats, rentPath } from "@/lib/seo";
 
 function km(a: Area, b: Area) {
@@ -95,6 +96,11 @@ export function SeoLanding({
           <Link href={searchHref} className="mt-4 inline-flex h-11 items-center gap-2 text-[15px] font-bold text-brand underline-offset-4 hover:underline">
             <Icon name="map" size={17} /> See these on the map
           </Link>
+          {type && nearMeForType(type) && (
+            <Link href={nearMePath(nearMeForType(type)!.slug)} className="ml-0 mt-1 flex h-11 w-fit items-center gap-2 text-[15px] font-bold text-brand underline-offset-4 hover:underline">
+              <Icon name="pin" size={17} /> Show the closest to me
+            </Link>
+          )}
           <p className="mt-8 max-w-[760px] text-[16px] leading-relaxed text-ink">{lead}</p>
 
           {type && !area && (

@@ -43,6 +43,7 @@ export const RENTAL_PHOTO: Record<string, string> = {
   "sharjah-to-dubai-monthly-transport": RP.sharjahCommute,
   "ajman-to-dubai-monthly-transport": RP.highway,
   "abu-dhabi-to-dubai-monthly-transport": p("commute"),
+  "dubai-to-abu-dhabi-car-lift": p("commute"),
   "ladies-car-lift-dubai": RP.nightArrival,
   "school-transport-dubai": RP.familyVan,
   "monthly-car-rental-dubai": RP.sedan,

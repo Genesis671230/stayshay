@@ -186,6 +186,7 @@ export const RENTAL_EXTRA: Record<string, RentalExtra> = {
   "sharjah-to-dubai-monthly-transport": { tier: "commute" },
   "ajman-to-dubai-monthly-transport": { tier: "commute" },
   "abu-dhabi-to-dubai-monthly-transport": { tier: "commute" },
+  "dubai-to-abu-dhabi-car-lift": { tier: "commute" },
   "ladies-car-lift-dubai": { tier: "commute" },
   "school-transport-dubai": { tier: "commute" },
   "monthly-car-rental-dubai": { tier: "monthly", table: BUDGET_TABLE },

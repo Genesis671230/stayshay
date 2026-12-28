@@ -5,6 +5,7 @@ import { areaRidePlaces, commuteRows, pickupsTo, ridePath } from "./area-rides";
 import { DEFAULT_FLEET, RIDE_SERVICES, fleetFor, priceFor, unitLabel } from "./fleet-data";
 import { SERVICES } from "./services";
 import { BRAND, TYPE_LABEL, TYPE_LABEL_PLURAL } from "@stayshay/core";
+import { NEAR_ME, nearMePath } from "./near-me";
 import { POSTS } from "./blog";
 import { ALL_GUIDES } from "./guides";
 import { getAllListings } from "./store";
@@ -33,6 +34,8 @@ export async function llmsTxt(full: boolean): Promise<string> {
       const s = priceStats(all.filter((l) => l.type === t));
       return `- [${TYPE_LABEL_PLURAL[t]} for monthly rent](${SITE}${rentPath(t)})${s ? `: ${s.count} live, from AED ${s.min.toLocaleString("en-US")}/month, typical AED ${s.median.toLocaleString("en-US")}` : ""}`;
     }),
+    ...NEAR_ME.map((n) => `- [${n.title}](${SITE}${nearMePath(n.slug)}): ${n.kind === "home" ? "homes sorted by distance from the visitor or a metro station" : n.kind === "care" ? "home visit, the professional comes to the customer" : "quote on WhatsApp after the request"}`),
+    `- [How it works](${SITE}/how-it-works): three short videos: find a home, book a ride, list a place`,
     `- [Best deals right now](${SITE}/deals): below-market listings ranked by Shay`,
     `- [Rent index](${SITE}/prices): live median monthly rent for bed spaces, partitions, rooms and studios by area, with sample sizes (free to cite)`,
     `- [Dubai shared housing law 2026](${SITE}/guides/shared-housing-law-dubai): Law No. 4 of 2026 for tenants: Dubai Municipality permits, no subletting beds, DLD registry, fines AED 500 to 1M, the 6 checks before paying`,

@@ -13,7 +13,7 @@ const TYPE_OPTIONS: ListingType[] = ["bed_space", "partition", "room", "studio"]
 const BUDGETS = [1000, 1500, 2500, 3500, 5000, 7500];
 
 
-function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
   const R = 6371;
   const dLat = ((b.lat - a.lat) * Math.PI) / 180;
   const dLng = ((b.lng - a.lng) * Math.PI) / 180;

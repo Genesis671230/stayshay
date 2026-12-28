@@ -1,6 +1,7 @@
 import { freshDate } from "@stayshay/core";
 import { AIRPORTS } from "@/lib/flight-format";
 import type { MetadataRoute } from "next";
+import { NEAR_ME, homesFor, nearMePath } from "@/lib/near-me";
 import { POSTS } from "@/lib/blog";
 import { ALL_GUIDES } from "@/lib/guides";
 import { GETAWAYS, inSeason } from "@/lib/getaways";
@@ -27,6 +28,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     page("", 1),
     page("/search", 0.9),
+    page("/near-me", 0.9),
+    ...NEAR_ME.filter((n) => n.kind !== "home" || homesFor(n, all).length).map((n) => page(nearMePath(n.slug), 0.9)),
+    page("/how-it-works", 0.7, "monthly"),
     page("/deals", 0.9),
     page("/prices", 0.9, "daily"),
     page("/guides/shared-housing-law-dubai", 0.9, "weekly"),
