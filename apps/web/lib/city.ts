@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { cityText, isCity, type CityId } from "./city-data";
 import { readJson, updateJson } from "./store";
 
-/** The city the whole site starts in, chosen in Admin → City & region (site-settings.json). "" = all of the UAE. */
+/** The city the whole site starts in, chosen in Admin → City & region (site-settings.json). "" = all of the UAE. Dubai until the team picks (Dec 29). */
 export interface SiteSettings {
   city: CityId;
   updatedAt?: string;
@@ -11,7 +11,7 @@ const FILE = "site-settings.json";
 
 export async function siteCity(): Promise<CityId> {
   const s = await readJson<Partial<SiteSettings>>(FILE, {});
-  return isCity(s.city) ? s.city : "";
+  return isCity(s.city) ? s.city : "dubai";
 }
 
 export async function setSiteCity(city: CityId) {

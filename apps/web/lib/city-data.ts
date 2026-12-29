@@ -19,6 +19,25 @@ export const CITY_COOKIE = "ss_city";
 
 export const isCity = (x: unknown): x is CityId => CITIES.some((c) => c.id === x);
 export const cityOf = (id: CityId) => CITIES.find((c) => c.id === id) ?? CITIES[0];
+/** Location services spell the emirates in several ways ("Ash Shariqah", "Ra's al Khaymah"). Region first; "" when unclear. */
+const SPELLINGS: [Exclude<CityId, "">, RegExp][] = [
+  ["ras-al-khaimah", /ra.?s al.?kha(i|y)mah?/],
+  ["umm-al-quwain", /umm al.?q(u|a)[yw]?w?ain|umm al.?qaywayn/],
+  ["fujairah", /fuja(i|y)rah?/],
+  ["sharjah", /sharjah|shariqah/],
+  ["ajman", /ajman/],
+  ["abu-dhabi", /abu (dhabi|zaby|zabi)|al.?ain\b/],
+  ["dubai", /dubai|dubayy/],
+];
+export function emirateFrom(g: { city?: string; region?: string; country?: string }): CityId {
+  if (g.country && !/^(UAE|AE|United Arab Emirates)$/i.test(g.country)) return "";
+  for (const v of [g.region, g.city]) {
+    const t = (v ?? "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+    const hit = SPELLINGS.find(([, re]) => re.test(t));
+    if (hit) return hit[0];
+  }
+  return "";
+}
 /** The emirate name used by areas and listings, or null for the whole country. */
 export const emirateOf = (id: CityId): string | null => (id ? cityOf(id).name : null);
 

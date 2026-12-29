@@ -9,6 +9,9 @@ export const AIRPORT_PINS = {
   dwc: { name: "Al Maktoum International Airport (DWC)", where: "Dubai South", lat: 24.8857, lng: 55.1583 },
   auh: { name: "Zayed International Airport, Abu Dhabi (AUH)", where: "Abu Dhabi", lat: 24.4431, lng: 54.6511 },
   shj: { name: "Sharjah International Airport (SHJ)", where: "Sharjah", lat: 25.3214, lng: 55.5203 },
+  rkt: { name: "Ras Al Khaimah International Airport (RKT)", where: "Ras Al Khaimah", lat: 25.613, lng: 55.9404 },
+  fjr: { name: "Fujairah International Airport (FJR)", where: "Fujairah", lat: 25.1127, lng: 56.3337 },
+  aan: { name: "Al Ain International Airport (AAN)", where: "Al Ain", lat: 24.2608, lng: 55.6138 },
 } as const;
 export type AirportId = keyof typeof AIRPORT_PINS;
 export const airportPin = (id: AirportId): Pin => ({ id, name: AIRPORT_PINS[id].name, lat: AIRPORT_PINS[id].lat, lng: AIRPORT_PINS[id].lng });

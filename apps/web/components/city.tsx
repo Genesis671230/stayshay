@@ -1,22 +1,38 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { MapPin } from "lucide-react";
 import { CITIES, CITY_COOKIE, cityOf, cityText, emirateOf, isCity, type CityId } from "@/lib/city-data";
 import { track } from "./analytics";
 
+const NEAR = "ss_near";
 const Ctx = createContext<{ city: CityId; setCity: (c: CityId) => void }>({ city: "", setCity: () => {} });
 
-/** The visitor's city: what they picked before, else the one the team set. Everything that names a place reads this. */
+/** The visitor's city: what they picked before, else the emirate they are in, else the one the team set. Everything that names a place reads this. */
 export function CityProvider({ initial, children }: { initial: CityId; children: React.ReactNode }) {
   const [city, set] = useState<CityId>(initial);
+  const picked = useRef(false);
   useEffect(() => {
     const m = document.cookie.match(new RegExp(`(?:^|; )${CITY_COOKIE}=([^;]*)`));
     const saved = m && decodeURIComponent(m[1]);
-    if (saved === "all") set("");
-    else if (saved && isCity(saved)) set(saved);
+    if (saved === "all") return set("");
+    if (saved && isCity(saved)) return set(saved);
+    // No pick yet: start where the connection is, when that is clearly another emirate. Asked once per visit, never saved as their pick.
+    const use = (c: unknown) => { if (c && isCity(c) && !picked.current) set(c); };
+    try {
+      const known = sessionStorage.getItem(NEAR);
+      if (known !== null) return use(known);
+    } catch { /* private mode */ }
+    fetch("/api/where")
+      .then((r) => r.json())
+      .then((j: { city?: string }) => {
+        try { sessionStorage.setItem(NEAR, j.city ?? ""); } catch { /* private mode */ }
+        use(j.city);
+      })
+      .catch(() => {});
   }, []);
   const setCity = useCallback((c: CityId) => {
+    picked.current = true;
     set(c);
     document.cookie = `${CITY_COOKIE}=${c || "all"}; path=/; max-age=31536000; samesite=lax`;
     track("city_change", { city: c || "all" });

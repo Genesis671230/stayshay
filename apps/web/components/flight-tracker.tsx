@@ -26,7 +26,7 @@ function pin(code: string, terminal: string | null): Spot | null {
   const a = airportByCode(code);
   if (!a) return null;
   const id = a.code === "DXB" && /^[123]$/.test(terminal ?? "") ? `dxb-t${terminal}` : a.slug;
-  return ["dxb", "dxb-t1", "dxb-t2", "dxb-t3", "dwc", "auh", "shj"].includes(id) ? { ...airportPin(id as AirportId), ok: true } : { name: `${a.name} (${a.code})`, lat: a.lat, lng: a.lng, ok: true };
+  return ["dxb", "dxb-t1", "dxb-t2", "dxb-t3", "dwc", "auh", "shj", "rkt", "fjr", "aan"].includes(id) ? { ...airportPin(id as AirportId), ok: true } : { name: `${a.name} (${a.code})`, lat: a.lat, lng: a.lng, ok: true };
 }
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {

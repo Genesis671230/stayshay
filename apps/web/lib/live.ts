@@ -108,6 +108,9 @@ async function lookup(ip: string, cfCountry?: string | null): Promise<Geo> {
   return geo;
 }
 
+/** For /api/where: the same cached lookup the visit log uses. */
+export const whereIs = lookup;
+
 export const place = (g: Geo) => [g.city, g.region && g.region !== g.city ? g.region : null, g.country].filter(Boolean).join(", ") || "unknown place";
 
 const day = (t = Date.now()) => new Date(t + 4 * 3600_000).toISOString().slice(0, 10); // Dubai date

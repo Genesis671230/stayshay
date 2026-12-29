@@ -50,8 +50,8 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const x = rentalExtra(r);
   const premium = x.tier === "premium";
   const guide = rentalGuide(r);
-  const emirate = r.city === "Abu Dhabi" ? "Abu Dhabi" : r.city === "Sharjah" || r.city === "Ajman" ? "Sharjah" : "Dubai";
-  const routes = ROUTES.filter((y) => y.from.kind === "airport" && y.from.emirate === emirate).slice(0, 6);
+  const emirate = r.city === "Abu Dhabi" ? "Abu Dhabi" : r.city === "Sharjah" || r.city === "Ajman" ? "Sharjah" : r.city === "Ras Al Khaimah" || r.city === "Fujairah" ? r.city : "Dubai";
+  const routes = ROUTES.filter((y) => y.from.kind === "airport" && (r.city === "Al Ain" ? y.from.key === "aan" : y.from.emirate === emirate)).slice(0, 6);
   const seat = r.priceLine.match(/AED ([\d,]+)/);
   const faq: [string, string][] = [[`How much is ${phrase(r.name)}?`, r.answer], ...(x.faq ?? []), ...guide.slice(0, 3).map((b): [string, string] => [b.h, [...b.p, ...(b.list ? [b.list.join("; ") + "."] : [])].join(" ")]), ...(x.tier === "commute" ? [] : RENTAL_FAQ)];
   const wa = `Hi Stayshay, I'm interested in ${phrase(r.name)}. Dates: `;

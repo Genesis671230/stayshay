@@ -25,13 +25,13 @@ export interface Flight {
   updatedAt: string | null;
 }
 export const AIRPORTS = [
-  { code: "DXB", slug: "dxb", name: "Dubai International Airport", short: "Dubai International", lat: 25.2486, lng: 55.3525 },
-  { code: "AUH", slug: "auh", name: "Zayed International Airport", short: "Zayed, Abu Dhabi", lat: 24.4431, lng: 54.6511 },
-  { code: "SHJ", slug: "shj", name: "Sharjah International Airport", short: "Sharjah", lat: 25.3214, lng: 55.5203 },
-  { code: "DWC", slug: "dwc", name: "Al Maktoum International Airport", short: "Al Maktoum", lat: 24.8857, lng: 55.1583 },
-  { code: "RKT", slug: "rkt", name: "Ras Al Khaimah International Airport", short: "Ras Al Khaimah", lat: 25.613, lng: 55.9404 },
-  { code: "AAN", slug: "aan", name: "Al Ain International Airport", short: "Al Ain", lat: 24.2608, lng: 55.6138 },
-  { code: "FJR", slug: "fjr", name: "Fujairah International Airport", short: "Fujairah", lat: 25.1127, lng: 56.3337 },
+  { code: "DXB", call: "Dubai Airport", slug: "dxb", name: "Dubai International Airport", short: "Dubai International", lat: 25.2486, lng: 55.3525 },
+  { code: "AUH", call: "Abu Dhabi Airport", slug: "auh", name: "Zayed International Airport", short: "Zayed, Abu Dhabi", lat: 24.4431, lng: 54.6511 },
+  { code: "SHJ", call: "Sharjah Airport", slug: "shj", name: "Sharjah International Airport", short: "Sharjah", lat: 25.3214, lng: 55.5203 },
+  { code: "DWC", call: "Al Maktoum Airport", slug: "dwc", name: "Al Maktoum International Airport", short: "Al Maktoum", lat: 24.8857, lng: 55.1583 },
+  { code: "RKT", call: "Ras Al Khaimah Airport", slug: "rkt", name: "Ras Al Khaimah International Airport", short: "Ras Al Khaimah", lat: 25.613, lng: 55.9404 },
+  { code: "AAN", call: "Al Ain Airport", slug: "aan", name: "Al Ain International Airport", short: "Al Ain", lat: 24.2608, lng: 55.6138 },
+  { code: "FJR", call: "Fujairah Airport", slug: "fjr", name: "Fujairah International Airport", short: "Fujairah", lat: 25.1127, lng: 56.3337 },
 ] as const;
 export const airportByCode = (code: string) => AIRPORTS.find((a) => a.code === code.toUpperCase());
 

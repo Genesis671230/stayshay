@@ -37,6 +37,9 @@ const AIRPORT_WORDS: Record<AirportId, string> = {
   dwc: "dwc al maktoum airport dubai south",
   auh: "auh abu dhabi airport terminal a",
   shj: "shj sharjah airport",
+  rkt: "rkt rak ras al khaimah airport",
+  fjr: "fjr fujairah airport",
+  aan: "aan al ain airport",
 };
 const RANK: Record<GeoKind, number> = { airport: 26, area: 22, mall: 18, metro: 12, hotel: 12, landmark: 9, hospital: 6, building: 8, school: 2, place: -6 };
 
@@ -54,8 +57,10 @@ function index(): Row[] {
   // The areas our own ride pages use, under the same names, so a price here matches the price on that page.
   for (const p of Object.values(PLACES)) if (p.kind === "area" && p.lat != null && p.lng != null) out.push(row({ id: p.key, name: p.name, where: p.emirate, kind: "area", lat: p.lat, lng: p.lng }, p.short));
   const have = new Set(out.map((r) => r.n));
+  // "Al Marjan Island" in the map data is our "Al Marjan Island, Ras Al Khaimah": list it once, with the price.
+  const own = Object.values(PLACES).filter((p): p is Place & { lat: number; lng: number } => p.kind === "area" && p.lat != null && p.lng != null);
   for (const [name, where, kind, lat, lng] of JSON.parse(readFileSync(join(DIR, "places.json"), "utf8")) as [string, string, GeoKind, number, number][]) {
-    if (kind === "airport" || (kind === "area" && have.has(norm(name)))) continue;
+    if (kind === "airport" || (kind === "area" && (have.has(norm(name)) || own.some((p) => norm(p.short) === norm(name) && crow({ lat, lng }, p) < 5)))) continue;
     out.push(row({ name, where, kind, lat, lng }));
   }
   return (rows = out);

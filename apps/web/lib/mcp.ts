@@ -775,6 +775,9 @@ function placeKey(q: string): string | null {
   if (/\bdwc\b|maktoum/.test(t)) return "dwc";
   if (/\bauh\b|abu dhabi (int|airport)|zayed int/.test(t)) return "auh";
   if (/\bshj\b|sharjah (int|airport)/.test(t)) return "shj";
+  if (/\brkt\b|(rak|khaimah) (int|airport)/.test(t)) return "rkt";
+  if (/\bfjr\b|fujairah (int|airport)/.test(t)) return "fjr";
+  if (/\baan\b|al ain (int|airport)/.test(t)) return "aan";
   const exact = Object.values(PLACES).find((p) => t === p.key.replace(/-/g, " ") || t === p.short.toLowerCase() || t === p.name.toLowerCase());
   if (exact) return exact.key;
   const loose = Object.values(PLACES).find((p) => p.kind !== "airport" && (t.includes(p.short.toLowerCase()) || t.includes(p.key.replace(/-/g, " "))));

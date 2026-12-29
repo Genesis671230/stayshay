@@ -24,7 +24,7 @@ const MODES: { id: Mode; label: string; icon: IconName; examples: string[] }[] =
   { id: "buy", label: "Buy", icon: "home", examples: ["1 bedroom off-plan under 900k", "Ready studio under 700k"] },
   { id: "care", label: "Care", icon: "heart", examples: ["Massage at home tonight", "Nails and blow-dry in JLT", "Physiotherapy at home"] },
 ];
-const RIDE = /\b(ride|taxi|cab|driver|chauffeur|car ?lift|transfers?|pick[\s-]?up|drop[\s-]?off|airport|terminal|dxb|dwc|auh|shj)\b/i;
+const RIDE = /\b(ride|taxi|cab|driver|chauffeur|car ?lift|transfers?|pick[\s-]?up|drop[\s-]?off|airport|terminal|dxb|dwc|auh|shj|rkt|fjr|aan)\b/i;
 const CARE = /\b(massage|spa|nails?|manicure|pedicure|facial|wax(ing)?|hair ?cut|blow[\s-]?dry|keratin|makeup|make-up|physio\w*|caregiver|nurse|beard|barber|salon)\b/i;
 const HOME = /\b(studio|room|bed ?space|partition|apartment|flat|bhk|rent|\d ?br)\b/i;
 const PAIR = /^(?:(?:i need |a |ride |taxi |car |transfer |pick[\s-]?up )*from |(?:a )?(?:ride|taxi|transfer) )?(.{2,60}?)\s+to\s+(.{2,60})$/i;

@@ -35,7 +35,7 @@ const quarter = (t: string) => `${t.slice(0, 3)}${String(Math.floor(Number(t.sli
 const spot = (v?: string | Spot): Spot => (typeof v === "string" ? { name: v, ok: !!v } : v ? { ...v, ok: v.ok ?? v.lat != null } : { name: "" });
 const pinLink = (s: Spot) => (s.lat != null ? `https://maps.google.com/?q=${s.lat},${s.lng}` : "");
 const lines = (rows: (string | false | undefined)[]) => rows.filter(Boolean).join("\n");
-const isAir = (s: Spot) => /airport|terminal|\b(dxb|dwc|auh|shj)\b/i.test(s.name);
+const isAir = (s: Spot) => /airport|terminal|\b(dxb|dwc|auh|shj|rkt|fjr|aan)\b/i.test(s.name);
 
 /** Start dot, line, end square: the trip at a glance. */
 const Rail = ({ className = "" }: { className?: string }) => (

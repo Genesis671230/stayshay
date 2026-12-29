@@ -1,6 +1,6 @@
 // The city switch and the phone field: the two rules every page and form depends on.
 import assert from "node:assert/strict";
-import { cityText } from "../apps/web/lib/city-data.ts";
+import { cityText, emirateFrom } from "../apps/web/lib/city-data.ts";
 import { COUNTRIES, cleanNational, countryOf } from "../apps/web/lib/countries.ts";
 
 const city = [
@@ -12,6 +12,21 @@ const city = [
   ["Rent a car in Dubai, Abu Dhabi or Sharjah", "abu-dhabi", "Rent a car in Dubai, Abu Dhabi or Sharjah"],
 ];
 for (const [text, id, want] of city) assert.equal(cityText(text, id), want);
+
+for (const [g, want] of [
+  [{ city: "Dubai", region: "Dubayy", country: "United Arab Emirates" }, "dubai"],
+  [{ city: "Sharjah", region: "Ash Shariqah", country: "UAE" }, "sharjah"],
+  [{ city: "Ajman", region: "Imarat ‘Ajman", country: "United Arab Emirates" }, "ajman"],
+  [{ city: "Ras Al Khaimah", region: "Raʼs al Khaymah" }, "ras-al-khaimah"],
+  [{ region: "Ra's al Khaymah" }, "ras-al-khaimah"],
+  [{ region: "Al Fujayrah" }, "fujairah"],
+  [{ region: "Umm al Qaywayn" }, "umm-al-quwain"],
+  [{ city: "Umm Al Quwain" }, "umm-al-quwain"],
+  [{ city: "Al Ain City", region: "Abu Dhabi" }, "abu-dhabi"],
+  [{ city: "Al Ain City", region: "Abu Zaby" }, "abu-dhabi"],
+  [{ city: "Mumbai", region: "Maharashtra", country: "India" }, ""],
+  [{ country: "UAE" }, ""],
+]) assert.equal(emirateFrom(g), want, JSON.stringify(g));
 
 assert.equal(new Set(COUNTRIES.map((c) => c.iso)).size, COUNTRIES.length, "a country is listed twice");
 for (const [n, iso] of [["+971501234567", "AE"], ["+447700900123", "GB"], ["+919812345678", "IN"], ["+14155550123", "US"], ["+18765550123", "JM"], ["+77011234567", "RU"], ["+2348012345678", "NG"]]) assert.equal(countryOf(n), iso, n);

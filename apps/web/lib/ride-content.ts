@@ -48,6 +48,21 @@ export const AIRPORT_MEET: Record<string, { terminals: string; meet: string; tip
     meet: "Your driver waits outside arrivals with your name sign.",
     tip: "Sharjah Airport is mainly used by Air Arabia. Late-night arrivals are common: book ahead so a car is ready.",
   },
+  rkt: {
+    terminals: "one passenger terminal, about 30 minutes south of Ras Al Khaimah city",
+    meet: "Your driver waits outside arrivals with your name sign.",
+    tip: "Flights are few and land close together, so a booked car saves you waiting for a taxi to come back. Al Marjan Island is about 50 minutes away.",
+  },
+  fjr: {
+    terminals: "one passenger terminal, a few minutes from Fujairah city",
+    meet: "Your driver waits outside arrivals with your name sign.",
+    tip: "Only a few passenger flights use Fujairah. Check that your ticket says FJR before you book the car. Most visitors to the east coast land at Dubai or Sharjah and drive across.",
+  },
+  aan: {
+    terminals: "one passenger terminal, about 25 minutes from the centre of Al Ain",
+    meet: "Your driver waits outside arrivals with your name sign.",
+    tip: "Only a few passenger flights use Al Ain. Check that your ticket says AAN before you book the car.",
+  },
 };
 
 const rush = (m: number) => Math.round((m * 1.45) / 5) * 5;

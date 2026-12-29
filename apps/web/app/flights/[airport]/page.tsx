@@ -25,8 +25,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const a = await find(params);
   if (!a) return {};
   return {
-    title: `${a.name} (${a.code}): arrivals and departures`,
-    description: `Every flight landing at and leaving ${a.name} (${a.code}) today, with times and terminals. Then book your pick-up.`,
+    title: `${a.call} arrivals today (${a.code}): live flights`,
+    description: `${a.call} arrivals and departures today: every flight at ${a.name} (${a.code}) with its time and status. Then book your pick-up.`,
     openGraph: { images: ["/visuals/gen/terminal-arrivals.webp"] },
     alternates: { canonical: `/flights/${a.slug}` },
   };
@@ -57,7 +57,7 @@ export default async function Page({ params }: Params) {
       <JsonLd data={[breadcrumbLd([["Home", "/"], ["Flight tracker", "/flights"], [a.code, `/flights/${a.slug}`]])]} />
       <Header tone="dark" />
       <main className="pb-14">
-        <FlightTracker title={`Flights at ${a.short}`} airport={a.code} />
+        <FlightTracker title={`${a.call} arrivals and departures`} airport={a.code} />
         {roads.length > 0 && (
           <section className="mx-auto max-w-[760px] px-5 pt-11">
             <h2 className="text-[20px] font-bold">From {a.code} by road</h2>
