@@ -43,3 +43,11 @@ Replaced 2026-12-16 with the trailer "One tap" (script #1 in docs/film-scripts.m
 Added 2026-12-25: ../film/home.mp4, ride.mp4 and care.mp4 (with a .jpg first frame each) are silent scenes cut from our own ../film/stayshay-film.mp4, for the homepage on a computer.
 
 Added 2026-12-26 (Canva image generator), for the offer cards: ../offers/studio.webp, hold.webp, bed.webp, ride.webp, new-year.webp. Text-free 3D illustrations, never listing photos. The words on the cards are real text from lib/offers.ts.
+
+Added 2026-12-30 (MiniMax Hailuo 2.3 Fast, animated from our own pictures above), the homepage hero:
+
+| File | What |
+| --- | --- |
+| ../film/new-home.mp4 | Homes tab: walk down the move-in hallway (from move-in-hallway.webp), then the door scene from "One tap" |
+| ../film/car-lift.mp4 | Car lift: two commuters getting in (from office-commute.webp), then the metro pick-up (from metro-pickup.webp) |
+| ../film/*-phone.mp4 | The same films, cut square for phones |

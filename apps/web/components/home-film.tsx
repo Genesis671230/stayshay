@@ -3,11 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 
-/** What plays behind the homepage panel. Film scenes are cut from our own film (`-phone` files are the small square cuts); the rest are photos. */
+/** What plays behind the homepage panel. Films are our own, sources in visuals/gen/SOURCES.md (`-phone` files are the small square cuts); the rest are photos. */
 const SCENES: Record<string, { photo: string; film?: string; loop?: boolean }> = {
-  homes: { photo: "/visuals/film/home.jpg", film: "/visuals/film/home.mp4", loop: true },
+  homes: { photo: "/visuals/film/new-home.jpg", film: "/visuals/film/new-home.mp4", loop: true },
   rides: { photo: "/visuals/film/ride.jpg", film: "/visuals/film/ride.mp4" },
-  lift: { photo: "/visuals/gen/sharjah-commute.webp" },
+  lift: { photo: "/visuals/film/car-lift.jpg", film: "/visuals/film/car-lift.mp4", loop: true },
   flights: { photo: "/visuals/gen/departures-curb.webp" },
   care: { photo: "/visuals/film/care.jpg", film: "/visuals/film/care.mp4" },
   supercars: { photo: "/visuals/cars/lamborghini-urus.webp" },
