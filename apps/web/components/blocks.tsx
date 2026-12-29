@@ -25,6 +25,11 @@ export function Section({ title, more, children, className = "", id, track }: { 
   );
 }
 
+/** A full-width coloured band behind one or more sections, so a long page is not one white sheet. Everything inside reads its colours from the band. */
+export function Band({ tone, children }: { tone: "mint" | "sand" | "night"; children: React.ReactNode }) {
+  return <div className={`band band-${tone} mt-11 pb-11 md:mt-16 md:pb-16`}>{children}</div>;
+}
+
 /** Photo across the top with the headline on it. The form sits over its lower edge on phones, beside the headline on desktop. */
 export function PhotoHero({ photo, title, sub, children }: { photo: string; title: React.ReactNode; sub?: React.ReactNode; children: React.ReactNode }) {
   return (

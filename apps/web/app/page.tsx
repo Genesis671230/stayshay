@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AskCard } from "@/components/ask-card";
 import { AskDrawer } from "@/components/ask-drawer";
-import { PhotoCard, PhotoRail, Section, WaLine, h2, wrap } from "@/components/blocks";
+import { Band, PhotoCard, PhotoRail, Section, WaLine, h2, wrap } from "@/components/blocks";
 import { Areas, Rails } from "@/components/categories";
 import { ExplorePanels, type Panel } from "@/components/explore-panels";
 import { CareSlider } from "@/components/care-slider";
@@ -68,9 +68,9 @@ export default async function Home() {
       <main className="pb-14">
         <HomePanel care={CARE_TREATMENTS.map((t) => ({ slug: t.slug, name: t.name }))} cars={SUPERCARS_FIRST.map(({ slug, name, day, photo }) => ({ slug, name, day, photo }))} tours={GETAWAYS.map(({ slug, name }) => ({ slug, name }))} eve={nyeOpen()} />
         <Rails first />
-        <Areas />
+        <Band tone="mint"><Areas /></Band>
         <Rails />
-        <SupercarRail track="home_supercars" />
+        <Band tone="night"><SupercarRail track="home_supercars" /></Band>
         <OfferCards offers={liveOffers()} slot="home_offers" className="pt-11 md:pt-16" />
         <div className={`${wrap} pt-11 md:pt-16`}>
           <AskDrawer hash="match" title="Rather have us look for you?" line="Tell us your budget and move-in date. We’ll send homes that fit on WhatsApp.">
@@ -85,10 +85,12 @@ export default async function Home() {
           <PhotoCard photo="/visuals/gen/family-van.webp" title="Rides for one or a whole family" line="From the airport, across the city or to another emirate." cta="Book a ride" href="/rides" />
           <PhotoCard photo="/visuals/gen/sharjah-commute.webp" title="A seat to work, every working day" line="Give us home and work. We plan the route." cta="Book a car lift" href="/car-lift" />
         </div>
+        <Band tone="sand">
         <Section title="Care at home" more={["See all", "/care"]} track="home_care">
           <div className="lg:hidden"><PhotoRail items={CARE.flatMap((slug) => { const t = CARE_TREATMENTS.find((x) => x.slug === slug); return t ? [{ photo: t.photo, title: CARE_NAME[slug], line: t.hint, href: `/services/${slug}` }] : []; })} /></div>
           <div className="max-lg:hidden"><CareSlider items={CARE_TREATMENTS.map((t) => ({ slug: t.slug, name: t.name.replace(/ at home$/i, ""), line: t.hint, photo: t.photo }))} /></div>
         </Section>
+        </Band>
         <div className="mx-auto max-w-[1240px] md:grid md:grid-cols-2 md:gap-x-6 md:px-8 lg:hidden">
           {invest && (
             <section className="px-5 pt-11 md:px-0 md:pt-16" data-track-section="home_invest">

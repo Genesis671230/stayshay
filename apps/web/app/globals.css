@@ -99,6 +99,16 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Section bands (components/blocks.tsx Band). Night swaps the text colours, so any section can sit on it. */
+.band:empty { display: none; }
+.band-mint { background: linear-gradient(180deg, #e4f1e8, #eef6f0); }
+.band-sand { background: linear-gradient(180deg, #f8f0e3, #fbf6ee); }
+.band-night {
+  --ink: #ffffff; --ink-2: #d3e2d9; --line: rgb(255 255 255 / .16); --surface: #174534;
+  color: var(--ink);
+  background: radial-gradient(90% 120% at 82% 0%, #1f5f47 0%, transparent 60%), linear-gradient(180deg, #0b2a1f, #0f3527);
+}
+
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
