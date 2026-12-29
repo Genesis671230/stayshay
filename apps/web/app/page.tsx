@@ -1,3 +1,4 @@
+import { Clip } from "@/components/clip";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -70,6 +71,7 @@ export default async function Home() {
         <Rails first />
         <Band tone="mint"><Areas /></Band>
         <Rails />
+        <Clip name="aptour" title="Your own door, by the month" text="See the price, the bills and the photos before you ask." />
         <Band tone="night"><SupercarRail track="home_supercars" /></Band>
         <OfferCards offers={liveOffers()} slot="home_offers" className="pt-11 md:pt-16" />
         <div className={`${wrap} pt-11 md:pt-16`}>

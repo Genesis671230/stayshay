@@ -8,6 +8,8 @@ out
 *.tsbuildinfo
 .DS_Store
 apps/web/public/hb/
+# Creator clips: agreed for the website and social only, so never in this public repo. Synced with rsync.
+apps/web/public/clips/
 .import.log
 packages/core/src/data/homebook.json
 .data/

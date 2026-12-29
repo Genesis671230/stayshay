@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Clip } from "@/components/clip";
 import { AskCard } from "@/components/ask-card";
 import { Asked, PhotoRail, Section, WaLine, h1, wrap } from "@/components/blocks";
 import { CarFinder } from "@/components/car-finder";
@@ -32,6 +33,7 @@ export default function Page() {
           <p className="mt-2 max-w-[640px] text-[16px] leading-snug text-ink-2 md:mt-3 md:text-[18px]">Real day rates, your total before you book, and the car brought to your hotel.</p>
           <CarFinder cars={SUPERCARS_FIRST.map(card)} />
         </div>
+        <Clip name="nightride" title="Dubai looks better from this seat" text="Pick a car, pick a day and see your total before you book." />
         <Section title="Make it a moment"><PhotoRail wide items={IDEA_PAGES.filter((x) => /new-year|gift|surprise/.test(x.path)).map(ideaCard)} /></Section>
         <Section title="Get your total" className="max-w-[560px]! md:mx-auto"><div className="mt-4"><SupercarForm cars={formCars} car="lamborghini-urus-s" /></div></Section>
         <Section title="Pay less"><PhotoRail wide items={IDEA_PAGES.filter((x) => /cheapest/.test(x.path)).map(ideaCard)} /></Section>

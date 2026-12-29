@@ -1,3 +1,4 @@
+import { Clip } from "@/components/clip";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -133,6 +134,7 @@ export function RideFamilyHub({ f }: { f: RideFamily }) {
             <RideBooking mode="rental" what="Car with driver" city="UAE" driver />
           )}
         </RideHero>
+        {f === "car-lift" ? <Clip name="morning" wide="commute" title="Same driver. Same time." text="Tell us your home, your work and your hours. We look for a car on your route." /> : null}
         <CarLine />
         <TrustStrip />
 
