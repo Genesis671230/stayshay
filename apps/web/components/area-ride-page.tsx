@@ -1,4 +1,5 @@
 import { liftBrief } from "@/lib/car-lift-briefs";
+import { LIFT_HUBS } from "@/lib/lift-hubs";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { LivingIn } from "@/components/area-data";
@@ -310,7 +311,7 @@ function AreaLift({ p, faq, path }: { p: Place; faq: [string, string][]; path: s
         <AskCard title="Different hours each week?" ask={`I need a car lift from ${p.short}, but my hours change every week.`} />
         <Section title={`More for ${name}`}>
           <div className="mt-4 flex flex-wrap gap-2">
-            {[...RIDE_FAMILIES.filter((x) => x !== "car-lift").map((x) => [`${FAMILY_META[x].label} in ${name}`, ridePath(x, p)]), [`Rooms in ${name}`, `/areas/${p.area}`], ...nearbyPlaces(p).map((x) => [`Car lift from ${x.short}`, ridePath("car-lift", x)])].map(([t, h]) => (
+            {[...RIDE_FAMILIES.filter((x) => x !== "car-lift").map((x) => [`${FAMILY_META[x].label} in ${name}`, ridePath(x, p)]), [`Rooms in ${name}`, `/areas/${p.area}`], ...LIFT_HUBS.filter((h) => h.from.includes(p.key)).map((h) => [`Car lift to ${h.name}`, `/car-lift/to/${h.slug}`]), ...nearbyPlaces(p).map((x) => [`Car lift from ${x.short}`, ridePath("car-lift", x)])].map(([t, h]) => (
               <Link key={h} href={h} className="inline-flex h-11 items-center rounded-[12px] border border-line px-4 text-[14px] font-semibold hover:border-brand">{t}</Link>
             ))}
           </div>

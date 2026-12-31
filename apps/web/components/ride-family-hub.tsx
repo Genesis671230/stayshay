@@ -13,6 +13,7 @@ import { RideHero } from "@/components/rides-ui";
 import { AIRPORT_HUB_GUIDE, CAR_LIFT_HUB_GUIDE } from "@/lib/market-facts";
 import { FinalCta, GuideSections, Guarantee, MoveBundle, TrustStrip } from "@/components/ride-funnel";
 import { StickyRideBar } from "@/components/ride-funnel-client";
+import { LIFT_HUBS } from "@/lib/lift-hubs";
 import { RP } from "@/lib/ride-photos";
 import { PRICE_FLOOR, fromAed, routeFare, type Place } from "@/lib/rides";
 import { airportPin } from "@/lib/trips";
@@ -179,6 +180,15 @@ export function RideFamilyHub({ f }: { f: RideFamily }) {
             ))}
           </div>
         </section>
+
+        {f === "car-lift" && (
+          <section className={`${wrap} pb-14`}>
+            <h2 className="font-display text-[24px] md:text-[30px]">Where do you work?</h2>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {LIFT_HUBS.map((x) => <Link key={x.slug} href={`/car-lift/to/${x.slug}`} className="inline-flex min-h-11 items-center rounded-[12px] border border-line bg-white px-4 text-[14px] font-semibold hover:border-brand">Car lift to {x.name}</Link>)}
+            </div>
+          </section>
+        )}
 
         <section className={`${wrap} pb-14`}>
           <div className="grid gap-3 sm:grid-cols-2">

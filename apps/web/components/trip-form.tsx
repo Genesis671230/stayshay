@@ -41,11 +41,11 @@ export function TripForm({ trips, trip, night = false }: { trips: TripOption[]; 
   const option = trips.find((t) => t.name === to);
   const border = !!option?.border;
   // Suggested day: the Eve itself, the holiday Friday while it is still ahead, else tomorrow.
-  const suggested = !today ? "" : eve ? later("2026-12-31", today) : inSeason() ? later("2027-01-01", uaeDate(1)) : uaeDate(1);
+  const suggested = !today ? "" : option?.day && option.day >= today ? option.day : eve ? later("2026-12-31", today) : inSeason() ? later("2027-01-01", uaeDate(1)) : uaeDate(1);
   const date = eve ? suggested : f.date || suggested;
   const time = f.time || (eve ? "15:00" : option?.start ?? "08:00");
-  const ways = eve ? NIGHT : DAY;
-  const how = ways.includes(f.how) ? f.how : ways[eve ? 0 : { "Half day": 0, "Full day": 1, "Two days": 2 }[option?.length ?? "Full day"]];
+  const ways = eve ? NIGHT : (option?.ways ?? DAY);
+  const how = ways.includes(f.how) ? f.how : ways[eve || option?.ways ? 0 : { "Half day": 0, "Full day": 1, "Two days": 2 }[option?.length ?? "Full day"]];
   const dest = eve ? venue.name.trim() : to;
   const what = eve ? `${NYE} ride` : `Trip to ${to}`;
   const when = `${dayLabel(date, today)} ${time}`;

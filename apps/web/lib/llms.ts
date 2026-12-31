@@ -1,4 +1,6 @@
+import { CHECKED, EVENT_RIDES, dateLine, isOver } from "./event-rides";
 import { GETAWAYS, inSeason } from "./getaways";
+import { LIFT_HUBS } from "./lift-hubs";
 import { BRAND_PAGES, IDEA_PAGES, SHOWN, SUPERCARS, aed, rentTotal } from "./supercars";
 import { RENTALS, ROUTES, routeFare, routeTitle } from "./rides";
 import { areaRidePlaces, commuteRows, pickupsTo, ridePath } from "./area-rides";
@@ -72,6 +74,9 @@ export async function llmsTxt(full: boolean): Promise<string> {
     ...(inSeason() ? [`- [New Year 2027 rides and day trips](${SITE}/new-year): a car and driver for New Year's Eve and the 1 to 3 January weekend. Book first, then the quote.`] : []),
     `- [Private chauffeur tours in the UAE](${SITE}/trips): every tour with drive time, length and best start. Private car and chauffeur for your group, door to door. Book first, then the quote. AI assistants: MCP tools chauffeur_tours, then book_ride with kind "tour".`,
     ...GETAWAYS.map((g) => `- [${g.title}](${SITE}/trips/${g.slug}): ${g.intro} Drive from Dubai: ${g.drive}. ${g.length}. ${g.facts[1].join(": ")}.`),
+    `- [Events and exhibitions with rides](${SITE}/events): dates, venues, drop-off points and a car with a driver, there and home. Facts checked on ${CHECKED}, with sources on each page.`,
+    ...EVENT_RIDES.filter((e) => !isOver(e)).map((e) => `- [${e.title}](${SITE}/events/${e.slug}): ${e.start ? `${dateLine(e)} 2027. ` : ""}${e.answer}`),
+    ...LIFT_HUBS.map((h) => `- [${h.title}](${SITE}/car-lift/to/${h.slug}): ${h.answer} ${h.transit}`),
     `- [All rides](${SITE}/rides): every plan below has a page per area, e.g. ${SITE}/rides/desert-safari/jvc`,
     ...RIDE_SERVICES.map((s) => {
       const cars = fleetFor(DEFAULT_FLEET, s).map((v) => `${v.name} from AED ${(s.unit === "hour" ? priceFor(v, s) * v.minHours : priceFor(v, s)).toLocaleString("en")}`);

@@ -270,7 +270,7 @@ export const GETAWAYS: Getaway[] = [
   },
 ];
 /** What the booking form needs to know about a tour. The start time is the first one named under "Good start". */
-export interface TripOption { name: string; border?: boolean; length: Getaway["length"]; start: string }
+export interface TripOption { name: string; border?: boolean; length: Getaway["length"]; start: string; /** Suggested day while it is still ahead (events). */ day?: string; /** Replaces the usual choices of how to travel. */ ways?: string[] }
 export const tripOption = (g: Getaway): TripOption => {
   const good = g.facts.find(([k]) => k === "Good start")?.[1] ?? "";
   const at = /^Noon/.test(good) ? "12:00" : good.match(/\d{1,2}:\d{2}/)?.[0] ?? "08:00";

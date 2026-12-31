@@ -38,6 +38,7 @@ const FOR = [
   { photo: "/visuals/gen/terminal-arrivals.webp", title: "Airport", line: "Met inside arrivals", href: "/airport-pickup" },
   { photo: "/visuals/rides/fleet-stretch.webp", title: "Celebrations", line: "Stretch and large cars", href: "/rides/wedding-cars" },
   { photo: "/visuals/rides/chauffeur.webp", title: "Business", line: "A driver for the day or the team", href: "/rides/corporate-fleet" },
+  { photo: "/visuals/rides/night.webp", title: "Events", line: "Exhibitions, concerts and races", href: "/events" },
   { photo: "/visuals/trips/khor-fakkan.webp", title: "UAE tours", line: "Beaches, mountains and old towns", href: "/trips" },
   { photo: "/visuals/gen/highway-night.webp", title: "Another emirate", line: "City to city, one way or return", href: "/transfers" },
 ];
@@ -53,6 +54,7 @@ export default async function Page() {
     { href: "/transfers", name: "City to city", line: "Between emirates and airports" },
     { href: "/car-lift", name: "Monthly car lift", line: "To work and back, every working day" },
     { href: "/car-service", name: "Car with driver", line: "By the hour or the day" },
+    { href: "/events", name: "Events and exhibitions", line: "There on time, and home after" },
     { href: "/supercars", name: "Rent a supercar", line: "Lamborghini, Ferrari and Rolls-Royce day rates" },
     { href: "/car-rental", name: "Rent a car", line: "Drive yourself, by the day or month" },
     { href: "/flights", name: "Flight tracker", line: "See when it lands, then book the pick-up" },

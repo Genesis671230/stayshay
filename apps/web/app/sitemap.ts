@@ -4,7 +4,9 @@ import type { MetadataRoute } from "next";
 import { NEAR_ME, homesFor, nearMePath } from "@/lib/near-me";
 import { POSTS } from "@/lib/blog";
 import { ALL_GUIDES } from "@/lib/guides";
+import { EVENT_RIDES, isOver } from "@/lib/event-rides";
 import { GETAWAYS, inSeason } from "@/lib/getaways";
+import { LIFT_HUBS } from "@/lib/lift-hubs";
 import { IDEA_PAGES, SHOWN } from "@/lib/supercars";
 import { SERVICES } from "@/lib/services";
 import { HUBS, ROLES } from "@/lib/careers";
@@ -70,6 +72,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(inSeason() ? [page("/new-year", 0.9)] : []),
     page("/trips", 0.9, "weekly"),
     ...GETAWAYS.map((g) => page(`/trips/${g.slug}`, 0.8, "weekly")),
+    page("/events", 0.9, "weekly"),
+    ...EVENT_RIDES.map((e) => page(`/events/${e.slug}`, isOver(e) ? 0.4 : 0.8, "weekly")),
+    ...LIFT_HUBS.map((h) => page(`/car-lift/to/${h.slug}`, 0.8, "weekly")),
     page("/supercars", 0.9, "weekly"),
     ...IDEA_PAGES.map((p) => page(p.path, 0.8, "weekly")),
     ...SHOWN.map((c) => page(`/supercars/${c.slug}`, 0.7, "weekly")),

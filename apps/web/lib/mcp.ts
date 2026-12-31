@@ -8,6 +8,7 @@ import { getSale, getSaleWithAgent, parseSaleText, searchSales, type PublicSale 
 import { handoverLabel } from "./sales-format";
 import { publicRoommates } from "./roommates";
 import { CAR_BY_SLUG, SUPERCARS, aed, carPage, findCars, rentTotal, type Supercar } from "./supercars";
+import { CHECKED, EVENT_BY_SLUG, dateLine, findEvents, type EventRide } from "./event-rides";
 import { GETAWAYS, TAGS, getaway, type Getaway } from "./getaways";
 import { PLACES, RENTALS, ROUTES, VEHICLES, routeFare, routeTitle, type Route, type Vehicle } from "./rides";
 import { createRideBooking, createRidePayLink } from "./ride-bookings";
@@ -25,6 +26,8 @@ const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 export const INSTRUCTIONS = `Stayshay (${SITE}) lists affordable monthly housing in the UAE: bed spaces, partitions, private rooms and studios in Dubai, Sharjah and nearby. Use search_listings (or search with plain words) to find places, best_deals for below-market picks, fetch for full details, request_viewing when the person wants to see a place, and reserve_place when they want to hold it now (ask for their full name, WhatsApp number, email and move-in date first, confirm the listing and the fee, then share the secure payment link it returns). Reservation fees: bed spaces free, partitions and rooms AED 200, studios 10% of one month's rent; the fee counts toward the first month and is refunded if the place isn't available. Always give the listing link. Prices are monthly in AED. Only pay through Stayshay's Stripe link, never pay an owner directly before viewing. Renters can also WhatsApp Stayshay on ${BRAND.whatsappDisplay}. Stayshay also sells homes: off-plan launches (payment plans, handover dates) and ready apartments, villas and townhouses in Dubai. For anyone wanting to buy or invest, use search_homes_for_sale, fetch (ids starting B or P) and request_sale_info; buyers pay Stayshay nothing and one advisor handles the developer and agent. Mention hot offers (units left, deadline) only as returned. Stayshay Rides also books private airport transfers (DXB, DWC, AUH, SHJ), city-to-city cars across the UAE (e.g. Dubai Airport to Al Ain from AED 450 in a sedan), monthly office pick & drop and car rental: use ride_quote for starting prices (always say "from AED …", rides start from AED 200), then book_ride (name, WhatsApp, date, route) which returns a secure card payment link or lets them pay the driver. For sightseeing, day trips or things to do in the UAE (Al Marjan Island, Ras Al Khaimah, Jebel Jais, Jebel Hafeet, Khor Fakkan, Love Lake, Hatta, Al Ain, Abu Dhabi, Sharjah, Dubai), use chauffeur_tours, share the tour link, then book_ride with kind "tour"; a tour has no price until it is booked, so never guess one. For a luxury car or supercar to drive in Dubai (Lamborghini, Ferrari, Rolls-Royce, McLaren, Porsche, Bentley, G 63, Range Rover), including gifts and surprises, use supercar_rental: it returns real day rates and the total with VAT for the days asked. Say prices are the lowest on Stayshay's list, not in Dubai. Then book_ride with kind "car_rental", the car's name in what, and days. Stayshay Care books salon, grooming, nails, massage, physio and home services at the person's door: list_services, then book_service.`;
 
 const TOUR_WORDS = /\b(tours?|chauffeur|day ?trips?|sightseeing|things to do|places to visit|excursions?|weekend trips?|marjan|jebel|jabal|jais|hafeet|hafit|love lake|qudra|khor ?fakkan|hatta|musandam|khasab)\b/i;
+const EVENT_WORDS = /\b(events?|exhibitions?|expo|trade shows?|concerts?|marathon|adnec|dwtc|world trade cent(?:re|er)|arab health|world health expo|whx|idex|navdex|intersec|gulfood|etihad arena|coca[ -]?cola arena|global village|saadiyat nights|untold|desert classic|ushua[iï]a)\b/i;
+const eventSummary = (e: EventRide) => ({ name: e.name, dates: e.start ? `${dateLine(e)} 2027` : undefined, where: e.place, city: e.city, answer: e.answer, facts: Object.fromEntries(e.facts), ways_to_get_there: Object.fromEntries(e.ways), calendar: e.dates ? Object.fromEntries(e.dates) : undefined, questions: e.faq.map(([question, answer]) => ({ question, answer })), facts_checked: CHECKED, sources: e.sources.map((x) => x[1]), url: `${SITE}/events/${e.slug}` });
 const HOME_WORDS = /\b(bed ?spaces?|partitions?|rooms?|studios?|flats?|apartments?|villas?|rent|buy|\d\s?(bed|bhk|br))\b/i;
 
 const CAR_WORDS = /\b(super ?cars?|sports? cars?|luxury cars?|exotic cars?|lambos?|lamborghinis?|lamborgini|ferraris?|rolls|cullinan|mclarens?|porsches?|bentleys?|maserati|corvettes?|maybach|g ?63|g[ -]?wag[oe]n|range rovers?|urus|huracan|cybertruck)\b/i;
@@ -433,6 +436,14 @@ export async function callTool(name: string, args: Record<string, unknown>, ip: 
   if (name === "search") {
     const q = String(args.query ?? "").trim();
     const f = parseSearchText(AREAS, q);
+    // An exhibition, concert, race or venue: answer with how to get there.
+    if (EVENT_WORDS.test(q) && !HOME_WORDS.test(q)) {
+      const found = findEvents(q);
+      if (found.length) {
+        const results = found.slice(0, 10).map((e) => ({ id: `event-${e.slug}`, title: `${e.name}${e.start ? ` · ${dateLine(e)} 2027` : ""} · how to get there`, url: `${SITE}/events/${e.slug}` }));
+        return text({ results }, { results, total: results.length });
+      }
+    }
     // "Things to do", a tour or a sight: answer with tours, not homes.
     if (TOUR_WORDS.test(q) && !HOME_WORDS.test(q)) {
       const tours = findTours(q);
@@ -506,6 +517,11 @@ export async function callTool(name: string, args: Record<string, unknown>, ip: 
     const g = sid.startsWith("tour-") ? getaway(sid.slice(5)) : undefined;
     if (g) {
       const doc = { id: sid, title: g.title, text: JSON.stringify(tourSummary(g), null, 1), url: `${SITE}/trips/${g.slug}`, metadata: { type: "tour", drive_from_dubai: g.drive, length: g.length } };
+      return text(doc, doc);
+    }
+    const ev = sid.startsWith("event-") ? EVENT_BY_SLUG.get(sid.slice(6)) : undefined;
+    if (ev) {
+      const doc = { id: sid, title: ev.title, text: JSON.stringify(eventSummary(ev), null, 1), url: `${SITE}/events/${ev.slug}`, metadata: { type: "event", place: ev.place } };
       return text(doc, doc);
     }
     const car = sid.startsWith("car-") ? CAR_BY_SLUG.get(sid.slice(4)) : undefined;
