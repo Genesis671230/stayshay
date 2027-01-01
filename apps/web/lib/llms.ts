@@ -1,5 +1,6 @@
 import { CHECKED, EVENT_RIDES, dateLine, isOver } from "./event-rides";
 import { GETAWAYS, inSeason } from "./getaways";
+import { HIRES } from "./hire";
 import { LIFT_HUBS } from "./lift-hubs";
 import { BRAND_PAGES, IDEA_PAGES, SHOWN, SUPERCARS, aed, rentTotal } from "./supercars";
 import { RENTALS, ROUTES, routeFare, routeTitle } from "./rides";
@@ -77,6 +78,7 @@ export async function llmsTxt(full: boolean): Promise<string> {
     `- [Events and exhibitions with rides](${SITE}/events): dates, venues, drop-off points and a car with a driver, there and home. Facts checked on ${CHECKED}, with sources on each page.`,
     ...EVENT_RIDES.filter((e) => !isOver(e)).map((e) => `- [${e.title}](${SITE}/events/${e.slug}): ${e.start ? `${dateLine(e)} 2027. ` : ""}${e.answer}`),
     ...LIFT_HUBS.map((h) => `- [${h.title}](${SITE}/car-lift/to/${h.slug}): ${h.answer} ${h.transit}`),
+    ...HIRES.map((h) => `- [${h.title}](${SITE}/hire/${h.slug}): ${h.answer}`),
     `- [All rides](${SITE}/rides): every plan below has a page per area, e.g. ${SITE}/rides/desert-safari/jvc`,
     ...RIDE_SERVICES.map((s) => {
       const cars = fleetFor(DEFAULT_FLEET, s).map((v) => `${v.name} from AED ${(s.unit === "hour" ? priceFor(v, s) * v.minHours : priceFor(v, s)).toLocaleString("en")}`);

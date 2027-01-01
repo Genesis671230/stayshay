@@ -39,6 +39,9 @@ export function TripForm({ trips, trip, night = false }: { trips: TripOption[]; 
 
   const eve = to === NYE;
   const option = trips.find((t) => t.name === to);
+  const asks = eve || !!option?.askTo;
+  const sizes = option?.people ?? PEOPLE;
+  const size = sizes.includes(f.people) ? f.people : sizes[0];
   const border = !!option?.border;
   // Suggested day: the Eve itself, the holiday Friday while it is still ahead, else tomorrow.
   const suggested = !today ? "" : option?.day && option.day >= today ? option.day : eve ? later("2026-12-31", today) : inSeason() ? later("2027-01-01", uaeDate(1)) : uaeDate(1);
@@ -46,18 +49,18 @@ export function TripForm({ trips, trip, night = false }: { trips: TripOption[]; 
   const time = f.time || (eve ? "15:00" : option?.start ?? "08:00");
   const ways = eve ? NIGHT : (option?.ways ?? DAY);
   const how = ways.includes(f.how) ? f.how : ways[eve || option?.ways ? 0 : { "Half day": 0, "Full day": 1, "Two days": 2 }[option?.length ?? "Full day"]];
-  const dest = eve ? venue.name.trim() : to;
-  const what = eve ? `${NYE} ride` : `Trip to ${to}`;
+  const dest = asks ? venue.name.trim() : option?.what ? "" : to;
+  const what = eve ? `${NYE} ride` : (option?.what ?? `Trip to ${to}`);
   const when = `${dayLabel(date, today)} ${time}`;
-  const note = [`${f.people} ${f.people === "1" ? "person" : "people"}`, how, ...extras, border && `Passports: ${f.nations || "not given"}`, border && "Needs a car allowed into Oman"].filter(Boolean).join(". ");
-  const message = [`Hi Stayshay, I'd like to book: ${what}`, `Pick-up: ${from.name}`, eve && `Going to: ${dest}`, `When: ${when}`, note].filter(Boolean).join("\n");
+  const note = [`${size} ${size === "1" ? "person" : "people"}`, how, ...extras, border && `Passports: ${f.nations || "not given"}`, border && "Needs a car allowed into Oman"].filter(Boolean).join(". ");
+  const message = [`Hi Stayshay, I'd like to book: ${what}`, `Pick-up: ${from.name}`, asks && `Going to: ${dest}`, `When: ${when}`, note].filter(Boolean).join("\n");
   const err = state.errors ?? {};
   const alert = (t?: string) => t && <p role="alert" className="mt-1 text-[14px] text-[#b3380c]">{t}</p>;
   const shell = "scroll-mt-24 rounded-[16px] bg-white p-4 text-ink shadow-[0_8px_24px_rgb(11_42_31/0.10)]";
 
   const people = (
-    <PickField label="People" value={f.people} onChange={(e) => setF({ ...f, people: e.target.value })}>
-      {PEOPLE.map((x) => <option key={x}>{x}</option>)}
+    <PickField label="People" value={size} onChange={(e) => setF({ ...f, people: e.target.value })}>
+      {sizes.map((x) => <option key={x}>{x}</option>)}
     </PickField>
   );
 
@@ -65,9 +68,9 @@ export function TripForm({ trips, trip, night = false }: { trips: TripOption[]; 
     setState({ busy: true });
     const body = {
       ...who, mode: "rental", what, from: from.name, to: dest, date, time, driver: true, duration: how, note,
-      passengers: parseInt(f.people, 10) || 13,
+      passengers: parseInt(size.replace(/^More than /, ""), 10) || 13,
       ...(from.lat != null ? { fromAt: { lat: from.lat, lng: from.lng } } : {}),
-      ...(eve && venue.lat != null ? { toAt: { lat: venue.lat, lng: venue.lng } } : {}),
+      ...(asks && venue.lat != null ? { toAt: { lat: venue.lat, lng: venue.lng } } : {}),
       page: location.pathname,
     };
     const r = await fetch("/api/ride", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
@@ -108,7 +111,7 @@ export function TripForm({ trips, trip, night = false }: { trips: TripOption[]; 
         if (step === 2) return void send();
         const errors: Record<string, string> = {};
         if (!from.name.trim()) errors.from = "Add your pick-up";
-        if (eve && !dest) errors.to = "Add where you are going";
+        if (asks && !dest) errors.to = "Add where you are going";
         if (Object.keys(errors).length) return setState({ errors });
         trackClick("trip_form", what);
         setState({});
@@ -128,9 +131,9 @@ export function TripForm({ trips, trip, night = false }: { trips: TripOption[]; 
             <PlaceInput label="Pick-up" value={from} onChange={setFrom} locate placeholder="Home, hotel or airport" />
             {alert(err.from)}
           </div>
-          {eve && (
+          {asks && (
             <div>
-              <PlaceInput label="Going to" value={venue} onChange={setVenue} near={from} placeholder="Restaurant, hotel or area" />
+              <PlaceInput label="Going to" value={venue} onChange={setVenue} near={from} placeholder={eve ? "Restaurant, hotel or area" : "Office, venue or area"} />
               {alert(err.to)}
             </div>
           )}
@@ -147,14 +150,14 @@ export function TripForm({ trips, trip, night = false }: { trips: TripOption[]; 
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Anything else we should plan for">
             {EXTRAS.map((x) => <Choice key={x} on={extras.includes(x)} onClick={() => setExtras(extras.includes(x) ? extras.filter((y) => y !== x) : [...extras, x])}>{x}</Choice>)}
           </div>
-          <button type="submit" data-track="trip_next" className={`${mainButton} ${onWhite}`}>{border ? "Ask for this trip" : eve ? "Book your ride" : "Book this trip"}</button>
+          <button type="submit" data-track="trip_next" className={`${mainButton} ${onWhite}`}>{border ? "Ask for this trip" : eve ? "Book your ride" : (option?.cta ?? "Book this trip")}</button>
         </div>
       ) : (
         <div className="grid gap-2">
           <div className="step-in flex items-start justify-between gap-3 rounded-[12px] bg-[#f3f6f4] p-4">
             <div className="min-w-0">
               <p className="text-[16px] font-semibold leading-snug">{what}</p>
-              <p className="mt-1 text-[14px] leading-snug text-ink-2">{from.name}{eve ? ` to ${dest}` : ""}. {when}. {how}.</p>
+              <p className="mt-1 text-[14px] leading-snug text-ink-2">{from.name}{asks ? ` to ${dest}` : ""}. {when}. {how}.</p>
             </div>
             <button type="button" onClick={() => (setState({}), setStep(1))} className="-my-3 h-11 shrink-0 text-[14px] font-semibold underline underline-offset-4">Change</button>
           </div>

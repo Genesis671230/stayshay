@@ -64,7 +64,7 @@ export async function POST(req: Request) {
     from: s("from"),
     to: s("to"),
     vehicle,
-    passengers: Math.min(20, Math.max(1, Number(b.passengers) || 1)),
+    passengers: Math.min(60, Math.max(1, Number(b.passengers) || 1)),
     bags: Math.min(20, Math.max(0, Number(b.bags) || 0)),
     flight: s("flight", 12).toUpperCase(),
     estimateAed: estimate,

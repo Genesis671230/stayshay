@@ -1,3 +1,4 @@
+import { HIRES } from "@/lib/hire";
 import { SupplierRail } from "@/components/supplier-rail";
 import { liveSuppliers } from "@/lib/suppliers";
 import { cityMetadata } from "@/lib/city";
@@ -53,6 +54,7 @@ export default async function Page() {
     { href: "/airport-pickup", name: "Airport pick-up", line: "Met in arrivals, with your flight followed" },
     { href: "/transfers", name: "City to city", line: "Between emirates and airports" },
     { href: "/car-lift", name: "Monthly car lift", line: "To work and back, every working day" },
+    ...HIRES.map((h) => ({ href: `/hire/${h.slug}`, name: h.name, line: h.line })),
     { href: "/car-service", name: "Car with driver", line: "By the hour or the day" },
     { href: "/events", name: "Events and exhibitions", line: "There on time, and home after" },
     { href: "/supercars", name: "Rent a supercar", line: "Lamborghini, Ferrari and Rolls-Royce day rates" },
