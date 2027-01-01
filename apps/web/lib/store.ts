@@ -321,7 +321,12 @@ export async function addLead(kind: LeadKind, data: Record<string, unknown> & { 
   const refCode = extra.refCode ?? (await refCodeFromRequest());
   const src = extra.src ?? (await srcFromRequest());
   const rec: LeadRecord = { id: randomUUID().slice(0, 8), kind, status: "new", createdAt: now, updatedAt: now, nextFollowUpAt: new Date(Date.now() + 10 * 60_000).toISOString(), name: data.name, phone: data.phone, source: "web", data, ...extra, refCode, src };
-  await updateJson<LeadRecord[]>("leads.json", [], (all) => [rec, ...all].slice(0, 5000));
+  // A full disk must not lose a customer: the alert goes out first, then the error reaches the form.
+  await updateJson<LeadRecord[]>("leads.json", [], (all) => [rec, ...all].slice(0, 5000)).catch(async (e) => {
+    const { esc, sendTelegram } = await import("./telegram");
+    await sendTelegram(`🆘 <b>LEAD NOT SAVED (${esc(String((e as NodeJS.ErrnoException).code ?? "error"))})</b>\n${esc(rec.name)} · +${esc(String(rec.phone ?? "").replace(/\D/g, ""))} · ${esc(kind)}\nAnswer from here, it is not in admin.`, { urgent: true }).catch(() => {});
+    throw e;
+  });
   void import("./lead-alert").then((m) => m.leadAlert(rec)).catch(() => {});
   // Conversion log: every form lead with what it was for and the page it came from.
   const page = typeof data.page === "string" && data.page.startsWith("/") ? data.page : await pageFromRequest();

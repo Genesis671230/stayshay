@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
-import { readLeads, updateLead, type LeadRecord } from "@/lib/store";
+import { statfs } from "node:fs/promises";
+import { DATA_DIR, readLeads, updateLead, type LeadRecord } from "@/lib/store";
 import { dueAt, FIRST_REPLY_MIN } from "@/lib/followup";
 import { esc, sendTelegram } from "@/lib/telegram";
 import { SITE } from "@/lib/seo";
@@ -18,6 +19,20 @@ const rideReply = (b: RideBooking) => {
     "Shall I confirm it for you?",
   ].join(" ");
 };
+
+/** Jan 1 2027: the disk filled up and nothing could be saved for 16 hours. Warn while there is still room, every 6 hours. */
+const LOW_DISK_MB = 1500;
+let diskWarnedAt = 0;
+async function checkDisk(now: number, dry: boolean): Promise<number | null> {
+  const s = await statfs(DATA_DIR).catch(() => null);
+  if (!s) return null;
+  const free = Math.round((s.bavail * s.bsize) / 1048576);
+  if (free < LOW_DISK_MB && !dry && now - diskWarnedAt > 6 * 3_600_000) {
+    diskWarnedAt = now;
+    await sendTelegram(`🆘 <b>Server disk almost full: ${free} MB left</b>\nWhen it is full, logins, leads and ride requests cannot be saved.`, { urgent: true }).catch(() => {});
+  }
+  return free;
+}
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +58,7 @@ export async function POST(req: Request) {
   if (!allowed(req)) return NextResponse.json({ ok: false }, { status: 401 });
   const dry = new URL(req.url).searchParams.get("dry") === "1";
   const now = Date.now();
+  const freeMb = await checkDisk(now, dry);
   const leads = await readLeads();
 
   const unanswered = leads.filter(
@@ -95,5 +111,5 @@ export async function POST(req: Request) {
       for (const l of due) await updateLead(l.id, { dueAlertFor: l.nextFollowUpAt ?? undefined });
     }
   }
-  return NextResponse.json({ ok: true, unanswered: unanswered.length, rides: rides.length, due: due.length, digest });
+  return NextResponse.json({ ok: true, unanswered: unanswered.length, rides: rides.length, due: due.length, digest, freeMb });
 }

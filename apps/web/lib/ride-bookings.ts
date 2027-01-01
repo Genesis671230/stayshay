@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { adFromRequest, readJson, refCodeFromRequest, srcFromRequest, updateJson } from "./store";
-import { esc, notify } from "./telegram";
+import { esc, notify, sendTelegram } from "./telegram";
 import { bookingKeyOk } from "./booking-link";
 import { SITE } from "./seo";
 import { rideSummary } from "./ride-format";
@@ -25,8 +25,12 @@ export async function createRideBooking(i: RideInput): Promise<RideBooking> {
   const now = new Date().toISOString();
   const [src, refCode, ad] = await Promise.all([srcFromRequest().catch(() => null), refCodeFromRequest().catch(() => null), adFromRequest().catch(() => null)]);
   const b: RideBooking = { ...i, id: `T${randomUUID().replace(/-/g, "").slice(0, 7).toUpperCase()}`, status: "new", createdAt: now, updatedAt: now, src, refCode, ad, key: randomUUID().replace(/-/g, "").slice(0, 16) };
-  await updateJson<RideBooking[]>(FILE, [], (all) => [b, ...all].slice(0, 10000));
   const digits = b.phone.replace(/\D/g, "");
+  // A full disk must not lose a customer: the alert goes out first, then the error reaches the form.
+  await updateJson<RideBooking[]>(FILE, [], (all) => [b, ...all].slice(0, 10000)).catch(async (e) => {
+    await sendTelegram(`🆘 <b>RIDE NOT SAVED (${esc(String((e as NodeJS.ErrnoException).code ?? "error"))})</b>\n${esc(b.name)} · +${esc(digits)}\n${esc(rideSummary(b))}\nAnswer from here, it is not in admin.`, { urgent: true }).catch(() => {});
+    throw e;
+  });
   notify(
     [
       `🚗 <b>RIDE BOOKING ${b.id}</b>${b.src ? ` · from ${esc(b.src)}` : ""} · via ${b.channel}`,

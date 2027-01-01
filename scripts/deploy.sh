@@ -29,7 +29,14 @@ ssh "$HOST" 'set -e
   #   cd apps/web && mv .next .next-bad && mv .next-prev .next && pm2 restart stayshay
   W=apps/web
   rm -rf $W/.next-new $W/.next-prev
-  mkdir -p $W/.next-new && { [ -d $W/.next/cache ] && cp -r $W/.next/cache $W/.next-new/cache || true; }
+  # The resized-photo cache (3 GB, 60,000 folders) is moved at the swap, never copied: two copies filled the disk on
+  # Jan 1 2027, so logins, leads and visit logs could not be saved. Thumbnails older than 21 days are remade on demand.
+  IMG=$W/.next/cache/images
+  [ -d $IMG ] && find $IMG -mindepth 1 -maxdepth 1 -type d -mtime +21 -exec rm -rf {} + || true
+  FREE=$(df -Pm / | awk "NR==2{print \$4}")
+  [ "$FREE" -ge 2000 ] || { echo "only ${FREE} MB free on the server, not deploying"; exit 1; }
+  mkdir -p $W/.next-new/cache
+  [ -d $W/.next/cache ] && find $W/.next/cache -mindepth 1 -maxdepth 1 ! -name images -exec cp -r {} $W/.next-new/cache/ \; || true
   # Two steps, so the compiler gives its memory back before the 1,100 pages are prepared (one step was killed for
   # memory twice on Dec 28). The restart frees what the running site has piled up over the day.
   pm2 restart stayshay --update-env > /dev/null
@@ -42,6 +49,7 @@ ssh "$HOST" 'set -e
   [ $B -eq 0 ] || { tail -30 /tmp/stayshay-build.log; rm -rf $W/.next-new; echo "build failed ($B); live site untouched"; exit 1; }
   [ -f $W/.next-new/BUILD_ID ] || { echo "build produced no BUILD_ID, not swapping"; exit 1; }
   { [ -d $W/.next ] && mv $W/.next $W/.next-prev || true; } && mv $W/.next-new $W/.next
+  [ -d $W/.next-prev/cache/images ] && [ ! -e $W/.next/cache/images ] && mv $W/.next-prev/cache/images $W/.next/cache/images || true
   pm2 restart stayshay --update-env > /dev/null
   sleep 4
   curl -s -o /dev/null -w "local: %{http_code}\n" http://127.0.0.1:3210/
