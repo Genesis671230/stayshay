@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Asked, PhotoHero, PhotoRail, Section, Steps, WaLine } from "@/components/blocks";
 import { CareOrder } from "@/components/care-order";
@@ -12,6 +13,7 @@ import { Icon } from "@/components/ui";
 import { WorkShowcase } from "@/components/work-showcase";
 import { inSiteCity } from "@/lib/city";
 import { SITE, breadcrumbLd, faqLd, clip } from "@/lib/seo";
+import { SERVICE_DEEP } from "@/lib/service-deep";
 import { SERVICES, SERVICE_BY_SLUG, childrenOf, serviceMessage } from "@/lib/services";
 import { liveSuppliers } from "@/lib/suppliers";
 
@@ -22,12 +24,13 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const s = SERVICE_BY_SLUG.get((await params).slug);
   if (!s) return {};
+  const d = SERVICE_DEEP[s.slug];
   return inSiteCity({
-    title: s.h1,
-    description: clip(s.answer),
+    title: d?.title ?? s.h1,
+    description: d?.description ?? clip(s.answer),
     keywords: s.keywords,
     alternates: { canonical: `/services/${s.slug}` },
-    openGraph: { title: s.h1, description: s.answer, images: [s.photo] },
+    openGraph: { title: d?.title ?? s.h1, description: d?.description ?? s.answer, images: [s.photo] },
   });
 }
 
@@ -37,6 +40,7 @@ const short = (h1: string) => h1.split(/[:(,]/)[0].trim();
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const s = SERVICE_BY_SLUG.get((await params).slug);
   if (!s) notFound();
+  const d = SERVICE_DEEP[s.slug];
   const care = s.group === "care";
   const parent = s.parent ? SERVICE_BY_SLUG.get(s.parent) : undefined;
   const crumbs: [string, string][] = [["Home", "/"], ["Services", "/services"], ...(parent ? [[parent.name, `/services/${parent.slug}`] as [string, string]] : []), [s.name, `/services/${s.slug}`]];
@@ -71,8 +75,8 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           </Section>
         )}
         <SupplierRail items={pros} title="Who can come to you" />
-        <Section title="How the visit goes">
-          <Steps items={["Choose what you need, where and when.", "We confirm who is coming and the price on WhatsApp.", "They come to you. You pay after you agree."]} />
+        <Section title={d ? "How it works" : "How the visit goes"}>
+          <Steps items={d?.steps ?? ["Choose what you need, where and when.", "We confirm who is coming and the price on WhatsApp.", "They come to you. You pay after you agree."]} />
         </Section>
         <Section title="What is included">
           <ul className="mt-4 grid max-w-[900px] gap-x-8 gap-y-3 text-[16px] leading-snug sm:grid-cols-2">
@@ -83,6 +87,33 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           <p className="mt-6 max-w-[760px] text-[16px] leading-relaxed text-ink-2"><CityText>{s.answer}</CityText></p>
           <a href="#order" data-track="service_book_again" className="mt-6 inline-flex h-[52px] items-center rounded-[12px] bg-brand px-7 text-[16px] font-bold text-white hover:bg-brand-deep">Book this visit</a>
         </Section>
+        {d?.cost && (
+          <Section title={d.cost.title} track="service_cost">
+            <dl className="mt-4 max-w-[760px] border-b border-line">
+              {d.cost.rows.map(([what, price, time]) => (
+                <div key={what} className="border-t border-line py-3.5 text-[16px] md:flex md:items-baseline md:justify-between md:gap-6">
+                  <dt>{what}</dt>
+                  <dd className="mt-0.5 md:mt-0 md:shrink-0 md:text-right"><b>{price}</b>{time && <span className="block text-[14px] text-ink-2">{time}</span>}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-3 max-w-[760px] text-[14px] leading-relaxed text-ink-2">These are market ranges, not our quote. Source: <a href={d.cost.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{d.cost.source}</a>, read 2 January 2027. Your price depends on your home and the materials you choose.</p>
+          </Section>
+        )}
+        {d && (
+          <>
+            <Section title={d.choose.title}>
+              <dl className="mt-4 max-w-[760px] border-b border-line">
+                {d.choose.rows.map(([k, v]) => <div key={k} className="border-t border-line py-3.5 text-[16px]"><dt className="font-bold">{k}</dt><dd className="mt-1 leading-relaxed text-ink-2">{v}</dd></div>)}
+              </dl>
+            </Section>
+            <Section title={d.check.title}>
+              <ul className="mt-4 grid max-w-[900px] gap-x-8 gap-y-3 text-[16px] leading-snug sm:grid-cols-2">
+                {d.check.items.map((x) => <li key={x} className="flex items-start gap-2.5"><Icon name="check" size={18} className="mt-0.5 shrink-0 text-brand" /> {x}</li>)}
+              </ul>
+            </Section>
+          </>
+        )}
         {s.group === "interiors" && <WorkShowcase service={s.slug} className="mt-16" />}
         <Section title="Before you book">
           <Asked faq={s.faq} />
@@ -91,6 +122,11 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         <Section title={siblings.length ? "People also book" : "More services"} more={["See all", care ? "/care" : "/services"]} track="service_related">
           <PhotoRail items={related.map(card)} />
         </Section>
+        {d && (
+          <Section title="Next step" track="service_next">
+            <div className="mt-4 flex flex-wrap gap-2">{d.links.map(([t, u]) => <Link key={u} href={u} className="inline-flex min-h-11 items-center rounded-[12px] border border-line px-4 text-[14px] font-semibold hover:border-brand">{t}</Link>)}</div>
+          </Section>
+        )}
         <WaLine text={serviceMessage(s)} />
       </main>
       <Footer />

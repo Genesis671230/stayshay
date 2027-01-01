@@ -23,10 +23,34 @@ export interface Collection {
   keywords: string[];
   match: (l: Listing) => boolean;
   faq: [string, string][];
+  /** Only Dubai homes, so the headline keeps "in Dubai" for every visitor. */
+  dubai?: boolean;
 }
 
 const female = (l: Listing) => l.gender === "female" || /\b(ladies|lady|female|women|girls?)\b/.test(text(l));
 const male = (l: Listing) => l.gender === "male" || /\b(bachelors?|gents|men|male|boys?)\b/.test(text(l));
+
+/** "Partitions under AED 1,000 a month in Dubai": live homes at or below a budget, cheapest first. */
+function budget(slug: string, max: number, types: ListingType[], photo: string): Collection {
+  const m = `AED ${max.toLocaleString("en-US")}`;
+  return {
+    slug,
+    photo,
+    types,
+    dubai: true,
+    pattern: `{Type} under ${m} a month in Dubai`,
+    h1: `Homes under ${m} a month in Dubai`,
+    title: `Homes under ${m} a month in Dubai`,
+    description: "Cheapest first, with the deposit and bills shown on each one.",
+    intro: `Every place here is ${m} a month or less. Before you choose, add the deposit and the bills: a place with bills included can cost less than a cheaper one without.`,
+    keywords: types.flatMap((t) => [`${t.replace("_", " ")} dubai monthly ${max}`, `cheap ${t.replace("_", " ")} dubai`]),
+    match: (l) => l.city === "Dubai" && l.priceAed <= max,
+    faq: [
+      [`What do I need on the first day besides ${m}?`, "The first month and the deposit, which is shown on each listing. Ask if water, electricity, AC and internet are in the rent."],
+      ["How do I get a lower rent?", "Look one or two metro stops further out, share with one more person, or ask for a lower rent if you stay longer. Tell us your budget and we send homes that fit."],
+    ],
+  };
+}
 
 export const COLLECTIONS: Collection[] = [
   {
@@ -125,6 +149,29 @@ export const COLLECTIONS: Collection[] = [
     keywords: ["couple partition Dubai", "room for couple Dubai", "couple room monthly Dubai", "studio for couple Dubai"],
     match: (l) => l.occupancy === "couple" || /\bcouples?\b/.test(text(l)) || l.type === "studio",
     faq: [["Can couples rent a partition in Dubai?", "Many places accept couples. Check the listing's rules and ask about the building's policy at the viewing."]],
+  },
+  // By budget and by kind: what people add to the search ("monthly 1000", "loft partition"). Added 2 Jan 2027.
+  budget("under-800", 800, ["bed_space"], "/photos/bed-space.jpg"),
+  budget("under-1000", 1000, ["bed_space", "partition"], "/photos/partition.jpg"),
+  budget("under-1500", 1500, ["partition", "room"], "/photos/partition.jpg"),
+  budget("under-2000", 2000, ["room"], "/photos/room.jpg"),
+  budget("under-3000", 3000, ["room", "studio"], "/photos/studio.jpg"),
+  {
+    slug: "loft",
+    photo: "/photos/partition.jpg",
+    dubai: true,
+    pattern: "Loft {type} in Dubai",
+    types: ["partition"],
+    h1: "Loft partitions in Dubai",
+    title: "Loft partitions in Dubai",
+    description: "Partitions with a raised bed and floor space below, by the month, with rent, deposit and bills shown.",
+    intro: "A loft partition has the bed up high and free floor below for a desk, a rail or a chair. You get more usable space for a rent close to a normal partition.",
+    keywords: ["loft partition dubai", "loft partition in karama", "loft partition for rent"],
+    match: (l) => l.city === "Dubai" && /\bloft/.test(text(l)),
+    faq: [
+      ["What is a loft partition?", "A partition where the bed is on a raised platform, with a ladder or steps, and the floor below stays free for your things."],
+      ["What should I check before I take one?", "Climb up at the viewing. Check the height above the bed, how steady the ladder is, and whether the AC reaches the top. Ask where your suitcase goes."],
+    ],
   },
 ];
 

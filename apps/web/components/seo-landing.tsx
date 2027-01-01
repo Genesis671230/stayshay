@@ -14,6 +14,7 @@ import { MatchRequest } from "./match-request";
 import { AskDrawer } from "./ask-drawer";
 import { HomesList } from "./homes-list";
 import { RoomFunnel } from "./room-funnel";
+import { COLLECTIONS } from "@/lib/collections";
 import { nearMeForType, nearMePath } from "@/lib/near-me";
 import { RENT_TYPES, breadcrumbLd, faqLd, itemListLd, liveAreas, priceStats, rentPath } from "@/lib/seo";
 
@@ -41,6 +42,8 @@ export function SeoLanding({
   crumbs,
   faq,
   photo,
+  asked = 0,
+  dubai = false,
 }: {
   all: Listing[];
   listings: Listing[];
@@ -53,6 +56,10 @@ export function SeoLanding({
   faq: [string, string][];
   /** Hero photo override (metro and collection pages). */
   photo?: string;
+  /** Renters who asked for this kind of home here and are still looking. Shown to owners from 3 up. */
+  asked?: number;
+  /** The list holds only Dubai homes: keep the city in the headline. */
+  dubai?: boolean;
 }) {
   const stats = priceStats(listings);
   const busiest = liveAreas(all.filter((l) => !type || l.type === type)).slice(0, 16);
@@ -61,6 +68,8 @@ export function SeoLanding({
 
   const lead = intro.split(/(?<=[.!?])\s+/)[0];
   const own = type === "studio";
+  const needs = type ? COLLECTIONS.filter((c) => c.types.includes(type) && all.some((l) => l.type === type && c.match(l))) : [];
+  const label = type ? TYPE_LABEL_PLURAL[type] : "Homes";
   const searchHref = `/search?${new URLSearchParams({ ...(type && { type }), ...(area && { area: area.slug }), view: "map" })}`;
   const matchProps = { type: type && type !== "roommate" ? type : undefined, area: area?.slug, areaName: area?.name };
   // Every place of this page's type/area (not just the first 48), so card badges ("x% below area") use the right medians.
@@ -82,7 +91,7 @@ export function SeoLanding({
               </span>
             ))}
           </nav>
-          <h1 className="font-display pt-4 text-[26px] leading-[1.12] text-ink md:pt-3 md:text-[40px]">{area ? h1 : cityText(h1, "")}</h1>
+          <h1 className="font-display pt-4 text-[26px] leading-[1.12] text-ink md:pt-3 md:text-[40px]">{area || dubai ? h1 : cityText(h1, "")}</h1>
           <p className="mb-3 mt-1 text-[15px] text-ink-2 md:mb-5">
             {stats ? `${stats.count} live now, from ${aed(stats.min)} a month` : homes.length ? "None live here today. These are close by." : "None live here today. Tell us what you need and we’ll look."}
           </p>
@@ -129,12 +138,41 @@ export function SeoLanding({
             </div>
           </section>
 
+          {needs.length > 0 && (
+            <section className="mt-10" data-track-section="rent_needs">
+              <h2 className="text-[18px] font-bold">{label} by budget and need</h2>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {needs.map((c) => (
+                  <Link key={c.slug} href={`${rentPath(type!)}/${c.slug}`} className="inline-flex h-11 items-center rounded-full border border-line px-4 text-[14px] hover:border-ink">
+                    {c.slug.startsWith("under-") ? `Under ${aed(Number(c.slug.slice(6)))}` : c.slug.replace(/-/g, " ").replace(/^\w/, (x) => x.toUpperCase())}
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {area && asked >= 3 && (
+            <section className="mt-10 rounded-[16px] bg-surface p-5" data-track-section="rent_owner_ask">
+              <h2 className="text-[18px] font-bold">Do you have {type ? `a ${TYPE_LABEL[type].toLowerCase()}` : "a home"} in {area.name}?</h2>
+              <p className="mt-1 text-[16px] leading-relaxed text-ink-2">{asked} renters asked us for one here and are still looking. Listing is free.</p>
+              <Link href="/wanted" className="mt-3 inline-flex h-11 items-center text-[16px] font-semibold underline underline-offset-4">See what they need</Link>
+            </section>
+          )}
+
           {area && !type && <AreaData area={area} />}
 
           <RoomFunnel all={all} listings={listings} type={type} area={area} />
 
           <div className="max-w-[820px]">
             <Faq faq={faq} />
+            <section className="mt-10" data-track-section="rent_move_help">
+              <h2 className="text-[18px] font-bold">Moving in or out?</h2>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {([["Move your things", "/services/movers"], ["Clean before you move in", "/services/deep-cleaning"], ["Move-out cleaning and paint", "/services/move-out-package"], ["Weekly cleaning for shared flats", "/services/shared-flat-cleaning"]] as const).map(([t, u]) => (
+                  <Link key={u} href={u} className="inline-flex h-11 items-center rounded-full border border-line px-4 text-[14px] hover:border-ink">{t}</Link>
+                ))}
+              </div>
+            </section>
             <p className="mt-10 text-[13.5px] leading-relaxed text-muted">{intro}</p>
           </div>
         </div>

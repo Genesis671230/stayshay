@@ -169,7 +169,7 @@ const BASE: Project[] = [
       { img: p("villa-pinea", "terrace"), caption: "Infinity pool and terrace" },
       { img: p("villa-pinea", "rooftop"), caption: "Rooftop retreat" },
     ],
-    services: ["villa-renovation", "interior-design", "furnishing", "curtains-blinds"],
+    services: ["bathroom-renovation", "villa-renovation", "interior-design", "furnishing", "curtains-blinds"],
   },
   {
     slug: "villa-ambra",
@@ -205,7 +205,7 @@ const BASE: Project[] = [
       { img: p("villa-ambra", "wardrobe"), caption: "Walk-in wardrobe" },
       { img: p("villa-ambra", "marina"), caption: "The view from the terrace" },
     ],
-    services: ["interior-design", "renovation", "furnishing", "holiday-home-setup"],
+    services: ["kitchen-renovation", "interior-design", "renovation", "furnishing", "holiday-home-setup"],
   },
   {
     slug: "dhg-properties-office",

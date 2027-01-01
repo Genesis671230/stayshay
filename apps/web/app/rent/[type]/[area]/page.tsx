@@ -4,6 +4,7 @@ import { AREA_BY_SLUG, TYPE_LABEL_PLURAL } from "@stayshay/core";
 import { SeoLanding } from "@/components/seo-landing";
 import { byPrice } from "@/lib/guide-homes";
 import { getAllListings } from "@/lib/store";
+import { getWanted } from "@/lib/wanted";
 import { COLLECTION_BY_SLUG, type Collection } from "@/lib/collections";
 import { DEMAND_AREAS, DEMAND_TYPES, TYPE_BY_SLUG, TYPE_KEYWORDS, ctrDescription, ctrTitle, landingFaq, placeName, priceStats, rentPath, typeTitle, clip } from "@/lib/seo";
 
@@ -81,6 +82,7 @@ export default async function RentTypeAreaPage({ params }: { params: Promise<{ t
         listings={listings}
         type={col.type}
         photo={col.c.photo}
+        dubai={col.c.dubai}
         eyebrow={`${label} · ${col.c.slug.replace(/-/g, " ")}`}
         h1={named(col.c, col.type)}
         intro={col.c.intro}
@@ -95,12 +97,14 @@ export default async function RentTypeAreaPage({ params }: { params: Promise<{ t
   const all = await getAllListings();
   const listings = all.filter((l) => l.type === type && l.areaSlug === area.slug).sort(byPrice);
   const label = TYPE_LABEL_PLURAL[type];
+  const asked = (await getWanted()).filter((w) => w.types.includes(type) && w.areaSlugs.includes(area.slug)).length;
   return (
     <SeoLanding
       all={all}
       listings={listings}
       type={type}
       area={area}
+      asked={asked}
       eyebrow={`${area.name} · ${area.emirate}`}
       h1={typeTitle(type, area)}
       intro={`Monthly ${label.toLowerCase()} in ${area.name}${area.nearMetro ? `, close to ${area.nearMetro} metro` : ""}. See the real rent, deposit and bills, then book a viewing on WhatsApp. Free for renters.`}
