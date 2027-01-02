@@ -32,7 +32,7 @@ function stats(ls: Listing[]) {
     median: median(p),
     min: Math.min(...p),
     bills: pct(ls.filter((l) => l.billsIncluded).length, ls.length),
-    noDeposit: pct(ls.filter((l) => l.deposit === 0).length, ls.length),
+    noDeposit: pct(ls.filter((l) => l.deposit === 0 && !l.termsAsk).length, ls.length),
   };
 }
 

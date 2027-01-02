@@ -118,7 +118,7 @@ export const COLLECTIONS: Collection[] = [
     description: "Move in without a deposit: bed spaces, partitions, rooms and studios in Dubai that ask for no security deposit. Live monthly prices.",
     intro: "Places that don't ask for a security deposit, so you only need the first month's rent to move in.",
     keywords: ["no deposit room Dubai", "bed space without deposit Dubai", "partition no deposit", "move in without deposit Dubai"],
-    match: (l) => !l.deposit,
+    match: (l) => !l.deposit && !l.termsAsk,
     faq: [["Is it safe to rent without a deposit?", "Yes, as long as you view the place first and get a written agreement with the rent, notice period and what's included."]],
   },
   {

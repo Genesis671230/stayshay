@@ -113,8 +113,8 @@ export function filterListings(listings: Listing[], areas: Area[], f: ListingFil
     // A "female" search shows female-only and mixed; it never shows male-only.
     if (f.gender && f.gender !== "any" && l.gender !== "any" && l.gender !== f.gender) return false;
     if (f.billsIncluded && !l.billsIncluded) return false;
-    if (f.noDeposit && l.deposit > 0) return false;
-    if (f.noCommission && l.commission > 0) return false;
+    if (f.noDeposit && (l.deposit > 0 || l.termsAsk)) return false;
+    if (f.noCommission && (l.commission > 0 || l.termsAsk)) return false;
     if (f.nearMetro && (l.nearMetroMinutes == null || l.nearMetroMinutes > 10)) return false;
     if (f.verifiedOnly && !(isVerifiedCompliant(l) || l.verifiedLister)) return false;
     if (f.moveInBy && l.availableFrom > f.moveInBy) return false;
@@ -128,7 +128,7 @@ function trustScore(l: Listing): number {
     (isVerifiedCompliant(l) ? 3 : 0) +
     (l.verifiedLister ? 2 : 0) +
     (l.billsIncluded ? 0.5 : 0) +
-    (l.commission === 0 ? 0.5 : 0) +
+    (l.commission === 0 && !l.termsAsk ? 0.5 : 0) +
     l.rating * Math.min(1, l.reviews / 20) +
     freshnessScore(l)
   );

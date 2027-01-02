@@ -329,7 +329,7 @@ const brief = (l: Listing) => ({
   price_aed: l.priceAed,
   ...(l.priceMaxAed && { price_up_to_aed: l.priceMaxAed }),
   bills_included: l.billsIncluded,
-  deposit_aed: l.deposit,
+  deposit_aed: l.deposit || !l.termsAsk ? l.deposit : "not known, ask",
   who: l.gender === "any" ? "mixed" : `${l.gender} only`,
   metro: l.metro ? `${l.metro}${l.nearMetroMinutes != null ? `, ${l.nearMetroMinutes} min walk` : ""}` : null,
   link: `${SITE}/listing/${l.id.toLowerCase()}`,
@@ -441,7 +441,7 @@ async function runTool(chat: Chat, name: string, input: Record<string, unknown>,
     seen.set(l.id, l);
     return JSON.stringify({
       ...brief(l),
-      upfront_cost_aed: l.upfrontCost ?? 0,
+      upfront_cost_aed: l.upfrontCost ?? (l.termsAsk ? "not known, ask" : 0),
       utilities: l.utilities,
       bathroom: l.bathroom,
       sleeping_set: l.sleepingSet,

@@ -63,7 +63,7 @@ export default function Explore() {
       bed: rich.filter((l) => l.type === "bed_space").sort(newest),
       partitions: rich.filter((l) => l.type === "partition" && l.nearMetroMinutes != null && l.nearMetroMinutes <= 12),
       rooms: rich.filter((l) => l.type === "room" && l.priceAed <= 2500),
-      allIn: rich.filter((l) => l.billsIncluded && !l.deposit),
+      allIn: rich.filter((l) => l.billsIncluded && !l.deposit && !l.termsAsk),
     };
   }, [listings]);
 
@@ -168,7 +168,7 @@ export default function Explore() {
             {[
               [listings.length, "places"],
               [new Set(listings.map((l) => l.areaSlug)).size, "areas"],
-              [listings.filter((l) => !l.deposit).length, "no deposit"],
+              [listings.filter((l) => !l.deposit && !l.termsAsk).length, "no deposit"],
             ].map(([n, label]) => (
               <View key={label as string} style={{ alignItems: "center", flex: 1 }}>
                 <T w="extrabold" size={24} color={C.brand}>

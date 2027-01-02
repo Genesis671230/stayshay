@@ -240,6 +240,7 @@ export function ListingForm({ initial, onSaved, onCancel }: { initial: Draft; on
           {label("Rent (AED/mo)", <input className={field} inputMode="numeric" value={d.priceAed ?? ""} onChange={(e) => set("priceAed", Number(e.target.value.replace(/\D/g, "")) || undefined)} />)}
           {label("Up to", <input className={field} inputMode="numeric" value={d.priceMaxAed ?? ""} onChange={(e) => set("priceMaxAed", Number(e.target.value.replace(/\D/g, "")) || null)} />, "(range)")}
           {label("Deposit", <input className={field} inputMode="numeric" value={d.deposit ?? 0} onChange={(e) => set("deposit", Number(e.target.value.replace(/\D/g, "")) || 0)} />)}
+          {d.termsAsk && <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked onChange={() => set("termsAsk", false)} /> Deposit and agent’s fee not known (untick when you know them)</label>}
           {label("Upfront cost", <input className={field} inputMode="numeric" value={d.upfrontCost ?? 0} onChange={(e) => set("upfrontCost", Number(e.target.value.replace(/\D/g, "")) || 0)} />)}
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">

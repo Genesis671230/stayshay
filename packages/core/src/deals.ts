@@ -38,14 +38,14 @@ export function rankDeals(listings: Listing[], limit = 20): Deal[] {
       const reasons: string[] = [];
       if (below >= 0.05) reasons.push(`${Math.round(below * 100)}% below similar homes in the area`);
       if (l.billsIncluded) reasons.push("Bills included");
-      if (l.deposit === 0) reasons.push("No deposit");
-      if (!l.upfrontCost && l.commission === 0) reasons.push("No upfront fees");
+      if (l.deposit === 0 && !l.termsAsk) reasons.push("No deposit");
+      if (!l.upfrontCost && l.commission === 0 && !l.termsAsk) reasons.push("No upfront fees");
       if (l.nearMetroMinutes != null && l.nearMetroMinutes <= 10) reasons.push(`${l.nearMetroMinutes} min to metro`);
       const score =
         below +
         (l.billsIncluded ? 0.08 : 0) +
-        (l.deposit === 0 ? 0.05 : 0) +
-        (!l.upfrontCost && l.commission === 0 ? 0.03 : 0) +
+        (l.deposit === 0 && !l.termsAsk ? 0.05 : 0) +
+        (!l.upfrontCost && l.commission === 0 && !l.termsAsk ? 0.03 : 0) +
         (l.nearMetroMinutes != null && l.nearMetroMinutes <= 10 ? 0.05 : 0) +
         (l.verifiedLister ? 0.02 : 0);
       return { listing: l, score: Math.round(score * 1000) / 1000, typicalAed: Math.round(typical), reasons };

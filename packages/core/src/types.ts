@@ -67,6 +67,8 @@ export interface Listing {
   billsIncluded: boolean;
   deposit: number;
   commission: number;
+  /** The lister never told us the deposit or the agent's fee: say "Ask", never "None". */
+  termsAsk?: boolean;
   availableFrom: string;
   minStayMonths: number;
   occupancy: Occupancy;
@@ -134,6 +136,10 @@ export interface Listing {
   sourceUrl?: string;
   /** Admin-only: when the poster agreed on WhatsApp to be listed on Stayshay. */
   consentAt?: string;
+  /** Admin-only: the agency it belongs to, its reference in their XML file, and the last price that file gave. */
+  agencyId?: string;
+  feedRef?: string;
+  feedPriceAed?: number;
   /** Stayshay account that listed it through /list. Enquiries and reservations show up in their account. */
   ownerUserId?: string | null;
 }

@@ -28,6 +28,7 @@ export const CONSOLE_ITEMS: Item[] = [
 const MORE_ITEMS: Item[] = [
   { key: "reservations", label: "Reservations", icon: CalendarCheck, href: "/admin/reservations", count: "visits" },
   { key: "suppliers", label: "Cars, drivers & care", icon: Car, href: "/admin/suppliers", count: "suppliers" },
+  { key: "agencies", label: "Agencies", icon: Building2, href: "/admin/agencies" },
   { key: "settings", label: "City & region", icon: MapPin, href: "/admin/settings" },
   { key: "apartments", label: "Apartment manager", icon: Building2, href: "/admin/apartments" },
   { key: "referrals", label: "Referrals & partners", icon: Handshake, href: "/admin/referrals" },

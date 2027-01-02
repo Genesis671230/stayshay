@@ -122,7 +122,7 @@ export function listingSummary(l: Listing): string {
   const on = updatedOn(l);
   return [
     `${l.typeName ?? TYPE_LABEL[l.type]} in ${area}${city && !area.includes(city) ? `, ${city}` : ""} for ${n(l.priceAed)}${l.priceMaxAed ? ` to ${n(l.priceMaxAed)}` : ""} a month${l.billsIncluded ? ", bills included" : ""}.`,
-    l.deposit ? `${n(l.deposit)} deposit.` : "No deposit.",
+    l.deposit ? `${n(l.deposit)} deposit.` : l.termsAsk ? "" : "No deposit.",
     l.metro ? `${l.nearMetroMinutes ? `${l.nearMetroMinutes} min walk to` : "Near"} ${l.metro.replace(/\s*metro.*$/i, "")} metro.` : "",
     l.availability ? `${l.availability}.` : "",
     on ? `Updated ${on}.` : "",

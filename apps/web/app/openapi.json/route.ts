@@ -123,7 +123,7 @@ export function GET() {
             area: { type: "string" },
             price_aed_per_month: { type: "number" },
             bills_included: { type: "boolean" },
-            deposit_aed: { type: "number" },
+            deposit_aed: { type: ["number", "null"], description: "null means not known: ask" },
             reservation_fee_aed: { type: ["number", "null"], description: "0 = free to reserve" },
             who_can_live: { type: "string" },
             metro: { type: ["string", "null"] },

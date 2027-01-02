@@ -319,11 +319,11 @@ export function ViewingFunnel({ listing }: { listing: Listing }) {
       <div className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-[12px] border border-line bg-line text-[13px]">
         <div className="bg-white px-3 py-2">
           <span className="block text-muted">Deposit</span>
-          <span className="font-figure font-semibold">{listing.deposit ? aed(listing.deposit) : "None"}</span>
+          <span className="font-figure font-semibold">{listing.deposit ? aed(listing.deposit) : listing.termsAsk ? "Ask us" : "None"}</span>
         </div>
         <div className="bg-white px-3 py-2">
           <span className="block text-muted">Upfront cost</span>
-          <span className="font-figure font-semibold">{listing.upfrontCost ? aed(listing.upfrontCost) : "None"}</span>
+          <span className="font-figure font-semibold">{listing.upfrontCost ? aed(listing.upfrontCost) : listing.termsAsk ? "Ask us" : "None"}</span>
         </div>
       </div>
 

@@ -163,8 +163,8 @@ export function Tag({ label, tone = "mint" }: { label: string; tone?: "mint" | "
 export function tagsFor(l: Listing): string[] {
   const t: string[] = [];
   if (l.billsIncluded) t.push("Bills included");
-  if (!l.deposit) t.push("No deposit");
-  if (!l.commission) t.push("No commission");
+  if (!l.deposit && !l.termsAsk) t.push("No deposit");
+  if (!l.commission && !l.termsAsk) t.push("No commission");
   return t;
 }
 const GENDER = { male: "Male only", female: "Female only", any: "Mixed" } as const;

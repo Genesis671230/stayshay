@@ -37,7 +37,7 @@ export default function ListingScreen() {
   const similar = listings.filter((x) => x.id !== l.id && (x.areaSlug === l.areaSlug || x.type === l.type)).slice(0, 6);
   const facts: [string, string][] = [
     ["Rent", l.priceMaxAed ? `${aed(l.priceAed)} – ${aed(l.priceMaxAed)}` : aed(l.priceAed)],
-    ["Deposit", l.deposit ? aed(l.deposit) : "None"],
+    ["Deposit", l.deposit ? aed(l.deposit) : l.termsAsk ? "Ask the lister" : "None"],
     ["Upfront cost", l.upfrontCost ? aed(l.upfrontCost) : "None"],
     ["Utilities", l.utilities ?? (l.billsIncluded ? "Included" : "Not included")],
     ["Availability", l.availability ?? "Ask"],

@@ -35,7 +35,7 @@ export function useOffers(): Offer[] {
   return useMemo(() => {
     const L = live(all);
     const bed = L.filter((l) => l.type === "bed_space");
-    const noDep = L.filter((l) => !l.deposit);
+    const noDep = L.filter((l) => !l.deposit && !l.termsAsk);
     const bills = L.filter((l) => l.billsIncluded);
     const deals = rankDeals(L, 60);
     const lady = L.filter(ladies);

@@ -103,7 +103,7 @@ export async function llmsTxt(full: boolean): Promise<string> {
     lines.push("", "## Live listings", "");
     for (const l of all)
       lines.push(
-        `- [${l.title}](${listingUrl(l)}) — ${TYPE_LABEL[l.type]}, ${areaName(l)}. AED ${l.priceAed.toLocaleString("en-US")}/month${l.billsIncluded ? ", bills included" : ""}${l.deposit ? `, deposit AED ${l.deposit.toLocaleString("en-US")}` : ", no deposit"}${l.gender !== "any" ? `, ${l.gender} only` : ""}${l.metro ? `, near ${l.metro} metro` : ""}. Ref ${l.id}.`,
+        `- [${l.title}](${listingUrl(l)}) — ${TYPE_LABEL[l.type]}, ${areaName(l)}. AED ${l.priceAed.toLocaleString("en-US")}/month${l.billsIncluded ? ", bills included" : ""}${l.deposit ? `, deposit AED ${l.deposit.toLocaleString("en-US")}` : l.termsAsk ? "" : ", no deposit"}${l.gender !== "any" ? `, ${l.gender} only` : ""}${l.metro ? `, near ${l.metro} metro` : ""}. Ref ${l.id}.`,
       );
     lines.push("", "## Homes for sale", "");
     for (const x of sales.filter((y) => y.kind === "unit"))

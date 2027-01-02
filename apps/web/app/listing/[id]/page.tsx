@@ -88,8 +88,8 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   const facts: [string, React.ReactNode][] = [
     ["Monthly rent", <span key="r" className="font-figure">{l.priceMaxAed ? `${aed(l.priceAed)} – ${aed(l.priceMaxAed)}` : aed(l.priceAed)}</span>],
     ["Utilities", l.utilities ?? (l.billsIncluded ? "Included" : "Not included")],
-    ["Security deposit", l.deposit ? aed(l.deposit) : "None"],
-    ["Upfront cost", l.upfrontCost ? aed(l.upfrontCost) : "None"],
+    ["Security deposit", l.deposit ? aed(l.deposit) : l.termsAsk ? "Ask the lister" : "None"],
+    ["Upfront cost", l.upfrontCost ? aed(l.upfrontCost) : l.termsAsk ? "Ask the lister" : "None"],
     ["Availability", l.availability ?? "Ask the lister"],
     ["Minimum stay", l.minimumStay ?? `${l.minStayMonths} month${l.minStayMonths > 1 ? "s" : ""}`],
     ["Notice period", l.noticePeriod ?? "Ask the lister"],
@@ -164,8 +164,8 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
                 </Badge>
               )}
               {l.billsIncluded && <Badge>Bills included</Badge>}
-              {!l.deposit && <Badge>No deposit</Badge>}
-              {!l.upfrontCost && <Badge>No upfront cost</Badge>}
+              {!l.deposit && !l.termsAsk && <Badge>No deposit</Badge>}
+              {!l.upfrontCost && !l.termsAsk && <Badge>No upfront cost</Badge>}
               {l.gender !== "any" && <Badge>{whoLabel(l)}</Badge>}
               {l.gender === "any" && whoLabel(l) && <Badge>{whoLabel(l)}</Badge>}
             </div>

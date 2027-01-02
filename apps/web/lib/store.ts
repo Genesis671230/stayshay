@@ -73,6 +73,8 @@ export interface ListingOverride {
   /** Rent and deposit the owner gave us after the import, so a re-import doesn't bring the old figure back. */
   priceAed?: number;
   deposit?: number;
+  /** Set when a home left the agency's XML file: the status it had, so it can come back by itself. */
+  feedWas?: ListingStatus | null;
   updatedAt: string;
 }
 export const readOverrides = () => readJson<Record<string, ListingOverride>>("overrides.json", {});
@@ -135,7 +137,7 @@ export async function getAllListings(): Promise<Listing[]> {
   return withUsual(all
     .filter((l) => (l.status ?? "live") === "live")
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    .map(({ listerPhone: _private, sourceUrl: _src, consentAt: _c, ...l }) => {
+    .map(({ listerPhone: _private, sourceUrl: _src, consentAt: _c, agencyId: _a, feedRef: _f, feedPriceAed: _p, ...l }) => {
       const interested = interest.get(l.id.toUpperCase()) ?? 0;
       const committed = l.demand?.committed ?? 0;
       const out = interested || committed ? { ...l, demand: { interested, committed } } : l;

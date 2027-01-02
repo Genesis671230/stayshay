@@ -5,6 +5,7 @@ import { DATA_DIR, readLeads, updateLead, type LeadRecord } from "@/lib/store";
 import { dueAt, FIRST_REPLY_MIN } from "@/lib/followup";
 import { esc, sendTelegram } from "@/lib/telegram";
 import { SITE } from "@/lib/seo";
+import { syncDueAgencies } from "@/lib/agencies";
 import { markRideReminded, readRideBookings } from "@/lib/ride-bookings";
 import { rideSummary, type RideBooking } from "@/lib/ride-format";
 
@@ -59,6 +60,8 @@ export async function POST(req: Request) {
   const dry = new URL(req.url).searchParams.get("dry") === "1";
   const now = Date.now();
   const freeMb = await checkDisk(now, dry);
+  // Agency files run beside the alerts: a slow file must never hold back a lead.
+  if (!dry) void syncDueAgencies(now).catch((e) => console.error("[stayshay] agency sync", e));
   const leads = await readLeads();
 
   const unanswered = leads.filter(
