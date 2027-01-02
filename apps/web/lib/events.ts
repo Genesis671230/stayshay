@@ -23,9 +23,16 @@ export interface SiteEvent {
   y?: number;
   /** Taps only: phone or desktop. */
   dev?: "m" | "d";
+  /** Leads only: where the person first came from (ss_src), because a saved form has no session id. */
+  src?: string;
+  /** WhatsApp taps and leads from a paid ad: the campaign name. */
+  ad?: string;
   /** Taps only: 2 = real taps (down + up in place). Older taps also counted scroll starts. */
   v?: 2;
 }
+
+/** One short name for a paid ad: its campaign, or "no-name" when the link only carried Google's click id. */
+export const adKey = (a: { campaign?: string }) => a.campaign || "no-name";
 
 const DIR = join(DATA_DIR, "events");
 const day = (t: number) => new Date(t).toISOString().slice(0, 10);

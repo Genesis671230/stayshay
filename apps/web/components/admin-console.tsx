@@ -66,6 +66,7 @@ function fmtDateTime(iso: string) {
 }
 function sourceLabel(l: LeadRecord) {
   const where = l.source === "app" ? "App" : l.source === "ai" ? "ChatGPT / Claude (MCP)" : "Website";
+  if (l.ad) return `${where} · ad: ${[l.ad.campaign || "no-name", l.ad.term].filter(Boolean).join(" · ")}`;
   return l.src && l.source !== "ai" ? `${where} · via ${l.src}` : where;
 }
 type LeadSort = "auto" | "newest" | "oldest" | "due" | "updated" | "name";

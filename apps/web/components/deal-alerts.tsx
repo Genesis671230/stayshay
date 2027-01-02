@@ -36,7 +36,7 @@ function rememberAd() {
     const gclid = q.get("gclid") || q.get("gbraid") || q.get("wbraid") || "";
     const campaign = q.get("utm_campaign") || "";
     if (!gclid && !campaign) return;
-    const v = new URLSearchParams({ gclid: gclid.slice(0, 200), source: (q.get("utm_source") || "google").slice(0, 40), campaign: campaign.slice(0, 80), term: (q.get("utm_term") || "").slice(0, 80), landing: location.pathname.slice(0, 120) });
+    const v = new URLSearchParams({ gclid: gclid.slice(0, 200), source: (q.get("utm_source") || "google").slice(0, 40), campaign: campaign.slice(0, 80), term: (q.get("utm_term") || "").slice(0, 80), content: (q.get("utm_content") || "").slice(0, 80), landing: location.pathname.slice(0, 120) });
     document.cookie = `ss_ad=${encodeURIComponent(v.toString())}; path=/; max-age=${60 * DAY / 1000}; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
   } catch {}
 }

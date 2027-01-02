@@ -45,7 +45,7 @@ export async function createRideBooking(i: RideInput): Promise<RideBooking> {
     ].filter(Boolean).join("\n"),
     { urgent: true, buttons: [[...(digits.length >= 9 ? [{ text: "WhatsApp them", url: `https://wa.me/${digits}` }] : []), { text: "Open rides", url: `${SITE}/admin/rides` }]] },
   );
-  void import("./events").then((ev) => ev.appendEvent({ t: Date.now(), ev: "lead", slot: "ride", label: b.mode === "transfer" ? "ride · transfer" : `ride · ${b.mode}`, page: b.page || "/transfers" })).catch(() => {});
+  void import("./events").then((ev) => ev.appendEvent({ t: Date.now(), ev: "lead", slot: "ride", src: src ?? undefined, ad: ad ? ev.adKey(ad) : undefined, label: b.mode === "transfer" ? "ride · transfer" : `ride · ${b.mode}`, page: b.page || "/transfers" })).catch(() => {});
   return b;
 }
 

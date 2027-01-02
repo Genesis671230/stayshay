@@ -260,7 +260,7 @@ export async function adFromRequest(): Promise<import("./ride-format").AdTouch |
     if (!v || v.length > 900) return null;
     const q = new URLSearchParams(v.includes("=") ? v : decodeURIComponent(v));
     const pick = (k: string, n: number) => (q.get(k) ?? "").replace(/[^\w .\-/:+]/g, "").slice(0, n) || undefined;
-    const ad = { gclid: pick("gclid", 200), source: pick("source", 40), campaign: pick("campaign", 80), term: pick("term", 80), landing: pick("landing", 120) };
+    const ad = { gclid: pick("gclid", 200), source: pick("source", 40), campaign: pick("campaign", 80), term: pick("term", 80), content: pick("content", 80), landing: pick("landing", 120) };
     return ad.gclid || ad.campaign ? ad : null;
   } catch {
     return null;
@@ -298,6 +298,8 @@ export interface LeadRecord {
   listingTitle?: string | null;
   /** Where the person first came from (chatgpt, google, direct…), from the ss_src cookie. */
   src?: string | null;
+  /** The ad click that brought them (campaign, search word), from the ss_ad cookie. */
+  ad?: import("./ride-format").AdTouch | null;
   /** Referral code the person arrived with (stayshay.com/?ref=CODE), if any. */
   refCode?: string | null;
   /** The validated request exactly as submitted. */
@@ -320,7 +322,8 @@ export async function addLead(kind: LeadKind, data: Record<string, unknown> & { 
   const now = new Date().toISOString();
   const refCode = extra.refCode ?? (await refCodeFromRequest());
   const src = extra.src ?? (await srcFromRequest());
-  const rec: LeadRecord = { id: randomUUID().slice(0, 8), kind, status: "new", createdAt: now, updatedAt: now, nextFollowUpAt: new Date(Date.now() + 10 * 60_000).toISOString(), name: data.name, phone: data.phone, source: "web", data, ...extra, refCode, src };
+  const ad = extra.ad ?? (await adFromRequest());
+  const rec: LeadRecord = { id: randomUUID().slice(0, 8), kind, status: "new", createdAt: now, updatedAt: now, nextFollowUpAt: new Date(Date.now() + 10 * 60_000).toISOString(), name: data.name, phone: data.phone, source: "web", data, ...extra, refCode, src, ...(ad && { ad }) };
   // A full disk must not lose a customer: the alert goes out first, then the error reaches the form.
   await updateJson<LeadRecord[]>("leads.json", [], (all) => [rec, ...all].slice(0, 5000)).catch(async (e) => {
     const { esc, sendTelegram } = await import("./telegram");
@@ -331,7 +334,7 @@ export async function addLead(kind: LeadKind, data: Record<string, unknown> & { 
   // Conversion log: every form lead with what it was for and the page it came from.
   const page = typeof data.page === "string" && data.page.startsWith("/") ? data.page : await pageFromRequest();
   void Promise.all([import("./events"), import("./intent")])
-    .then(([ev, it]) => ev.appendEvent({ t: Date.now(), ev: "lead", slot: kind, label: it.intentLabel(it.leadIntent(kind, data, page)), page }))
+    .then(([ev, it]) => ev.appendEvent({ t: Date.now(), ev: "lead", slot: kind, label: it.intentLabel(it.leadIntent(kind, data, page)), page, src: src ?? undefined, ad: ad ? ev.adKey(ad) : undefined }))
     .catch(() => {});
   return rec;
 }

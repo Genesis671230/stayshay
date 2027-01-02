@@ -29,3 +29,12 @@ Every event also carries `page_path`, `page_type` (home, homes, home_detail, rid
 ## Change on 25 December 2026
 
 Before this date `generate_lead` also counted WhatsApp, phone and email taps, and some forms sent it twice. From this date it counts saved forms only, so the number drops while the leads do not. Compare weeks on the same side of the date.
+
+## Paid ads (from 2 January 2027)
+
+Every ad link carries `utm_source=google&utm_medium=cpc&utm_campaign=<name>&utm_content=<ad group>&utm_term={keyword}`. Google adds `gclid` by itself when auto-tagging is on.
+
+- The visit is stored as `ads/<campaign>`, so it is no longer counted as a free Google visit.
+- The `ss_ad` cookie keeps the campaign and search word for 60 days. Every saved form, ride and WhatsApp tap carries it, and the Telegram alert says "From an ad".
+- Admin > Money shows "Paid ads, by campaign" once the first ad visit arrives.
+- Google Ads learns from Google Analytics: link the two accounts, import `generate_lead` and `booking_saved` as primary, `whatsapp_click` as secondary.

@@ -194,6 +194,7 @@ export function AdminMoney(props: { rows7: SlotRow[]; rows30: SlotRow[]; conv1: 
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
         <ConvTable title="Channels" hint="AI assistants = ChatGPT, Perplexity, Gemini, Claude, Copilot. Search = Google, Bing and others." rows={conv.byChannel} first="Channel" />
+        {conv.byAd.length > 0 && <ConvTable title="Paid ads, by campaign" hint="Visits, WhatsApp taps and saved requests each campaign brought. Put the cost from Google Ads next to it." rows={conv.byAd} first="Campaign" />}
         <ConvTable title="Devices" rows={conv.byDevice} first="Device" />
       </div>
       <div className="grid gap-6 lg:grid-cols-2">

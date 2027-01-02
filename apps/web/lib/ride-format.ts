@@ -7,6 +7,8 @@ export interface AdTouch {
   source?: string;
   campaign?: string;
   term?: string;
+  /** Which ad group or ad (utm_content). */
+  content?: string;
   landing?: string;
 }
 

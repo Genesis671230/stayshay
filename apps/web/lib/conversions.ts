@@ -27,6 +27,8 @@ export interface ConversionReport {
   /** Search, AI answer engines, social, messaging, referral, direct. */
   byChannel: ConvRow[];
   byDevice: ConvRow[];
+  /** Paid ads by campaign: visits, WhatsApp taps, saved requests. */
+  byAd: ConvRow[];
   /** First pages of visitors who came from Google/Bing or an AI assistant: what is ranking. */
   searchLanding: ConvRow[];
   aiLanding: ConvRow[];
@@ -39,6 +41,7 @@ export interface ConversionReport {
 /** Traffic channel from the source the beacon stored (a hostname, a utm value, "direct" or "internal"). */
 export function channel(src: string): string {
   const h = src.toLowerCase();
+  if (h.startsWith("ads/")) return "Paid ads";
   if (/chatgpt|openai|perplexity|gemini\.google|bard|claude\.ai|anthropic|copilot|you\.com|phind|deepseek|meta\.ai|grok/.test(h)) return "AI assistants";
   if (/google|bing\.|yahoo\.|duckduckgo|ecosia|yandex|baidu|brave|qwant|naver/.test(h)) return "Search";
   if (/facebook|fb\.|instagram|tiktok|linkedin|twitter|^x\.com|t\.co$|reddit|snapchat|pinterest|youtube/.test(h)) return "Social";
@@ -90,6 +93,7 @@ export async function conversionReport(days: number): Promise<ConversionReport> 
   const bySource = new Map<string, ConvRow>();
   const byChannel = new Map<string, ConvRow>();
   const byDevice = new Map<string, ConvRow>();
+  const byAd = new Map<string, ConvRow>();
   const searchLanding = new Map<string, ConvRow>();
   const aiLanding = new Map<string, ConvRow>();
   const leadSids = new Set(leads.map((e) => e.sid).filter(Boolean) as string[]);
@@ -106,6 +110,7 @@ export async function conversionReport(days: number): Promise<ConversionReport> 
     bump(bySource, s.src, "sessions");
     bump(byChannel, ch, "sessions");
     bump(byDevice, s.device, "sessions");
+    if (ch === "Paid ads") bump(byAd, s.src.slice(4), "sessions");
     const land = ch === "Search" ? searchLanding : ch === "AI assistants" ? aiLanding : null;
     if (land) bump(land, s.landing, "sessions");
     if (waSids.has(sid)) {
@@ -125,12 +130,16 @@ export async function conversionReport(days: number): Promise<ConversionReport> 
   for (const e of [...wa, ...leads]) hours[new Date(e.t + 4 * 3600_000).getUTCHours()]++;
   const tag = (e: SiteEvent) => (e.ev === "lead" && e.label.includes("·") ? { type: e.label.split(" · ")[0], label: e.label } : (() => { const it = intentOf(e.page || "/", look); return { type: it.type, label: intentLabel(it) }; })());
   for (const e of wa) {
+    if (e.ad) bump(byAd, e.ad, "wa");
     const t = tag(e);
     bump(byType, t.type, "wa");
     if (t.label.includes("·")) bump(byPlace, t.label, "wa");
   }
   const leadKinds = new Map<string, ConvRow>();
   for (const e of leads) {
+    if (e.ad) bump(byAd, e.ad, "leads");
+    // Forms carry no session id, so the channel comes from the first-source cookie saved with them.
+    if (!e.sid && (e.ad || e.src)) bump(byChannel, e.ad ? "Paid ads" : channel(e.src!), "leads");
     const t = e.label.includes("·") ? { type: e.label.split(" · ")[0], label: e.label } : { type: e.label, label: e.label };
     bump(byType, t.type, "leads");
     if (t.label.includes("·")) bump(byPlace, t.label, "leads");
@@ -159,6 +168,7 @@ export async function conversionReport(days: number): Promise<ConversionReport> 
     leadKinds: rows(leadKinds, 15),
     byChannel: rows(byChannel, 8),
     byDevice: rows(byDevice, 6),
+    byAd: rows(byAd, 20),
     searchLanding: rows(searchLanding, 25),
     aiLanding: rows(aiLanding, 15),
     funnel,

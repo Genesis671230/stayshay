@@ -38,7 +38,9 @@ export function LiveBeacon() {
     const [, returning] = store(typeof localStorage === "undefined" ? undefined : localStorage, "ss_vid", rid);
     const [sid] = store(typeof sessionStorage === "undefined" ? undefined : sessionStorage, "ss_sid", rid);
     const q = new URLSearchParams(location.search);
-    const utm = [q.get("utm_source"), q.get("utm_campaign")].filter(Boolean).join("/") || undefined;
+    // A paid click is its own source. Without this, Google's click id alone was counted as a free Google visit.
+    const paid = q.has("gclid") || q.has("gbraid") || q.has("wbraid") || /^(cpc|ppc|paid)/i.test(q.get("utm_medium") || "");
+    const utm = paid ? `ads/${q.get("utm_campaign") || "no-name"}` : [q.get("utm_source"), q.get("utm_campaign")].filter(Boolean).join("/") || undefined;
     try {
       clock.total = Math.max(clock.total, Number(sessionStorage.getItem("ss_active") || 0));
     } catch {}

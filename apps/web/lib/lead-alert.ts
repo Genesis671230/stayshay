@@ -14,7 +14,7 @@ export function leadAlert(l: LeadRecord) {
     .map(([k, v]) => `${esc(k)}: ${esc(String(v).slice(0, 160))}`);
   const digits = l.phone.replace(/\D/g, "");
   notify(
-    [`<b>${KIND[l.kind] ?? "New lead"}</b>${l.src ? ` · from ${esc(l.src)}` : ""}${l.refCode ? ` · via referral ${esc(l.refCode)}` : ""}`, `${esc(l.name)} · ${esc(l.phone || l.email || "")}`, ...details].join("\n"),
+    [`<b>${KIND[l.kind] ?? "New lead"}</b>${l.src ? ` · from ${esc(l.src)}` : ""}${l.refCode ? ` · via referral ${esc(l.refCode)}` : ""}`, `${esc(l.name)} · ${esc(l.phone || l.email || "")}`, ...(l.ad ? [`📣 From an ad: ${esc([l.ad.campaign || "no-name", l.ad.term].filter(Boolean).join(" · "))}`] : []), ...details].join("\n"),
     {
       urgent: true,
       buttons: [[...(digits.length >= 9 ? [{ text: "WhatsApp them", url: `https://wa.me/${digits}` }] : []), { text: "Open admin", url: `${SITE}/admin` }]],
