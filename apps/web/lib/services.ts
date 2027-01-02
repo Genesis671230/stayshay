@@ -397,7 +397,7 @@ export const SERVICES: Service[] = [
     group: "maintenance",
     name: "Movers",
     hint: "Packing, truck and helpers, from a room to a villa",
-    photo: "/visuals/services/movers.webp",
+    photo: "/visuals/services/movers-lift.webp",
     h1: "Movers and packers in Dubai",
     answer: "Tell us both addresses, the floors and what you have. We plan the truck, the helpers and the packing, and send one price on WhatsApp before moving day. From one room to a whole villa, in Dubai and to the other emirates.",
     includes: ["Truck with a driver and helpers", "Boxes, wrapping and packing if you want it", "Beds, wardrobes and tables taken apart and built again", "Everything carried to the right room", "Moves between Dubai, Sharjah, Ajman and Abu Dhabi", "Cleaning of the old or the new home on request"],

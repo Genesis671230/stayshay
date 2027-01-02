@@ -2,6 +2,7 @@ import { AreaRides } from "@/components/area-rides";
 import { AskDrawer } from "@/components/ask-drawer";
 import { MatchRequest } from "@/components/match-request";
 import { ListingLife } from "@/components/listing-life";
+import { NextSteps } from "@/components/next-steps";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -60,6 +61,7 @@ async function Taken({ l }: { l?: Listing }) {
         <p className="mt-2 max-w-[640px] text-[16px] leading-snug text-ink-2 md:text-[18px]">{l ? `${l.typeName ?? TYPE_LABEL[l.type]} in ${area}, ${aed(l.priceAed)} a month. These are similar and still listed.` : "These are the newest homes on Stayshay."}</p>
         <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">{slim(similar).map((x) => <ListingCard key={x.id} listing={x} />)}</div>
         <Link href={l ? rentPath(l.type, l.areaSlug) : "/search"} className="mt-8 inline-flex h-14 items-center justify-center rounded-[14px] bg-brand px-8 text-[16px] font-bold text-white">See more in {area}</Link>
+        <NextSteps />
       </main>
       <Footer />
     </MarketplaceProvider>

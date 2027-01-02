@@ -8,6 +8,8 @@ export interface ServiceDeep {
   description: string;
   steps: string[];
   cost?: { title: string; rows: [string, string, string?][]; source: string; url: string };
+  /** Our own starting prices, agreed with the moving and cleaning partner on 2 Jan 2027. AED, before VAT. */
+  ours?: [what: string, price: string][];
   choose: { title: string; rows: [string, string][] };
   check: { title: string; items: string[] };
   links: [string, string][];
@@ -55,6 +57,7 @@ export const SERVICE_DEEP: Record<string, ServiceDeep> = {
     description: "Movers and packers in Dubai for a room, flat or villa. See market prices by home size, what changes them, and get one quote on WhatsApp.",
     steps: ["Send both addresses, the floors and a short video of each room.", "We plan the truck, the helpers and the packing, and send one price.", "You book the lift and the permit with both buildings.", "On the day we pack, load, drive, unload and build the beds first."],
     cost: { title: "What movers cost inside Dubai", rows: [["Studio", "AED 750 to 1,200"], ["1-bedroom apartment", "AED 1,000 to 1,600"], ["2-bedroom apartment", "AED 1,800 to 2,800"], ["3-bedroom apartment or townhouse", "AED 3,000 to 4,500"], ["3-bedroom villa", "AED 4,000 to 5,000"]], ...MOVE_GUIDE },
+    ours: [["Studio", "AED 900"], ["1-bedroom flat", "AED 1,250"], ["2-bedroom flat", "AED 2,100"], ["3-bedroom flat", "AED 3,500"], ["3-bedroom villa", "AED 4,400"]],
     choose: { title: "What do you need?", rows: [["A few bags and a mattress", "A car or a small van. Do not pay for a crew."], ["One large item", "A pickup with a driver, and a helper if there are stairs."], ["A studio or a 1-bedroom", "A truck and a small crew. Pack clothes and books yourself to save money."], ["A family home", "Full packing the day before, so nobody is wrapping plates at midnight."]] },
     check: { title: "Before you accept any mover's price", items: ["It is written, and it says what is included", "They saw the home, on video or in person", "Floors, lift and parking distance are in the quote", "Taking apart and building furniture is included or priced", "You know what happens if something breaks"] },
     links: [["Pickup with driver", "/services/pickup-truck-dubai"], ["Move one room", "/services/room-moving"], ["To another emirate", "/services/movers-between-emirates"], ["Move-out cleaning and paint", "/services/move-out-package"], ["Find your next home", "/search"]],
@@ -64,6 +67,7 @@ export const SERVICE_DEEP: Record<string, ServiceDeep> = {
     description: "Rent a 1 ton or 3 ton pickup with a driver in Dubai for furniture, a shop collection or a small move. Send a photo and get the price first.",
     steps: ["Send a photo of the item and both locations.", "We tell you which pickup fits and the price.", "The driver messages you on the way.", "Check the item before it is loaded, and again at your door."],
     cost: { title: "What a pickup with driver costs in Dubai", rows: [["1 ton, one short trip", "AED 120 to 180"], ["3 ton, one short trip", "AED 220 to 300"], ["1 ton, by the hour", "AED 70 to 80"], ["3 ton, by the hour", "AED 120 to 140"], ["1 ton, full day", "AED 450 to 500"], ["3 ton, full day", "AED 720 to 800"], ["One helper to carry", "AED 30 to 50 an hour"]], ...PICKUP_GUIDE },
+    ours: [["1 ton, one short trip", "AED 150"], ["3 ton, one short trip", "AED 250"], ["1 ton, per hour (2 hours minimum)", "AED 80"], ["3 ton, per hour (2 hours minimum)", "AED 130"], ["A helper, per trip", "AED 100"]],
     choose: { title: "1 ton or 3 ton?", rows: [["1 ton pickup", "A sofa, a fridge, a washing machine, a bed and mattress, or about ten boxes."], ["3 ton pickup", "The furniture of a room or a studio, or stock for a shop."], ["Several trips a week", "Ask for a monthly pickup with the same driver."], ["A whole apartment", "Choose movers. You need people and packing, not only a truck."]] },
     check: { title: "What changes the price", items: ["Distance, and a second emirate", "Waiting time at the shop or the seller", "Stairs, or a long walk from the truck to the lift", "One helper, two helpers or none", "Very long, heavy or fragile items"] },
     links: [["Movers and packers", "/services/movers"], ["Move one room", "/services/room-moving"], ["Office movers", "/services/office-movers"], ["Furniture assembly", "/services/handyman"]],
@@ -72,6 +76,7 @@ export const SERVICE_DEEP: Record<string, ServiceDeep> = {
     title: "Small movers in Dubai: one room, partition or bed space",
     description: "Moving one room, a partition or a bed space in Dubai? Send a photo of your things. We choose a car, a van or a pickup and send the price first.",
     steps: ["Take one photo of everything you are moving.", "Send both areas and the time you finish work.", "We choose the smallest vehicle that fits and send the price.", "We carry, drive and unload."],
+    ours: [["1 ton pickup, one short trip", "AED 150"], ["A helper to carry, per trip", "AED 100"]],
     choose: { title: "What is enough for you?", rows: [["Two or three suitcases", "A normal car. You ride along."], ["Bags, boxes and a mattress", "A van."], ["A bed, a cupboard and a fridge", "A 1 ton pickup and one helper."], ["Two flatmates, same building", "One pickup for both, and you split the price."]] },
     check: { title: "Before you leave the old room", items: ["Take photos of the empty room with the date", "Get your deposit answer in writing", "Give back keys and cards, and ask for a message that confirms it", "Wash sheets hot and check the mattress seams for bed bugs", "See the new room in person before you pay for it"] },
     links: [["Rooms for rent", "/rent/rooms"], ["Partitions", "/rent/partitions"], ["Bed spaces", "/rent/bed-space"], ["Pickup with driver", "/services/pickup-truck-dubai"]],
@@ -81,6 +86,7 @@ export const SERVICE_DEEP: Record<string, ServiceDeep> = {
     description: "Movers from Dubai to Abu Dhabi, Sharjah, Ajman, Al Ain or Ras Al Khaimah, and back. One crew, one truck and one price for the whole trip.",
     steps: ["Send both addresses, the floors and the date.", "We plan the loading time around the traffic and both lifts.", "The same crew loads, drives and unloads.", "Beds and the fridge are ready first, so you can sleep there."],
     cost: { title: "What movers cost from Dubai to Abu Dhabi", rows: [["Studio", "AED 1,400 to 2,000"], ["1-bedroom apartment", "AED 1,800 to 2,600"], ["2-bedroom apartment", "AED 2,500 to 3,500"], ["3-bedroom apartment or townhouse", "AED 3,500 to 5,000"], ["4-bedroom villa", "AED 5,500 to 8,500"]], ...EMIRATE_GUIDE },
+    ours: [["Dubai to Abu Dhabi, studio", "AED 1,600"], ["Dubai to Abu Dhabi, 1 bedroom", "AED 2,100"]],
     choose: { title: "Plan by direction", rows: [["Dubai to Sharjah or Ajman", "A short road with heavy evening traffic. Load in the morning and arrive before the schools close."], ["Dubai to Abu Dhabi", "Plan about an hour and a half on the road without traffic. Book the lift in the new tower for after lunch."], ["Dubai to Al Ain", "A similar drive to Abu Dhabi, usually with easier parking at the door."], ["Dubai to Ras Al Khaimah or Fujairah", "Small homes work in one day. For a villa, pack the day before."]] },
     check: { title: "Do these before the truck arrives", items: ["Register the new tenancy contract", "Open electricity and water in the new emirate", "Book both lifts and ask about move permits", "Change the address for school, bank and deliveries", "Plan the daily trip to work, if the job stays in Dubai"] },
     links: [["Movers in Dubai", "/services/movers"], ["A ride to work every day", "/car-lift"], ["Cars between emirates", "/transfers"], ["Cleaning before you hand over", "/services/move-out-package"]],

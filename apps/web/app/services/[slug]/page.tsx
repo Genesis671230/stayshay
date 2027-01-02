@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Asked, PhotoHero, PhotoRail, Section, Steps, WaLine } from "@/components/blocks";
+import { BeforeAfter } from "@/components/before-after";
 import { CareOrder } from "@/components/care-order";
 import { CityText } from "@/components/city";
 import { Header } from "@/components/header";
@@ -46,6 +47,8 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const parent = s.parent ? SERVICE_BY_SLUG.get(s.parent) : undefined;
   const crumbs: [string, string][] = [["Home", "/"], ["Services", "/services"], ...(parent ? [[parent.name, `/services/${parent.slug}`] as [string, string]] : []), [s.name, `/services/${s.slug}`]];
   const kids = childrenOf(s.slug);
+  const top = parent?.slug ?? s.slug;
+  const pair = top === "movers" && s.slug !== "office-movers" && s.slug !== "pickup-truck-dubai" ? "move" : top === "home-cleaning" && ["home-cleaning", "villa-cleaning"].includes(s.slug) || s.slug === "deep-cleaning" ? "clean" : undefined;
   const siblings = parent ? childrenOf(parent.slug).filter((x) => x.slug !== s.slug) : [];
   const related = (siblings.length ? siblings : SERVICES.filter((x) => x.slug !== s.slug && x.group === s.group && !kids.includes(x))).slice(0, 4);
   const pros = await liveSuppliers("care", s.slug);
@@ -75,6 +78,24 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             <PhotoRail items={kids.map(card)} />
           </Section>
         )}
+        {(pair || d?.ours) && (
+          <Section title={d?.ours ? "Our starting prices" : "See the difference"} track="service_result">
+            <div className="mt-4 grid items-start gap-8 md:grid-cols-2 md:gap-12">
+              {pair && <BeforeAfter before={`/visuals/services/${pair}-before.webp`} after={`/visuals/services/${pair}-after.webp`} what={s.name} />}
+              {d?.ours && (
+                <div>
+                  <dl className="border-b border-line">
+                    {d.ours.map(([what, price]) => (
+                      <div key={what} className="flex items-baseline justify-between gap-4 border-t border-line py-4 text-[16px]"><dt>{what}</dt><dd className="shrink-0 text-[20px] font-bold text-brand"><span className="text-[14px] font-normal text-ink-2">from</span> {price}</dd></div>
+                    ))}
+                  </dl>
+                  <p className="mt-3 text-[14px] leading-relaxed text-ink-2">Floors, distance and packing can change it. You get the full price, with any VAT, before you book.</p>
+                  <a href="#order" data-track="service_price_book" className="mt-5 inline-flex h-[52px] items-center rounded-[12px] bg-brand px-7 text-[16px] font-bold text-white hover:bg-brand-deep">Get my price</a>
+                </div>
+              )}
+            </div>
+          </Section>
+        )}
         <SupplierRail items={pros} title="Who can come to you" />
         <Section title={d ? "How it works" : s.move ? "How it works" : "How the visit goes"}>
           <Steps items={d?.steps ?? ["Choose what you need, where and when.", "We confirm who is coming and the price on WhatsApp.", "They come to you. You pay after you agree."]} />
@@ -88,7 +109,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           <p className="mt-6 max-w-[760px] text-[16px] leading-relaxed text-ink-2"><CityText>{s.answer}</CityText></p>
           <a href="#order" data-track="service_book_again" className="mt-6 inline-flex h-[52px] items-center rounded-[12px] bg-brand px-7 text-[16px] font-bold text-white hover:bg-brand-deep">{s.move ? "Get a price" : "Book this visit"}</a>
         </Section>
-        {d?.cost && (
+        {d?.cost && !d.ours && (
           <Section title={d.cost.title} track="service_cost">
             <dl className="mt-4 max-w-[760px] border-b border-line">
               {d.cost.rows.map(([what, price, time]) => (
