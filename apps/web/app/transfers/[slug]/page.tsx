@@ -12,6 +12,8 @@ import { RIDE_HERO, RentalLinks, RideHero, RideSteps, RouteCard } from "@/compon
 import { CompareTable, FinalCta, GuideSections, Guarantee, MoveBundle, OfferStack, TrustStrip } from "@/components/ride-funnel";
 import { StickyRideBar } from "@/components/ride-funnel-client";
 import { routeGuide } from "@/lib/ride-content";
+import { hasTrain, routeTrips } from "@/lib/route-extra";
+import { getaway } from "@/lib/getaways";
 import { RP } from "@/lib/ride-photos";
 import { Icon } from "@/components/ui";
 import { RIDE_FAQ, ROUTES, ROUTE_BY_SLUG, VEHICLES, routeFare, fromOffer, isAirport, relatedRoutes, spotFor, routeAnswer, routeH1, routeTitle } from "@/lib/rides";
@@ -92,6 +94,17 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         </section>
         <Guarantee />
         <GuideSections title={`${routeTitle(r)}: the complete guide`} blocks={routeGuide(r)} />
+        {(routeTrips(r).length > 0 || hasTrain(r)) && (
+          <section className="mx-auto max-w-[860px] px-4 pb-8 md:px-8">
+            <div className="flex flex-wrap gap-2">
+              {[...routeTrips(r).map((t) => [`/trips/${t}`, `${getaway(t)?.name} with a driver`]), ...(hasTrain(r) ? [["/blog/etihad-rail-dubai-abu-dhabi-fujairah", "Train times and fares"]] : [])].map(([href, label]) => (
+                <Link key={href} href={href} className="inline-flex h-11 items-center rounded-full bg-white px-4 text-[14px] font-semibold text-ink ring-1 ring-line hover:text-brand">
+                  {label}
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
         <MoveBundle areaSlug={area} areaName={area ? r.to.short : undefined} />
         {(() => {
           const ap = r.to.kind === "area" ? r.to : r.from.kind === "area" ? r.from : undefined;

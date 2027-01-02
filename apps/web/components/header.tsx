@@ -101,7 +101,7 @@ const COMMUNITY: Tile[] = [
   {
     label: "Guides",
     href: "/blog",
-    hint: "Areas, costs, moving",
+    hint: "Visas, schools, work, travel",
     photo: "/photos/area-deira.jpg",
   },
   {

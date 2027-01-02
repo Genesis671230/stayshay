@@ -120,6 +120,29 @@ export function Blocks({ blocks, listings, sales = [] }: { blocks: Block[]; list
         if ("ul" in b) return <ul key={i}>{b.ul.map((t, j) => <li key={j}><Inline text={t} /></li>)}</ul>;
         if ("ol" in b) return <ol key={i} className="ml-5 list-decimal">{b.ol.map((t, j) => <li key={j}><Inline text={t} /></li>)}</ol>;
         if ("tip" in b) return <p key={i} className="rounded-[14px] border border-line bg-surface px-4 py-3"><strong>Tip: </strong><Inline text={b.tip} /></p>;
+        if ("table" in b)
+          return (
+            <div key={i} className="not-prose my-6 overflow-x-auto rounded-[16px] border border-line">
+              <table className="w-full text-left text-[14.5px]">
+                <thead className="bg-surface text-[13px] text-muted">
+                  <tr>{b.table.head.map((h, j) => <th key={j} scope="col" className="px-4 py-3 font-semibold">{h}</th>)}</tr>
+                </thead>
+                <tbody>
+                  {b.table.rows.map((row, j) => (
+                    <tr key={j} className="border-t border-line align-top">
+                      {row.map((c, k) => <td key={k} className={`px-4 py-3 [&_a]:font-semibold [&_a]:text-brand [&_a]:underline-offset-4 hover:[&_a]:underline ${k === 0 ? "font-medium text-ink" : "text-ink-2"}`}><Inline text={c} /></td>)}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        if ("sources" in b)
+          return (
+            <p key={i} className="text-[13.5px] text-muted">
+              Sources, read 2 January 2027: {b.sources.map(([name, url], j) => <span key={url}>{j > 0 && "; "}<a href={url} target="_blank" rel="noopener noreferrer">{name}</a></span>)}. Rules and prices change, so check the official page before you pay.
+            </p>
+          );
         if ("prices" in b) return <PriceTable key={i} listings={listings} type={b.prices} limit={b.limit} />;
         if ("deals" in b) return <DealList key={i} listings={listings} n={b.deals} />;
         if ("cta" in b) return <Cta key={i} kind={b.cta} />;

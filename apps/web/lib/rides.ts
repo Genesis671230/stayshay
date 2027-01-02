@@ -311,7 +311,9 @@ export const ROUTE_GROUPS: { title: string; pick: (r: Route) => boolean }[] = [
 ];
 
 export function relatedRoutes(r: Route, n = 8): Route[] {
-  return ROUTES.filter((x) => x.slug !== r.slug)
+  // Ties go round from this route, so the same first eight do not take every link.
+  const at = ROUTES.indexOf(r);
+  return [...ROUTES.slice(at + 1), ...ROUTES.slice(0, Math.max(0, at))]
     .map((x) => ({ x, s: (x.from.key === r.from.key ? 0 : 2) + (x.to.key === r.to.key ? 0 : 1) + (x.to.emirate === r.to.emirate ? 0 : 1) }))
     .sort((a, b) => a.s - b.s)
     .slice(0, n)

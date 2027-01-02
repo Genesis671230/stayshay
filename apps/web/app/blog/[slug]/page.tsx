@@ -6,7 +6,7 @@ import { BRAND } from "@stayshay/core";
 import { DocPage } from "@/components/doc-page";
 import { JsonLd } from "@/components/json-ld";
 import { Blocks, Faq } from "@/components/seo-blocks";
-import { POSTS, POST_BY_SLUG } from "@/lib/blog";
+import { POST_BY_SLUG, relatedPosts } from "@/lib/blog";
 import { getAllListings } from "@/lib/store";
 import { listSales } from "@/lib/sales";
 import { SITE, absolute, breadcrumbLd, faqLd } from "@/lib/seo";
@@ -33,7 +33,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   const listings = await getAllListings();
   const sales = p.blocks.some((b) => "sales" in b) ? await listSales().catch(() => []) : [];
   const cover = coverFor(p, listings);
-  const related = POSTS.filter((x) => x.slug !== p.slug && x.category === p.category).concat(POSTS.filter((x) => x.slug !== p.slug && x.category !== p.category)).slice(0, 4);
+  const related = relatedPosts(p);
   // Live-data posts are effectively updated whenever they're rendered; tell crawlers the content date honestly.
   const article = {
     "@context": "https://schema.org",

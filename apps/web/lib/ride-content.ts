@@ -7,6 +7,7 @@
  * prices are described, not quoted, unless they are public tariffs.
  */
 import { taxiBlock } from "./market-facts";
+import { hasTrain, otherWays, placeBlock } from "./route-extra";
 import { VEHICLES, routeFare, startingAed, type Route, type Rental } from "./rides";
 
 export type GuideBlock = { h: string; p: string[]; list?: string[]; table?: [string, string][] };
@@ -80,7 +81,7 @@ export function routeGuide(r: Route): GuideBlock[] {
   blocks.push({
     h: `How far is ${r.from.short} from ${r.to.short}?`,
     p: [
-      `About ${r.km} km by road. In normal traffic the drive takes around ${r.minutes} minutes; at rush hour (7–9:30am and 5–8pm on weekdays) allow up to ${rush(r.minutes)} minutes.${long ? " There is no train on this route yet, so a private car or an intercity bus are the main options." : ""}`,
+      `About ${r.km} km by road. In normal traffic the drive takes around ${r.minutes} minutes; at rush hour (7–9:30am and 5–8pm on weekdays) allow up to ${rush(r.minutes)} minutes.${long && !hasTrain(r) ? " No passenger train covers this route yet." : ""}`,
     ],
   });
 
@@ -125,6 +126,11 @@ export function routeGuide(r: Route): GuideBlock[] {
       "Free cancellation up to 6 hours before",
     ],
   });
+
+  const ways = otherWays(r);
+  if (ways) blocks.push(ways);
+  const place = placeBlock(r);
+  if (place) blocks.push(place);
 
   const local = r.to.kind === "area" ? r.to : r.from.kind === "area" ? r.from : undefined;
   if (local?.metro) {

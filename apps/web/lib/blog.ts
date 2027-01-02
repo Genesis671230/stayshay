@@ -6,6 +6,7 @@ import { COMPARE_POSTS } from "./blog-compare";
 import { OWN_POSTS } from "./blog-own";
 import { ROOMMATE_POSTS } from "./blog-roommates";
 import { GUIDE_POSTS } from "./blog-guides";
+import { UAE_POSTS } from "./blog-uae";
 
 /**
  * Blog / guides. Written for people searching how to rent cheaply in the UAE, and for AI assistants that answer
@@ -20,6 +21,10 @@ export type Block =
   | { ul: string[] }
   | { ol: string[] }
   | { tip: string }
+  /** A small comparison table. Cells take the same inline links as text. */
+  | { table: { head: string[]; rows: string[][] } }
+  /** Where the figures come from: [name, url]. */
+  | { sources: [string, string][] }
   /** Live price table by area for one kind of place. */
   | { prices: ListingType; limit?: number }
   /** Live listing cards. */
@@ -40,7 +45,7 @@ export interface Post {
   updated: string;
   /** Cover photo comes from a live listing of this kind (and area when given). */
   cover: { type: ListingType; area?: string; /** Use the professional area photo (when we have one) instead of a listing photo. */ stock?: boolean; /** A specific photo for this guide (e.g. "/photos/metro.jpg"). */ photo?: string; /** The photo is an AI-generated illustration (captioned on the page). */ ai?: boolean };
-  category: "Renters" | "Areas" | "Compare" | "Safety" | "Owners" | "Moving" | "Money";
+  category: "Renters" | "Areas" | "Compare" | "Safety" | "Owners" | "Moving" | "Money" | "Living" | "Visa" | "Schools" | "Business" | "Legal help" | "Transport" | "Travel";
   blocks: Block[];
   faq: [string, string][];
 }
@@ -1001,6 +1006,36 @@ export const POSTS: Post[] = [
   ...OWN_POSTS,
   ...ROOMMATE_POSTS,
   ...GUIDE_POSTS,
+  ...UAE_POSTS,
 ];
+
+/** Topics on the guides page, in order. Every category belongs to exactly one. */
+export const TOPICS: { id: string; name: string; line: string; of: Post["category"][] }[] = [
+  { id: "living", name: "Living and money", line: "Budgets, bills, insurance and daily life.", of: ["Living", "Money"] },
+  { id: "visa", name: "Visas and moving here", line: "Which visa, what it costs, and the first month.", of: ["Visa", "Moving"] },
+  { id: "renting", name: "Renting a home", line: "Rooms, studios and what they really cost.", of: ["Renters", "Compare"] },
+  { id: "areas", name: "Areas", line: "Where to live for your job and budget.", of: ["Areas"] },
+  { id: "schools", name: "Schools", line: "Fees, ratings and ages.", of: ["Schools"] },
+  { id: "business", name: "Business and freelancing", line: "Costs, permits and tax basics.", of: ["Business"] },
+  { id: "legal", name: "Legal help and safety", line: "Who to call, your rights, and scams to avoid.", of: ["Legal help", "Safety"] },
+  { id: "transport", name: "Transport", line: "Train, metro, bus and driving.", of: ["Transport"] },
+  { id: "travel", name: "Travel and days out", line: "Free places and easy trips.", of: ["Travel"] },
+  { id: "owners", name: "Owners", line: "Let, sell or buy a home.", of: ["Owners"] },
+];
+
+/**
+ * Six guides to read next. Starts after this one and goes round, so every guide gets links. Before 2 Jan 2027 each page
+ * linked the first four of its category, and Google had not visited 18 of the others.
+ */
+export function relatedPosts(p: Post, n = 6): Post[] {
+  const after = (list: Post[]) => {
+    const i = POSTS.indexOf(p);
+    return [...list.filter((x) => POSTS.indexOf(x) > i), ...list.filter((x) => POSTS.indexOf(x) < i)];
+  };
+  const topic = TOPICS.find((t) => t.of.includes(p.category))?.of ?? [p.category];
+  const same = after(POSTS.filter((x) => x !== p && topic.includes(x.category))).slice(0, n - 2);
+  const rest = after(POSTS.filter((x) => x !== p && !topic.includes(x.category)));
+  return [...same, ...rest].slice(0, n);
+}
 
 export const POST_BY_SLUG = new Map(POSTS.map((p) => [p.slug, p]));

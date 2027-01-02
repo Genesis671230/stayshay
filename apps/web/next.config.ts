@@ -65,6 +65,13 @@ const nextConfig: NextConfig = {
       { source: "/areas/al-nahda-2", destination: "/areas/al-nahda-dubai", permanent: true },
       { source: "/areas/al-qusais-1", destination: "/areas/al-qusais", permanent: true },
       { source: "/areas/al-muraqqabat", destination: "/areas/muraqqabat", permanent: true },
+      // Area names from old imports that Google still asks for (404s in Search Console, 2 Jan 2027).
+      { source: "/:family(areas|community)/dubai-south", destination: "/blog/dubai-south-rooms-airport-workers", permanent: true },
+      { source: "/rent/:type/dubai-south", destination: "/blog/dubai-south-rooms-airport-workers", permanent: true },
+      { source: "/:family(areas|community)/jumeirah-1", destination: "/:family/jumeirah", permanent: true },
+      { source: "/:family(areas|community)/al-barsha-south-arjan", destination: "/:family/al-barsha-south", permanent: true },
+      { source: "/:family(areas|community)/ras-al-khor-industrial-area", destination: "/:family", permanent: true },
+      { source: "/rent/:type/ras-al-khor-industrial-area", destination: "/rent/:type", permanent: true },
       // Guessed housing addresses that were 404s on Dec 28.
       { source: "/rent", destination: "/search", permanent: false },
       { source: "/rent/studio", destination: "/rent/studios", permanent: true },

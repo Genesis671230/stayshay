@@ -1,4 +1,4 @@
-import { freshDate } from "@stayshay/core";
+import { AREA_BY_SLUG, freshDate } from "@stayshay/core";
 import { AIRPORTS } from "@/lib/flight-format";
 import type { MetadataRoute } from "next";
 import { NEAR_ME, homesFor, nearMePath } from "@/lib/near-me";
@@ -25,8 +25,8 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [all, partners, sales] = await Promise.all([getAllListings(), publicPartners(), listSales()]);
-  const now = new Date();
-  const page = (path: string, priority: number, changeFrequency: "daily" | "weekly" | "monthly" = "daily") => ({ url: `${SITE}${path}`, lastModified: now, changeFrequency, priority });
+  // No lastModified here: "now" on every page at every read was false, and Google ignores dates it cannot trust.
+  const page = (path: string, priority: number, changeFrequency: "daily" | "weekly" | "monthly" = "daily") => ({ url: `${SITE}${path}`, changeFrequency, priority });
   const areas = liveAreas(all);
   return [
     page("", 1),
@@ -41,7 +41,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/move-in", 0.9, "weekly"),
     page("/own-a-studio", 0.9),
     page("/buy", 0.95),
-    ...sales.map((x) => ({ url: `${SITE}/buy/${x.id}`, lastModified: now, changeFrequency: "daily" as const, priority: x.hot ? 0.9 : 0.7, images: x.photos.slice(0, 3) })),
+    ...sales.map((x) => ({ url: `${SITE}/buy/${x.id}`, changeFrequency: "daily" as const, priority: x.hot ? 0.9 : 0.7, images: x.photos.slice(0, 3) })),
     page("/areas", 0.8),
     page("/roommates", 0.8),
     page("/find", 0.7, "monthly"),
@@ -101,8 +101,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...areas.map(({ area }) => page(`/areas/${area.slug}`, 0.8)),
     ...areas.flatMap(({ area, types }) => RENT_TYPES.filter((t) => types[t]).map((t) => page(rentPath(t, area.slug), 0.8))),
     // Proven-demand studio and room pages, indexed even while empty (24h match).
-    ...[...DEMAND_AREAS].flatMap((slug) => [...DEMAND_TYPES].filter((t) => !areas.some(({ area, types }) => area.slug === slug && types[t])).map((t) => page(rentPath(t, slug), 0.7))),
+    ...[...DEMAND_AREAS].filter((slug) => AREA_BY_SLUG.has(slug)).flatMap((slug) => [...DEMAND_TYPES].filter((t) => !areas.some(({ area, types }) => area.slug === slug && types[t])).map((t) => page(rentPath(t, slug), 0.7))),
     ...POSTS.map((p) => ({ url: `${SITE}/blog/${p.slug}`, lastModified: new Date(p.updated), changeFrequency: "weekly" as const, priority: 0.7 })),
-    ...all.map((l) => ({ url: listingUrl(l), lastModified: freshDate(l) ?? now, changeFrequency: "daily" as const, priority: 0.6, images: l.photos.slice(0, 3).map(absolute) })),
+    ...all.map((l) => ({ url: listingUrl(l), lastModified: freshDate(l) ?? undefined, changeFrequency: "daily" as const, priority: 0.6, images: l.photos.slice(0, 3).map(absolute) })),
   ];
 }
