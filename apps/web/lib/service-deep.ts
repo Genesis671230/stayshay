@@ -17,6 +17,9 @@ const PF_VILLA = { source: "Property Finder, villa renovation guide", url: "http
 const PF_BATH = { source: "Property Finder, bathroom renovation guide", url: "https://www.propertyfinder.ae/blog/bathroom-renovation-dubai/" };
 const MOVE_GUIDE = { source: "Real Estate Club Dubai, local moving costs 2026", url: "https://realestateclubdubai.com/blog/property-management/local-moving-costs-dubai-2026-movers-packers-prices" };
 const CLEAN_GUIDE = { source: "ServiceMarket, cleaning cost guide (before VAT)", url: "https://servicemarket.com/en/blog/?p=27389" };
+const PICKUP_GUIDE = { source: "Pickup Rental Emirates, 2026 rates", url: "https://pickuprentalemirates.ae/pickup-rental-cost-per-hour-in-dubai/" };
+const EMIRATE_GUIDE = { source: "SAMA Movers, Dubai to Abu Dhabi guide 2026", url: "https://samadubaimovers.pages.dev/blog/moving-dubai-to-abu-dhabi-guide" };
+const OFFICE_GUIDE = { source: "SAMA Movers, office relocation guide", url: "https://samadubaimovers.pages.dev/blog/office-relocation-dubai-guide" };
 const PROJECT_STEPS = ["Send photos, sizes and what bothers you today.", "We visit, measure and agree what stays and what goes.", "You get one written quote with the materials, the payment stages and the dates.", "Work starts after you and the building say yes."];
 
 export const SERVICE_DEEP: Record<string, ServiceDeep> = {
@@ -60,6 +63,7 @@ export const SERVICE_DEEP: Record<string, ServiceDeep> = {
     title: "Pickup truck for rent in Dubai with driver: 1 ton or 3 ton",
     description: "Rent a 1 ton or 3 ton pickup with a driver in Dubai for furniture, a shop collection or a small move. Send a photo and get the price first.",
     steps: ["Send a photo of the item and both locations.", "We tell you which pickup fits and the price.", "The driver messages you on the way.", "Check the item before it is loaded, and again at your door."],
+    cost: { title: "What a pickup with driver costs in Dubai", rows: [["1 ton, one short trip", "AED 120 to 180"], ["3 ton, one short trip", "AED 220 to 300"], ["1 ton, by the hour", "AED 70 to 80"], ["3 ton, by the hour", "AED 120 to 140"], ["1 ton, full day", "AED 450 to 500"], ["3 ton, full day", "AED 720 to 800"], ["One helper to carry", "AED 30 to 50 an hour"]], ...PICKUP_GUIDE },
     choose: { title: "1 ton or 3 ton?", rows: [["1 ton pickup", "A sofa, a fridge, a washing machine, a bed and mattress, or about ten boxes."], ["3 ton pickup", "The furniture of a room or a studio, or stock for a shop."], ["Several trips a week", "Ask for a monthly pickup with the same driver."], ["A whole apartment", "Choose movers. You need people and packing, not only a truck."]] },
     check: { title: "What changes the price", items: ["Distance, and a second emirate", "Waiting time at the shop or the seller", "Stairs, or a long walk from the truck to the lift", "One helper, two helpers or none", "Very long, heavy or fragile items"] },
     links: [["Movers and packers", "/services/movers"], ["Move one room", "/services/room-moving"], ["Office movers", "/services/office-movers"], ["Furniture assembly", "/services/handyman"]],
@@ -76,6 +80,7 @@ export const SERVICE_DEEP: Record<string, ServiceDeep> = {
     title: "Movers Dubai to Abu Dhabi, Sharjah and Ajman",
     description: "Movers from Dubai to Abu Dhabi, Sharjah, Ajman, Al Ain or Ras Al Khaimah, and back. One crew, one truck and one price for the whole trip.",
     steps: ["Send both addresses, the floors and the date.", "We plan the loading time around the traffic and both lifts.", "The same crew loads, drives and unloads.", "Beds and the fridge are ready first, so you can sleep there."],
+    cost: { title: "What movers cost from Dubai to Abu Dhabi", rows: [["Studio", "AED 1,400 to 2,000"], ["1-bedroom apartment", "AED 1,800 to 2,600"], ["2-bedroom apartment", "AED 2,500 to 3,500"], ["3-bedroom apartment or townhouse", "AED 3,500 to 5,000"], ["4-bedroom villa", "AED 5,500 to 8,500"]], ...EMIRATE_GUIDE },
     choose: { title: "Plan by direction", rows: [["Dubai to Sharjah or Ajman", "A short road with heavy evening traffic. Load in the morning and arrive before the schools close."], ["Dubai to Abu Dhabi", "Plan about an hour and a half on the road without traffic. Book the lift in the new tower for after lunch."], ["Dubai to Al Ain", "A similar drive to Abu Dhabi, usually with easier parking at the door."], ["Dubai to Ras Al Khaimah or Fujairah", "Small homes work in one day. For a villa, pack the day before."]] },
     check: { title: "Do these before the truck arrives", items: ["Register the new tenancy contract", "Open electricity and water in the new emirate", "Book both lifts and ask about move permits", "Change the address for school, bank and deliveries", "Plan the daily trip to work, if the job stays in Dubai"] },
     links: [["Movers in Dubai", "/services/movers"], ["A ride to work every day", "/car-lift"], ["Cars between emirates", "/transfers"], ["Cleaning before you hand over", "/services/move-out-package"]],
@@ -84,6 +89,7 @@ export const SERVICE_DEEP: Record<string, ServiceDeep> = {
     title: "Office movers in Dubai: evenings and weekends",
     description: "Office movers in Dubai for teams of 5 to 100. Desks, screens and files numbered and moved in the evening or at the weekend. One quote.",
     steps: ["Send the number of desks, both addresses and your dates.", "We visit, count and make a plan with numbers.", "Your team packs personal things. We move the rest after hours.", "Every box goes to its numbered desk, and your team sets up."],
+    cost: { title: "What office moves cost in Dubai", rows: [["About 15 people", "AED 2,500 to 4,000", "1 day"], ["About 30 people", "AED 5,000 to 9,000", "1.5 to 2 days"], ["50 people or more", "AED 10,000 to 18,000", "2 to 3 days"]], ...OFFICE_GUIDE },
     choose: { title: "How big is the move?", rows: [["Up to 10 desks", "One evening is usually enough."], ["11 to 30 desks", "One weekend, with boxes delivered a few days before."], ["More than 30 desks", "Move by department over two weekends, so part of the team always works."], ["A shop or a clinic", "Move stock or equipment first, furniture last, and clean in between."]] },
     check: { title: "Two weeks before", items: ["Order internet for the new office, it is often the slowest part", "Book lifts and permits in both buildings", "Draw the new plan and number each desk", "Back up computers", "Decide what is sold, given away or thrown out"] },
     links: [["Office cleaning", "/services/office-cleaning"], ["Office fit-out", "/services/commercial-fit-out"], ["Staff transport", "/hire/staff-transport-dubai"], ["Pickup with driver", "/services/pickup-truck-dubai"]],

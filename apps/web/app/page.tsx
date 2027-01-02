@@ -32,8 +32,8 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const ALSO: { title: string; line: string; href: string; photo: string }[] = [
-  { title: "Movers and pickups", line: "One room, a flat or a single sofa", href: "/services/movers", photo: "/visuals/gen/move-in-hallway.webp" },
-  { title: "Home cleaning", line: "By the hour, once or every week", href: "/services/home-cleaning", photo: "/photos/living.jpg" },
+  { title: "Movers and pickups", line: "One room, a flat or a single sofa", href: "/services/movers", photo: "/visuals/services/movers.webp" },
+  { title: "Home cleaning", line: "By the hour, once or every week", href: "/services/home-cleaning", photo: "/visuals/services/home-cleaning.webp" },
   { title: "AC and repairs", line: "Book a team for the home you live in", href: "/services", photo: "/photos/svc-handyman.jpg" },
   { title: "List your place free", line: "Reach renters looking this week", href: "/list", photo: "/photos/furnished-living.jpg" },
 ];

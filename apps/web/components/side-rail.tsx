@@ -14,9 +14,9 @@ import { useEffect, useState } from "react";
 export const UPSELLS = [
   { slug: "pick-and-drop", href: "/transfers", title: "Airport pick-up & drop", line: "DXB, AUH, SHJ and DWC", photo: "/visuals/pickdrop.webp", icon: "car" as const },
   { slug: "monthly-transport", href: "/car-rental/monthly-transport-dubai", title: "Monthly transport to work", line: "Daily pick & drop, about AED 450/month", photo: "/visuals/ride-car.webp", icon: "car" as const },
-  { slug: "deep-cleaning", title: "Move-in deep clean", line: "Room or flat, same or next day", photo: "/photos/living.jpg", icon: "sparkle" as const },
+  { slug: "deep-cleaning", title: "Move-in deep clean", line: "Room or flat, same or next day", photo: "/visuals/services/deep-cleaning.webp", icon: "sparkle" as const },
   { slug: "salon-at-home", title: "Manicure & pedicure at home", line: "Salon services at your door", photo: "/photos/salon-at-home.jpg", icon: "scissors" as const },
-  { slug: "movers", title: "Movers & van", line: "Move a room or a flat with helpers", photo: "/photos/studio.jpg", icon: "home" as const },
+  { slug: "movers", title: "Movers & van", line: "Move a room or a flat with helpers", photo: "/visuals/services/movers.webp", icon: "home" as const },
 ];
 
 const GUIDES: [string, string][] = [

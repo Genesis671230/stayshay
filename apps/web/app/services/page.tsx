@@ -22,7 +22,7 @@ export const generateMetadata = cityMetadata({
 
 const FAQ: [string, string][] = [
   ["How do I book a home service with Stayshay?", "Open the service you need, choose the job, area, day and time, and leave your WhatsApp number. We reply with who is coming and the price. Nothing starts until you agree it."],
-  ["Which areas do you cover?", "Write your area on the form and we tell you before anything is booked. Most visits today are in Dubai. Other emirates are on request."],
+  ["Which areas do you cover?", "Write your area on the form and we tell you before anything is booked. Movers, pickup trucks and cleaning cover all seven emirates. Most other visits are in Dubai."],
   ["Can landlords and holiday home owners use this too?", "Yes. Owners use us for move-out painting, deep cleaning, AC servicing between tenants, furnishing packages and holiday home setup."],
 ];
 

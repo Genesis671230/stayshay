@@ -66,7 +66,7 @@ export async function llmsTxt(full: boolean): Promise<string> {
     ...ALL_GUIDES.map((g) => `- [${g.h1}](${SITE}${g.path}): ${g.answer}`),
     "",
     "## Home services (maintenance, moving, pick and drop, interiors)",
-    "- One tap to WhatsApp, quote before anyone comes. Dubai first, Sharjah and Ajman on request.",
+    "- One tap to WhatsApp, quote before anyone comes. Movers, pickup trucks with a driver and cleaning cover all seven emirates. Other services are mostly in Dubai.",
     ...SERVICES.map((s) => `- [${s.name}](${SITE}/services/${s.slug}): ${s.answer}`),
     "",
     "## Stayshay Rides: airport transfers, city-to-city cars, monthly pick & drop, car rental",
