@@ -35,6 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 /** "Hair salon at home in Dubai: haircut, blow-dry…" → "Hair salon at home in Dubai". The rest is on the form. */
+const CLEAN_MOVE = new Set(["movers", "home-cleaning", "deep-cleaning", "pick-and-drop"]);
 const short = (h1: string) => h1.split(/[:(,]/)[0].trim();
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
@@ -66,16 +67,16 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       <Header tone="photo" />
       <main className="pb-14" data-track-section="service">
         <PhotoHero photo={s.photo} title={<CityText>{short(s.h1)}</CityText>} sub={s.hint}>
-          <CareOrder service={s.slug} name={s.name} jobs={s.jobs} care={care} />
+          <CareOrder service={s.slug} name={s.name} jobs={s.jobs} care={care} move={s.move} />
         </PhotoHero>
 
         {kids.length > 0 && (
-          <Section title="Pick a treatment" track="care_treatments">
+          <Section title={care ? "Pick a treatment" : s.move ? "Choose your move" : "Choose the cleaning"} track="care_treatments">
             <PhotoRail items={kids.map(card)} />
           </Section>
         )}
         <SupplierRail items={pros} title="Who can come to you" />
-        <Section title={d ? "How it works" : "How the visit goes"}>
+        <Section title={d ? "How it works" : s.move ? "How it works" : "How the visit goes"}>
           <Steps items={d?.steps ?? ["Choose what you need, where and when.", "We confirm who is coming and the price on WhatsApp.", "They come to you. You pay after you agree."]} />
         </Section>
         <Section title="What is included">
@@ -85,7 +86,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             ))}
           </ul>
           <p className="mt-6 max-w-[760px] text-[16px] leading-relaxed text-ink-2"><CityText>{s.answer}</CityText></p>
-          <a href="#order" data-track="service_book_again" className="mt-6 inline-flex h-[52px] items-center rounded-[12px] bg-brand px-7 text-[16px] font-bold text-white hover:bg-brand-deep">Book this visit</a>
+          <a href="#order" data-track="service_book_again" className="mt-6 inline-flex h-[52px] items-center rounded-[12px] bg-brand px-7 text-[16px] font-bold text-white hover:bg-brand-deep">{s.move ? "Get a price" : "Book this visit"}</a>
         </Section>
         {d?.cost && (
           <Section title={d.cost.title} track="service_cost">
@@ -97,7 +98,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                 </div>
               ))}
             </dl>
-            <p className="mt-3 max-w-[760px] text-[14px] leading-relaxed text-ink-2">These are market ranges, not our quote. Source: <a href={d.cost.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{d.cost.source}</a>, read 2 January 2027. Your price depends on your home and the materials you choose.</p>
+            <p className="mt-3 max-w-[760px] text-[14px] leading-relaxed text-ink-2">These are market ranges, not our quote. Source: <a href={d.cost.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{d.cost.source}</a>, read 2 January 2027. {s.group === "interiors" ? "Your price depends on your home and the materials you choose." : "Your price depends on your home and the job."}</p>
           </Section>
         )}
         {d && (
@@ -118,8 +119,8 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         <Section title="Before you book">
           <Asked faq={s.faq} />
         </Section>
-        {s.group === "maintenance" && <WorkShowcase service={s.slug} compact eyebrow="Same team, bigger projects" title="Design & build work by our team" className="mt-14" />}
-        <Section title={siblings.length ? "People also book" : "More services"} more={["See all", care ? "/care" : "/services"]} track="service_related">
+        {s.group === "maintenance" && !CLEAN_MOVE.has(parent?.slug ?? s.slug) && <WorkShowcase service={s.slug} compact eyebrow="Same team, bigger projects" title="Design & build work by our team" className="mt-14" />}
+        <Section title={siblings.length && care ? "People also book" : "More services"} more={["See all", care ? "/care" : "/services"]} track="service_related">
           <PhotoRail items={related.map(card)} />
         </Section>
         {d && (

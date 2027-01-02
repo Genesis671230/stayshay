@@ -20,7 +20,7 @@ export const CAR_TYPES = ["Sedan", "SUV", "Luxury sedan", "Luxury SUV", "Van (up
 export const LANGUAGES = ["English", "Arabic", "Hindi", "Urdu", "Tagalog", "Malayalam", "Bengali", "Tamil", "Russian", "French", "Chinese", "Persian"];
 export const PERMITS: [string, string][] = [["yes", "Yes, valid"], ["applying", "Applied for it"], ["no", "Not yet"]];
 /** What someone can offer at a home: care first, then the household jobs. */
-export const CARE_JOBS: [string, string][] = SERVICES.filter((s) => s.group === "care" ? !!s.parent : s.group === "maintenance" && !/pick/.test(s.slug)).map((s) => [s.slug, s.name.replace(/ at home$/i, "")]);
+export const CARE_JOBS: [string, string][] = SERVICES.filter((s) => s.group === "care" ? !!s.parent : s.group === "maintenance" && s.slug !== "pick-and-drop").map((s) => [s.slug, s.name.replace(/ at home$/i, "")]);
 const JOBS: Record<SupplierKind, Map<string, string>> = { ride: new Map(RIDE_JOBS), care: new Map(CARE_JOBS) };
 export const jobName = (k: SupplierKind, id: string) => JOBS[k].get(id) ?? id;
 

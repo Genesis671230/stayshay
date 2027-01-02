@@ -149,14 +149,13 @@ const HOMES_ORDER: Tile[] = ["/rent/studios", "/family", "/move", "/metro", "/ne
   .filter((t): t is Tile => !!t);
 
 const POPULAR_SERVICES = [
+  "movers",
+  "pickup-truck-dubai",
+  "home-cleaning",
   "ac-maintenance",
   "deep-cleaning",
-  "plumbing",
-  "movers",
-  "interior-design",
   "villa-renovation",
-  "commercial-fit-out",
-  "painting",
+  "plumbing",
 ];
 
 type Menu = "homes" | "rides" | "care" | "acct" | null;
@@ -437,7 +436,7 @@ export function Header({ tone }: { tone?: "dark" | "photo" } = {}) {
       {(["maintenance", "interiors"] as const).map((g) => (
         <div key={g}>
           <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">{GROUP_LABEL[g]}</p>
-          {SERVICES.filter((x) => x.group === g).map((x) => (
+          {SERVICES.filter((x) => x.group === g && !x.parent).map((x) => (
             <Link key={x.slug} href={`/services/${x.slug}`} onClick={close} className="group flex items-center gap-3 rounded-[14px] px-3 py-1.5 transition hover:bg-[#ecf8ee]">
               <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-[10px] bg-surface ring-1 ring-black/5">
                 <Image src={x.photo} alt="" fill sizes="36px" className="object-cover transition duration-500 group-hover:scale-125" />

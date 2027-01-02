@@ -54,6 +54,8 @@ export default async function Page() {
     { href: "/airport-pickup", name: "Airport pick-up", line: "Met in arrivals, with your flight followed" },
     { href: "/transfers", name: "City to city", line: "Between emirates and airports" },
     { href: "/car-lift", name: "Monthly car lift", line: "To work and back, every working day" },
+    { href: "/services/pickup-truck-dubai", name: "Pickup truck with driver", line: "Furniture, shop collections and small moves" },
+    { href: "/services/movers", name: "Movers and packers", line: "Truck, helpers and packing" },
     ...HIRES.map((h) => ({ href: `/hire/${h.slug}`, name: h.name, line: h.line })),
     { href: "/car-service", name: "Car with driver", line: "By the hour or the day" },
     { href: "/events", name: "Events and exhibitions", line: "There on time, and home after" },

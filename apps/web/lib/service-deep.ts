@@ -15,6 +15,8 @@ export interface ServiceDeep {
 
 const PF_VILLA = { source: "Property Finder, villa renovation guide", url: "https://www.propertyfinder.ae/blog/villa-renovation-dubai/" };
 const PF_BATH = { source: "Property Finder, bathroom renovation guide", url: "https://www.propertyfinder.ae/blog/bathroom-renovation-dubai/" };
+const MOVE_GUIDE = { source: "Real Estate Club Dubai, local moving costs 2026", url: "https://realestateclubdubai.com/blog/property-management/local-moving-costs-dubai-2026-movers-packers-prices" };
+const CLEAN_GUIDE = { source: "ServiceMarket, cleaning cost guide (before VAT)", url: "https://servicemarket.com/en/blog/?p=27389" };
 const PROJECT_STEPS = ["Send photos, sizes and what bothers you today.", "We visit, measure and agree what stays and what goes.", "You get one written quote with the materials, the payment stages and the dates.", "Work starts after you and the building say yes."];
 
 export const SERVICE_DEEP: Record<string, ServiceDeep> = {
@@ -44,6 +46,98 @@ export const SERVICE_DEEP: Record<string, ServiceDeep> = {
     choose: { title: "Three ways to get a new kitchen", rows: [["New fronts and handles", "The cabinets are strong but look old. The fastest change, with the least dust."], ["New kitchen, same layout", "New cabinets, top and appliances. Water, gas and sockets stay where they are."], ["Open kitchen", "A wall goes or moves. Ask first whether the wall carries the building."]] },
     check: { title: "Decide these first", items: ["Measure the appliances before the cabinets are drawn", "Count the sockets you use on a normal morning", "Ask what the cabinet is made of inside, near the sink", "See a sample of the top with oil and lemon on it", "Plan where you will cook until it is finished"] },
     links: [["Bathroom renovation", "/services/bathroom-renovation"], ["Villa renovation", "/services/villa-renovation"], ["Electrician", "/services/electrical"], ["Projects by our team", "/work"]],
+  },
+  movers: {
+    title: "Movers and packers in Dubai: prices and how to book",
+    description: "Movers and packers in Dubai for a room, flat or villa. See market prices by home size, what changes them, and get one quote on WhatsApp.",
+    steps: ["Send both addresses, the floors and a short video of each room.", "We plan the truck, the helpers and the packing, and send one price.", "You book the lift and the permit with both buildings.", "On the day we pack, load, drive, unload and build the beds first."],
+    cost: { title: "What movers cost inside Dubai", rows: [["Studio", "AED 750 to 1,200"], ["1-bedroom apartment", "AED 1,000 to 1,600"], ["2-bedroom apartment", "AED 1,800 to 2,800"], ["3-bedroom apartment or townhouse", "AED 3,000 to 4,500"], ["3-bedroom villa", "AED 4,000 to 5,000"]], ...MOVE_GUIDE },
+    choose: { title: "What do you need?", rows: [["A few bags and a mattress", "A car or a small van. Do not pay for a crew."], ["One large item", "A pickup with a driver, and a helper if there are stairs."], ["A studio or a 1-bedroom", "A truck and a small crew. Pack clothes and books yourself to save money."], ["A family home", "Full packing the day before, so nobody is wrapping plates at midnight."]] },
+    check: { title: "Before you accept any mover's price", items: ["It is written, and it says what is included", "They saw the home, on video or in person", "Floors, lift and parking distance are in the quote", "Taking apart and building furniture is included or priced", "You know what happens if something breaks"] },
+    links: [["Pickup with driver", "/services/pickup-truck-dubai"], ["Move one room", "/services/room-moving"], ["To another emirate", "/services/movers-between-emirates"], ["Move-out cleaning and paint", "/services/move-out-package"], ["Find your next home", "/search"]],
+  },
+  "pickup-truck-dubai": {
+    title: "Pickup truck for rent in Dubai with driver: 1 ton or 3 ton",
+    description: "Rent a 1 ton or 3 ton pickup with a driver in Dubai for furniture, a shop collection or a small move. Send a photo and get the price first.",
+    steps: ["Send a photo of the item and both locations.", "We tell you which pickup fits and the price.", "The driver messages you on the way.", "Check the item before it is loaded, and again at your door."],
+    choose: { title: "1 ton or 3 ton?", rows: [["1 ton pickup", "A sofa, a fridge, a washing machine, a bed and mattress, or about ten boxes."], ["3 ton pickup", "The furniture of a room or a studio, or stock for a shop."], ["Several trips a week", "Ask for a monthly pickup with the same driver."], ["A whole apartment", "Choose movers. You need people and packing, not only a truck."]] },
+    check: { title: "What changes the price", items: ["Distance, and a second emirate", "Waiting time at the shop or the seller", "Stairs, or a long walk from the truck to the lift", "One helper, two helpers or none", "Very long, heavy or fragile items"] },
+    links: [["Movers and packers", "/services/movers"], ["Move one room", "/services/room-moving"], ["Office movers", "/services/office-movers"], ["Furniture assembly", "/services/handyman"]],
+  },
+  "room-moving": {
+    title: "Small movers in Dubai: one room, partition or bed space",
+    description: "Moving one room, a partition or a bed space in Dubai? Send a photo of your things. We choose a car, a van or a pickup and send the price first.",
+    steps: ["Take one photo of everything you are moving.", "Send both areas and the time you finish work.", "We choose the smallest vehicle that fits and send the price.", "We carry, drive and unload."],
+    choose: { title: "What is enough for you?", rows: [["Two or three suitcases", "A normal car. You ride along."], ["Bags, boxes and a mattress", "A van."], ["A bed, a cupboard and a fridge", "A 1 ton pickup and one helper."], ["Two flatmates, same building", "One pickup for both, and you split the price."]] },
+    check: { title: "Before you leave the old room", items: ["Take photos of the empty room with the date", "Get your deposit answer in writing", "Give back keys and cards, and ask for a message that confirms it", "Wash sheets hot and check the mattress seams for bed bugs", "See the new room in person before you pay for it"] },
+    links: [["Rooms for rent", "/rent/rooms"], ["Partitions", "/rent/partitions"], ["Bed spaces", "/rent/bed-space"], ["Pickup with driver", "/services/pickup-truck-dubai"]],
+  },
+  "movers-between-emirates": {
+    title: "Movers Dubai to Abu Dhabi, Sharjah and Ajman",
+    description: "Movers from Dubai to Abu Dhabi, Sharjah, Ajman, Al Ain or Ras Al Khaimah, and back. One crew, one truck and one price for the whole trip.",
+    steps: ["Send both addresses, the floors and the date.", "We plan the loading time around the traffic and both lifts.", "The same crew loads, drives and unloads.", "Beds and the fridge are ready first, so you can sleep there."],
+    choose: { title: "Plan by direction", rows: [["Dubai to Sharjah or Ajman", "A short road with heavy evening traffic. Load in the morning and arrive before the schools close."], ["Dubai to Abu Dhabi", "Plan about an hour and a half on the road without traffic. Book the lift in the new tower for after lunch."], ["Dubai to Al Ain", "A similar drive to Abu Dhabi, usually with easier parking at the door."], ["Dubai to Ras Al Khaimah or Fujairah", "Small homes work in one day. For a villa, pack the day before."]] },
+    check: { title: "Do these before the truck arrives", items: ["Register the new tenancy contract", "Open electricity and water in the new emirate", "Book both lifts and ask about move permits", "Change the address for school, bank and deliveries", "Plan the daily trip to work, if the job stays in Dubai"] },
+    links: [["Movers in Dubai", "/services/movers"], ["A ride to work every day", "/car-lift"], ["Cars between emirates", "/transfers"], ["Cleaning before you hand over", "/services/move-out-package"]],
+  },
+  "office-movers": {
+    title: "Office movers in Dubai: evenings and weekends",
+    description: "Office movers in Dubai for teams of 5 to 100. Desks, screens and files numbered and moved in the evening or at the weekend. One quote.",
+    steps: ["Send the number of desks, both addresses and your dates.", "We visit, count and make a plan with numbers.", "Your team packs personal things. We move the rest after hours.", "Every box goes to its numbered desk, and your team sets up."],
+    choose: { title: "How big is the move?", rows: [["Up to 10 desks", "One evening is usually enough."], ["11 to 30 desks", "One weekend, with boxes delivered a few days before."], ["More than 30 desks", "Move by department over two weekends, so part of the team always works."], ["A shop or a clinic", "Move stock or equipment first, furniture last, and clean in between."]] },
+    check: { title: "Two weeks before", items: ["Order internet for the new office, it is often the slowest part", "Book lifts and permits in both buildings", "Draw the new plan and number each desk", "Back up computers", "Decide what is sold, given away or thrown out"] },
+    links: [["Office cleaning", "/services/office-cleaning"], ["Office fit-out", "/services/commercial-fit-out"], ["Staff transport", "/hire/staff-transport-dubai"], ["Pickup with driver", "/services/pickup-truck-dubai"]],
+  },
+  "pick-and-drop": {
+    title: "Pick and drop service in Dubai: work, school and airport",
+    description: "Pick and drop service in Dubai for work, school, the airport or one trip. Monthly or single rides. Send your route and hours and get one price.",
+    steps: ["Send where from, where to, and your hours.", "We look for a seat on a running route or a private car.", "You get the price and the driver's details.", "Ride one week, then decide about the month."],
+    choose: { title: "Which one is yours?", rows: [["To work every day", "A monthly seat costs less than a private car. A flexible start time helps."], ["School run", "A private car with the same driver and a fixed gate."], ["Airport", "One trip, with your flight followed."], ["Furniture or boxes", "That is a pickup truck, not a car. See pickup with driver."]] },
+    check: { title: "Agree this before the first day", items: ["The pick-up point, to the exact gate", "How many minutes the driver waits", "Who else is in the car", "What happens on holidays and sick days", "Tolls included or not"] },
+    links: [["Monthly car lift", "/car-lift"], ["School transport", "/car-rental/school-transport-dubai"], ["Airport pick-up", "/airport-pickup"], ["Monthly driver", "/hire/monthly-driver-dubai"], ["Pickup truck", "/services/pickup-truck-dubai"]],
+  },
+  "home-cleaning": {
+    title: "Home cleaning in Dubai: hourly or weekly maid service",
+    description: "Home cleaning in Dubai by the hour, once or every week. See what companies charge, how many hours you need, and get your price before the visit.",
+    steps: ["Tell us the size, the hours and the day.", "Say if you need products, a vacuum or ironing.", "We confirm who is coming and the price.", "Keep the same day each week, or stop when you want."],
+    cost: { title: "What an hour costs in Dubai", rows: [["2-hour visit", "About AED 50 an hour"], ["3-hour visit", "About AED 40 an hour"], ["4 hours or more", "About AED 35 an hour"], ["Cleaner brings products", "About AED 10 extra"]], ...CLEAN_GUIDE },
+    choose: { title: "How many hours?", rows: [["Studio", "2 hours if it is cleaned often."], ["1 or 2 bedrooms", "3 to 4 hours, with the kitchen and bathrooms first."], ["Family home", "4 hours or more, or two people for half the time."], ["Shared flat", "Shared parts only, on a fixed day. See shared flat cleaning."]] },
+    check: { title: "For a better first visit", items: ["Write three things that matter most, and leave the rest", "Show which cloth is for the kitchen and which for the bathroom", "Put cash, papers and jewellery away", "Tell us about pets and allergies", "Be home for the first visit, then decide about the key"] },
+    links: [["Deep cleaning", "/services/deep-cleaning"], ["Sofa and mattress", "/services/sofa-mattress-cleaning"], ["Shared flat cleaning", "/services/shared-flat-cleaning"], ["Villa cleaning", "/services/villa-cleaning"]],
+  },
+  "sofa-mattress-cleaning": {
+    title: "Sofa and mattress cleaning in Dubai: prices and tips",
+    description: "Sofa, mattress and carpet cleaning at home in Dubai. See market prices per seat, shampoo or steam, drying time, and get your price from a photo.",
+    steps: ["Count the seats and send photos of the stains and the label.", "We suggest shampoo or steam and send the price.", "The team tests a hidden corner first.", "Keep the AC on and let it dry."],
+    cost: { title: "What sofa and mattress cleaning costs", rows: [["Armchair", "AED 50 shampoo, AED 75 steam"], ["Sofa, 3 seats", "AED 150 shampoo, AED 225 steam"], ["Sofa, 5 seats", "AED 250 shampoo, AED 375 steam"], ["Single mattress", "AED 99 shampoo, AED 169 steam"], ["Queen or king mattress", "AED 199 shampoo, AED 269 steam"]], ...CLEAN_GUIDE },
+    choose: { title: "Clean it or replace it?", rows: [["Marks and a dull colour", "Clean it. This is where cleaning helps most."], ["Smell after a spill", "Clean it soon. What dries deep inside is hard to reach later."], ["Bed bugs", "Call pest control first. Shampoo alone does not solve it."], ["Broken springs or a hole", "Save the cleaning money for another sofa."]] },
+    check: { title: "Before the team arrives", items: ["Vacuum crumbs and take the cushions off", "Find the care label", "Move small tables away", "Plan a place to sit or sleep that day", "Ask how the fabric will look when it is dry"] },
+    links: [["Home cleaning", "/services/home-cleaning"], ["Bed bug treatment", "/services/pest-control"], ["Deep cleaning", "/services/deep-cleaning"], ["Collect a new sofa", "/services/pickup-truck-dubai"]],
+  },
+  "villa-cleaning": {
+    title: "Villa cleaning in Dubai: deep clean, weekly and windows",
+    description: "Villa cleaning in Dubai by a team, for one deep clean or every week. Windows, terrace and every floor. See market prices and get your quote.",
+    steps: ["Send the number of floors, bedrooms and bathrooms.", "Add windows, terrace or outside areas.", "We send the team size, the hours and one price.", "Walk through floor by floor before they leave."],
+    cost: { title: "What companies charge to clean and sanitise a villa", rows: [["2-bedroom villa", "About AED 560"], ["3-bedroom villa", "About AED 630"], ["4-bedroom villa", "About AED 735"], ["5-bedroom villa", "About AED 840"]], ...CLEAN_GUIDE },
+    choose: { title: "Which clean?", rows: [["You live there", "A weekly visit for the busy rooms, and the whole villa once a month."], ["You are moving in", "Deep clean while it is empty, with cupboards open."], ["After a renovation", "Two rounds. The dust settles again after the first."], ["Before a party", "Ground floor, guest bathroom, terrace and glass doors."]] },
+    check: { title: "Say this when you ask for a price", items: ["Floors, bathrooms and the size if you know it", "Furnished or empty", "Windows inside only, or outside too", "Is there water and power outside?", "Gate access and parking for the team"] },
+    links: [["Villa maintenance", "/services/villa-maintenance"], ["Home cleaning by the hour", "/services/home-cleaning"], ["Sofa and carpet", "/services/sofa-mattress-cleaning"], ["Movers", "/services/movers"]],
+  },
+  "office-cleaning": {
+    title: "Office cleaning in Dubai: daily, weekly or monthly plan",
+    description: "Office cleaning in Dubai before you open or after you close. Daily or weekly visits with one monthly price. Send the size and get a quote.",
+    steps: ["Send the size, desks, toilets and days.", "We visit or look at photos and agree a list.", "You get one monthly price.", "After the first month we change what does not fit."],
+    choose: { title: "How often?", rows: [["Up to 10 people", "Two or three visits a week are often enough."], ["10 to 30 people", "Every working day, a short visit."], ["Clinic, salon or nursery", "Daily, with a written list for surfaces people touch."], ["Shared office", "Ask what the building already cleans, so you do not pay twice."]] },
+    check: { title: "Write this in the agreement", items: ["The rooms and what is done in each visit", "Hours, and who opens the door", "Who buys paper, soap and bags", "Who comes when the cleaner is ill", "How either side can stop"] },
+    links: [["Office movers", "/services/office-movers"], ["Carpets and chairs", "/services/sofa-mattress-cleaning"], ["AC service", "/services/ac-maintenance"], ["Staff transport", "/hire/staff-transport-dubai"]],
+  },
+  "holiday-home-cleaning": {
+    title: "Holiday home cleaning in Dubai: turnovers between guests",
+    description: "Holiday home and Airbnb cleaning in Dubai between check-out and check-in. Linen, refills and photos after every visit. Ask for a price per turnover.",
+    steps: ["Send the size, the beds and your check-in times.", "We agree the list, the linen and the key.", "Share the calendar, or message each booking.", "You get photos after every turnover."],
+    choose: { title: "How do you host?", rows: [["One home, few guests", "Book each turnover by message."], ["One home, full calendar", "Share the calendar and keep fixed times."], ["Several homes", "One team and one round per day, planned by building."], ["Quiet months", "Use the gap for a deep clean, or rent by the month."]] },
+    check: { title: "What guests notice first", items: ["Hair in the shower", "Smell when the door opens", "Sheets without folds or marks", "Dust on the AC vent over the bed", "An empty soap bottle"] },
+    links: [["Holiday home setup", "/services/holiday-home-setup"], ["Rent it by the month", "/list"], ["Sofa and mattress", "/services/sofa-mattress-cleaning"], ["Airport pick-up for guests", "/airport-pickup"]],
   },
   "move-out-package": {
     title: "Move-out cleaning and painting in Dubai, in one booking",

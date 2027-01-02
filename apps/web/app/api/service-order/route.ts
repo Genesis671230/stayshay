@@ -35,6 +35,7 @@ export async function POST(req: Request) {
   if (!service) errors.service = "Pick a service";
   if (!jobs.length) errors.jobs = "Pick at least one";
   if (!str("area", 60)) errors.area = "Which area?";
+  if (service?.move && !str("to", 60)) errors.to = "Where does it go?";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(str("date", 10))) errors.date = "Pick a day";
   if (name.length < 2) errors.name = "Enter your name";
   if (phone.length < 9 || phone.length > 15) errors.phone = "Enter a valid WhatsApp number";
@@ -51,6 +52,7 @@ export async function POST(req: Request) {
       serviceName: service!.name,
       jobs,
       area: str("area", 60),
+      ...(service!.move && str("to", 60) && { to: str("to", 60) }),
       date: str("date", 10),
       time: str("time", 20),
       people,

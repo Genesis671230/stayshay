@@ -106,7 +106,7 @@ export default async function Page({ params }: P) {
       <main className="pb-14" data-track-section={`near_${n.slug}`}>
         <PhotoHero photo={n.photo} title={n.h1} sub={n.sub}>
           {main ? (
-            <CareOrder service={main.slug} name={main.name} jobs={main.jobs} care={main.group === "care"} />
+            <CareOrder service={main.slug} name={main.name} jobs={main.jobs} care={main.group === "care"} move={main.move} />
           ) : n.kind === "ride" && n.ride === "lift" ? (
             <RideBooking mode="monthly" what="Car lift" city="UAE" />
           ) : (

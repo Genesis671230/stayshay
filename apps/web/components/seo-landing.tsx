@@ -168,7 +168,7 @@ export function SeoLanding({
             <section className="mt-10" data-track-section="rent_move_help">
               <h2 className="text-[18px] font-bold">Moving in or out?</h2>
               <div className="mt-3 flex flex-wrap gap-2">
-                {([["Move your things", "/services/movers"], ["Clean before you move in", "/services/deep-cleaning"], ["Move-out cleaning and paint", "/services/move-out-package"], ["Weekly cleaning for shared flats", "/services/shared-flat-cleaning"]] as const).map(([t, u]) => (
+                {([["Move one room", "/services/room-moving"], ["Movers and packers", "/services/movers"], ["Pickup with a driver", "/services/pickup-truck-dubai"], ["Clean before you move in", "/services/deep-cleaning"], ["Move-out cleaning and paint", "/services/move-out-package"], ["Weekly cleaning for shared flats", "/services/shared-flat-cleaning"]] as const).map(([t, u]) => (
                   <Link key={u} href={u} className="inline-flex h-11 items-center rounded-full border border-line px-4 text-[14px] hover:border-ink">{t}</Link>
                 ))}
               </div>

@@ -316,7 +316,7 @@ export const TOOLS = [
     name: "list_services",
     title: "Care at home and home services (Stayshay)",
     description:
-      "List the at-home services Stayshay books in Dubai: salon and grooming, nails, massage, physio, spa (care at home) plus cleaning, AC, handyman, renovation and moving. Returns each service's slug, name, what can be booked (jobs) and its page. Use before book_service.",
+      "List the at-home services Stayshay books in Dubai: salon and grooming, nails, massage, physio, spa (care at home) plus home, villa and office cleaning, movers, pickup trucks with a driver, AC, handyman and renovation. Returns each service's slug, name, what can be booked (jobs) and its page. Use before book_service.",
     inputSchema: { type: "object", properties: { query: { type: "string", description: "Optional filter, e.g. massage, nails, AC" } } },
     annotations: READ_ONLY,
   },
@@ -330,7 +330,8 @@ export const TOOLS = [
       properties: {
         service: { type: "string", description: "Service slug from list_services" },
         jobs: { type: "array", items: { type: "string" }, description: "One or more jobs of that service, exactly as list_services returns them" },
-        area: { type: "string", description: "Area or building in the UAE" },
+        area: { type: "string", description: "Area or building in the UAE. For movers and pickup trucks: where it starts" },
+        to: { type: "string", description: "Movers and pickup trucks only: where the things go" },
         date: { type: "string", description: "YYYY-MM-DD" },
         time: { type: "string", description: "HH:MM, 24h, or 'morning' / 'evening'" },
         people: { type: "number" },
@@ -773,7 +774,7 @@ export async function callTool(name: string, args: Record<string, unknown>, ip: 
     viewingHits.set(ip, [...recent, now]);
     const rec = await addLead(
       "service",
-      { name: str("name", 60), phone, service: service.slug, serviceName: service.name, jobs, area: str("area", 60), date, time: str("time", 20), people: Math.max(1, Math.min(10, Math.round(Number(args.people) || 1))), woman: !!args.woman_professional, note: str("note", 300), via: "ai-assistant" },
+      { name: str("name", 60), phone, service: service.slug, serviceName: service.name, jobs, area: str("area", 60), ...(service.move && str("to", 60) && { to: str("to", 60) }), date, time: str("time", 20), people: Math.max(1, Math.min(10, Math.round(Number(args.people) || 1))), woman: !!args.woman_professional, note: str("note", 300), via: "ai-assistant" },
       { source: "ai" },
     );
     const out = { ok: true, ref: rec.id, message: `Booked ${service.name} (${jobs.join(", ")}) in ${str("area", 60)} on ${date}${str("time") ? ` at ${str("time", 20)}` : ""}. Ref ${rec.id}. A real person from Stayshay WhatsApps ${str("name", 60)} on +${phone} shortly to confirm the professional and the price. Nothing is charged until then.` };

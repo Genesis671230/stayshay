@@ -14,8 +14,8 @@ import { GROUP_LABEL, SERVICES, type ServiceGroup } from "@/lib/services";
 import { SITE, breadcrumbLd, faqLd } from "@/lib/seo";
 
 export const generateMetadata = cityMetadata({
-  title: "Home services in Dubai: AC, cleaning, repairs, salon",
-  description: "AC, plumbing, electrical, painting, cleaning, movers and renovation in Dubai, plus salon and massage at home. Get a quote before anyone comes.",
+  title: "Home services in Dubai: movers, cleaning, AC, repairs",
+  description: "Movers, pickup trucks, home cleaning, AC, plumbing, painting and renovation in Dubai, plus salon at home. Get a quote before anyone comes.",
   openGraph: { images: ["/photos/svc-handyman.jpg"] },
   alternates: { canonical: "/services" },
 });
@@ -26,8 +26,12 @@ const FAQ: [string, string][] = [
   ["Can landlords and holiday home owners use this too?", "Yes. Owners use us for move-out painting, deep cleaning, AC servicing between tenants, furnishing packages and holiday home setup."],
 ];
 
+/** What people move and clean with comes first, then the other umbrella pages, then the rest. */
+const FIRST = ["movers", "pickup-truck-dubai", "home-cleaning", "deep-cleaning", "room-moving", "sofa-mattress-cleaning"];
+const rank = (s: (typeof SERVICES)[number]) => (FIRST.includes(s.slug) ? FIRST.indexOf(s.slug) : s.parent ? 20 : 10);
+
 export default function Page() {
-  const groups: ServiceGroup[] = ["care", "maintenance", "interiors"];
+  const groups: ServiceGroup[] = ["maintenance", "care", "interiors"];
   const crumbs: [string, string][] = [["Home", "/"], ["Services", "/services"]];
   const list = { "@context": "https://schema.org", "@type": "ItemList", name: "Stayshay home services", itemListElement: SERVICES.map((s, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}/services/${s.slug}`, name: s.name })) };
   return (
@@ -40,7 +44,7 @@ export default function Page() {
             <Image src="/work/villa-pinea/living.jpg" alt="" fill priority sizes="100vw" className="object-cover" />
             <div className="absolute inset-0 bg-[linear-gradient(100deg,rgb(9_29_21/0.93)_0%,rgb(9_29_21/0.75)_50%,rgb(9_29_21/0.3)_100%)]" aria-hidden />
             <div className="relative mx-auto max-w-[1180px] text-white">
-              <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-[#8fe3bd]">Beauty, care, maintenance & interiors</p>
+              <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-[#8fe3bd]">Moving, cleaning, repairs and care</p>
               <h1 className="font-display mt-3 max-w-[820px] text-[32px] leading-[1.05] md:text-[56px]"><CityText>{"Home services in Dubai"}</CityText></h1>
               <p className="mt-4 max-w-[600px] text-[16px] leading-relaxed text-white/85 md:text-[18px]">
                 From a leaking tap to a full makeover. You agree the price before anyone comes.
@@ -56,7 +60,7 @@ export default function Page() {
           <section key={g} className="mx-auto max-w-[1240px] px-4 pt-14 md:px-8 md:pt-20">
             <h2 className="font-display text-[30px] md:text-[44px]">{GROUP_LABEL[g]}</h2>
             <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {SERVICES.filter((s) => s.group === g).sort((a, b) => Number(!!a.parent) - Number(!!b.parent)).map((s) => (
+              {SERVICES.filter((s) => s.group === g).sort((a, b) => rank(a) - rank(b)).map((s) => (
                 <ServiceCard key={s.slug} s={s} />
               ))}
             </div>
